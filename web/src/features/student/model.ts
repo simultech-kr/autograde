@@ -13,7 +13,7 @@ export type Bootstrap = {
   navigation_scope?: string;
   student: { student_key: string; verified: boolean } | null; courses: Course[]; api_base_url: string; message?: string;
 };
-export type Assignment = { title_context?: string; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
+export type Assignment = { title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
 export type Receipt = {
   submission_id: string; assignment_id: string; title: string; assignment_key: string; received_at: string;
   state: string; code_version: string; score: number | null; max_score: number | null; published_at: string | null; version: number;
@@ -21,6 +21,7 @@ export type Receipt = {
   previous_best_id?: string | null; previous_best_score?: number | null; previous_best_max_score?: number | null; previous_best_at?: string | null;
 };
 export type CourseData = {
+  assignment_scope?: string | null;
   student_key: string;
   gradebook?: Gradebook | null;
   materials?: MaterialCatalog;
@@ -125,6 +126,7 @@ function receipt(value: unknown): Receipt {
 function assignment(value: unknown): Assignment {
   const item = object(value);
   return {assignment_id: identifier(item.assignment_id), assignment_key: str(item.assignment_key), title: str(item.title),
+    ...(item.has_submission === undefined ? {} : {has_submission: bool(item.has_submission)}),
     ...(item.title_context ? {title_context: str(item.title_context, 512)} : {}), opens_at: dateOrNull(item.opens_at), due_at: dateOrNull(item.due_at), accepted_at: dateOrNull(item.accepted_at)};
 }
 export function parseLearningHome(value: unknown, expectedStudent: string, allowedCourses: string[]): LearningHome {
@@ -141,11 +143,15 @@ export function parseLearningHome(value: unknown, expectedStudent: string, allow
     return {course_key:key, overview:{assignments, latest, assignments_truncated:bool(overview.assignments_truncated), latest_truncated:bool(overview.latest_truncated), limit:numeric(overview.limit) ?? 100}};
   })};
 }
-export function parseCourse(value: unknown, expected: string, expectedStudent: string): CourseData {
+export function parseCourse(value: unknown, expected: string, expectedStudent: string, expectedAssignment: string | null = null): CourseData {
   const body = object(unwrap(value)), raw = object(body.course), key = courseKey(raw.course_key);
   if (key !== courseKey(expected) || body.student_key !== expectedStudent) throw new StudentContractError();
   const overview = object(body.overview), links = object(body.links);
-  return { student_key: str(body.student_key, 20), gradebook: parseGradebook(body.gradebook), materials: parseMaterialCatalog(body.materials, key), course: { course_key: key, name: str(raw.name ?? ""), code: str(raw.code ?? key), section: str(raw.section ?? ""), year: scalar(raw.year), semester: scalar(raw.semester), term: str(raw.term ?? "") },
+  if ((body.assignment_scope ?? null) !== expectedAssignment) throw new StudentContractError();
+  if (expectedAssignment !== null && (body.gradebook != null || body.materials != null ||
+      ["assignments", "latest", "history"].some(field => !Array.isArray(overview[field]) ||
+        overview[field].some((row: unknown) => object(row).assignment_id !== expectedAssignment)))) throw new StudentContractError();
+  return { assignment_scope: expectedAssignment, student_key: str(body.student_key, 20), gradebook: parseGradebook(body.gradebook), materials: body.materials == null ? undefined : parseMaterialCatalog(body.materials, key), course: { course_key: key, name: str(raw.name ?? ""), code: str(raw.code ?? key), section: str(raw.section ?? ""), year: scalar(raw.year), semester: scalar(raw.semester), term: str(raw.term ?? "") },
     overview: { assignments: list(overview.assignments).map(assignment),
       latest: list(overview.latest).map(receipt), history: list(overview.history).map(receipt), history_truncated: bool(overview.history_truncated), latest_truncated: bool(overview.latest_truncated), assignments_truncated: bool(overview.assignments_truncated), limit: numeric(overview.limit) ?? 100 },
     links: { assignments: courseLink(key, links.assignments, "assignments"), ...(links.materials ? { materials: courseLink(key, links.materials, "materials") } : {}), ...(links.exam_papers ? { exam_papers: courseLink(key, links.exam_papers, "exam-papers") } : {}) },

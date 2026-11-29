@@ -6,17 +6,17 @@ credential, and immutable submission receipts control result visibility.
 import hmac
 import json
 import re
-from datetime import datetime
 from urllib.parse import quote
 
 from .platform_grader import GradingError, sanitize_grade_result
 from .platform_service import PlatformAPIError, PlatformFileResponse, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
+from .student_material_catalog import material_catalog
 from .student_portal_data import submission_overview, validate_credential
 
 MAX_HOME_COURSES = 20
 MAX_HOME_ASSIGNMENTS = 20
-MAX_MATERIALS = 200
+_MATERIAL_SEARCH = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})/materials/search')
 _DETAIL = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})/submissions/(bsub_[A-Za-z0-9_-]+)')
 _DOWNLOAD = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})/(materials|exam-papers)/((?:mat_|ep_)[A-Za-z0-9_-]+)/download')
 
@@ -39,42 +39,6 @@ def _bounded(items, count, maximum_bytes):
     return result, len(result) < len(items)
 
 
-def material_catalog(portal, course, credential):
-    """Only owned publications; sealed files have schedule metadata alone."""
-    items = []
-    if portal.student_materials is not None:
-        for row in portal.student_materials.list_for_student(course, credential.student_id, limit=MAX_MATERIALS + 1):
-            opened = row['availability'] == 'open'
-            items.append({
-                'id': row['material_id'], 'kind': 'material', 'title': row['title'],
-                'filename': row['filename'] if opened else None, 'format': row['format'],
-                'size_bytes': row['size_bytes'] if opened else None,
-                'updated_at': row['updated_at'], 'opens_at': row['opens_at'], 'closes_at': row['closes_at'],
-                'availability': row['availability'], 'revision': row['revision'],
-                'file_revision': row['file_revision'], 'edition': row['edition'],
-                'instructions': row['instructions'], 'change_note': row['change_note'] if opened else '',
-                'requested': row['requested'],
-                'download_path': f'/student/api/course/{course}/materials/{row["material_id"]}/download' if opened else None,
-            })
-    if portal.exam_papers is not None:
-        for row in portal.exam_papers.list_for_student(course, credential.student_id, limit=MAX_MATERIALS + 1):
-            opened = row['availability'] == 'open'
-            items.append({
-                'id': row['paper_id'], 'kind': 'exam', 'title': row['title'],
-                'filename': row['paper_id'] + '.pdf' if opened else None, 'format': 'pdf',
-                'size_bytes': row['size_bytes'], 'updated_at': row['updated_at'],
-                'opens_at': row['opens_at'], 'closes_at': row['closes_at'],
-                'availability': row['availability'], 'revision': row['revision'], 'file_revision': 1, 'edition': 1,
-                'instructions': row['instructions'], 'change_note': '', 'requested': False,
-                'download_path': f'/student/api/course/{course}/exam-papers/{row["paper_id"]}/download' if opened else None,
-            })
-    # Available/new files first. Scheduled/closed records remain understandable.
-    items.sort(key=lambda row: (row['availability'] != 'open', -datetime.fromisoformat(
-        row['updated_at'].replace('Z', '+00:00')).timestamp(), row['id']))
-    items, truncated = _bounded(items, MAX_MATERIALS, 512 * 1024)
-    return {'items': items, 'truncated': truncated}
-
-
 def _home(portal, cookies, account):
     rows = [row for row in portal.members.summary(account)
             if account['verified'] and row['enrolled'] and row['course_key'] in portal.services]
@@ -85,7 +49,7 @@ def _home(portal, cookies, account):
             continue
         _key, session = portal._session(course, cookies)
         overview = submission_overview(portal.services[course].state, session.credential,
-                                       limit=MAX_HOME_ASSIGNMENTS, include_history=False)
+                                       limit=MAX_HOME_ASSIGNMENTS, include_history=False, for_home=True)
         courses.append({'course_key': course, 'overview': {key: overview[key] for key in
             ('assignments', 'latest', 'assignments_truncated', 'latest_truncated', 'limit')}})
     # Do not return a completed snapshot if its login was revoked during the read.
@@ -150,12 +114,13 @@ def _download(portal, course, kind, identifier, session, form):
 
 def request(portal, method, path, form, cookies, origin):
     detail, download = _DETAIL.fullmatch(path), _DOWNLOAD.fullmatch(path)
+    search = _MATERIAL_SEARCH.fullmatch(path)
     home = path == '/student/api/home'
-    if not (home or detail or download):
+    if not (home or detail or download or search):
         return None
-    if method != ('POST' if download else 'GET'):
+    if method != ('POST' if download or search else 'GET'):
         return _json(405, code='method_not_allowed', message='지원하지 않는 요청입니다.')
-    if download and origin != portal.web_url:
+    if (download or search) and origin != portal.web_url:
         return _json(403, code='invalid_origin', message='학생 포털 주소에서 다시 시도하세요.')
     if portal.members is None:
         return _json(404, code='not_found', message='학생 포털을 사용할 수 없습니다.')
@@ -164,17 +129,29 @@ def request(portal, method, path, form, cookies, origin):
     except PlatformAccessDenied:
         return _json(401, code='login_required', message='로그인이 만료되었습니다. 다시 로그인하세요.')
     try:
-        if not download and form:
+        if not (download or search) and form:
             return _json(400, code='invalid_request', message='불필요한 조회 조건이 있습니다.')
         with portal.lock:
             if home:
                 return _json(200, _home(portal, cookies, account))
-            course = (download or detail)[1]
+            course = (download or detail or search)[1]
             if course not in portal.services or portal.courses and not portal.courses.is_active(course):
                 raise PlatformNotFound()
             _key, session = portal._session(course, cookies)
-            response = (_download(portal, course, download[2], download[3], session, form) if download else
-                        _json(200, published_feedback(portal.services[course].state, session.credential, detail[2])))
+            if search:
+                if not isinstance(form.get('csrf'), str) or not hmac.compare_digest(session.csrf.encode(), form['csrf'].encode()):
+                    return _json(403, code='invalid_csrf', message='학생 포털을 새로 열고 다시 검색하세요.')
+                if (set(form) != {'csrf', 'query', 'format', 'page'} or not all(isinstance(value, str) for value in form.values())
+                        or len(form['query']) > 200 or form['format'] not in ('all', 'pdf', 'zip')
+                        or not re.fullmatch(r'[1-9][0-9]{0,8}', form['page'])):
+                    return _json(400, code='invalid_request', message='검색어, 파일 형식과 페이지를 확인하세요.')
+                catalog = material_catalog(portal, course, session.credential, query=form['query'],
+                                           file_format=form['format'], page=int(form['page']))
+                response = _json(200, {'student_key': session.credential.student_key, 'course_key': course, **catalog})
+            elif download:
+                response = _download(portal, course, download[2], download[3], session, form)
+            else:
+                response = _json(200, published_feedback(portal.services[course].state, session.credential, detail[2]))
             # Long file verification or feedback projection cannot extend a revoked login.
             portal._session(course, cookies)
             return response

@@ -24,9 +24,10 @@ export function StudentScores({data, navigationScope}: {data: CourseData; naviga
   }
   const rows = scoreRows(data.overview).sort((a,b)=>(b.receipt ? Date.parse(b.receipt.received_at) : 0) - (a.receipt ? Date.parse(a.receipt.received_at) : 0));
   const published = rows.filter(row => scoreRowState(row, Date.parse(data.server_time)).scored).length;
-  return <><div className={w.resultSwitch} aria-label="성적 종류"><button aria-pressed={view === "practice"} onClick={()=>setView("practice")}>실습 제출 결과</button><button aria-pressed={view === "gradebook"} onClick={()=>setView("gradebook")}>시험·출석 성적</button></div>
-    {view === "gradebook" ? <StudentGradebook publication={data.gradebook} /> : <section aria-labelledby="student-score-heading">
-    <div className={s.sectionHeading}><div><h2 id="student-score-heading">최신 제출부터 확인하세요</h2><p className={s.muted}>이번 제출 점수 공개 {published}개 · 조회 중인 과제 {rows.length}개</p></div></div>
+  const targeted = data.assignment_scope != null;
+  return <>{!targeted && <div className={w.resultSwitch} aria-label="성적 종류"><button aria-pressed={view === "practice"} onClick={()=>setView("practice")}>실습 제출 결과</button><button aria-pressed={view === "gradebook"} onClick={()=>setView("gradebook")}>시험·출석 성적</button></div>}
+    {!targeted && view === "gradebook" ? <StudentGradebook publication={data.gradebook} /> : <section aria-labelledby="student-score-heading">
+    <div className={s.sectionHeading}><div><h2 id="student-score-heading">{targeted ? "선택한 과제 결과" : "최신 제출부터 확인하세요"}</h2>{!targeted && <p className={s.muted}>이번 제출 점수 공개 {published}개 · 조회 중인 과제 {rows.length}개</p>}</div></div>
     {!rows.length && <p className={s.empty}>점수를 확인할 공개 과제가 없습니다.</p>}
     <div className={w.results}>{rows.map((row,index) => {
       const state = scoreRowState(row, Date.parse(data.server_time)), receipt = row.receipt;

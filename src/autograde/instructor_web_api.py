@@ -32,10 +32,10 @@ def _cookie(web, value):
     return f'autograde_instructor_web={value}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict{secure}'
 
 
-def _courses(web, enabled):
-    fields = ('course_key', 'name', 'code', 'section', 'status')
-    return [{**{key: course[key] for key in fields}, 'navigation': course_groups(web, course)} for course in web.courses.list_courses()
-            if course['course_key'] in enabled]
+def _courses(web, enabled=None):
+    fields = ('course_key', 'name', 'code', 'year', 'semester', 'section', 'status')
+    return [{**{key: course[key] for key in fields}, 'navigation': course_groups(web, course)}
+            for course in web.courses.list_courses() if enabled is None or course['course_key'] in enabled]
 
 
 def request(web, method, path, query, cookies, authorization, *, origin=None):
@@ -84,7 +84,7 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
         if method != 'GET':
             raise PlatformAPIError(405, 'method_not_allowed', '조회만 가능한 경로입니다.', headers={'Allow': 'GET'})
         if path == PREFIX + '/entry':
-            if set(query) - {'screen', 'course_key'} or query.get('screen', 'results') not in {'results', 'classroom'}:
+            if set(query) - {'screen', 'course_key', 'assignment_id'} or query.get('screen', 'results') not in {'results', 'classroom'}:
                 raise PlatformAPIError(400, 'invalid_return_target', '이동할 화면을 확인해 주세요.')
             course_key = query.get('course_key', '')
             if not isinstance(course_key, str) or (course_key and not _COURSE.fullmatch(course_key)):
@@ -93,8 +93,15 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
                 scoped.courses.get_course(course_key)
                 if not classroom_entry and course_key not in enabled:
                     raise PlatformAPIError(404, 'next_ui_disabled', '이 수업은 기존 교수자 화면을 이용해 주세요.')
+            target = {'course_key': course_key} if course_key else {}
+            if 'assignment_id' in query:
+                assignment = query['assignment_id']
+                if (classroom_entry or not course_key or not isinstance(assignment, str)
+                        or not re.fullmatch(r'[a-zA-Z0-9_.~-]{1,128}', assignment)):
+                    raise PlatformAPIError(400, 'invalid_return_target', '이동할 과제를 확인해 주세요.')
+                target['assignment_id'] = assignment
             _, signed = scoped._session(cookies, required=False)
-            headers.update({'Location': ('/app/classroom' if classroom_entry else '/app') + ('?' + urlencode({'course_key': course_key}) if course_key else '')})
+            headers['Location'] = ('/app/classroom' if classroom_entry else '/app') + ('?' + urlencode(target) if target else '')
             if signed:
                 headers['Set-Cookie'] = _cookie(scoped, signed)
             return PlatformResponse(303, None, headers)
@@ -103,8 +110,7 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
                 raise PlatformAPIError(400, 'invalid_query', '조회 조건을 확인해 주세요.')
             session, signed = scoped._session(cookies, required=False)
             principal = scoped.principal
-            fields = ('course_key', 'name', 'code', 'section', 'status')
-            payload = dict(courses=[{**{key: course[key] for key in fields}, 'navigation': course_groups(scoped, course)} for course in scoped.courses.list_courses()],
+            payload = dict(courses=_courses(scoped),
                 portal_navigation=portal_groups(scoped),
                 principal={'id': principal.user_id if principal else 'shared',
                            'display_name': principal.display_name if principal else '공유 교수자',

@@ -1,5 +1,5 @@
 """Student task home, direct files and public feedback over real HTTP."""
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 
 import pytest
@@ -57,6 +57,84 @@ def make_result(env, tmp_path, *, policy='immediate', published=True):
     return sid
 
 
+def test_assignment_link_returns_only_its_own_public_receipts_or_an_indistinguishable_empty_view(portal, tmp_path):
+    from autograde.assignment_admin import initialize_assignment_admin
+    from autograde.platform_state import utc_iso
+
+    web, ide, services, _, _ = portal
+    state = services[COURSE].state
+    target = 'asn_' + COURSE
+    prefix = f'/student/api/course/{COURSE}/assignments/'
+    browser = CookieBrowser(web)
+    assert browser.request(prefix + target)[0] == 401
+    login(browser)
+    published = make_result(portal, tmp_path)
+    _, auth = connect(ide, claim(web, COURSE))
+    queued = submit(portal, tmp_path, number=2, token=auth['access_token'])
+    selected = read(browser, prefix + target)
+    assert selected['assignment_scope'] == target
+    assert selected['gradebook'] is None and selected['materials'] is None
+    overview = selected['overview']
+    assert [row['assignment_id'] for row in overview['assignments']] == [target]
+    latest, = overview['latest']
+    assert latest['submission_id'] == queued and latest['score'] is None
+    assert (latest['previous_best_id'], latest['previous_best_score']) == (published, 3)
+    assert [row['submission_id'] for row in overview['history']] == [queued, published]
+    assert browser.request(f'/student/api/course/{OTHER}/assignments/{target}')[0] in (403, 404)
+
+    def empty(key):
+        result = read(browser, prefix + key)
+        assert result['assignment_scope'] == key
+        assert result['gradebook'] is None and result['materials'] is None
+        projection = result['overview']
+        assert all(projection[field] == [] for field in ('assignments', 'latest', 'history'))
+        assert published not in json.dumps(result) and queued not in json.dumps(result)
+        return projection
+
+    missing = empty('unknown')
+    assert empty('asn_' + OTHER) == missing
+    template = state.get_bundle_assignment(target)
+    fields = {key: getattr(template, key) for key in ('course_key', 'starter_path', 'starter_digest',
+        'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score')}
+    now = datetime.now(timezone.utc)
+    state.register_bundle_assignment_release(**fields, assignment_id='upcoming', assignment_key='upcoming',
+        title='Upcoming', release_id='v1', result_policy='immediate', ready=True,
+        opens_at=now + timedelta(days=1), due_at=now + timedelta(days=3))
+    assert empty('upcoming') == missing
+    initialize_assignment_admin(state)
+    with state._write() as db:
+        db.execute('UPDATE bundle_assignment_releases SET active=0, ready=0 WHERE assignment_id=?', (target,))
+        db.execute('INSERT INTO instructor_assignment_deletions VALUES (?,?,?)', (target, COURSE, utc_iso()))
+    assert empty(target) == missing
+
+
+def test_home_link_resolves_its_assignment_before_the_course_overview_cutoff(portal, tmp_path):
+    web, _, services, _, _ = portal
+    state = services[COURSE].state
+    target = 'asn_' + COURSE
+    published = make_result(portal, tmp_path)
+    template = state.get_bundle_assignment(target)
+    fields = {key: getattr(template, key) for key in ('course_key', 'starter_path', 'starter_digest',
+        'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score')}
+    now = datetime.now(timezone.utc)
+    for index in range(101):
+        key = f'archived_week_{index:03d}'
+        state.register_bundle_assignment_release(**fields, assignment_id=key, assignment_key=key,
+            title=template.title if index == 0 else key, release_id='v1', result_policy='immediate', ready=True,
+            opens_at=now - timedelta(days=120), due_at=now - timedelta(days=index + 1))
+    browser = CookieBrowser(web)
+    login(browser)
+    detail = own(browser)['overview']
+    assert detail['assignments_truncated'] and len(detail['assignments']) == 100
+    assert not any(row['assignment_id'] == target for row in detail['assignments'])
+    home = read(browser, '/student/api/home')['courses'][0]['overview']
+    assert any(row['assignment_id'] == target for row in home['assignments'])
+    focused = read(browser, f'/student/api/course/{COURSE}/assignments/{target}')['overview']
+    item, = focused['assignments']
+    assert item['assignment_id'] == target and item['title_context']
+    assert [row['submission_id'] for row in focused['history']] == [published]
+
+
 def test_home_has_only_proven_courses_and_current_receipts_without_heavy_private_payload(portal, tmp_path):
     browser = CookieBrowser(portal[0])
     login(browser)
@@ -105,6 +183,60 @@ def test_home_limits_per_course_assignments_and_exposes_truncation(portal, tmp_p
     overview = read(browser, '/student/api/home')['courses'][0]['overview']
     assert len(overview['assignments']) == 1 and overview['assignments_truncated']
     assert overview['limit'] == 1
+
+
+@pytest.mark.parametrize('method', ['course', 'member'])
+def test_home_reserves_room_for_current_unsubmitted_work_before_cutoff(portal, tmp_path, method, monkeypatch):
+    web, _, services, facade, _ = portal
+    state = services[COURSE].state
+    submitted = make_result(portal, tmp_path)
+    template = state.get_bundle_assignment('asn_' + COURSE)
+    fields = {key: getattr(template, key) for key in ('course_key', 'starter_path', 'starter_digest',
+        'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score')}
+    now = datetime.now(timezone.utc)
+
+    def release(key, *, due, opens=-30):
+        state.register_bundle_assignment_release(**fields, assignment_id=key, assignment_key=key,
+            title=key, release_id='v1', result_policy='immediate', ready=True,
+            opens_at=now + timedelta(days=opens), due_at=None if due is None else now + timedelta(days=due))
+
+    for number in range(1, 22):
+        release(f'old_{number:02d}', due=-number)
+    release('in_two_days', due=2)
+    release('unlimited', due=None)
+    release('future', due=4, opens=3)
+    password = '000001'
+    if method == 'member':
+        password = 'synthetic member home password'
+        credential = state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+        facade.members.store.register(KEY, password, credential=credential)
+    browser = CookieBrowser(web)
+    account, _ = login(browser, password=password)
+    assert account['auth_method'] == method
+    overview = next(course['overview'] for course in read(browser, '/student/api/home')['courses']
+                    if course['course_key'] == COURSE)
+    choices = overview['assignments']
+    assert overview['assignments_truncated'] and len(choices) == 20
+    assert [(row['assignment_id'], row['has_submission']) for row in choices[:4]] == [
+        ('in_two_days', False), ('unlimited', False), (template.assignment_id, True), ('old_01', False)]
+    assert all(row['assignment_id'] != 'future' for row in choices)
+    assert overview['latest'][0]['submission_id'] == submitted
+    detail = own(browser)['overview']
+    assert len(detail['assignments']) == 24 and detail['assignments'][0]['assignment_id'] == 'old_21'
+
+    # A new submission pushes the first result out of the independent receipt
+    # window. The open-ended, untouched lab is still known to be unsubmitted.
+    credential = state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+    _, code = services[COURSE].create_authenticated_assignment_claim(credential, 'in_two_days')
+    _, auth = connect(portal[1], code)
+    latest = submit(portal, tmp_path, number=2, token=auth['access_token'], assignment_id='in_two_days')
+    import autograde.student_workbench_api as workbench
+    monkeypatch.setattr(workbench, 'MAX_HOME_ASSIGNMENTS', 1)
+    bounded = next(row['overview'] for row in read(browser, '/student/api/home')['courses']
+                   if row['course_key'] == COURSE)
+    assert bounded['latest_truncated'] and bounded['latest'][0]['submission_id'] == latest
+    single, = bounded['assignments']
+    assert single['assignment_id'] == 'unlimited' and single['has_submission'] is False
 
 
 @pytest.mark.parametrize(('filename', 'content', 'mime'), [(KEY + '.pdf', PDF, 'application/pdf'), (KEY + '.zip', ZIP, 'application/zip')])
@@ -166,20 +298,62 @@ def test_material_download_rejects_csrf_origin_stale_revision_and_revoked_sessio
     assert browser.request(path, data=payload)[0] == 401
 
 
-def test_material_catalog_bounds_large_unicode_guidance_without_cutting_kept_instructions(material_http, monkeypatch):
+def test_material_search_across_pages_keeps_all_visible_personal_and_common_files(material_http, tmp_path):
+    from autograde.exam_papers import ExamPaperService
+    from test_student_material_http import NOW
     env = material_http
-    publish_material(env)
+    target = publish_material(env, title="이전 학습 100%_ZIP", filename=KEY + '.zip', content=ZIP).split('/')[-1]
+    publish_material(env, title="타인에게만", filename="20260002.pdf")
+    papers = ExamPaperService(env.state, tmp_path / 'papers', clock=lambda: env.clock[0])
+    env.portal.exam_papers = papers
+    env.clock[0] += timedelta(seconds=1)
+    # Exercise real SQLite and both publication services. The target predates every common paper.
+    for number in range(201):
+        item = papers.create(OTHER, title=f"공통 자료 {number:03}", instructions="가" * 5000,
+                             opens_at=NOW, closes_at=NOW + timedelta(hours=1), actor="teacher")
+        key = item['paper_id']
+        uploaded = papers.upload(OTHER, key, revision=item['revision'], data=PDF, actor="teacher")
+        papers.publish(OTHER, key, revision=uploaded['revision'], actor="teacher")
     browser = CookieBrowser(env.server)
     login(browser, password='123456')
-    student_id = env.state.get_student_password_credential(student_key=KEY, course_key=OTHER).student_id
-    row, = env.materials.list_for_student(OTHER, student_id)
-    rows = [{**row, 'material_id': 'mat_' + str(number).zfill(32),
-             'instructions': '가' * 5000, 'change_note': '나' * 5000} for number in range(201)]
-    monkeypatch.setattr(env.materials, 'list_for_student', lambda *args, **kwargs: rows)
-    result = own(browser, OTHER)['materials']
-    assert result['truncated'] and 0 < len(result['items']) < 200
-    assert all(item['instructions'] == '가' * 5000 for item in result['items'])
-    assert len(json.dumps(result, ensure_ascii=False).encode('utf-8')) < 600 * 1024
+    course = own(browser, OTHER)
+    initial = course['materials']
+    assert initial['total'] == 202 and len(initial['items']) == initial['page_size'] == 10
+    assert initial['truncated'] and all(item['kind'] == 'exam' for item in initial['items'])
+    assert all(item['instructions'] == '가' * 5000 for item in initial['items'])
+    assert len(json.dumps(initial, ensure_ascii=False).encode()) < 512 * 1024
+    path = f'/student/api/course/{OTHER}/materials/search'
+    fields = {'csrf':course['csrf'], 'page':'1', 'query':'', 'format':'all'}
+
+    def search(**changes):
+        status, headers, raw = browser.request(path, data={**fields, **changes})
+        assert status == 200 and headers['Cache-Control'] == 'no-store', raw
+        return json.loads(raw)['result']
+
+    pages = [search(page=str(number)) for number in range(1, 22)]
+    ids = [item['id'] for page in pages for item in page['items']]
+    assert len(set(ids)) == len(ids) == 202
+    assert ids[-1] == target and not pages[-1]['truncated']
+    assert search(page='99')['page'] == 21
+    item, = search(query='100%_zip', format='zip')['items']
+    assert item['id'] == target
+    assert_file(browser.request(item['download_path'], data=pin(item, course['csrf'])),
+                content=ZIP, content_type='application/zip', extension='.zip')
+    assert search(query='100%_zip', format='pdf')['total'] == 0
+    assert search(query='타인에게만')['total'] == 0
+    assert search(query=KEY + '.zip')['total'] == 1
+    env.clock[0] += timedelta(hours=1)
+    assert search(query=KEY + '.zip')['total'] == 0
+    sealed, = search(query='100%_zip')['items']
+    assert sealed['availability'] == 'closed' and sealed['filename'] is None and not sealed['download_path']
+    for edits, expected in [({'page':'0'}, 400), ({'format':'exe'}, 400), ({'query':'x'*201}, 400),
+                            ({'student_key':'20260002'}, 400), ({'csrf':'stale'}, 403)]:
+        assert browser.request(path, data={**fields, **edits})[0] == expected
+    assert browser.request(path, data=fields, origin='https://outside.test')[0] == 403
+    assert browser.request(path)[0] == 405
+    assert CookieBrowser(env.server).request(path, data=fields)[0] == 401
+    env.services[OTHER].set_student_password(student_key=KEY, password='654321')
+    assert browser.request(path, data=fields)[0] in (401, 403)
 
 
 def test_material_download_rechecks_password_after_file_verification(material_http, monkeypatch):

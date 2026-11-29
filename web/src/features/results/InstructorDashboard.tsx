@@ -1,5 +1,6 @@
 "use client";
 
+import { courseLocationLabels } from "../../lib/courseLabel.ts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell, PageHeading } from "../../components/InstructorUI";
 import { ApiError, bootstrap, entryURL, results, terminalError } from "../../lib/api/client";
@@ -136,13 +137,15 @@ export function InstructorDashboard() {
   const activeCourse = selectedCourse(identity?.courses, course);
   const classicParams = new URLSearchParams({legacy: "1"});
   if (query.assignment) classicParams.set("assignment_id", query.assignment);
+  if (query.status !== "all") classicParams.set("result_view", query.status);
   const classicURL = activeCourse ? `/courses/${activeCourse.course_key}/instructor/submissions?${classicParams}` : "/instructor";
   const refreshState = refreshPresentation({ changed, paused, automatic, failed: Boolean(error), loading, lastSuccess });
   const hasFilters = query.assignment !== defaultQuery.assignment || query.status !== defaultQuery.status ||
     query.student !== defaultQuery.student || query.sort !== defaultQuery.sort || query.page !== defaultQuery.page;
 
+  const courseLabels = courseLocationLabels(identity?.courses || []);
   return (
-    <AppShell testId="dashboard" course={selectedCourse(identity?.courses, course)} section="results" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
+    <AppShell testId="dashboard" course={selectedCourse(identity?.courses, course)} courseLabel={courseLabels.get(course)} section="results" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
       <PageHeading
         title="제출·채점 현황"
         description="학생별 최신 제출 점수와 이전 최고점을 구분해 확인합니다."
@@ -155,7 +158,7 @@ export function InstructorDashboard() {
           {error.requestId && <p className={styles.requestId}>문의용 요청 ID: {error.requestId}</p>}
           <div className={styles.messageActions}>
             {error.code !== "next_ui_disabled" && (error.terminal || !identity) && (
-              <a data-testid="auth-entry" className={styles.button} href={entryURL(course)}>
+              <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
                 교수자 인증
               </a>
             )}
@@ -171,7 +174,7 @@ export function InstructorDashboard() {
       {booting && (
         <section className={styles.notice}>
           <p role="status">교수자 접근 권한을 확인하고 있습니다…</p>
-          <a data-testid="auth-entry" className={styles.button} href={entryURL(course)}>
+          <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
             교수자 인증
           </a>
           <p className={styles.helpText}>
@@ -184,7 +187,7 @@ export function InstructorDashboard() {
         <section className={styles.notice}>
           <h2>교수자 인증</h2>
           <p>기존 교수자 계정으로 인증한 후 담당 수업을 확인할 수 있습니다.</p>
-          <a data-testid="auth-entry" className={styles.button} href={entryURL(course)}>
+          <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
             교수자 인증
           </a>
         </section>
@@ -204,7 +207,7 @@ export function InstructorDashboard() {
               {!identity.courses.length && <option value="">허용된 수업 없음</option>}
               {identity.courses.map(c => (
                 <option key={c.course_key} value={c.course_key}>
-                  {c.name || c.code || c.course_key}{c.section ? ` · ${c.section.replace(/분반$/, "")}분반` : ""}{c.name && c.code ? ` (${c.code})` : ""}
+                  {courseLabels.get(c.course_key)}
                 </option>
               ))}
             </select>

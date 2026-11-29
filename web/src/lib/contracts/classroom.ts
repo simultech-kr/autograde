@@ -13,7 +13,7 @@ export type ClassroomCommand = {
 };
 export type ClassroomActivity = { kind: string; received_at: string; assignment_id: string | null };
 export type ClassroomSubmission = {
-  submission_id: string; received_at: string; state: string; score: number | null;
+  submission_id: string; received_at: string; state: string; status_label?: string; score: number | null;
   max_score: number | null; code_version: string | null; delivery_mode: string;
 };
 export type ClassroomStudent = {
@@ -26,7 +26,7 @@ export type ClassroomStudent = {
 };
 type Metadata = { contract_version: "1"; request_id: string; course_key: string; version: string; server_time: string; selected_assignment_id: string | null };
 export type ClassroomSnapshot = Metadata & {
-  assignments: { assignment_id: string; title: string; assignment_key: string; release_id: string; delivery_mode: string }[];
+  assignments: { assignment_id: string; title: string; title_context?: string; assignment_key: string; release_id: string; delivery_mode: string }[];
   summary: { total: number; online: number; stale: number; offline: number; never_connected: number; submitted: number; pending: number };
   students: ClassroomStudent[];
 };
@@ -59,7 +59,7 @@ function score(v: Obj) {
   return { score, max_score };
 }
 function submission(value: unknown): ClassroomSubmission {
-  const v = obj(value); return { submission_id: str(v.submission_id), received_at: time(v.received_at), state: str(v.state), ...score(v), code_version: nullable(v.code_version, str), delivery_mode: str(v.delivery_mode) };
+  const v = obj(value); return { submission_id: str(v.submission_id), received_at: time(v.received_at), state: str(v.state), status_label: v.status_label === undefined ? undefined : str(v.status_label), ...score(v), code_version: nullable(v.code_version, str), delivery_mode: str(v.delivery_mode) };
 }
 function previous(value: unknown): PreviousBest {
   const v = obj(value), scored = score(v); if (scored.score === null || scored.max_score === null) throw new ContractError();
@@ -82,7 +82,7 @@ export function parseClassroom(value: unknown): ClassroomSnapshot {
   if (new Set(students.map(s => s.student_key)).size !== students.length) throw new ContractError();
   const summary = { total: count(s.total), online: count(s.online), stale: count(s.stale), offline: count(s.offline), never_connected: count(s.never_connected), submitted: count(s.submitted), pending: count(s.pending) };
   if (summary.total !== students.length) throw new ContractError();
-  return { ...meta(v), summary, students, assignments: list(v.assignments, value => { const a = obj(value); return { assignment_id: str(a.assignment_id), title: str(a.title), assignment_key: str(a.assignment_key), release_id: str(a.release_id), delivery_mode: str(a.delivery_mode) }; }) };
+  return { ...meta(v), summary, students, assignments: list(v.assignments, value => { const a = obj(value); return { assignment_id: str(a.assignment_id), title: str(a.title), title_context: a.title_context === undefined ? undefined : str(a.title_context), assignment_key: str(a.assignment_key), release_id: str(a.release_id), delivery_mode: str(a.delivery_mode) }; }) };
 }
 export function parseClassroomDetail(value: unknown): ClassroomDetail {
   const v = obj(value), s = obj(v.student), c = obj(s.code_storage), a = obj(s.analysis), controls = obj(s.controls);

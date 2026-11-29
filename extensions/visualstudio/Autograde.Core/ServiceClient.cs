@@ -421,7 +421,7 @@ namespace Autograde.Core
                 var response = Parse(await Authorized("GET", path, null, null, cancel).ConfigureAwait(false));
                 var result = response["submission"] as JObject ?? throw new InvalidDataException("제출 상태 응답 오류");
                 if (Required(result, "submission_id") != submission) throw new InvalidDataException("다른 제출물의 상태입니다.");
-                return result;
+                return GradingPoller.ReceiptResult(result);
             }
         }
         public async Task LogoutAsync(CancellationToken cancel)

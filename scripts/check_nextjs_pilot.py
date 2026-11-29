@@ -320,7 +320,7 @@ class PilotFixture:
         auth = basic("teacher")
         entry = checked(request(web, API_PREFIX + "/entry?screen=results", authorization=auth), 303)
         session = cookie(entry)
-        paths = dict(legacy_html=f"/courses/{COURSE}/instructor/submissions",
+        paths = dict(legacy_html=f"/courses/{COURSE}/instructor/submissions?legacy=1",
                      legacy_live=f"/courses/{COURSE}/instructor/submissions/live",
                      next_json=f"{API_PREFIX}/courses/{COURSE}/results?page=1&page_size=20")
         measurements = {name: [] for name in paths}

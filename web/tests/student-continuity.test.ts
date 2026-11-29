@@ -196,6 +196,62 @@ test("React: an activation request rejected for CSRF still shields the account",
   } finally { await app.dispose(); }
 });
 
+test("React: incorrect current password stays inline; a rejected session still shields the form", async () => {
+  let revoked = false;
+  const app = await mount(async url => {
+    if (url.endsWith("/password")) return Response.json({error: {
+      code: revoked ? "login_required" : "invalid_current_password", message: "현재 비밀번호를 다시 입력하세요.",
+    }}, {status: revoked ? 401 : 403});
+    if (url.endsWith("/privacy")) return Response.json(privacyOverview("declined", 1));
+    return Response.json(bootstrap());
+  }, "?view=account");
+  try {
+    const field = app.document.querySelector<HTMLInputElement>('[name=current_password]')!;
+    const form = field.form!;
+    const next = form.querySelector<HTMLInputElement>('[name=new_password]')!;
+    next.value = "synthetic new password";
+    form.querySelector<HTMLInputElement>('[name=confirm_password]')!.value = next.value;
+    field.value = "wrong current password";
+    await act(async () => form.requestSubmit());
+    assert.equal(app.surface().hidden, false);
+    assert.equal(app.document.activeElement, field);
+    assert.equal(field.value, "");
+    assert.equal(next.value, "synthetic new password");
+    assert.match(app.document.getElementById(field.getAttribute("aria-describedby")!)!.textContent!, /현재 비밀번호/);
+    revoked = true;
+    field.value = "another test phrase";
+    await act(async () => form.requestSubmit());
+    assert.equal(app.surface().hidden, true);
+    assert.equal(app.document.querySelector('[name=current_password]'), null);
+  } finally {await app.dispose();}
+});
+
+test("React: a lost claim response can be recovered from its card without automatic reissue", async () => {
+  const ids: string[] = [];
+  const app = await mount(async (url, options) => {
+    if (url.endsWith("/claims")) {
+      ids.push(new URLSearchParams(String(options?.body)).get("request_id")!);
+      if (ids.length === 1) return new Response("temporarily unavailable", {status:503});
+      return Response.json(claimResult());
+    }
+    if (url.endsWith("/privacy")) return Response.json(privacyOverview("declined", 1));
+    return Response.json(url.endsWith("/bootstrap") ? bootstrap() : courseResult());
+  });
+  try {
+    await app.click("이 실습 연결 코드 발급");
+    const card = app.document.querySelector('[data-assignment="assignment_01"]')!;
+    assert.match(card.querySelector('[role=alert]')!.textContent!, /발급 결과를 확인하지 못했습니다/);
+    assert.equal(app.button("수령 코드 발급 다시 확인").getAttribute("aria-label"), "Iterator 실습 · 수령 코드 발급 다시 확인");
+    await app.tick();
+    assert.equal(ids.length, 1);
+    await app.click("수령 코드 발급 다시 확인");
+    assert.match(ids[0], /^[0-9a-f]{32}$/);
+    assert.deepEqual(ids, [ids[0], ids[0]]);
+    assert.equal(app.code()?.textContent, code);
+    assert.equal(card.querySelector('[role=alert]'), null);
+  } finally {await app.dispose();}
+});
+
 test("React: learning actions retain the selected course across materials and scores", async () => {
   const app = await mount(async url => {
     if (url === "/student/api/privacy") return Response.json(privacyOverview("declined", 1));
@@ -223,9 +279,13 @@ test("React: learning actions retain the selected course across materials and sc
 });
 
 test("React: a home task clears an earlier completed filter and focuses the chosen assignment", async () => {
-  const app = await mount(async url => Response.json(url.endsWith("/bootstrap") ? bootstrap()
-    : url === "/student/api/home" ? homeResult()
-    : url === "/student/api/privacy" ? privacyOverview("declined", 1) : courseResult()));
+  const app = await mount(async url => {
+    if (url.endsWith("/bootstrap")) return Response.json(bootstrap());
+    if (url === "/student/api/home") return Response.json(homeResult());
+    if (url === "/student/api/privacy") return Response.json(privacyOverview("declined", 1));
+    const value = courseResult();
+    return Response.json({...value, result:{...value.result, assignment_scope:url.endsWith("/assignments/assignment_01") ? "assignment_01" : null}});
+  });
   try {
     const filter = Array.from(app.document.querySelectorAll("select")).find(select=>select.querySelector('option[value="completed"]'))!;
     assert.ok(filter);

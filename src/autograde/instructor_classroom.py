@@ -62,8 +62,8 @@ SCRIPT = r"""(() => {
   const icon = text => { const node = el('span',text,'cr-icon'); node.setAttribute('aria-hidden','true'); return node; };
   const timestamp = value => value ? new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) + ' KST' : '기록 없음';
   const activity = kind => kind ? activities[kind] || '수업 활동' : '활동 기록 없음';
-  const formal = s => s.submission.state === 'assignment_required' ? '과제 선택 필요' : s.submission.state === 'not_assigned' ? '배정 대상 아님' : s.submission.submitted ? '공식 제출 접수' : '공식 미제출';
-  const score = s => !s ? '제출 없음' : ['graded','published'].includes(s.state) && s.score != null && s.max_score != null ? `${s.score} / ${s.max_score}점` : ['failed','rejected','infra_failed','assessment_failed'].includes(s.state) ? '처리 오류 · 이력 확인' : '접수 완료 · 점수 미확정';
+  const formal = s => s.submission.state === 'assignment_required' ? '과제 선택 필요' : s.submission.state === 'not_assigned' ? '배정 대상 아님' : s.submission.latest?.status_label ? (s.submission.submitted ? '공식 제출' : '공식 미제출') + ' · ' + s.submission.latest.status_label : s.submission.submitted ? '공식 제출 접수' : '공식 미제출';
+  const score = s => !s ? '제출 없음' : ['graded','published'].includes(s.state) && s.score != null && s.max_score != null ? `${s.score} / ${s.max_score}점` : ['failed','rejected','infra_failed','assessment_failed'].includes(s.state) ? '처리 오류 · 이력 확인' : (s.status_label || '접수 완료') + ' · 점수 미확정';
   const available = () => !document.hidden && navigator.onLine !== false && !terminal;
   const url = (suffix = '') => prefix + suffix + (assignment ? '?' + new URLSearchParams({assignment_id:assignment}) : '');
   function status(value) {
@@ -110,7 +110,7 @@ SCRIPT = r"""(() => {
     if (new Set(value.students.map(s => s.student_key)).size !== value.students.length || value.students.some(s => !labels[s.connection?.state] || !s.submission || typeof s.student_key !== 'string')) throw new Error('학생 상태 응답을 확인하지 못했습니다.');
     const changed = data?.version !== value.version; data = value; message(''); q('[data-cr-time]').textContent = '마지막 확인: ' + timestamp(value.server_time);
     if (!changed) return;
-    const choices = [['','과제 선택 · 전체 수업 활동'],...value.assignments.map(a => [a.assignment_id,a.title || a.assignment_key])];
+    const choices = [['','과제 선택 · 전체 수업 활동'],...value.assignments.map(a => [a.assignment_id,(a.title || a.assignment_key) + (a.title_context ? ' · ' + a.title_context : '')])];
     if (assignment && !choices.some(([id]) => id === assignment)) choices.push([assignment,'선택한 과제 · 현재 조회 대상 없음']);
     assignmentSelect.replaceChildren(...choices.map(([id,title]) => { const option = el('option',title); option.value = id; return option; })); assignmentSelect.value = assignment;
     filter.disabled = !assignment;
@@ -225,7 +225,7 @@ SCRIPT = r"""(() => {
     const parts = [];
     if (tab === 'overview') {
       parts.push(el('h3','서버 코드 보관'),el('strong',s.code_storage.state === 'receipt_recorded' ? '서버 제출 접수 기록 있음' : '서버 제출 보관 기록 없음'),el('p',s.code_storage.message),el('p','제출 접수 기록과 현재 PC의 모든 코드 보관은 다릅니다. 서버가 검증하지 않은 보관 완료 상태는 표시하지 않습니다.','cr-muted'),el('h3','공식 제출'));
-      parts.push(facts([['제출 상태',formal(s)],['최신 제출',timestamp(latest?.received_at)],['최신 결과',score(latest)],['이전 최고점',best ? `${best.score} / ${best.max_score}점 · 최신 제출 제외` : '이전 채점 기록 없음']]));
+      parts.push(facts([['제출 상태',formal(s)],['최신 제출',timestamp(latest?.received_at)],['최신 결과',score(latest)],['이전 최고점',best ? `${best.score} / ${best.max_score}점 · 최신 제출 제외` : '공개된 이전 점수 없음']]));
       parts.push(el('h3','제출 시각 → 코드 버전 → 점수'));
       const history = el('ul',null,'cr-history');
       for (const attempt of s.submissions) { const li = el('li'); li.append(el('strong',timestamp(attempt.received_at)),el('span',(attempt.submission_id === latest?.submission_id ? '최신 · ' : '') + score(attempt)),el('code',attempt.code_version || '코드 버전 기록 없음')); history.append(li); }

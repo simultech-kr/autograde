@@ -1,8 +1,9 @@
 "use client";
 import {useEffect, useRef, useState} from "react";
-import {timeText, type CourseData} from "./model";
+import {coursePath, timeText, type CourseData} from "./model";
 import {maxSearchLength, useStudentListHistory} from "./useStudentListHistory";
-import {fetchMaterial, fileSize, type MaterialItem} from "./workbench.ts";
+import {studentRequest} from "./client.ts";
+import {fetchMaterial, fileSize, parseMaterialSearch, type MaterialCatalog, type MaterialItem} from "./workbench.ts";
 import s from "./student.module.css";
 import w from "./workbench.module.css";
 
@@ -36,15 +37,63 @@ export function StudentMaterials({data, onRefresh, navigationScope}: {navigation
     } finally {clearTimeout(timeout); if (controller.current === request) controller.current = null; if (active.current) setBusy("");}
   }
   const catalog = data.materials;
-  const rows = (catalog?.items || []).filter(item => (format === "all" || item.format === format) && `${item.title} ${item.filename || ""}`.toLocaleLowerCase("ko-KR").includes(query.trim().toLocaleLowerCase("ko-KR")));
+  const [page, setPage] = useState(1), [retry, setRetry] = useState(0);
+  const [response, setResponse] = useState<{key: string; result?: MaterialCatalog; error?: string} | null>(null);
+  const summary = useRef<HTMLParagraphElement>(null), focusPage = useRef(false);
+  const term = query.trim(), filters = Boolean(term || format !== "all");
+  const remote = Boolean(catalog && (catalog.total !== undefined || catalog.truncated) && (filters || page > 1));
+  const key = JSON.stringify([context, term, format, page]);
+  useEffect(() => {
+    if (!remote) return;
+    const request = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const raw = await studentRequest(coursePath(data.course.course_key) + "/materials/search",
+          {csrf:data.csrf, query:term, format, page:String(page)}, request.signal);
+        const result = parseMaterialSearch(raw, data.course.course_key, data.student_key);
+        if (!request.signal.aborted) {
+          setResponse({key, result});
+          if (result.page !== page) setPage(result.page!);
+        }
+      } catch (failure) {
+        if (!request.signal.aborted) setResponse({key, error:failure instanceof Error ? failure.message : "자료를 검색하지 못했습니다."});
+      }
+    }, term && page === 1 ? 200 : 0);
+    return () => {clearTimeout(timer); request.abort();};
+  }, [remote, key, retry, catalog, data.course.course_key, data.csrf, data.student_key, term, format, page]);
+  const current = remote && response?.key === key ? response : null;
+  const waiting = remote && !current;
+  const visible = remote ? current?.result : catalog;
+  const rows = (visible?.items || []).filter(item => remote || ((format === "all" || item.format === format) &&
+    [item.title, item.filename || ""].some(name => name.toLocaleLowerCase("ko-KR").includes(term.toLocaleLowerCase("ko-KR")))));
+  const total = remote ? visible?.total : filters ? rows.length : catalog?.total ?? rows.length;
+  const shownPage = visible?.page || 1, pageSize = visible?.page_size || rows.length || 1;
+  const pageCount = Math.max(1, Math.ceil((total || 0) / pageSize));
+  function changePage(next: number) {
+    focusPage.current = true;
+    setPage(next);
+  }
+  useEffect(() => {
+    if (focusPage.current && !waiting && summary.current) {
+      focusPage.current = false;
+      summary.current.focus();
+    }
+  }, [shownPage, waiting, current?.error]);
+  function clearFilters() {
+    setPage(1); void setQuery(""); setFormat("all");
+  }
   const availability = {open:"다운로드 가능", scheduled:"배포 시작 전", closed:"배포 종료"};
   return <section aria-labelledby="student-materials-heading">
-    <div className={s.sectionHeading}><div><h2 id="student-materials-heading">받을 자료</h2><p className={s.muted}>본인에게 배정된 자료와 수업 공통 자료입니다. 수령 코드 없이 바로 받을 수 있습니다.</p></div>{catalog && <span className={s.badge}>{catalog.items.length}개</span>}</div>
+    <div className={s.sectionHeading}><div><h2 id="student-materials-heading">받을 자료</h2><p className={s.muted}>본인에게 배정된 자료와 수업 공통 자료입니다. 수령 코드 없이 바로 받을 수 있습니다.</p></div>{catalog && <span className={s.badge}>전체 {catalog.total ?? catalog.items.length}개</span>}</div>
     {!catalog ? <div className={s.empty}><h3>자료 목록을 불러오지 못했습니다</h3><p>새로고침해 주세요. 계속되면 교수자에게 서버 업데이트 상태를 확인해 주세요.</p>{onRefresh && <button className={s.secondary} onClick={onRefresh}>자료 목록 새로고침</button>}</div> : <>
-      {catalog.items.length > 0 && <div className={w.filters}><label>자료 검색<input type="search" maxLength={maxSearchLength} placeholder="자료명 또는 파일명" value={query} onChange={event=>setQuery(event.target.value)} /></label><label>파일 형식<select value={format} onChange={event=>setFormat(event.target.value)}><option value="all">모든 파일</option><option value="pdf">PDF</option><option value="zip">ZIP</option></select></label></div>}
+      {catalog.items.length > 0 && <div className={w.filters}><label>자료 검색<input type="search" maxLength={maxSearchLength} placeholder="자료명 또는 파일명" value={query} onChange={event=>{setPage(1); void setQuery(event.target.value);}} /></label><label>파일 형식<select value={format} onChange={event=>{setPage(1); setFormat(event.target.value);}}><option value="all">모든 파일</option><option value="pdf">PDF</option><option value="zip">ZIP</option></select></label></div>}
       {error && <div className={s.error} role="alert"><p>{error}</p>{onRefresh && <button className={s.secondary} onClick={onRefresh}>자료 목록 새로고침</button>}</div>}
       {message && <p className={s.notice} role="status">{message}</p>}
-      {!rows.length && <div className={s.empty}><h3>{catalog.items.length ? "검색한 자료가 없습니다" : "아직 배정된 자료가 없습니다"}</h3><p>{catalog.items.length ? "자료명이나 파일 형식을 바꿔 보세요." : "교수자가 자료를 배포하면 이곳에 표시됩니다."}</p></div>}
+      <p className={w.meta} role="status" tabIndex={-1} ref={summary}>{waiting ? "전체 자료에서 검색 중…" : current?.error ? "" : total
+        ? `${filters ? "검색 결과" : "전체"} ${total}개 중 ${(shownPage - 1) * pageSize + 1}–${(shownPage - 1) * pageSize + rows.length}번째` : filters ? "검색 결과 0개" : ""}</p>
+      {current?.error && <div className={s.error} role="alert"><p>{current.error}</p><button className={s.secondary} onClick={()=>{setResponse(null); setRetry(value=>value+1);}}>자료 검색 다시 시도</button></div>}
+      {filters && <button className={s.quiet} onClick={clearFilters}>검색 조건 지우기</button>}
+      {!waiting && !current?.error && !rows.length && <div className={s.empty}><h3>{catalog.items.length ? "검색한 자료가 없습니다" : "아직 배정된 자료가 없습니다"}</h3><p>{catalog.items.length ? "자료명이나 파일 형식을 바꿔 보세요." : "교수자가 자료를 배포하면 이곳에 표시됩니다."}</p></div>}
       <div className={w.files}>{rows.map(item=><article className={w.file} key={item.id} aria-label={`${item.title} 자료`}>
         <div className={w.fileIcon} aria-hidden="true">{item.format.toUpperCase()}</div>
         <div className={w.fileBody}><div className={w.rowHeading}><h3>{item.title}</h3><span className={s.badge} data-tone={item.availability === "open" ? "success" : "info"}>{availability[item.availability]}</span></div>
@@ -55,7 +104,11 @@ export function StudentMaterials({data, onRefresh, navigationScope}: {navigation
           {(item.instructions || item.change_note) && <details className={w.fileNote}><summary>배포 안내{item.change_note ? " · 변경 내용" : ""}</summary>{item.instructions && <p>{item.instructions}</p>}{item.change_note && <p><strong>변경 내용</strong><br />{item.change_note}</p>}</details>}
         </div><button className={item.availability === "open" ? s.primary : s.secondary} disabled={item.availability !== "open" || !!busy} aria-label={`${item.title} ${item.format.toUpperCase()} 다운로드`} onClick={()=>void download(item)}>{busy === item.id ? "다운로드 중…" : item.availability === "open" ? "다운로드" : item.availability === "scheduled" ? "배포 예정" : "배포 종료"}</button>
       </article>)}</div>
-      {catalog.truncated && <p className={s.warning}>일부 자료만 표시합니다. 필요한 자료가 없으면 교수자에게 확인해 주세요.</p>}
+      {total !== undefined && pageCount > 1 && <nav aria-label="자료 목록 페이지" className={s.actions}>
+        <button className={s.secondary} disabled={shownPage <= 1} onClick={()=>changePage(shownPage - 1)}>이전 자료</button>
+        <span className={w.meta}>{shownPage} / {pageCount}페이지</span>
+        <button className={s.secondary} disabled={shownPage >= pageCount} onClick={()=>changePage(shownPage + 1)}>다음 자료</button>
+      </nav>}
       <p className={w.footnote}>공용 PC에 저장한 자료는 자동으로 지워지지 않습니다. 이용 후 파일을 본인 저장 장치로 옮기고 공용 PC의 사본을 정리하세요.</p>
     </>}
   </section>;

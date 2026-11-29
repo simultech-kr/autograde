@@ -1,6 +1,7 @@
 """Read-only, course-scoped assignment view model (no private grading material)."""
 from urllib.parse import urlencode
 
+from .assignment_choice import choice_context
 from .platform_state import PlatformNotFound, utc_iso
 
 
@@ -72,6 +73,11 @@ class InstructorAssignmentCatalog:
         WHEN NOT active THEN 'inactive' WHEN NOT ready THEN 'hidden'
         WHEN opens_at>:now THEN 'scheduled' WHEN due_at<=:now THEN 'closed' ELSE 'open' END AS visibility
       FROM items
+    ), named AS (
+      SELECT *,COUNT(*) OVER (PARTITION BY deleted_at IS NULL, title COLLATE NOCASE) AS same_title,
+        COUNT(*) OVER (PARTITION BY deleted_at IS NULL, title COLLATE NOCASE,
+                       substr(due_at,1,16)) AS same_minute
+      FROM classified
     )
     """
 
@@ -95,11 +101,17 @@ class InstructorAssignmentCatalog:
             page = min(page, pages)
             parameters['offset'] = (page - 1) * 20
             rows = connection.execute(self._QUERY + '''SELECT *,
-              (SELECT COUNT(DISTINCT enrollment_id) FROM platform_assignment_acceptances a WHERE a.assignment_id=classified.assignment_id AND a.delivery_mode='bundle') AS accepted_students,
-              (SELECT COUNT(DISTINCT student_id) FROM bundle_submission_requests s WHERE s.assignment_id=classified.assignment_id) AS submitted_students,
-              (SELECT COUNT(*) FROM bundle_submission_requests s WHERE s.assignment_id=classified.assignment_id) AS submission_count
-              FROM classified''' + where + ' ORDER BY updated_at DESC,item_id LIMIT 20 OFFSET :offset', parameters).fetchall()
-        return dict(items=[dict(row) for row in rows], count=count, page=page, pages=pages,
+              (SELECT COUNT(DISTINCT enrollment_id) FROM platform_assignment_acceptances a WHERE a.assignment_id=named.assignment_id AND a.delivery_mode='bundle') AS accepted_students,
+              (SELECT COUNT(DISTINCT student_id) FROM bundle_submission_requests s WHERE s.assignment_id=named.assignment_id) AS submitted_students,
+              (SELECT COUNT(*) FROM bundle_submission_requests s WHERE s.assignment_id=named.assignment_id) AS submission_count
+              FROM named''' + where + ' ORDER BY updated_at DESC,item_id LIMIT 20 OFFSET :offset', parameters).fetchall()
+        items = []
+        for row in rows:
+            item = dict(row)
+            item['title_context'] = choice_context(item['due_at'], item['assignment_id'] or item['draft_id'],
+                same_title=item.pop('same_title'), same_minute=item.pop('same_minute'))
+            items.append(item)
+        return dict(items=items, count=count, page=page, pages=pages,
                     generated_at=parameters['now'])
 
     def get_release(self, course, assignment_id):

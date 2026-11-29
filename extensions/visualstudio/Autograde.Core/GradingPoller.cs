@@ -14,15 +14,29 @@ namespace Autograde.Core
         public static bool IsFinished(string state) => state == "published" || state == "graded" ||
             state == "rejected" || state == "infra_failed" || state == "assessment_failed" || state == "failed";
 
+        // A receipt confirms the submission. Only the separate result response can
+        // publish this attempt's score, even if the receipt already says published.
+        public static JObject ReceiptResult(JObject receipt)
+        {
+            var result = new JObject();
+            foreach (var field in new[] { "submission_id", "assignment_id", "received_at", "source_sha256", "head_sha", "previous_best" })
+            {
+                if (receipt[field] != null) result[field] = receipt[field].DeepClone();
+            }
+            var state = (string)receipt["state"];
+            result["state"] = state == "published" ? "result_pending" : state;
+            return result;
+        }
+
         public static string Label(string state)
         {
             switch (state)
             {
-                case "received": return "접수됨 · 서버 검증 대기";
-                case "accepted": case "queued": return "채점 대기";
+                case "received": case "accepted": case "pinning": case "verifying": return "제출 접수";
+                case "queued": return "채점 대기";
                 case "running": return "채점 중";
-                case "graded": return "채점 완료 · 결과 공개 대기";
-                case "published": return "결과 공개됨";
+                case "graded": case "result_pending": return "채점 완료 · 공개 대기";
+                case "published": return "결과 공개";
                 case "rejected": return "제출 검증 거절 · 교수자에게 확인하세요";
                 case "infra_failed": return "채점 환경 오류 · 교수자에게 문의하세요";
                 case "assessment_failed": case "failed": return "채점 작업 실패 · 교수자에게 문의하세요";

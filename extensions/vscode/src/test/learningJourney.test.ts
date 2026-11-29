@@ -58,6 +58,7 @@ test("graded and result-pending receipts identify the same current step and next
     for (const html of [home, detail]) {
       assert.match(html, /<li aria-current="step">채점 완료 · 공개 대기<\/li>/);
       assert.match(html, /다시 제출할 필요는 없습니다/);
+      assert.match(html, state === "result_pending" ? /공개 결과를 준비 중/ : /교수자가 결과를 공개한 뒤/);
       assert.doesNotMatch(html, /81 \/ 100점/);
     }
   }

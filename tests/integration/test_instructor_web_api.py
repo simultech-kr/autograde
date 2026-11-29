@@ -72,6 +72,10 @@ def test_entry_basic_cookie_not_login_safe_redirect_and_bootstrap(api):
         assert 'error' in rejected[2]
         assert 'Location' not in rejected[1]
     assert read(api, ROOT + '/entry', course_key='missing')[0] == 404
+    assert read(api, ROOT + '/entry', screen='results', course_key='come3105', assignment_id='lab-01')[1]['Location'] == '/app?course_key=come3105&assignment_id=lab-01'
+    for target in ({'assignment_id': 'lab-01'}, {'course_key': 'come3105', 'assignment_id': '//host'},
+                   {'screen': 'classroom', 'course_key': 'come3105', 'assignment_id': 'lab-01'}):
+        assert read(api, ROOT + '/entry', **target)[0] == 400
     # Read APIs authenticate Basic every time; no signed cookie can replace it.
     forged = 'autograde_instructor_web=' + sign_browser_value(SECRET, 'instructor-web',
         {'sid': 's' * 43, 'csrf': 'c' * 43}, lifetime_seconds=3600)
@@ -167,6 +171,89 @@ def test_current_score_previous_published_best_and_no_sensitive_fields(api, tmp_
     service.state.publish_bundle_result(second)
     assert read(api, version=graded['version'])[0] == 409
     assert read(api)[2]['rows'][0]['previous_best']['submission_id'] == second
+
+
+def test_same_title_assignments_have_consistent_choices_for_both_roles_and_classroom(api):
+    from autograde.classroom_state import ClassroomState
+    from autograde.instructor_results import assignment_labels
+    from test_legacy_student_portal_api import CookieBrowser, login, own
+
+    service = api[0][2]['come3105']
+    original = service.state.get_bundle_assignment('asn_come3105')
+    copy = {name: getattr(original, name) for name in ('course_key', 'starter_path', 'starter_digest',
+        'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score', 'result_policy')}
+    ids = ['practice_a', 'practice_b', 'practice_c']
+    for key, deadline in zip(ids, ['2035-04-03T04:50:00Z', '2035-04-03T04:50:48Z', '2035-04-04T04:50:00Z']):
+        service.state.register_bundle_assignment_release(**copy, title='반복자 실습', assignment_id=key,
+            assignment_key=key, release_id='v1', ready=True, due_at=deadline)
+
+    student = CookieBrowser(api[0][0])
+    login(student)
+    sources = [own(student)['overview']['assignments'],
+               read(api, assignment_id=ids[2], student='no match')[2]['assignments'],
+               ClassroomState(service.state).snapshot('come3105', {'assignment_id': ids[1]})['assignments']]
+    contexts = [{a['assignment_id']: a.get('title_context') for a in items if a['assignment_id'] in ids} for items in sources]
+    assert contexts[0] == contexts[1] == contexts[2]
+    choices = contexts[0]
+    assert len(set(choices.values())) == len(ids)
+    assert '2035-04-03 13:50' in choices[ids[0]] and '2035-04-03 13:50' in choices[ids[1]]
+    assert choices[ids[2]] == '마감 2035-04-04 13:50 KST'
+    classic = assignment_labels(service.instructor_dashboard(AUTH)['rows'])
+    assert all(classic[key] == '반복자 실습 · ' + choices[key] for key in ids)
+
+
+def test_instructor_student_and_live_classroom_see_same_receipt_through_publication(api, tmp_path):
+    from autograde.classroom_state import ClassroomState
+    from test_legacy_student_portal_api import CookieBrowser, login, COURSE_PATH, KEY
+
+    service, token, a, b, send, _ = scenario(api[0], tmp_path)
+    student = CookieBrowser(api[0][0])
+    login(student)
+    first = send(a, 'earlier')['submission']['submission_id']
+    grade(service.state, first, 9)
+    sid = send(b, 'current')['submission']['submission_id']
+    course, assignment = service.course_key, 'asn_come3105'
+
+    def compare(stage, label, instructor_score, public_score):
+        teacher = read(api, student=KEY)[2]['rows'][0]
+        classroom = ClassroomState(service.state).snapshot(course, {'assignment_id': assignment}, student_key=KEY)
+        live = classroom['student']['submission']
+        status, _, body = student.request(COURSE_PATH)
+        assert status == 200
+        own = json.loads(body)['result']['overview']['latest'][0]
+        assert sid == teacher['submission_id'] == live['latest']['submission_id'] == own['submission_id']
+        assert stage == teacher['state'] == live['latest']['state'] == own['state']
+        assert teacher['status_label'] == live['latest']['status_label'] == label
+        assert teacher['score'] == live['latest']['score'] == instructor_score
+        assert own['score'] == public_score
+        assert teacher['previous_best']['score'] == live['previous_best']['score'] == own['previous_best_score'] == 9
+        assert read(api, student=KEY, status='awaiting_publication')[2]['total'] == int(stage == 'graded')
+        assert read(api, student=KEY, status='published')[2]['total'] == int(stage == 'published' and public_score is not None)
+
+    compare('accepted', '제출 접수', None, None)
+    service.state.transition_bundle_submission(sid, 'queued')
+    compare('queued', '채점 대기', None, None)
+    service.state.transition_bundle_submission(sid, 'running')
+    compare('running', '채점 중', None, None)
+    service.state.record_bundle_graded_result(sid, result_id='pending-grade', score=0, max_score=10)
+    compare('graded', '채점 완료 · 공개 대기', 0, None)
+    service.state.publish_bundle_result(sid)
+    compare('published', '결과 공개', 0, 0)
+    with service.state._write() as db:
+        db.execute('UPDATE bundle_assignment_releases SET ready=0 WHERE assignment_id=?', (assignment,))
+    assert read(api, student=KEY)[2]['rows'][0]['status_label'] == '공개 이력 · 현재 과제 숨김'
+    assert read(api, student=KEY, status='published')[2]['total'] == 0
+    assert json.loads(student.request(COURSE_PATH)[2])['result']['overview']['latest'] == []
+    with service.state._write() as db:
+        db.execute('UPDATE bundle_assignment_releases SET ready=1 WHERE assignment_id=?', (assignment,))
+        db.execute('UPDATE bundle_submission_results SET published_at=NULL WHERE submission_id=?', (sid,))
+    compare('published', '공개 상태 확인 필요', 0, None)
+    assert read(api, student=KEY, status='attention')[2]['total'] == 1
+    with service.state._write() as db:
+        db.execute("UPDATE bundle_submission_results SET score=11 WHERE submission_id=?", (first,))
+    assert read(api, student=KEY)[2]['rows'][0]['previous_best'] is None
+    assert json.loads(student.request(COURSE_PATH)[2])['result']['overview']['latest'][0]['previous_best_id'] is None
+    assert service.get_submission(token, sid)['submission']['previous_best'] is None
 
 
 def test_hidden_history_error_status_and_course_isolation(api, tmp_path):

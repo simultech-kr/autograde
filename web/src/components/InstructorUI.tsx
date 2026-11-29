@@ -3,12 +3,14 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Course, NavigationGroup } from "../lib/contracts/instructor";
 import { courseNavigationGroups, type InstructorSection } from "../features/navigation";
+import { courseLocationLabel } from "../lib/courseLabel.ts";
+import { PortalLocation } from "./PortalLocation.tsx";
 import styles from "./instructor-ui.module.css";
 
-export function AppShell({ children, testId, course, section, resultsEnabled = false, portalNavigation }: {
+export function AppShell({ children, testId, course, section, resultsEnabled = false, portalNavigation, courseLabel }: {
   children: ReactNode; testId?: string; course?: Course;
   section?: InstructorSection; resultsEnabled?: boolean;
-  portalNavigation?: NavigationGroup[];
+  portalNavigation?: NavigationGroup[]; courseLabel?: string;
 }) {
   const courseGroups = courseNavigationGroups(course, section, resultsEnabled);
   const links = courseGroups.flatMap(group => group.items);
@@ -39,8 +41,7 @@ export function AppShell({ children, testId, course, section, resultsEnabled = f
       {groups.length > 0 && <aside className={styles.courseBar} data-testid={course ? "course-navigation" : "portal-navigation"}>
         {course && <p className={styles.courseContext}>
           <span>선택한 수업</span>
-          <strong>{course.name || course.code || course.course_key}{course.section ? ` · ${course.section.replace(/분반$/, "")}분반` : ""}</strong>
-          <span className={styles.courseCode}>{course.code || course.course_key}</span>
+          <strong>{courseLabel || courseLocationLabel(course)}</strong>
         </p>}
         <details className={styles.courseMenu} ref={menu} open onKeyDown={event => {
           if (event.key === "Escape" && menu.current?.open && !window.matchMedia("(min-width: 1101px)").matches) {
@@ -60,15 +61,10 @@ export function AppShell({ children, testId, course, section, resultsEnabled = f
         </details>
       </aside>}
       <main id="main" tabIndex={-1} className={styles.main}>
-        <div className={styles.locationRow}>
-        <a className={styles.back} data-parent-link href={course ? `/courses/${course.course_key}/instructor` : "/instructor"}>
-          <span aria-hidden="true">←</span> {course ? "수업 개요" : "교수자 포털"}로 돌아가기
-        </a>
-        <nav className={styles.breadcrumb} aria-label="현재 위치"><a href="/instructor">교수자 포털</a>
-          {course && <><span aria-hidden="true">/</span><a href={`/courses/${course.course_key}/instructor`}>{course.name || course.code}</a></>}
-          {current && <><span aria-hidden="true">/</span><span aria-current="page">{current.label}</span></>}
-        </nav>
-        </div>
+        <PortalLocation ancestors={[{href: "/instructor", label: "교수자 포털"},
+          ...(course ? [{href: `/courses/${course.course_key}/instructor`, label: courseLabel || courseLocationLabel(course)}] : [])]}
+          current={current?.label || (section === "classroom" ? "실습 교실" : "제출·채점 현황")}
+          backLabel={course ? "수업 개요로 돌아가기" : "교수자 포털로 돌아가기"} />
         {children}
       </main>
       </div>

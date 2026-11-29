@@ -4,6 +4,7 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
+import { submissionLabel, submissionTime } from "./learningJourney";
 import {
   ApiError,
   AutogradeClient,
@@ -1347,8 +1348,8 @@ async function viewSubmissionHistory(
     void vscode.window.showInformationMessage("서버가 접수한 제출 기록이 없습니다."); return;
   }
   const selection = await vscode.window.showQuickPick(history.submissions.map(version => ({
-    label: new Date(version.receivedAt).toLocaleString(),
-    description: `${version.state} · ${version.sourceDigest.slice(0, 12)}`,
+    label: submissionTime(version.receivedAt),
+    description: `${submissionLabel(version.state)} · ${version.sourceDigest.slice(0, 12)}`,
     detail: version.id, version,
   })), { title: history.hasMore ? "제출 기록 (최근 100건만 표시)" : "제출 기록 (최신순)", ignoreFocusOut: true });
   if (!selection) return;
@@ -1365,7 +1366,7 @@ async function viewSubmissionHistory(
       checkSession();
       if (!scope.isCurrent()) return;
       if (result.sourceDigest !== selection.version.sourceDigest) throw new Error("채점 결과의 제출 파일 정보가 일치하지 않습니다.");
-      diagnostics.clear(); renderResult(output, assignment, result, selection.version.id, "과거 제출 기록 · " + new Date(selection.version.receivedAt).toLocaleString());
+      diagnostics.clear(); renderResult(output, assignment, result, selection.version.id, "과거 제출 기록 · " + submissionTime(selection.version.receivedAt));
     } catch (error) {
       if (!scope.isCurrent()) return;
       checkSession();

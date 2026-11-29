@@ -7,7 +7,7 @@ export class StudentApiError extends Error {
 export function allowedStudentPath(path: string): boolean {
   if (path === "/student/api/privacy/dismiss") return true;
   if (/^\/student\/api\/(bootstrap|home|register|login|logout|enroll|withdraw|password|reset|activate|privacy)$/.test(path)) return true;
-  const match = /^\/student\/api\/course\/([a-z0-9][a-z0-9_-]{0,95})(\/(?:claims|privacy|submissions\/[A-Za-z0-9_-]{1,256}))?$/.exec(path);
+  const match = /^\/student\/api\/course\/([a-z0-9][a-z0-9_-]{0,95})(\/(?:claims|privacy|materials\/search|(?:submissions|assignments)\/[A-Za-z0-9_-]{1,256}))?$/.exec(path);
   return Boolean(match && courseKey(match[1]));
 }
 export async function studentRequest(path: string, fields?: Record<string, string>, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<unknown> {
@@ -19,7 +19,11 @@ export async function studentRequest(path: string, fields?: Record<string, strin
     const response = await fetcher(path, { method: fields ? "POST" : "GET", credentials: "same-origin", cache: "no-store", redirect: "error", signal: timeout.signal,
       headers: { Accept: "application/json", ...(fields ? { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" } : {}) },
       ...(fields ? { body: new URLSearchParams(fields).toString() } : {}) });
-    if (!response.headers.get("Content-Type")?.toLowerCase().includes("application/json")) throw new StudentContractError();
+    if (!response.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
+      if (response.status >= 500 || response.status === 429)
+        throw new StudentApiError(response.status, "temporarily_unavailable", "서버 응답이 지연되고 있습니다. 잠시 후 다시 시도하세요.");
+      throw new StudentContractError();
+    }
     const text = await response.text(); if (text.length > 2 * 1024 * 1024) throw new StudentContractError();
     let payload: unknown; try { payload = JSON.parse(text); } catch { throw new StudentContractError(); }
     if (!response.ok) {

@@ -29,7 +29,7 @@ namespace Autograde.VisualStudio
         sealed class HistoryItem
         {
             public JObject Value { get; set; }
-            public string Label => (string)Value["received_at"] + " · " + (string)Value["state"] + " · " + ((string)Value["source_sha256"]).Substring(7, 12);
+            public string Label => (string)Value["received_at"] + " · " + GradingPoller.Label((string)Value["state"]) + " · " + ((string)Value["source_sha256"]).Substring(7, 12);
         }
         JObject SelectedVersion => (history.SelectedItem as HistoryItem)?.Value ?? throw new InvalidOperationException("제출 기록을 조회하고 복원할 항목을 선택하세요.");
         readonly TextBox folder = new TextBox { IsReadOnly = true };
@@ -265,9 +265,8 @@ namespace Autograde.VisualStudio
                     Deadline = DateTimeOffset.UtcNow.AddMinutes(2), Stopped = false };
                 receiptStatus.Text = "제출 접수 완료 · " + receiptWatch.Title + "\n접수번호: " + submission +
                     "\n서버 접수 시각: " + (string)submitted["received_at"];
-                gradingOutput.Text = "채점 상태: " + GradingPoller.Label((string)submitted["state"]) + "\n다른 작업을 해도 서버 채점은 계속됩니다.";
-                var initial = (JObject)submitted.DeepClone();
-                if ((string)initial["state"] == "published") initial["state"] = "graded";
+                var initial = GradingPoller.ReceiptResult(submitted);
+                gradingOutput.Text = "채점 상태: " + GradingPoller.Label((string)initial["state"]) + "\n접수번호를 기준으로 결과를 확인합니다.";
                 liveResult.Show(initial, "이번 제출 · " + receiptWatch.Title);
                 pages.SelectedIndex = 1;
                 liveResult.BringIntoView();

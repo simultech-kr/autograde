@@ -8,7 +8,7 @@ import threading
 from .platform_auth import InvalidSignedValue, new_api_token, secret_digest, sign_browser_value, verify_browser_value
 from .platform_service import PlatformAPIError, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformNotFound
-from .student_registration import RegistrationError, StudentRegistration, confirm_password
+from .student_registration import InvalidStudentCredentials, RegistrationError, StudentRegistration, confirm_password
 from .student_portal_view import deadline
 
 COOKIE = 'autograde_member'
@@ -104,7 +104,7 @@ class StudentMembership:
             previous = {c.enrollment_id for c in account['_course_credentials']}
             credential = next((c for c in proof['_course_credentials'] if c.enrollment_id in previous), None)
             if credential is None:
-                raise PlatformAccessDenied('현재 수업 비밀번호를 확인하세요.')
+                raise InvalidStudentCredentials()
             self.store.setup_password(credential, password, confirmation)
         else:
             self.store.change_password(account, current_password, password)

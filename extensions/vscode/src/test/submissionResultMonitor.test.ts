@@ -199,11 +199,12 @@ test("a published receipt with a briefly unavailable result keeps polling until 
     },
   }, Date.now, 1);
   t.after(() => monitor.cancel());
-  monitor.start(monitor.begin(), { submission: receipt, isSessionCurrent: () => true,
+  monitor.start(monitor.begin(), { submission: { ...receipt, state: "published" }, isSessionCurrent: () => true,
     onUpdate: value => updates.push(value), onAuthenticationRequired: () => {} });
   await until(() => updates.at(-1)?.result.state === "published");
   const pending = updates.filter(update => update.result.state === "result_pending");
-  assert.equal(pending.length, 3);
+  assert.equal(updates[0]?.result.state, "result_pending");
+  assert.equal(pending.length, 4);
   assert.ok(pending.every(update => update.watching && update.result.score === undefined));
   assert.equal(updates.at(-1)?.result.score, 25);
 });

@@ -16,10 +16,12 @@ internal static class ResultPresentationChecks
         Check(model.Criteria[0].Title == "출력 결과" && model.Criteria[0].NeedsWork, "failed items first");
         Check(model.Criteria[0].Feedback == "newline required" && model.NextStep.Contains("다시 제출"), "actionable feedback");
         Check(model.DiagnosticPreview[0].Contains("main.cpp:7") && model.Details.Contains("bsub_one"), "receipt and diagnostics");
-        foreach (var state in new[] { "received", "queued", "running", "graded", "infra_failed", "rejected", "assessment_failed" })
+        foreach (var state in new[] { "received", "queued", "running", "graded", "result_pending", "infra_failed", "rejected", "assessment_failed" })
         {
             result["state"] = state;
             model = ResultPresentation.From(result);
+            if (state == "graded" || state == "result_pending")
+                Check(model.NextStep.Contains("다시 제출할 필요는 없습니다"), "no duplicate submission for pending disclosure");
             Check(model.Percent == null && model.Score == "점수 미공개" && model.Criteria.Count == 0 &&
                 model.DiagnosticPreview.Count == 0 && !model.Details.Contains("check newline"), "no provisional result leak " + state);
         }
@@ -62,7 +64,7 @@ internal static class ResultPresentationChecks
         Check(model.Summary.Contains("2개 수정 필요") && model.Summary.Contains("1개 선행 단계 대기"), "blocked count is separate from failed count");
         Check(model.Criteria[1].Hint == null && model.Criteria[1].SourceLocation == null && model.Criteria[1].Feedback == "공개 테스트를 통과하지 못했습니다.", "no invented correction source location or raw test data");
         Check(model.DiagnosticPreview[0] == "프로그램 실행 시간을 확인하세요." && model.DiagnosticPreview[1] == "src/main.cpp:12:3 공개 진단", "general diagnostic has no leading colon and located diagnostic has column");
-        foreach (var state in new[] { "received", "queued", "running", "graded", "infra_failed", "rejected", "assessment_failed" })
+        foreach (var state in new[] { "received", "queued", "running", "graded", "result_pending", "infra_failed", "rejected", "assessment_failed" })
         {
             detailed["state"] = state;
             model = ResultPresentation.From(detailed);

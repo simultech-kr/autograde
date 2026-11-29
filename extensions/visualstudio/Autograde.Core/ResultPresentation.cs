@@ -149,10 +149,11 @@ namespace Autograde.Core
             var state = (string)result["state"];
             model.Headline = GradingPoller.Label(state);
             model.Summary = "아직 완성 여부를 판단할 수 없습니다.";
-            model.NextStep = state == "graded" ? "교수자가 결과를 공개한 뒤 다시 확인하세요. 다시 제출할 필요는 없습니다." :
+            model.NextStep = state == "result_pending" ? "서버에서 이번 제출의 공개 결과를 준비 중입니다. 잠시 후 다시 확인하세요. 다시 제출할 필요는 없습니다." :
+                state == "graded" ? "교수자가 결과를 공개한 뒤 다시 확인하세요. 다시 제출할 필요는 없습니다." :
                 GradingPoller.IsFinished(state) ? "접수번호와 함께 교수자에게 문의하세요. 코드 오류인지 채점 환경 오류인지 먼저 확인하세요." :
                 "접수된 제출은 서버에서 처리됩니다. 잠시 뒤 최신 결과를 확인하세요.";
-            var details = new StringBuilder("접수번호: " + (string)result["submission_id"] + "\n상태: " + state + "\n");
+            var details = new StringBuilder("접수번호: " + (string)result["submission_id"] + "\n상태: " + GradingPoller.Label(state) + "\n");
             if (state == "published")
             {
                 var score = Number(result["score"]); var max = Number(result["max_score"]);

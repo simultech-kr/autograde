@@ -34,8 +34,9 @@ SCRIPT = r"""(() => {
   const summaries = () => [...content.querySelectorAll('[data-result-assignment-summary]')];
   const initial = new URL(window.location.href).searchParams;
   let selectedAssignment = assignment ? (initial.get('assignment_id') || '') : '';
-  const views = new Set(['all', 'submitted', 'pending', 'attention', 'unsubmitted']);
-  if (views.has(initial.get('result_view'))) filter.value = initial.get('result_view');
+  const views = new Set(['all', 'submitted', 'pending', 'completed', 'awaiting_publication', 'published', 'attention', 'unsubmitted']);
+  const initialView = initial.get('result_view') || initial.get('status');
+  if (views.has(initialView)) filter.value = initialView;
   const updateAssignments = () => {
     if (!assignment) return;
     const choices = [['', '전체 과제'], ...summaries().map(item => [item.dataset.assignmentId, item.dataset.assignmentLabel])];
@@ -55,6 +56,7 @@ SCRIPT = r"""(() => {
     const url = new URL(window.location.href);
     if (selectedAssignment) url.searchParams.set('assignment_id', selectedAssignment);
     else url.searchParams.delete('assignment_id');
+    url.searchParams.delete('status');
     if (filter.value !== 'all') url.searchParams.set('result_view', filter.value);
     else url.searchParams.delete('result_view');
     refresh.href = url.href;
@@ -77,6 +79,9 @@ SCRIPT = r"""(() => {
       all: () => true,
       submitted: row => row.dataset.submitted === 'yes',
       pending: row => row.dataset.pending === 'yes',
+      completed: row => Boolean(row.dataset.publication),
+      awaiting_publication: row => row.dataset.publication === 'awaiting_publication',
+      published: row => row.dataset.publication === 'published',
       attention: row => row.dataset.attention === 'yes',
       unsubmitted: row => row.dataset.submitted === 'no'
     };

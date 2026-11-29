@@ -186,7 +186,7 @@ def test_live_resubmission_promotes_latest_pending_without_previous_score(result
     final = ResultRows(finished['html']).rows[0]
     assert final['attrs']['data-pending'] == 'no'
     assert final['attrs']['data-attention'] == 'no'
-    assert '10 / 10' in final['text'] and '채점 완료' in final['text']
+    assert '10 / 10' in final['text'] and '결과 공개' in final['text']
 
 
 def test_live_ordering_ties_and_untrusted_text_are_identical_to_initial_page(portal, monkeypatch):
@@ -225,9 +225,9 @@ def test_result_summary_units_and_latest_score_states_are_unambiguous(portal, mo
     dashboard = deepcopy(service.instructor_dashboard(AUTH))
     template = dashboard['rows'][0]
     base = dict(template, latest_submission_id='bsub_synthetic', latest_received_at='2026-10-23T05:00:00Z',
-                state='published', score=8, max_score=10, submission_count=2)
+                state='published', score=8, max_score=10, published_at='2026-10-23T05:02:00Z', submission_count=2)
     dashboard['rows'] = [
-        dict(base, student_key='A', latest_submission_id='bsub_partial'),
+        dict(base, student_key='A', latest_submission_id='bsub_partial', score=9.999999),
         dict(base, student_key='A', assignment_id='assignment-other', assignment_key='other',
              latest_submission_id='bsub_pending', state='accepted', score=9),
         dict(base, student_key='B', latest_submission_id='bsub_full', score=10),
@@ -246,10 +246,12 @@ def test_result_summary_units_and_latest_score_states_are_unambiguous(portal, mo
     assert '최신 제출 점수' in rendered and '이전 최고점(현재 제출 제외)' in rendered
     rows = ResultRows(rendered).rows
     # Score rendering is scoped to the latest receipt, including a real zero score.
-    assert '9 / 10' not in rendered
+    pending = next(row for row in rows if row['attrs']['data-assignment-id'] == 'assignment-other')
+    assert '점수 대기' in pending['text'] and '9 / 10' not in pending['text']
+    assert 'class="result-score-value">9.999999 / 10' in rendered
     assert 'class="result-score-value">0 / 10' in rendered
-    assert 'class="result-status partial">채점 완료 · 보완 필요' in rendered
-    assert 'class="result-status complete">채점 완료 · 만점' in rendered
+    assert 'class="result-status partial">결과 공개 · 보완 필요' in rendered
+    assert 'class="result-status complete">결과 공개 · 만점' in rendered
     assert '채점 결과 확인 필요' in rendered and '점수 미확정 · 0점이 아닙니다' in rendered
     assert any('미제출' in row['text'] and '제출 기록 없음 · 0점이 아닙니다' in row['text'] for row in rows)
     assert len(rows) == 7 and all(row['cells'] == 6 for row in rows)

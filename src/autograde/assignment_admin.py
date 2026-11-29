@@ -1003,7 +1003,7 @@ class AssignmentAdminService:
                 "COUNT(DISTINCT student_id) submitted_students,COUNT(*) submission_count "
                 "FROM bundle_submission_requests WHERE assignment_id=?", (assignment_id, assignment_id),
             ).fetchone()
-            item = {"assignment_id": assignment_id,
+            item = {"assignment_id": assignment_id, "due_at": row["due_at"],
                     "title": json.loads(draft["document_json"])["title"] if draft else row["title"],
                     "active": bool(row["active"]), "ready": bool(row["ready"]), "deleted_at": None,
                     **dict(counts)}

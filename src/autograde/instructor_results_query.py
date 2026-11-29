@@ -11,20 +11,16 @@ import json
 import re
 from urllib.parse import quote
 
-from .instructor_results import LABELS
+from .assignment_choice import add_choice_contexts
+from .submission_presentation import VALID_SCORE_SQL, instructor_stage
 from .platform_service import PlatformAPIError
 
-
-_VALID_SCORE = """typeof(g.score) IN ('integer','real')
-    AND typeof(g.max_score) IN ('integer','real')
-    AND g.max_score > 0 AND g.max_score < 1e999
-    AND g.score >= 0 AND g.score <= g.max_score"""
 
 # All submission scans start from this course's active assignments and roster.
 # Existing course-availability and student-assignment indexes serve these joins.
 _ROWS = """
 WITH releases AS (
-    SELECT assignment_id,assignment_key,release_id,title,ready
+    SELECT assignment_id,assignment_key,release_id,title,ready,due_at
     FROM bundle_assignment_releases WHERE course_key=:course AND active=1
 ), roster AS (
     SELECT p.id,p.student_key,COALESCE(profile.name,'') AS student_name
@@ -43,7 +39,7 @@ WITH releases AS (
 ), raw_rows AS (
     SELECT p.id AS student_id,p.student_key,p.student_name,
       a.assignment_id,a.assignment_key,a.release_id,a.title,a.ready AS assignment_ready,
-      latest.submission_id,latest.received_at,latest.receipt_order,
+      latest.submission_id,latest.received_at,latest.receipt_order,g.published_at,
       COALESCE(latest.state,'unsubmitted') AS state,
       COALESCE(latest.submission_count,0) AS submission_count,
       CASE WHEN latest.state IN ('graded','published') AND VALID_SCORE THEN g.score END AS score,
@@ -51,7 +47,7 @@ WITH releases AS (
     FROM roster p CROSS JOIN releases a
     LEFT JOIN attempts latest ON latest.student_id=p.id
       AND latest.assignment_id=a.assignment_id AND latest.position=1
-    LEFT JOIN bundle_submission_results g ON g.submission_id=latest.submission_id
+    LEFT JOIN bundle_submission_results g ON g.submission_id=latest.submission_id AND g.student_id=p.id
     WHERE a.ready=1 OR latest.submission_id IS NOT NULL
 ), result_rows AS (
     SELECT *,state IN ('received','accepted','queued','running') AS pending,
@@ -59,15 +55,18 @@ WITH releases AS (
       (submission_id IS NOT NULL AND (
         state NOT IN ('received','accepted','queued','running','graded','published')
         OR (state IN ('graded','published') AND (score IS NULL OR score < max_score))
+        OR (state='published' AND published_at IS NULL)
       )) AS attention
     FROM raw_rows
 )
-""".replace('VALID_SCORE', _VALID_SCORE)
+""".replace('VALID_SCORE', VALID_SCORE_SQL)
 
 _STATUS = {
     'all': '1', 'submitted': 'submission_id IS NOT NULL',
     'unsubmitted': 'submission_id IS NULL', 'pending': 'pending=1',
-    'completed': 'completed=1', 'attention': 'attention=1',
+    'completed': 'completed=1', 'awaiting_publication': "state='graded' AND completed=1",
+    'published': "state='published' AND published_at IS NOT NULL AND completed=1 AND assignment_ready=1",
+    'attention': 'attention=1',
 }
 _SORT = {
     'recent': '(submission_id IS NOT NULL) DESC,received_at DESC,student_key,assignment_key,release_id,assignment_id,student_id',
@@ -113,7 +112,7 @@ class CourseResultsQuery:
                 LEFT JOIN admin_student_profiles profile ON profile.student_id=p.id
                 WHERE e.course_key=? ORDER BY p.id'''),
             ('assignments', '''SELECT assignment_id,assignment_key,release_id,title,active,ready,
-                max_score,updated_at FROM bundle_assignment_releases
+                max_score,due_at,updated_at FROM bundle_assignment_releases
                 WHERE course_key=? ORDER BY assignment_id'''),
             ('submissions', '''SELECT r.submission_id,r.rowid,r.student_id,r.assignment_id,
                 r.state,r.received_at,g.score,g.max_score,g.published_at
@@ -156,7 +155,7 @@ class CourseResultsQuery:
             if expected_version and expected_version != version:
                 raise PlatformAPIError(409, 'result_set_changed', '결과가 변경되었습니다. 첫 페이지에서 다시 조회해 주세요.')
             assignments = [dict(row) for row in db.execute(_ROWS + '''
-                SELECT a.assignment_id,a.assignment_key,a.release_id,a.title,a.ready,
+                SELECT a.assignment_id,a.assignment_key,a.release_id,a.title,a.ready,a.due_at,
                   COUNT(r.student_id) AS students,
                   COUNT(r.submission_id) AS submitted,
                   CASE WHEN a.ready=1 THEN COUNT(r.student_id)-COUNT(r.submission_id) END AS unsubmitted
@@ -166,7 +165,9 @@ class CourseResultsQuery:
                 ORDER BY a.assignment_key,a.release_id,a.assignment_id''', parameters)]
             if assignment_id and not any(a['assignment_id'] == assignment_id for a in assignments):
                 raise PlatformAPIError(404, 'not_found', '현재 수업에 해당 과제가 없습니다.')
+            add_choice_contexts(assignments)
             for assignment in assignments:
+                assignment.pop('due_at')
                 assignment['ready'] = bool(assignment['ready'])
             summary = dict(db.execute(_ROWS + '''
                 SELECT COUNT(DISTINCT CASE WHEN submission_id IS NOT NULL THEN student_id END) AS submitted_students,
@@ -194,11 +195,11 @@ class CourseResultsQuery:
         if row['submission_id']:
             prior = db.execute('''SELECT r.submission_id,r.received_at,g.score,g.max_score
                 FROM bundle_submission_requests r
-                JOIN bundle_submission_results g ON g.submission_id=r.submission_id
+                JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
                 WHERE r.student_id=? AND r.assignment_id=? AND r.state='published'
                   AND g.published_at IS NOT NULL
                   AND (r.received_at < ? OR (r.received_at=? AND r.rowid < ?))
-                  AND ''' + _VALID_SCORE + '''
+                  AND ''' + VALID_SCORE_SQL + '''
                 ORDER BY g.score DESC,r.received_at DESC,r.rowid DESC LIMIT 1''',
                 (row['student_id'], row['assignment_id'], row['received_at'],
                  row['received_at'], row['receipt_order'])).fetchone()
@@ -211,5 +212,7 @@ class CourseResultsQuery:
                   'title', 'submission_id', 'received_at', 'state', 'score', 'max_score', 'submission_count')
         return {**{name: row[name] for name in fields}, 'row_key': row_key,
                 'assignment_ready': bool(row['assignment_ready']), 'attention': bool(row['attention']),
-                'status_label': '미제출' if not row['submission_id'] else LABELS.get(row['state'], '상태 확인 필요'),
+                'status_label': '미제출' if not row['submission_id'] else instructor_stage(
+                    row['state'], valid_score=row['score'] is not None, published_at=row['published_at'],
+                    assignment_ready=row['assignment_ready']),
                 'previous_best': previous, 'detail_url': detail_url}

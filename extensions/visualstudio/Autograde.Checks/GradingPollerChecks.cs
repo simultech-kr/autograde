@@ -16,11 +16,15 @@ internal static class GradingPollerChecks
         void Check(bool value, string name) { if (!value) throw new Exception(name); checks++; }
         var now = DateTimeOffset.UtcNow;
         Task Delay(TimeSpan span, CancellationToken ct) { ct.ThrowIfCancellationRequested(); now += span; return Task.CompletedTask; }
-        var sequence = new Queue<string>(new[] { "received", "accepted", "queued", "running", "published" });
+        var sequence = new Queue<string>(new[] { "received", "accepted", "queued", "running", "result_pending", "published" });
         var seen = new List<string>();
         var end = await GradingPoller.WatchAsync(_ => Task.FromResult(Result(sequence.Dequeue())),
             r => seen.Add((string)r["state"]), _ => throw new Exception("unexpected notice"), now.AddMinutes(2), CancellationToken.None, Delay, () => now);
-        Check(end == GradingWatchEnd.Finished && seen.Count == 5 && sequence.Count == 0, "queued through published");
+        Check(end == GradingWatchEnd.Finished && seen.Count == 6 && sequence.Count == 0, "queued through published");
+        foreach (var state in new[] { "received", "accepted", "pinning", "verifying" })
+            Check(GradingPoller.Label(state) == "제출 접수", "receipt is not queued yet " + state);
+        Check(GradingPoller.Label("queued") == "채점 대기" && GradingPoller.Label("running") == "채점 중", "separate queue from grading");
+        Check(GradingPoller.Label("graded") == "채점 완료 · 공개 대기" && GradingPoller.Label("result_pending") == GradingPoller.Label("graded"), "publication labels");
         foreach (var state in new[] { "published", "graded", "rejected", "infra_failed", "assessment_failed", "failed" })
         {
             int calls = 0;

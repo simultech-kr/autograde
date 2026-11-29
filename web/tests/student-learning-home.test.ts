@@ -44,7 +44,7 @@ test("receipts with hidden or invalid grades never become completed tasks",()=>{
 test("withdrawn courses vanish from task feed and server failures remain actionable",()=>{
   assert.deepEqual(learningTasks(home(),[{...course,enrolled:false}],now),[]);
   const task=learningTasks(home([assignment("first")],[receipt("first",{state:"infra_failed"})]),[course],now)[0];
-  assert.equal(task.label,"서버 처리 오류");assert.equal(task.destination,"scores");assert.equal(task.priority,0);
+  assert.equal(task.label,"서버 처리 오류");assert.equal(task.destination,"scores");assert.equal(task.tone,"error");
 });
 
 test("new read endpoints preserve same-origin path boundaries",()=>{
@@ -61,6 +61,27 @@ test("truncated latest receipts never turn unknown submissions into missing home
   const recent=tasks.find(item=>item.assignment.assignment_id==="recent")!;
   assert.equal(recent.label,"수정할 부분 확인");assert.equal(recent.receiptOnly,true);
   assert.equal(tasks.some(item=>item.category==="work"),false);
+});
+
+test("even a truncated home leads with verified open work and keeps expired tasks out of the actionable filter", () => {
+  const errors = Array.from({length: 7}, (_, index) => receipt("error" + index, {state:"infra_failed"}));
+  const snapshot = home([
+    assignment("untimed", {has_submission:false, due_at:null}),
+    assignment("urgent", {has_submission:false, due_at:stamp(1800000)}),
+    assignment("later", {has_submission:false}),
+    assignment("ended", {has_submission:false, due_at:stamp(0)}),
+    assignment("older-submission", {has_submission:true}),
+    assignment("not-yet-open", {has_submission:false, opens_at:stamp(10000)}),
+  ], errors);
+  snapshot.courses[0].overview.latest_truncated = true;
+  const parsed = parseLearningHome(envelope(snapshot), snapshot.student_key, [course.course_key]);
+  const tasks = learningTasks(parsed, [course], now);
+  const work = tasks.filter(task => task.category === "work").map(task => task.assignment.assignment_id);
+  assert.deepEqual(work, ["urgent", "later", "untimed"]);
+  assert.deepEqual(tasks.slice(0, 3).map(task => task.assignment.assignment_id), work);
+  assert.equal(tasks.find(task => task.assignment.assignment_id === "older-submission")?.action, "제출 기록 확인");
+  assert.equal(tasks.at(-1)?.category, "closed");
+  assert.equal(tasks.some(task => task.assignment.assignment_id === "not-yet-open"), false);
 });
 
 test("expired missing homework does not instruct a student to submit, and unknown stays unknown",()=>{

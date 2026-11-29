@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 import {JSDOM} from "jsdom";
 import {act, createElement, type ComponentType} from "react";
 import ts from "typescript";
-import {parseBootstrap, StudentContractError, type Course} from "../src/features/student/model.ts";
+import {parseBootstrap, parseCourse, StudentContractError, type Course} from "../src/features/student/model.ts";
 
 const key = "20260001", courseKey = "come2201", csrf = "synthetic_csrf";
 const stamp = (offset = 0) => new Date(Date.now() + offset).toISOString();
@@ -67,6 +67,14 @@ async function mount(initiallyAuthenticated=false, query="", catalog?: {courses:
     if(url==="/student/api/home") return Response.json(homeResult());
     if(url==="/student/api/privacy") return Response.json(privacy());
     if(url===`/student/api/course/${courseKey}/claims`) return Response.json({ok:true,result:{student_key:key,claim:{assignment_id:"assignment_01",title:"Hello 실습",code:"SYNTHETIC-CODE",expires_at:stamp(180000),api_url:"https://example.test:20000"}}});
+    const target = url.match(/^\/student\/api\/course\/come2201\/assignments\/([A-Za-z0-9_-]+)$/)?.[1];
+    if (target) {
+      const {result} = getCourse(), {overview} = result;
+      return Response.json({ok:true, result:{...result, assignment_scope:target, gradebook:null, materials:null, overview:{
+        ...overview, assignments:overview.assignments.filter(row=>row.assignment_id===target),
+        latest:overview.latest.filter(row=>row.assignment_id===target), history:overview.history.filter((row:{assignment_id:string})=>row.assignment_id===target)
+      }}});
+    }
     if(url===`/student/api/course/${courseKey}`) {const value=getCourse();return Response.json({...value,result:{...value.result,materials:materials()}});}
     throw new Error(`Unexpected request ${url}`);
   });
@@ -171,6 +179,47 @@ test("React: a task deep link focuses its assignment after initial authenticatio
   } finally {await app.dispose();}
 });
 
+test("assignment response validation rejects broad or mixed results, gradebooks and materials", () => {
+  const {result} = courseResult(), target = "assignment_01";
+  const scoped = {...result, assignment_scope:target, gradebook:null, materials:null};
+  assert.equal(parseCourse({ok:true,result:scoped}, courseKey, key, target).overview.assignments.length, 1);
+  for (const mixed of [result, {...scoped, assignment_scope:"other"}, {...scoped, gradebook:{}},
+    {...scoped, materials:{}}, ...["assignments","latest","history"].map(field => ({
+      ...scoped, overview:{...scoped.overview, [field]:[{assignment_id:"wrong"}]},
+    }))]) {
+    assert.throws(() => parseCourse({ok:true,result:mixed}, courseKey, key, target), StudentContractError);
+  }
+});
+
+test("React: explicit empty, ambiguous and inaccessible result links show no other academic records", async () => {
+  for (const query of ["unknown&tab=gradebook", "unknown#history-submission_02", "", "unsafe%2Fkey", "assignment_01&assignment=other"]) {
+    const app = await mount(true, `?course_key=${courseKey}&view=scores&assignment=${query}`);
+    try {
+      assert.ok(app.document.querySelector("[data-unavailable-assignment]"));
+      assert.equal(app.document.querySelector('[data-score-assignment], [aria-label="성적 종류"]'), null);
+      assert.doesNotMatch(app.document.body.textContent!, /Hello 실습|공식 제출 이력|이전 최고/);
+      assert.equal(app.requests.some(request => request.url === `/student/api/course/${courseKey}`), false);
+      await app.click("이 수업 전체 점수 보기");
+      assert.equal(app.document.querySelector("[data-score-assignment]")?.getAttribute("data-score-assignment"), "assignment_01");
+    } finally {await app.dispose();}
+  }
+});
+
+test("React: malformed or ambiguous course links stay out of the dashboard before and after login", async () => {
+  for (const value of ["not%2Fa-course", `${courseKey}&course_key=other`]) {
+    const app = await mount(false, `?course_key=${value}&view=scores&assignment=assignment_01`);
+    try {
+      const form = app.document.querySelector("form")!;
+      form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value = key;
+      form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "123456";
+      await act(async () => form.requestSubmit());
+      assert.match(app.document.body.textContent!, /이 수업을 아직 이용할 수 없습니다/);
+      assert.equal(app.document.querySelector('[data-score-assignment], [data-unavailable-assignment]'), null);
+      assert.equal(app.requests.some(request => request.url.includes("/student/api/course/") || request.url === "/student/api/home"), false);
+    } finally {await app.dispose();}
+  }
+});
+
 test("React: opening a published result keeps focus on its score after the next frame", async () => {
   const app = await mount(true, `?course_key=${courseKey}`);
   const originalFrame = globalThis.requestAnimationFrame;
@@ -184,7 +233,7 @@ test("React: opening a published result keeps focus on its score after the next 
     assert.equal(app.document.activeElement?.getAttribute("data-score-assignment"), "assignment_01");
     assert.equal(card.querySelector("dl dd")?.textContent, "5 / 10점");
 
-    const gradebookButton = Array.from(app.document.querySelectorAll("button")).find(button => button.textContent === "시험·출석 성적")!;
+    const gradebookButton = Array.from(app.document.querySelectorAll("a")).find(link => link.textContent?.trim() === "이 수업 전체 점수 보기")!;
     gradebookButton.focus();
     await app.click("상태 새로고침");
     assert.ok(app.document.activeElement === gradebookButton, "a data refresh must not repeat navigation");
@@ -202,7 +251,7 @@ test("React: opening a published result keeps focus on its score after the next 
     await paint();
     assert.equal(app.document.activeElement?.getAttribute("data-score-assignment"), "assignment_01");
 
-    const historyButton = Array.from(app.document.querySelectorAll("button")).find(button => button.textContent === "시험·출석 성적")!;
+    const historyButton = Array.from(app.document.querySelectorAll("a")).find(link => link.textContent?.trim() === "이 수업 전체 점수 보기")!;
     historyButton.focus();
     await act(async () => {
       browser.history.pushState(null, "", "#history-submission_02");
@@ -369,8 +418,9 @@ test("React: student home and gradebook choices survive Back; an explicit result
 
     const task = app.document.querySelector<HTMLButtonElement>('button[aria-label="Hello 실습 · 평가 결과 보기"]')!;
     await act(async () => task.click());
-    assert.equal(app.document.querySelector('[aria-label="성적 종류"] [aria-pressed=true]')?.textContent, "실습 제출 결과");
+    assert.equal(app.document.querySelector('[aria-label="성적 종류"]'), null);
     assert.equal(app.document.activeElement?.getAttribute("data-score-assignment"), "assignment_01");
+    await app.click("이 수업 전체 점수 보기");
     await app.click("시험·출석 성적");
     assert.equal(new URL(browser.location.href).searchParams.has("assignment"), false);
   } finally {await app.dispose();}

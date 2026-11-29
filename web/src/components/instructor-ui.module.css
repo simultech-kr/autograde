@@ -1,6 +1,8 @@
 .shell { min-height:100vh; background:var(--page); font-size:16px; }
-.shell :is(button,input,select,textarea) { font-size:15px; line-height:1.4; }
-.shell select { height:44px; }
+.shell :is(button,input,select,textarea) { line-height:1.4; }
+.shell button { font-size:.9375rem; }
+.shell :is(input,select,textarea) { font-size:var(--field-text-size); }
+.shell select { min-height:var(--control-target); }
 .header { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:8px 24px; border-bottom:1px solid var(--border); background:var(--surface); }
 .brand { display:inline-flex; align-items:center; gap:10px; min-width:0; color:var(--text); font-size:19px; font-weight:750; letter-spacing:-.03em; text-decoration:none; }
 .mark { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:var(--radius-md); background:var(--accent); color:var(--on-accent); font-size:19px; }
@@ -84,12 +86,6 @@
  .courseMenu>summary { border-bottom:1px solid CanvasText; }
 }
 
-.locationRow { display:flex; align-items:center; flex-wrap:wrap; gap:0 16px; margin-bottom:8px; }
-.back { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--link); font-size:14px; text-decoration:none; }
-.back:hover { text-decoration:underline; }
-.breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; color:var(--muted); font-size:13px; }
-.breadcrumb a { color:var(--muted); min-height:44px; display:inline-flex; align-items:center; }
-.breadcrumb [aria-current=page] { color:var(--text); font-weight:600; }
 .shell :is(a,button,summary,input,select,textarea):focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 @media(forced-colors:active) {
  .courseNav a[aria-current=page] { border:2px solid Highlight; }
@@ -99,6 +95,5 @@
  .shell *, .shell *::before, .shell *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
 @media(pointer:coarse) {
- .shell :is(button,select,input:not([type=checkbox]):not([type=radio])) { min-height:48px; }
- .shell select { height:48px; }
+ .shell :is(button,summary,select,input:not([type=checkbox]):not([type=radio])) { min-height:var(--control-target); }
 }

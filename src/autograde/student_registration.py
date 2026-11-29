@@ -74,6 +74,11 @@ class InvalidMembershipCode(RegistrationError):
         super().__init__('코드와 학번을 확인하거나 새 코드를 요청하세요.', 403)
 
 
+class InvalidStudentCredentials(RegistrationError):
+    def __init__(self):
+        super().__init__('학번과 비밀번호를 확인하세요.', 403)
+
+
 def initialize(state):
     with state._write() as db:
         for statement in SCHEMA.split(';'):
@@ -217,7 +222,7 @@ class StudentRegistration:
         finally:
             _SLOTS.release()
         if not account or not matched:
-            raise RegistrationError('학번과 비밀번호를 확인하세요.', 403)
+            raise InvalidStudentCredentials()
         with self.state._write() as db:
             current = db.execute('SELECT active,password_hash FROM student_accounts WHERE student_key=?', (key,)).fetchone()
             if not current or not current['active'] or current['password_hash'] != account['password_hash']:

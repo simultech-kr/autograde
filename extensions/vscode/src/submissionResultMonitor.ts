@@ -59,7 +59,7 @@ export class SubmissionResultMonitor {
     if (!scope.isCurrent() || !options.isSessionCurrent()) return;
     const initial = options.submission;
     const watch: Watch = { ...options, scope,
-      result: { state: initial.state === "published" ? "graded" : initial.state,
+      result: { state: initial.state === "published" ? "result_pending" : initial.state,
         sourceDigest: initial.sourceDigest, headSha: initial.headSha, receivedAt: initial.receivedAt,
         previousBest: initial.previousBest, rubric: [], diagnostics: [] },
       failures: 0, expiresAt: this.now() + this.maxWatchMs, paused: false };

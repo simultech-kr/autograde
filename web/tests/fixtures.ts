@@ -8,7 +8,7 @@ export const sampleBootstrap: Bootstrap = { ...meta,
 const base: ResultRow = {
   row_key: "come2201:sample-001:observer", student_key: "SAMPLE-001", student_name: "가상 학생 1",
   assignment_id: "observer", assignment_key: "Week04-Problem01", release_id: "synthetic-release", title: "Observer · Decorator 패턴 구현",
-  assignment_ready: true, submission_id: "sample-submission-2", received_at: "2026-10-10T04:48:00Z", state: "graded", status_label: "채점 완료",
+  assignment_ready: true, submission_id: "sample-submission-2", received_at: "2026-10-10T04:48:00Z", state: "graded", status_label: "채점 완료 · 공개 대기",
   score: 0, max_score: 100, previous_best: { submission_id: "sample-submission-1", received_at: "2026-10-10T04:30:00Z", score: 100, max_score: 100 },
   submission_count: 2, detail_url: null, attention: true,
 };

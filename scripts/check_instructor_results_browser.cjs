@@ -129,8 +129,8 @@ function parse(html) {
   }
   return document;
 }
-const row = (key, submitted = 'yes', pending = 'no', attention = 'no', label = key, assignment = 'assignment-one') =>
-  `<tr data-result-key="${key}" data-assignment-id="${escape(assignment)}" data-submitted="${submitted}" data-pending="${pending}" data-attention="${attention}"><td><a data-focus-key="${key}" href="/courses/course-one/instructor/submissions/${key}">${escape(label)}</a></td></tr>`;
+const row = (key, submitted = 'yes', pending = 'no', attention = 'no', label = key, assignment = 'assignment-one', publication = '') =>
+  `<tr data-result-key="${key}" data-assignment-id="${escape(assignment)}" data-submitted="${submitted}" data-pending="${pending}" data-attention="${attention}" data-publication="${publication}"><td><a data-focus-key="${key}" href="/courses/course-one/instructor/submissions/${key}">${escape(label)}</a></td></tr>`;
 const assignmentSummary = (id, label, total, submitted) => {
   const links = [['all', total], ['submitted', submitted], ['unsubmitted', total - submitted]].map(([view, count]) =>
     `<a data-results-choice href="${escape(pageURL + '?' + new URLSearchParams({assignment_id: id, result_view: view}))}"><span>${view} ${count}명</span></a>`).join('');
@@ -208,6 +208,18 @@ const assignmentRows = () => row('a-one', 'yes', 'yes', 'no', 'Student One', 'as
   row('b-two', 'yes', 'no', 'yes', 'Student Two', 'assignment-b');
 
 (async () => {
+  {
+    const published = row('public', 'yes', 'no', 'no', 'Public', 'assignment-a', 'published');
+    const waiting = row('hold', 'yes', 'no', 'no', 'Manual', 'assignment-a', 'awaiting_publication');
+    const hidden = row('hidden', 'yes', 'no', 'no', 'Hidden', 'assignment-a', 'completed');
+    const e = environment({html: fragment(published + waiting + hidden)});
+    const filter = e.find('[data-results-filter]');
+    for (const [value, keys] of [['published', ['public']], ['awaiting_publication', ['hold']], ['completed', ['public', 'hold', 'hidden']]]) {
+      filter.value = value; filter.dispatch('change');
+      assert.deepEqual(visibleKeys(e), keys);
+    }
+    checks++; assignmentChecks++;
+  }
   {
     const e = environment({html: fragment(assignmentRows())});
     const assignment = e.find('[data-results-assignment]'), filter = e.find('[data-results-filter]');

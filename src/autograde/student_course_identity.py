@@ -8,7 +8,7 @@ import hmac
 
 from .platform_auth import verify_student_password
 from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
-from .student_registration import RegistrationError, _SLOTS
+from .student_registration import InvalidStudentCredentials, RegistrationError, _SLOTS
 
 MAX_LOGIN_COURSES = 20
 
@@ -65,7 +65,7 @@ def authenticate(store, key, password, allowed_courses):
         if exc.status != 403:
             raise
     key = key.strip()  # authenticate() already validated the identifier.
-    denied = RegistrationError('학번과 비밀번호를 확인하세요.', 403)
+    denied = InvalidStudentCredentials()
     with store.state._connection() as db:
         if not _can_use_course_password(db, key):
             raise denied

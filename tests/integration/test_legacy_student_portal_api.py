@@ -4,6 +4,8 @@ All listeners, students, gradebooks, archives and mutations below are synthetic.
 The assertions exercise the actual cookie, CSRF and download boundaries.
 """
 from io import BytesIO
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 import json
 import tarfile
 
@@ -193,7 +195,9 @@ def test_optional_personal_password_setup_requires_pin_and_revokes_old_sessions(
     old = browser.cookie('autograde_member')
     fields = {'csrf': data['csrf'], 'current_password': '000001',
               'new_password': PERSONAL, 'confirm_password': PERSONAL}
-    assert api(browser, 'password', {**fields, 'current_password': '999999'})[0] in {400, 403}
+    status, _, body = api(browser, 'password', {**fields, 'current_password': '999999'})
+    assert status == 403 and body['error']['code'] == 'invalid_current_password'
+    assert api(browser)[2]['result']['authenticated'] and browser.cookie('autograde_member') == old
     assert api(browser, 'password', {**fields, 'new_password': '111111', 'confirm_password': '111111'})[0] == 400
     assert_no_signup(portal[2][COURSE].state)
     status, _, changed = api(browser, 'password', fields)
@@ -204,6 +208,59 @@ def test_optional_personal_password_setup_requires_pin_and_revokes_old_sessions(
     assert data.get('auth_method', 'member') == 'member'
     assert own(browser)['student_key'] == KEY
     assert portal[3].members.store.authenticate(KEY, PERSONAL)['verified']
+
+
+def test_claim_retry_recovers_original_and_never_reopens_consumed_or_replaced_code(portal):
+    web, ide, services, _, _ = portal
+    browser = CookieBrowser(web)
+    data, _ = login(browser)
+    fields = {'csrf': data['csrf'], 'assignment_id': 'asn_' + COURSE}
+    path = COURSE_PATH + '/claims'
+
+    def issue(key):
+        status, _, raw = browser.request(path, data={**fields, 'request_id': key})
+        body = json.loads(raw)
+        return status, body['result']['claim'] if status == 200 else body['error']['code']
+
+    assert issue('short')[0] == 400
+    first, second = 'ab' * 16, 'cd' * 16
+    status, original = issue(first)
+    assert status == 200 and issue(first) == (200, original)
+    with services[COURSE].state._connection() as db:
+        records = db.execute('SELECT * FROM platform_assignment_grants').fetchall()
+        assert len(records) == 1 and original['code'] not in str(dict(records[0]))
+    status, replacement = issue(second)
+    assert status == 200 and replacement['code'] != original['code']
+    assert issue(first) == (409, 'claim_attempt_closed')
+    assert issue(second) == (200, replacement)
+    connect(ide, replacement['code'])
+    assert issue(second) == (409, 'claim_attempt_closed')
+    with services[COURSE].state._connection() as db:
+        assert sorted(row[0] for row in db.execute('SELECT state FROM platform_assignment_grants')) == ['consumed', 'revoked']
+
+
+def test_concurrent_retry_preserves_expiry_even_after_short_code_tag_collision(portal, monkeypatch):
+    import autograde.platform_service as platform
+    service = portal[2][COURSE]
+    credential = service.state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+    assignment = 'asn_' + COURSE
+    derive = platform.replayable_assignment_claim_code
+    def colliding(secret, grant_id, candidate):
+        return 'AK1-2222-2222-2222' if candidate == 0 else derive(secret, grant_id, candidate)
+    monkeypatch.setattr(platform, 'replayable_assignment_claim_code', colliding)
+    def issue(key):
+        return service.create_authenticated_assignment_claim(credential, assignment, attempt_key=key)
+    first, _ = issue('first test attempt')
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        original, replayed = list(pool.map(issue, ['second test attempt'] * 2))
+    assert original == replayed and original[0].claim_tag != first.claim_tag
+    with service.state._connection() as db:
+        assert db.execute('SELECT COUNT(*) FROM platform_assignment_grants').fetchone()[0] == 2
+    after_expiry = datetime.fromisoformat(original[0].expires_at) + timedelta(seconds=1)
+    monkeypatch.setattr(service, '_now', lambda: after_expiry)
+    with pytest.raises(platform.PlatformAPIError) as error:
+        issue('second test attempt')
+    assert error.value.status == 409 and error.value.code == 'claim_attempt_closed'
 
 
 @pytest.mark.parametrize('revoke', ['password', 'student', 'enrollment', 'course', 'revision', 'lockout', 'member'])

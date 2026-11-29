@@ -1,5 +1,6 @@
 "use client";
 
+import { courseLocationLabels } from "../../lib/courseLabel.ts";
 import { useEffect, useRef, useState } from "react";
 import { AppShell, PageHeading } from "../../components/InstructorUI";
 import { ApiError } from "../../lib/api/client";
@@ -7,6 +8,7 @@ import { classroom, classroomBootstrap, classroomDetail, classroomEntry, classro
 import { ContractError, type Bootstrap } from "../../lib/contracts/instructor";
 import { parseClassroom, type ClassroomDetail, type ClassroomSnapshot, type ClassroomStudent } from "../../lib/contracts/classroom";
 import { activityLabel, connectionLabels, displayTime, stableStudents, submissionLabel, submissionScore, needsAttention, type AttentionFilter } from "./presentation";
+import { assignmentLabels } from "../results/assignmentLabels";
 import { availableModules } from "../registry";
 import { selectedCourse } from "../navigation";
 import { ClassroomControls } from "./ClassroomControls";
@@ -37,6 +39,7 @@ export function ClassroomDashboard() {
   const commandIntents = useRef(new Map<string, CommandRequest>());
   const dialog = useRef<HTMLDialogElement>(null), lastButton = useRef<HTMLButtonElement | null>(null);
   const validData = data?.course_key === course && data.selected_assignment_id === (assignment || null) ? data : null;
+  const assignmentNames = assignmentLabels(validData?.assignments || []);
   const selectedCard = validData?.students.find(s => s.student_key === selected);
   const scopedDetail = detail?.course_key === course && detail.selected_assignment_id === (assignment || null) && detail.student.student_key === selected ? detail.student : null;
   const validDetail = scopedDetail && JSON.stringify(scopedDetail.submission) === JSON.stringify(selectedCard?.submission) ? scopedDetail : null;
@@ -135,14 +138,15 @@ export function ClassroomDashboard() {
   const clearSelection = () => { setSelected(null); setDetail(null); setData(null); setLastSuccess(""); setAttention("all"); };
   const attentionCount = validData?.students.filter(s => needsAttention(s, "attention", validData.server_time)).length || 0;
   const students = stableStudents(validData?.students || []).filter(s => (!search || `${s.student_key} ${s.student_name}`.includes(search)) && needsAttention(s, attention, validData?.server_time || "") && (!assignment || filter === "all" || (filter === "submitted" ? s.submission.submitted : !s.submission.submitted && s.submission.state !== "not_assigned")));
-  return <AppShell testId="classroom-dashboard" course={selectedCourse(identity?.courses, course)} section="classroom" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
+  const courseLabels = courseLocationLabels(identity?.courses || []);
+  return <AppShell testId="classroom-dashboard" course={selectedCourse(identity?.courses, course)} courseLabel={courseLabels.get(course)} section="classroom" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
     <PageHeading eyebrow="수업 운영 / 실습 교실" title="학생 활동" description="IDE 연결·수업 활동·공식 제출을 확인하고 학생에게 IDE 작업을 요청합니다." label="실시간 · 학생 확인 후 실행" />
     {error && <div role="alert" className={styles.notice}><p>{error.message}</p>{error.terminal || !identity ? <a href={classroomEntry(course)}>교수자 인증</a> : <button onClick={() => setRefresh(n => n + 1)}>다시 연결</button>}{!identity && !error.terminal && <button onClick={() => setBoot(n => n + 1)}>다시 조회</button>}</div>}
     {!identity && !error && <p role="status">교수자 접근 권한 확인 중… <a href={classroomEntry(course)}>교수자 인증</a></p>}
     {identity && <>
       <section className={styles.filters} aria-label="수업과 과제 선택">
-        <label>교과목 · 분반<select aria-label="교과목 · 분반" value={course} onChange={e => { clearSelection(); setCourse(e.target.value); setAssignment(""); }}><option value="" disabled>수업 선택</option>{identity.courses.map(c => <option key={c.course_key} value={c.course_key}>{c.name || c.code || c.course_key}{c.section ? ` · ${c.section}` : ""}</option>)}</select></label>
-        <label>공식 제출 확인 과제<select aria-label="공식 제출 확인 과제" value={assignment} onChange={e => { clearSelection(); setAssignment(e.target.value); }}><option value="">과제 선택 · 전체 수업 활동</option>{validData?.assignments.map(a => <option key={a.assignment_id} value={a.assignment_id}>{a.title || a.assignment_key}</option>)}</select></label>
+        <label>교과목 · 분반<select aria-label="교과목 · 분반" value={course} onChange={e => { clearSelection(); setCourse(e.target.value); setAssignment(""); }}><option value="" disabled>수업 선택</option>{identity.courses.map(c => <option key={c.course_key} value={c.course_key}>{courseLabels.get(c.course_key)}</option>)}</select></label>
+        <label>공식 제출 확인 과제<select aria-label="공식 제출 확인 과제" value={assignment} onChange={e => { clearSelection(); setAssignment(e.target.value); }}><option value="">과제 선택 · 전체 수업 활동</option>{validData?.assignments.map(a => <option key={a.assignment_id} value={a.assignment_id}>{assignmentNames.get(a.assignment_id)}</option>)}</select></label>
         <button onClick={() => setRefresh(n => n + 1)}>다시 연결</button>
       </section>
       {identity.principal.mode === "personal" && <p className={styles.footnote}><a href="/instructor/account">내 계정·로그아웃</a> · 공용 기기에서는 사용 후 접속을 종료하세요.</p>}
@@ -167,7 +171,7 @@ export function ClassroomDashboard() {
       {!validDetail && !detailError && <p role="status">상세 기록을 확인하고 있습니다…</p>}
       {validDetail && tab === "overview" && <>
         <h3>서버 코드 보관</h3><p><strong>{validDetail.code_storage.state === "receipt_recorded" ? "서버 제출 접수 기록 있음" : "서버 제출 보관 기록 없음"}</strong></p><p>{validDetail.code_storage.message}</p><p className={styles.footnote}>제출 접수 기록과 현재 PC의 모든 코드 보관은 다릅니다. 서버가 검증하지 않은 보관 완료 상태는 표시하지 않습니다.</p>
-        <h3>공식 제출</h3><dl className={styles.facts}><dt>제출 상태</dt><dd>{submissionLabel(validDetail)}</dd><dt>최신 제출</dt><dd>{displayTime(validDetail.submission.latest?.received_at)}</dd><dt>최신 결과</dt><dd data-testid="classroom-current-score">{submissionScore(validDetail.submission.latest)}</dd><dt>이전 최고점</dt><dd data-testid="classroom-previous-best">{validDetail.submission.previous_best ? `${validDetail.submission.previous_best.score} / ${validDetail.submission.previous_best.max_score}점 · 최신 제출 제외` : "이전 채점 기록 없음"}</dd></dl>
+        <h3>공식 제출</h3><dl className={styles.facts}><dt>제출 상태</dt><dd>{submissionLabel(validDetail)}</dd><dt>최신 제출</dt><dd>{displayTime(validDetail.submission.latest?.received_at)}</dd><dt>최신 결과</dt><dd data-testid="classroom-current-score">{submissionScore(validDetail.submission.latest)}</dd><dt>이전 최고점</dt><dd data-testid="classroom-previous-best">{validDetail.submission.previous_best ? `${validDetail.submission.previous_best.score} / ${validDetail.submission.previous_best.max_score}점 · 최신 제출 제외` : "공개된 이전 점수 없음"}</dd></dl>
         <h3>제출 시각 → 코드 버전 → 점수</h3><div className={styles.history}>{validDetail.submissions.length ? validDetail.submissions.map(s => <article key={s.submission_id}><strong>{displayTime(s.received_at)}</strong><span>{s.submission_id === validDetail.submission.latest?.submission_id && "최신 · "}{submissionScore(s)}</span><code>{s.code_version || "코드 버전 기록 없음"}</code></article>) : <p>공식 제출 이력이 없습니다.</p>}</div>
         <p>서버 보관 ≠ 공식 제출 ≠ 채점 완료</p>
       </>}

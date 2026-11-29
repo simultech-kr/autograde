@@ -56,3 +56,11 @@ test("server navigation retains optional modules, order, labels and capability o
   assert.equal(groups[1].items[0].href, `/courses/${course.course_key}/instructor/materials`);
   assert.deepEqual(courseNavigation({ ...scoped, navigation: [] }, "results"), []);
 });
+
+
+test("course options identify older courses even without term or section data", async () => {
+  const {courseLocationLabels} = await import("../src/lib/courseLabel.ts");
+  const legacy = {...course, section: "", code: "cs", name: "공통 실습"};
+  const rows = [{...legacy, course_key: "legacy-a"}, {...legacy, course_key: "legacy-b"}, {...legacy, code: "it", course_key: "third"}];
+  assert.deepEqual([...courseLocationLabels(rows).values()], ["공통 실습 · cs · legacy-a", "공통 실습 · cs · legacy-b", "공통 실습 · it"]);
+});

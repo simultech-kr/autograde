@@ -154,6 +154,7 @@ function iconForStatus(status?: string): string {
     case "published":
       return "pass-filled";
     case "graded":
+    case "result_pending":
       return "clock";
     case "running":
     case "queued":

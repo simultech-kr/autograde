@@ -3,7 +3,8 @@
 Run the production Next server separately, then run this script. All accounts,
 submissions and marks are synthetic. Stopping this process deletes its database.
 
-For the current student workbench, use --scenario workbench --auth-method course.
+For the student workbench, use --scenario workbench --auth-method course.
+For paired instructor/student acceptance, use --scenario roles --auth-method course.
 Open http://127.0.0.1:18186/app/student and sign in with 20260001 / 000001.
 The Next listener defaults to 127.0.0.1:18185; this script never builds or starts it.
 """
@@ -38,7 +39,7 @@ def seed(fixture, *, auth_method='member', scenario='basic'):
     if scenario == 'priorities':
         if auth_method != 'member':
             raise ValueError('Student priorities fixture requires member authentication')
-        data = seed_workbench(fixture)
+        data = seed_workbench(fixture, past_assignments=21)
         members = fixture.portal.members.store
         for key, section in [(pilot.COURSE, '01'), (pilot.OTHER_COURSE, '02')]:
             fixture.courses.update_course(key, name='실습 설계', year=2026, semester='2', section=section)
@@ -48,8 +49,18 @@ def seed(fixture, *, auth_method='member', scenario='basic'):
         activation = members.issue_token(pilot.COURSE, fresh, 'activate', actor='synthetic teacher',
                                          reason='synthetic identity check')
         return {**data, 'fresh_student': fresh, 'fresh_token': activation['token']}
-    if scenario == 'workbench':
-        return seed_workbench(fixture)
+    if scenario in ('workbench', 'roles'):
+        if scenario == 'roles':
+            from autograde.assignment_admin import AssignmentAdminService, initialize_assignment_admin
+            from autograde.instructor_assignment_catalog import InstructorAssignmentCatalog
+            from autograde.settings import AppPaths
+            initialize_assignment_admin(fixture.state)
+            paths = AppPaths.from_value(fixture.root / 'role-authoring').ensure()
+            fixture.instructor.assignments = AssignmentAdminService(fixture.state, paths, fixture.courses.get_course)
+            fixture.instructor.catalog = InstructorAssignmentCatalog(fixture.state)
+            for course, section in [(pilot.COURSE, '01분반'), (pilot.OTHER_COURSE, '02')]:
+                fixture.courses.update_course(course, name='설계 실습', year=2026, semester='2', section=section)
+        return seed_workbench(fixture, same_named=scenario == 'roles')
     assignment = fixture.assignment(0)
     # Formal receipts exercise latest queued versus a previously published 95.
     _, code = fixture.services[pilot.COURSE].create_authenticated_assignment_claim(credential, assignment)
@@ -68,21 +79,25 @@ def seed(fixture, *, auth_method='member', scenario='basic'):
             fixture.state.publish_bundle_result(sid)
 
 
-def seed_workbench(fixture):
+def seed_workbench(fixture, *, same_named=False, past_assignments=0):
     """Real SQLite records for the task-first home, files and published feedback."""
     state, api, now = fixture.state, fixture.services[pilot.COURSE], fixture.now
     original = state.get_bundle_assignment(fixture.assignment(0))
     fields = ('starter_path', 'starter_digest', 'starter_size_bytes', 'assessment_path',
               'assessment_digest', 'runner_image', 'rubric_version', 'max_score')
     assignments = {}
-    for name, title, hours, policy in [
+    labs = [
         ('urgent', 'Iterator: 내일 마감 · 공식 제출 전', 20, 'immediate'),
         ('feedback', 'Observer: 수정할 항목 확인', 72, 'immediate'),
         ('queued', 'Factory: 새 제출 채점 대기', 96, 'immediate'),
         ('complete', 'C Hello World: 실습 완료', 120, 'immediate'),
         ('score_only', '교수자가 점수만 공개한 실습', 144, 'score_only'),
         ('overdue', 'Decorator: 마감된 미제출 실습', -2, 'immediate'),
-    ]:
+    ]
+    labs.extend((f'past_{i}', f'지난 실습 {i}', -24, 'immediate') for i in range(past_assignments))
+    for name, title, hours, policy in labs:
+        if same_named and name in ('feedback', 'score_only'):
+            title, hours = '반복자 실습', 72
         assignment = 'qa_' + name
         state.register_bundle_assignment_release(
             assignment_id=assignment, course_key=pilot.COURSE, assignment_key=name,
@@ -122,6 +137,7 @@ def seed_workbench(fixture):
 
     materials = StudentMaterialService(state, fixture.root / 'materials')
     fixture.portal.student_materials = materials
+    fixture.instructor.student_materials = materials
     live_clock = materials.clock
     # Seed past publications through the real service, then return to live time.
     materials.clock = lambda: now-timedelta(days=3)
@@ -166,7 +182,7 @@ def main():
     parser.add_argument('--port', type=int, default=18186)
     parser.add_argument('--next-port', type=int, default=18185)
     parser.add_argument('--auth-method', choices=('member', 'course'), default='member')
-    parser.add_argument('--scenario', choices=('basic', 'workbench', 'priorities'), default='basic')
+    parser.add_argument('--scenario', choices=('basic', 'workbench', 'roles', 'priorities'), default='basic')
     options = parser.parse_args()
     if not 1024 <= options.port <= 65535 or not 1024 <= options.next_port <= 65535:
         parser.error('loopback ports must be 1024..65535')

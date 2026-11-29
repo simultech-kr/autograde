@@ -13,7 +13,7 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
   home?: LearningHome | null; homeLoading?: boolean; homeError?: string; refreshHome?: () => void; now?:number;
   navigate: (view: Destination, course?: string, assignment?:string) => void; refresh: () => void; withdraw: (course: string) => void;
 }) {
-  const {option: filter, choose: setFilter} = useStudentListHistory(navigationScope, "home", ["all", "work", "pending", "results"]);
+  const {option: filter, choose: setFilter} = useStudentListHistory(navigationScope, "home", ["all", "work", "pending", "results", "closed"]);
   const [expanded, setExpanded] = useState(false);
   const learning = courses.filter(course => course.enrolled), tasks = home ? learningTasks(home, courses, now) : [];
   const courseLabels = courseLocationLabels(courses);
@@ -26,14 +26,14 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
   const incomplete = home?.courses_truncated || home?.courses.some(item => item.overview.assignments_truncated || item.overview.latest_truncated);
   return <>
     {verified && learning.length > 0 && <section className={h.workbench} aria-labelledby="learning-tasks-heading">
-      <div className={h.title}><div><h2 id="learning-tasks-heading">지금 확인할 실습</h2><p>마감과 제출 상태를 확인하고 바로 이어가세요.</p></div><button className={s.quiet} disabled={homeLoading} onClick={refreshHome}>실습 상태 새로고침</button></div>
+      <div className={h.title}><div><h2 id="learning-tasks-heading">지금 확인할 실습</h2><p>지금 진행할 실습을 먼저, 마감이 가까운 순서로 표시합니다.</p></div><button className={s.quiet} disabled={homeLoading} onClick={refreshHome}>실습 상태 새로고침</button></div>
       {homeError && <div className={s.error} role="alert"><p>{homeError}</p>{home && <p>아래는 마지막 확인한 상태입니다.</p>}<button className={s.secondary} onClick={refreshHome}>다시 불러오기</button></div>}
       {homeLoading && !home && <p role="status" className={h.loading}>수업별 실습과 제출 상태를 확인하고 있습니다…</p>}
       {home && <>
-        <div className={h.filters} aria-label="실습 상태 필터">{([["all","전체"],["work","제출 전"],["pending","처리·공개 대기"],["results","결과 확인"]] as const).map(([value,label]) => <button key={value} aria-pressed={filter === value} onClick={() => {setFilter(value);setExpanded(false);}}>{label}<span>{value === "all" ? tasks.length : tasks.filter(task=>task.category === value).length}</span></button>)}</div>
+        <div className={h.filters} aria-label="실습 상태 필터">{([["all","전체"],["work","진행 가능"],["pending","처리·공개 대기"],["results","결과 확인"],["closed","미제출 마감"]] as const).map(([value,label]) => <button key={value} aria-pressed={filter === value} onClick={() => {setFilter(value);setExpanded(false);}}>{label}<span>{value === "all" ? tasks.length : tasks.filter(task=>task.category === value).length}</span></button>)}</div>
         <ul className={h.tasks}>{displayed.map(task => <li key={`${task.course.course_key}:${task.assignment.assignment_id}`}>
-          <div className={h.taskInfo}><div className={h.meta}><span>{courseLabels.get(task.course.course_key)}</span><span className={s.badge} data-tone={task.priority <= 1 ? "warning" : task.category === "pending" ? "info" : undefined}>{task.label}</span></div><h3>{task.assignment.title}</h3><p>{task.assignment.title_context || (task.receiptOnly ? "마감 정보는 수업에서 확인" : task.assignment.due_at ? `마감 ${timeText(task.assignment.due_at)} KST` : "마감일 미설정")}{task.receipt && ` · 제출 v${task.receipt.version}`}{task.receipt?.published_at && task.receipt.state === "published" && ` · 이번 점수 ${scoreText(task.receipt.score,task.receipt.max_score)}`}</p></div>
-          <button className={task.priority <= 2 ? s.primary : s.secondary} aria-label={[task.assignment.title, repeatedTitles.has(task.assignment.title) && courseLabels.get(task.course.course_key), task.assignment.title_context, task.action].filter(Boolean).join(" · ")} onClick={() => navigate(task.destination, task.course.course_key, task.assignment.assignment_id)}>{task.action}<span aria-hidden="true">→</span></button>
+          <div className={h.taskInfo}><div className={h.meta}><span>{courseLabels.get(task.course.course_key)}</span><span className={s.badge} data-tone={task.tone}>{task.label}</span></div><h3>{task.assignment.title}</h3><p>{task.assignment.title_context || (task.receiptOnly ? "마감 정보는 수업에서 확인" : task.assignment.due_at ? `마감 ${timeText(task.assignment.due_at)} KST` : "마감일 미설정")}{task.receipt && ` · 제출 v${task.receipt.version}`}{task.receipt?.published_at && task.receipt.state === "published" && ` · 이번 점수 ${scoreText(task.receipt.score,task.receipt.max_score)}`}</p></div>
+          <button className={task.category === "work" ? s.primary : s.secondary} aria-label={[task.assignment.title, repeatedTitles.has(task.assignment.title) && courseLabels.get(task.course.course_key), task.assignment.title_context, task.action].filter(Boolean).join(" · ")} onClick={() => navigate(task.destination, task.course.course_key, task.assignment.assignment_id)}>{task.action}<span aria-hidden="true">→</span></button>
         </li>)}</ul>
         {!selected.length && <p className={h.empty}>{filter === "all" ? "현재 확인할 공개 실습이 없습니다. 아래에서 수업 자료를 확인할 수 있습니다." : "이 상태에 해당하는 실습이 없습니다."}</p>}
         {selected.length > 6 && <button className={s.quiet} onClick={() => setExpanded(value => !value)}>{expanded ? "간단히 보기" : `실습 ${selected.length - 6}개 더 보기`}</button>}

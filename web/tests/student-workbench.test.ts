@@ -151,3 +151,36 @@ test("React: direct material row shows files, download errors stay inline, close
     await app.click("다운로드");assert.equal(calls,1);assert.match(app.document.querySelector('[role="alert"]')!.textContent!,/자료가 수정되었습니다/);assert.equal(app.document.defaultView!.location.pathname,"/app/student");
   }finally{await app.dispose();}
 });
+
+test("React: material pages query the whole course, show matches, and clear the search", async()=>{
+  const value = data();
+  value.materials = {items:[material()], truncated:true, total:3, page:1, page_size:1};
+  const queries: string[] = [];
+  const app = await mount("StudentMaterials", value, async (path, init)=>{
+    assert.equal(path, `/student/api/course/${course}/materials/search`);
+    assert.equal(init?.method, "POST");
+    const form = new URLSearchParams(String(init?.body));
+    queries.push(form.toString());
+    assert.equal(form.get("csrf"), value.csrf);
+    const filtered = form.get("format") === "zip";
+    return Response.json({ok:true,result:{course_key:course,student_key:student,
+      page:Number(form.get("page")),page_size:1,total:filtered ? 0 : 3,truncated:!filtered,
+      items:filtered ? [] : [{...material(),title:"다음 자료 제목"}]}});
+  });
+  const settle = async () => {await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});};
+  try {
+    await app.click("다음 자료");
+    await settle();
+    assert.match(app.document.body.textContent!,/다음 자료 제목/);
+    assert.match(app.document.body.textContent!,/3개 중 2–2번째/);
+    assert.equal(new URLSearchParams(queries.at(-1)).get("page"), "2");
+    const format = app.document.querySelector("select")!;
+    await act(async()=>{format.value="zip";format.dispatchEvent(new app.document.defaultView!.Event("change",{bubbles:true}));});
+    await settle();
+    assert.match(app.document.body.textContent!,/검색 결과 0개/);
+    assert.equal(new URLSearchParams(queries.at(-1)).get("page"), "1");
+    await app.click("검색 조건 지우기");
+    assert.match(app.document.body.textContent!,/개별 피드백/);
+    assert.equal((app.document.querySelector("select") as HTMLSelectElement).value,"all");
+  } finally {await app.dispose();}
+});

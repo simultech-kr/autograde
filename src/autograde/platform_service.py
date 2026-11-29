@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, BinaryIO, Callable, Mapping, MutableMapping, Optional, Protocol
 from urllib.parse import quote, urlencode, urlsplit
 
+from .assignment_choice import add_choice_contexts
 from .domain import git_oid, utc_iso
 from .platform_auth import (
     hash_student_password,
@@ -34,6 +35,7 @@ from .platform_auth import (
     new_device_code,
     new_public_id,
     new_user_code,
+    replayable_assignment_claim_code,
     secret_digest,
     sign_browser_value,
     verify_student_password,
@@ -1628,9 +1630,18 @@ class StudentPlatformService:
         )
         # Result grouping includes closed assignments, unlike the claim links.
         # Hidden releases retain submitted rows but have no missing-work census.
+        catalog = {item.assignment_id: {'assignment_id': item.assignment_id, 'title': item.title, 'due_at': item.due_at}
+                   for item in claim_assignments}
+        for item in rows:
+            if item.assignment_id not in catalog:
+                catalog[item.assignment_id] = {'assignment_id': item.assignment_id, 'title': item.title, 'due_at': item.due_at}
+        add_choice_contexts(list(catalog.values()))
         ready_ids = {assignment.assignment_id for assignment in claim_assignments}
         for row in projected_rows:
             row['assignment_ready'] = row['assignment_id'] in ready_ids
+            context = catalog[row['assignment_id']].get('title_context')
+            if context:
+                row['title_context'] = context
         now = utc_iso(self._aware_now())
         assignments = [
             {
@@ -1733,7 +1744,8 @@ class StudentPlatformService:
             '<div class="results-toolbar"><div class="results-filter-fields"><label>실습 과제 <select data-results-assignment disabled><option value="">전체 과제</option></select></label>'
             '<label>결과 보기 <select data-results-filter disabled>'
             '<option value="all">전체 · 제출 우선</option><option value="submitted">제출한 학생</option>'
-            '<option value="pending">채점 대기·진행</option><option value="attention">확인 필요</option>'
+            '<option value="pending">접수·채점 중</option><option value="completed">채점 완료 전체</option>'
+            '<option value="awaiting_publication">채점 완료 · 공개 대기</option><option value="published">결과 공개</option><option value="attention">확인 필요</option>'
             '<option value="unsubmitted">미제출</option></select></label></div>'
             '<div class="results-refresh-actions">'
             f'<a data-results-refresh href="{dashboard_url}">결과 새로 고침</a>'
@@ -2032,17 +2044,23 @@ class StudentPlatformService:
 
         return credential
 
-    def create_authenticated_assignment_claim(self, credential, assignment_id: str):
+    def create_authenticated_assignment_claim(self, credential, assignment_id: str, *, attempt_key=None):
         """Issue after a verified web session; the store rechecks the credential."""
         self._require_secure_password_claim_transport()
         now = self._aware_now()
         grant = None
         claim_code = ""
-        for _attempt in range(5):
-            claim_code = new_assignment_claim_code()
+        grant_id = None
+        if attempt_key is not None:
+            scope = json.dumps([self.course_key, credential.enrollment_id, assignment_id, attempt_key])
+            grant_id = "agr_" + self._digest("assignment-grant-attempt", scope)
+        for candidate in range(5):
+            claim_code = (replayable_assignment_claim_code(self._secret, grant_id, candidate)
+                          if grant_id else new_assignment_claim_code())
             try:
                 grant = self.state.issue_assignment_grant(
-                    assignment_grant_id=new_public_id("agr"),
+                    assignment_grant_id=grant_id or new_public_id("agr"),
+                    replay=grant_id is not None,
                     student_id=credential.student_id,
                     course_key=self.course_key,
                     expected_password_hash=credential.password_hash,
@@ -2058,6 +2076,8 @@ class StudentPlatformService:
                     at=now,
                 )
                 break
+            except PlatformIdempotencyConflict as exc:
+                raise PlatformAPIError(409, "claim_attempt_closed", "the original claim is no longer available") from exc
             except PlatformConflict:
                 continue
             except (PlatformAccessDenied, PlatformNotFound) as exc:

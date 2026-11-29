@@ -223,6 +223,9 @@ class PlatformHTTPServer(ThreadingHTTPServer):
         self.max_query_bytes = max_query_bytes
         self.max_form_bytes = max_form_bytes
         self.request_timeout_seconds = float(request_timeout_seconds)
+        # Let a class connect together before process_request admits each handler.
+        # Older Python TCPServer versions otherwise ask the OS for just five pending connections.
+        self.request_queue_size = max(self.request_queue_size, min(socket.SOMAXCONN, max_concurrent_requests))
         self._request_slots = threading.BoundedSemaphore(max_concurrent_requests)
         # Keep large CMS object validation/streams from exhausting all API handlers.
         self.content_download_slots = threading.BoundedSemaphore(8)

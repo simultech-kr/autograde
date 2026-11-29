@@ -9,6 +9,7 @@ import s from "./student.module.css";
 import { courseLocationLabels } from "../../lib/courseLabel.ts";
 import { PortalLink, PortalLocation } from "../../components/PortalLocation.tsx";
 import {StudentScores} from "./StudentScores.tsx";
+import {PasswordChangeForm} from "./PasswordChangeForm.tsx";
 import {visibleCourseAssignments} from "./scoreboard.ts";
 import {StudentPrivacy} from "./StudentPrivacy.tsx";
 import {StudentCourseCatalog} from "./StudentCourseCatalog.tsx";
@@ -60,6 +61,7 @@ export function StudentPortal() {
   const [view, setView] = useState<View>("home"), [auth, setAuth] = useState<Auth>("login"), [selectedCourse, setSelectedCourse] = useState("");
   const [data, setData] = useState<CourseData | null>(null), [courseLoading, setCourseLoading] = useState(false), [courseError, setCourseError] = useState("");
   const [issuingAssignment, setIssuingAssignment] = useState<string | null>(null);
+  const [claimFailure, setClaimFailure] = useState<{assignmentId: string; requestId?: string; message: string} | null>(null);
   const claimBusy = issuingAssignment !== null;
   const [clockOffset, setClockOffset] = useState(0);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [search, setSearch] = useState(""), [selected, setSelected] = useState<Course[]>([]);
@@ -67,6 +69,8 @@ export function StudentPortal() {
   const [taskFilter, setTaskFilter] = useState("all"), [theme, setTheme] = useState<"light" | "dark">("light");
   const [privacy, setPrivacy] = useState<"visible" | "hidden" | "checking" | "blocked">("checking");
   const [copyStatus, setCopyStatus] = useState("");
+  // null is the whole course; an empty string is an invalid explicit target.
+  const [assignmentTarget, setAssignmentTarget] = useState<string | null>(null);
   const [historyEntry, setHistoryEntry] = useState(0);
   const lastAddress = useRef("");
   const [navigationFocus, setNavigationFocus] = useState<"heading" | {assignmentId: string} | null>(null);
@@ -83,8 +87,9 @@ export function StudentPortal() {
   const enrolled = (boot?.courses || []).filter(item => item.status !== "available" || item.enrolled);
   const serverNow = now + clockOffset;
   const remaining = remainingSeconds(boot?.expires_at || null, serverNow);
-  const activeData = data?.course.course_key === selectedCourse && data.student_key === student?.student_key && currentCourse ? data : null;
+  const activeData = data?.course.course_key === selectedCourse && data.student_key === student?.student_key && currentCourse && (data.assignment_scope ?? null) === assignmentTarget ? data : null;
   const isCourseView = view === "course" || view === "scores" || view === "materials";
+  const unavailableTarget = assignmentTarget === "" || Boolean(assignmentTarget && activeData && !activeData.overview.assignments.length);
   const claimContext = activeData?.overview.assignments.find(item => item.assignment_id === claim?.assignment_id)?.title_context;
   const assignmentFilterField = useRef<HTMLSelectElement>(null);
   const assignmentRows = activeData && view === "course" ? visibleCourseAssignments(activeData.overview, taskFilter, serverNow) : [];
@@ -103,16 +108,18 @@ export function StudentPortal() {
   const discardPrivate = useCallback(() => {
     clearStudentSearches();
     courseController.current?.abort(); claimController.current?.abort(); claimVersion.current.next(); courseVersion.current.next(); setIssuingAssignment(null);
-    setData(null); setClaim(null); setCopyStatus(""); setSelected([]); setSearch(""); setCourseError(""); setLastRead("");
+    setData(null); setClaim(null); setClaimFailure(null); setCopyStatus(""); setSelected([]); setSearch(""); setCourseError(""); setLastRead("");
   }, []);
   function clearPrivate(keepLocation = false) {
     actionController.current?.abort(); setBusy(false); discardPrivate();
-    if (!keepLocation) { setSelectedCourse(""); setNavigationFocus(null); setView("home"); }
+    if (!keepLocation) { setAssignmentTarget(null); setSelectedCourse(""); setNavigationFocus(null); setView("home"); }
   }
   function route(next: View, key = "", assignment = "") {
+    setClaimFailure(null);
     setHistoryEntry(entry => entry + 1);
     if (courseLogin && next === "catalog") next = "home";
     claimVersion.current.next(); claimController.current?.abort(); setIssuingAssignment(null); setView(next); setClaim(null); setCopyStatus(""); setNotice(""); setError("");
+    setAssignmentTarget(assignment && (next === "course" || next === "scores") ? assignment : null);
     setNavigationFocus(assignment ? {assignmentId: assignment} : "heading");
     if (assignment || key !== selectedCourse) setTaskFilter("all");
     if (next === "course" || next === "scores" || next === "materials") setSelectedCourse(key);
@@ -170,15 +177,20 @@ export function StudentPortal() {
       const oldAddress = lastAddress.current;
       lastAddress.current = window.location.href;
       if (oldAddress && oldAddress !== lastAddress.current && oldAddress.split("#")[0] === lastAddress.current.split("#")[0]) return;
+      setClaimFailure(null);
       setHistoryEntry(entry => entry + 1);
       const params = new URLSearchParams(window.location.search), key = params.get("course_key");
       const assignment = params.get("assignment") || "";
-      const hasAssignmentTarget = key && !window.location.hash && /^[A-Za-z0-9_-]{1,256}$/.test(assignment);
-      setNavigationFocus(hasAssignmentTarget ? {assignmentId: assignment} : null);
+      const hasTarget = Boolean(key && params.has("assignment") && params.get("view") !== "materials");
+      const validTarget = params.getAll("assignment").length === 1 && /^[A-Za-z0-9_-]{1,256}$/.test(assignment);
+      setAssignmentTarget(hasTarget ? validTarget ? assignment : "" : null);
+      setNavigationFocus(hasTarget && !window.location.hash ? {assignmentId: validTarget ? assignment : ""} : null);
       setTaskFilter("all");
       claimController.current?.abort(); claimVersion.current.next(); setIssuingAssignment(null); setClaim(null);
       if (key) {
-        try { setSelectedCourse(courseKey(key)); setView(params.get("view") === "scores" ? "scores" : params.get("view") === "materials" ? "materials" : "course"); } catch { setSelectedCourse(""); setView("home"); }
+        try { setSelectedCourse(params.getAll("course_key").length === 1 ? courseKey(key) : ""); }
+        catch { setSelectedCourse(""); }
+        setView(params.get("view") === "scores" ? "scores" : params.get("view") === "materials" ? "materials" : "course");
       } else {
         setSelectedCourse("");
         const requested = params.get("view") || "";
@@ -204,11 +216,15 @@ export function StudentPortal() {
   }, [boot?.authenticated, remaining, refreshAccount]); // Expiry never silently renews authentication.
   useEffect(() => { if (claim && remainingSeconds(claim.expires_at, serverNow) === 0) { setClaim(null); setNotice("수령 코드가 만료되었습니다. 과제에서 새 코드를 발급하세요."); } }, [claim, serverNow]);
   const refreshCourse = useCallback(async (background = false) => {
-    if (!selectedCourse || !boot?.authenticated || !boot.courses.some(item => item.course_key === selectedCourse && item.enrolled)) return;
+    if (assignmentTarget === "" || !selectedCourse || !boot?.authenticated || !boot.courses.some(item => item.course_key === selectedCourse && item.enrolled)) {
+      setCourseLoading(false);
+      return;
+    }
     const version = courseVersion.current.next(); courseController.current?.abort(); const controller = new AbortController(); courseController.current = controller;
     if (!background) setCourseLoading(true);
     try {
-      const next = parseCourse(await studentRequest(coursePath(selectedCourse), undefined, controller.signal), selectedCourse, boot.student!.student_key);
+      const path = coursePath(selectedCourse) + (assignmentTarget ? "/assignments/" + encodeURIComponent(assignmentTarget) : "");
+      const next = parseCourse(await studentRequest(path, undefined, controller.signal), selectedCourse, boot.student!.student_key, assignmentTarget);
       if (!disposed.current && courseVersion.current.current(version)) { setData(next); setCourseError(""); setLastRead(new Date().toISOString()); }
     } catch (error) {
       if (!controller.signal.aborted && !disposed.current && courseVersion.current.current(version)) {
@@ -216,7 +232,7 @@ export function StudentPortal() {
         if (error instanceof StudentContractError || error instanceof StudentApiError && [401, 403, 404].includes(error.status)) { discardPrivate(); setBoot(null); currentIdentity.current = null; setError(errorText(error)); setPrivacyMode("blocked"); }
       }
     } finally { if (!disposed.current && courseVersion.current.current(version)) setCourseLoading(false); }
-  }, [boot, selectedCourse, refreshAccount, discardPrivate, setPrivacyMode]);
+  }, [boot, selectedCourse, assignmentTarget, refreshAccount, discardPrivate, setPrivacyMode]);
   useEffect(() => {
     setCourseError("");
     if (isCourseView) void refreshCourse();
@@ -232,6 +248,13 @@ export function StudentPortal() {
     if (navigationFocus === "heading") {
       heading.current?.focus();
     } else {
+      if (unavailableTarget) {
+        const message = privateSurface.current?.querySelector<HTMLElement>("[data-unavailable-assignment]");
+        if (!message) return;
+        message.focus();
+        setNavigationFocus(null);
+        return;
+      }
       if (!activeData) return;
       const attribute = view === "scores" ? "data-score-assignment" : "data-assignment";
       const cards = privateSurface.current?.querySelectorAll<HTMLElement>(`[${attribute}]`);
@@ -253,13 +276,13 @@ export function StudentPortal() {
       }
     }
     setNavigationFocus(null);
-  }, [navigationFocus, activeData, view, privacy]);
+  }, [navigationFocus, activeData, view, privacy, unavailableTarget, student?.student_key]);
   async function endSession() {
     if (busy || actionController.current) return;
     const csrf = boot?.csrf, version = identityVersion.current.next(); accountController.current?.abort();
     const controller = new AbortController(); actionController.current = controller; resumeBarrier.current.begin();
     logoutRequested.current = true; setBusy(true); setError(""); setNotice(""); setPrivacyMode("checking");
-    discardPrivate(); setBoot(null); currentIdentity.current = null; setSelectedCourse(""); setNavigationFocus(null); setView("home");
+    discardPrivate(); setBoot(null); currentIdentity.current = null; setSelectedCourse(""); setAssignmentTarget(null); setNavigationFocus(null); setView("home");
     window.history.replaceState(null, "", "/app/student");
     try {
       // An explicit retry obtains a fresh CSRF token; it never reopens private UI.
@@ -286,12 +309,14 @@ export function StudentPortal() {
       applyBootstrap(next); setSelected([]); setClaim(null);
       if (!next.authenticated) { clearPrivate(); setAuth("login"); }
       else if (name === "register") route("catalog");
-      else if (name === "login") { if (!selectedCourse) route("home"); }
+      else if (name === "login") { if (!selectedCourse && !isCourseView) route("home"); }
       else after?.();
       setNotice(name === "login" ? "" : next.message || ({ login: "로그인했습니다.", register: "가입했습니다. 수강할 수업을 선택하세요.", enroll: "수강 신청 상태를 확인했습니다.", withdraw: "수강 신청을 취소했습니다.", activate: "계정 활성화 상태를 확인했습니다.", logout: "학생 웹에서 로그아웃했습니다.", password: "비밀번호를 변경했습니다. 새 비밀번호로 로그인하세요.", reset: "비밀번호를 재설정했습니다. 새 비밀번호로 로그인하세요." }[name] || "처리했습니다."));
     } catch (error) {
       if (!controller.signal.aborted && !disposed.current && identityVersion.current.current(version)) {
-        if (name === "activate" && error instanceof StudentApiError && error.status === 403 && error.code === "invalid_activation_code") {
+        if (error instanceof StudentApiError && error.status === 403 &&
+            ((name === "activate" && error.code === "invalid_activation_code") ||
+             (name === "password" && error.code === "invalid_current_password"))) {
           return error.message;
         }
         setError(errorText(error));
@@ -310,14 +335,30 @@ export function StudentPortal() {
   }
   async function issueClaim(assignmentId: string, replace = false) {
     if (!activeData || busy || claimBusy || privacyRef.current !== "visible") return;
+    if (claimController.current && !claimController.current.signal.aborted) return;
     if (!replace && usableClaim(claim, assignmentId, serverNow)) { claimHeading.current?.focus(); setNotice("발급한 수령 코드를 확인하세요. IDE에서 이미 사용했다고 안내한 경우에만 새 코드를 발급하세요."); return; }
     const expectedCourse = selectedCourse, version = claimVersion.current.next(); const controller = new AbortController(); claimController.current = controller;
-    resumeBarrier.current.begin(); setIssuingAssignment(assignmentId); setError(""); setClaim(null); setCopyStatus("");
+    const retryId = claimFailure?.assignmentId === assignmentId && !replace ? claimFailure.requestId : undefined;
+    const requestId = retryId || Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+    resumeBarrier.current.begin(); setIssuingAssignment(assignmentId); setError(""); setClaim(null); setClaimFailure(null); setCopyStatus("");
     try {
-      const value = parseClaim(await studentRequest(`${coursePath(expectedCourse)}/claims`, { csrf: activeData.csrf, assignment_id: assignmentId }, controller.signal), assignmentId, boot!.student!.student_key);
+      const value = parseClaim(await studentRequest(`${coursePath(expectedCourse)}/claims`, { csrf: activeData.csrf, assignment_id: assignmentId, request_id: requestId }, controller.signal), assignmentId, boot!.student!.student_key);
       if (!disposed.current && claimVersion.current.current(version)) { setClaim(value); requestAnimationFrame(() => claimHeading.current?.focus()); }
-    } catch (error) { if (!controller.signal.aborted && !disposed.current && claimVersion.current.current(version)) { setError(errorText(error)); if (error instanceof StudentContractError || error instanceof StudentApiError && [401, 403].includes(error.status)) { discardPrivate(); setBoot(null); currentIdentity.current = null; setError(errorText(error)); setPrivacyMode("blocked"); } } }
-    finally { if (!disposed.current && claimVersion.current.current(version)) setIssuingAssignment(null); finishMutation(); }
+    } catch (error) {
+      if (controller.signal.aborted || disposed.current || !claimVersion.current.current(version)) return;
+      if (error instanceof StudentContractError || error instanceof StudentApiError &&
+          (error.status === 401 || error.status === 403 && error.code !== "assignment_claim_denied")) {
+        discardPrivate(); setBoot(null); currentIdentity.current = null; setError(errorText(error)); setPrivacyMode("blocked");
+      } else {
+        const retry = error instanceof StudentApiError && (error.status === 0 || error.status >= 500 || error.status === 429);
+        setClaimFailure({assignmentId, requestId: retry ? requestId : undefined, message: retry
+          ? "수령 코드 발급 결과를 확인하지 못했습니다. 같은 요청으로 다시 확인할 수 있습니다." : errorText(error)});
+      }
+    } finally {
+      if (claimController.current === controller) claimController.current = null;
+      if (!disposed.current && claimVersion.current.current(version)) setIssuingAssignment(null);
+      finishMutation();
+    }
   }
   async function copyClaim(kind: "code" | "address") {
     if (!claim || privacyRef.current !== "visible" || remainingSeconds(claim.expires_at, serverNow) === 0) return;
@@ -359,8 +400,15 @@ export function StudentPortal() {
       {student && !courseLogin && view === "catalog" && <StudentCourseCatalog courses={boot.courses} verified={student.verified}
         search={search} onSearch={setSearch} selected={selected} onSelect={setSelected} busy={busy}
         onEnroll={keys => void action("enroll", {course_keys: JSON.stringify(keys)}, () => route("home"))} />}
-      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{courseLogin ? "수업 계정 · 수강 확인 완료" : student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!courseLogin && !student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>{courseLogin ? "현재 수업 비밀번호로 확인된 수업만 이용할 수 있습니다. 별도 가입 없이 과제·자료·점수를 확인하세요." : "활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다."}</p></section><section className={s.panel}><h2>{courseLogin ? "개인 비밀번호 설정" : "회원 비밀번호 변경"}</h2>{courseLogin && <p>원하면 본인만 아는 비밀번호로 바꿀 수 있습니다. 새 비밀번호는 수강 중인 수업에서 함께 사용합니다.</p>}<form onSubmit={event => submitForm(event, "password")}><label>{courseLogin ? "현재 수업 비밀번호" : "현재 회원 비밀번호"}<input name="current_password" type="password" autoComplete="off" minLength={courseLogin ? 6 : 8} maxLength={128} required /></label><label>새 회원 비밀번호<input name="new_password" type="password" autoComplete="off" minLength={8} maxLength={128} required /></label><label>새 회원 비밀번호 확인<input name="confirm_password" type="password" autoComplete="off" minLength={8} maxLength={128} required /></label><p className={s.muted}>변경하면 기존 웹 로그인·수령 코드·IDE 인증이 종료됩니다. 새 비밀번호로 로그인하고 새 수령 코드로 IDE를 연결하세요. 제출한 코드와 점수는 유지됩니다.</p><button className={s.primary} disabled={busy}>{courseLogin ? "개인 비밀번호 설정" : "비밀번호 변경"}</button></form></section></div>}
-      {student && isCourseView && <><div className={s.courseContext}>{enrolledCourses.length > 1 && <label>현재 수업<select aria-label="현재 수업" value={selectedCourse} onChange={event => route(view, event.target.value)}><option value="" disabled>수업 선택</option>{enrolledCourses.map(item => <option key={item.course_key} value={item.course_key}>{courseLabels.get(item.course_key)}</option>)}</select></label>}{activeData && <p className={s.muted}>확인 {timeText(lastRead)} KST · 자동 갱신</p>}<button className={s.quiet} disabled={busy || loading || courseLoading} onClick={() => void refreshCourse()}>상태 새로고침</button></div>{!currentCourse && <div className={s.empty}><h2>이 수업을 아직 이용할 수 없습니다.</h2><p>{courseLogin ? "이 수업의 비밀번호로 다시 로그인하거나 교수자에게 수강 상태를 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p><button className={s.secondary} onClick={() => route(courseLogin ? "home" : "catalog")}>{courseLogin ? "내 수업 확인" : "수강 상태 확인"}</button></div>}{courseLoading && !activeData && <p role="status">수업 정보를 확인하고 있습니다…</p>}{courseError && <div className={s.error} role="alert"><p>{courseError}</p>{activeData && <p>마지막 확인 자료입니다. 최신 상태로 확정하지 마세요.</p>}<button className={s.secondary} onClick={() => void refreshCourse()}>다시 조회</button></div>}{activeData && <>
+      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{courseLogin ? "수업 계정 · 수강 확인 완료" : student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!courseLogin && !student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>{courseLogin ? "현재 수업 비밀번호로 확인된 수업만 이용할 수 있습니다. 별도 가입 없이 과제·자료·점수를 확인하세요." : "활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다."}</p></section><section className={s.panel}><h2>{courseLogin ? "개인 비밀번호 설정" : "회원 비밀번호 변경"}</h2>{courseLogin && <p>원하면 본인만 아는 비밀번호로 바꿀 수 있습니다. 새 비밀번호는 수강 중인 수업에서 함께 사용합니다.</p>}<PasswordChangeForm key={boot.csrf} busy={busy} courseLogin={courseLogin} change={fields => action("password", fields)} /></section></div>}
+      {student && isCourseView && <><div className={s.courseContext}>{enrolledCourses.length > 1 && <label>현재 수업<select aria-label="현재 수업" value={selectedCourse} onChange={event => route(view, event.target.value)}><option value="" disabled>수업 선택</option>{enrolledCourses.map(item => <option key={item.course_key} value={item.course_key}>{courseLabels.get(item.course_key)}</option>)}</select></label>}{activeData && <p className={s.muted}>확인 {timeText(lastRead)} KST · 자동 갱신</p>}<button className={s.quiet} disabled={busy || loading || courseLoading} onClick={() => void refreshCourse()}>상태 새로고침</button></div>{!currentCourse && <div className={s.empty}><h2>이 수업을 아직 이용할 수 없습니다.</h2><p>{courseLogin ? "이 수업의 비밀번호로 다시 로그인하거나 교수자에게 수강 상태를 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p><button className={s.secondary} onClick={() => route(courseLogin ? "home" : "catalog")}>{courseLogin ? "내 수업 확인" : "수강 상태 확인"}</button></div>}{courseLoading && !activeData && !unavailableTarget && <p role="status">수업 정보를 확인하고 있습니다…</p>}{courseError && <div className={s.error} role="alert"><p>{courseError}</p>{activeData && <p>마지막 확인 자료입니다. 최신 상태로 확정하지 마세요.</p>}<button className={s.secondary} onClick={() => void refreshCourse()}>다시 조회</button></div>}
+        {currentCourse && assignmentTarget !== null && <section className={unavailableTarget ? s.empty : undefined}>
+          {unavailableTarget && <><h2 data-unavailable-assignment tabIndex={-1}>이 링크의 과제를 확인할 수 없습니다</h2><p>현재 수업에서 열 수 있는 과제를 다시 선택해 주세요.</p></>}
+          <PortalLink className={s.quiet} href={studentAddress(view, selectedCourse)} onFollow={() => route(view, selectedCourse)}>
+            {view === "scores" ? "이 수업 전체 점수 보기" : "이 수업 전체 과제 보기"}
+          </PortalLink>
+        </section>}
+        {activeData && !unavailableTarget && <>
         <nav className={s.tabs} aria-label="수업 메뉴">{courseMenu.map(([key, label]) =>
           <PortalLink key={key} href={studentAddress(key, selectedCourse)} onFollow={() => route(key, selectedCourse)}
             aria-current={view === key ? "page" : undefined}>{label}</PortalLink>)}</nav>
@@ -376,7 +424,11 @@ export function StudentPortal() {
         </div><div className={s.grid}>{assignmentRows.map(({assignment, receipt, state}) => {
           const issuing = issuingAssignment === assignment.assignment_id;
           const closed = Boolean(assignment.due_at && Date.parse(assignment.due_at) <= serverNow);
-          return <article className={s.course} key={assignment.assignment_id} data-assignment={assignment.assignment_id}><span className={s.badge} data-tone={state.tone}>{state.label}</span>{!assignment.title_context && <p className={s.eyebrow}>{assignment.assignment_key}</p>}<h3>{assignment.title}</h3><p className={s.muted} id={`claim-context-${assignment.assignment_id}`}>{assignment.title_context || (assignment.due_at ? `마감 ${timeText(assignment.due_at)} KST` : "마감일 미설정")}{closed && " · 마감됨"}</p><p className={s.muted}>{assignment.accepted_at ? `IDE 수락 ${timeText(assignment.accepted_at)}` : "IDE에서 아직 수락하지 않았습니다."}</p>{receipt && <ReceiptSummary row={receipt} />}<p>{state.scored ? receipt?.feedback_policy === "score_only" ? "내 점수에서 공개된 총점을 확인하세요." : "내 점수에서 평가 항목과 수정 힌트를 확인하세요." : state.hint}</p>{state.scored && <button className={s.secondary} aria-label={assignment.title_context && `${assignment.title} · ${assignment.title_context} · 평가 결과 보기`} onClick={() => route("scores", selectedCourse, assignment.assignment_id)}>평가 결과 보기</button>}<button className={s.primary} disabled={closed || busy || claimBusy || Boolean(courseError)} aria-busy={issuing || undefined} aria-describedby={assignment.title_context ? `claim-context-${assignment.assignment_id}` : undefined} onClick={() => void issueClaim(assignment.assignment_id)}>{issuing ? "수령 코드 발급 중…" : closed ? "수령 기간 마감" : usableClaim(claim, assignment.assignment_id, serverNow) ? "발급한 코드 보기" : assignment.accepted_at ? "이 실습 연결 코드 발급" : "수령 코드 발급"}</button>{assignment.accepted_at && <p className={s.muted}>IDE의 ‘내 실습’에서 같은 과제를 선택해 기존 작업을 이어갈 수 있습니다.</p>}</article>;
+          const failure = claimFailure?.assignmentId === assignment.assignment_id ? claimFailure : null;
+          const name = [assignment.title, assignment.title_context].filter(Boolean).join(" · ");
+          const claimAction = issuing ? "수령 코드 발급 중…" : closed ? "수령 기간 마감" : failure?.requestId ? "수령 코드 발급 다시 확인"
+            : usableClaim(claim, assignment.assignment_id, serverNow) ? "발급한 코드 보기" : assignment.accepted_at ? "이 실습 연결 코드 발급" : "수령 코드 발급";
+          return <article className={s.course} key={assignment.assignment_id} data-assignment={assignment.assignment_id}><span className={s.badge} data-tone={state.tone}>{state.label}</span>{!assignment.title_context && <p className={s.eyebrow}>{assignment.assignment_key}</p>}<h3>{assignment.title}</h3><p className={s.muted} id={`claim-context-${assignment.assignment_id}`}>{assignment.title_context || (assignment.due_at ? `마감 ${timeText(assignment.due_at)} KST` : "마감일 미설정")}{closed && " · 마감됨"}</p><p className={s.muted}>{assignment.accepted_at ? `IDE 수락 ${timeText(assignment.accepted_at)}` : "IDE에서 아직 수락하지 않았습니다."}</p>{receipt && <ReceiptSummary row={receipt} />}<p>{state.scored ? receipt?.feedback_policy === "score_only" ? "내 점수에서 공개된 총점을 확인하세요." : "내 점수에서 평가 항목과 수정 힌트를 확인하세요." : state.hint}</p>{state.scored && <button className={s.secondary} aria-label={name + " · 평가 결과 보기"} onClick={() => route("scores", selectedCourse, assignment.assignment_id)}>평가 결과 보기</button>}{failure && <p role="alert" className={s.error}>{failure.message}</p>}<button className={s.primary} aria-label={name + " · " + claimAction} disabled={closed || busy || claimBusy || Boolean(courseError)} aria-busy={issuing || undefined} aria-describedby={assignment.title_context ? `claim-context-${assignment.assignment_id}` : undefined} onClick={() => void issueClaim(assignment.assignment_id)}>{claimAction}</button>{assignment.accepted_at && <p className={s.muted}>IDE의 ‘내 실습’에서 같은 과제를 선택해 기존 작업을 이어갈 수 있습니다.</p>}</article>;
         })}</div>{!activeData.overview.assignments.length ? <p className={s.empty}>공개된 과제가 없습니다. 교수자의 과제 공개를 기다려 주세요.</p> : !assignmentRows.length && <div className={s.empty}>
           <p>{activeData.overview.assignments_truncated || activeData.overview.latest_truncated ? "조회한 범위에서 이 조건에 해당하는 과제가 없습니다." : taskFilter === "completed" ? "아직 결과가 공개된 과제가 없습니다." : "선택한 조건에 해당하는 과제가 없습니다."}</p>
           <button className={s.secondary} onClick={() => {setTaskFilter("all"); assignmentFilterField.current?.focus();}}>전체 과제 보기</button>

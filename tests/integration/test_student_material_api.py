@@ -10,10 +10,12 @@ import zipfile
 import pytest
 
 from autograde.course_admin import CourseAdminService
+from autograde.course_deletion_runtime import configure_course_deletion
 from autograde.platform_auth import secret_digest
 from autograde.platform_portal import CourseAPI
 from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformStateStore
+from autograde.settings import AppPaths
 from autograde.student_materials import StudentMaterialService
 from test_course_portal import serving
 
@@ -68,7 +70,8 @@ def replace(env, material, data=REPLACEMENT):
 
 @pytest.fixture
 def material_api(tmp_path):
-    state = PlatformStateStore(tmp_path / "state.sqlite3")
+    paths = AppPaths.from_value(tmp_path).ensure()
+    state = PlatformStateStore(paths.database)
     now = [NOW]
     services = {course: StudentPlatformService(state=state, server_secret=SECRET, course_key=course,
                                              public_base_url=ORIGIN, now=lambda: now[0])
@@ -84,8 +87,9 @@ def material_api(tmp_path):
             auth_subject=student.auth_subject, course_key=course, at=NOW)
         tokens[key] = service.exchange_device_authorization({"device_code": authorization["device_code"]})["access_token"]
         students[key] = student
-    materials = StudentMaterialService(state, tmp_path / "materials", clock=lambda: now[0])
+    materials = StudentMaterialService(state, paths.root / "student-materials", clock=lambda: now[0])
     courses = CourseAdminService(state)
+    configure_course_deletion(paths, courses, SimpleNamespace(invalidate=services.pop))
     api = CourseAPI(services, SECRET, courses=courses, student_materials=materials)
     with serving(api, ORIGIN) as server:
         yield SimpleNamespace(server=server, api=api, state=state, services=services, students=students,

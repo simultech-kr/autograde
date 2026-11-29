@@ -3,17 +3,14 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 import hashlib
 import json
-import math
 from urllib.parse import quote, urlencode
 
 from .instructor_responsive import result_table
+from .submission_presentation import SUBMISSION_LABELS as LABELS, instructor_stage, score_pair, valid_score
 
 PENDING = frozenset({'received', 'accepted', 'queued', 'running'})
 FAILED = frozenset({'rejected', 'infra_failed', 'assessment_failed', 'failed'})
-LABELS = {'received': '제출 접수', 'accepted': '제출 접수', 'queued': '채점 대기',
-          'running': '채점 중', 'graded': '채점 완료 · 공개 대기', 'published': '채점 완료',
-          'rejected': '제출 거절', 'infra_failed': '채점 환경 오류',
-          'assessment_failed': '채점 처리 오류', 'failed': '처리 오류'}
+
 
 
 def _e(value):
@@ -36,7 +33,8 @@ def assignment_labels(rows):
     labels = {}
     for title, ids in groups.items():
         for index, assignment_id in enumerate(sorted(ids), 1):
-            labels[assignment_id] = title + (f' · 동명 과제 {index}' if len(ids) > 1 else '')
+            context = assignments[assignment_id].get('title_context')
+            labels[assignment_id] = title + (f' · {context}' if context else f' · 동명 과제 {index}' if len(ids) > 1 else '')
     return labels
 
 
@@ -88,18 +86,10 @@ def checked_time(value):
     return _time(value).astimezone(timezone(timedelta(hours=9))).strftime('마지막 확인: %Y-%m-%d %H:%M:%S (KST)')
 
 
-def _valid_score(row):
-    score, maximum = row.get('score'), row.get('max_score')
-    return (isinstance(score, (int, float)) and not isinstance(score, bool)
-            and isinstance(maximum, (int, float)) and not isinstance(maximum, bool)
-            and math.isfinite(score) and math.isfinite(maximum) and maximum > 0
-            and 0 <= score <= maximum)
-
-
 def _score_cell(row, *, has_submission, waiting, valid):
     """Only the latest receipt has a score here; history is never a fallback."""
     if valid:
-        value = f"{row['score']:g} / {row['max_score']:g}"
+        value = score_pair(row['score'], row['max_score'])
         primary = f'<strong class="result-score-value">{_e(value)}<span class="result-score-unit">점</span></strong>'
         note = ''
     elif waiting:
@@ -162,7 +152,7 @@ def fragment(dashboard, *, portal, diagnostics):
     labels = assignment_labels(rows)
     submitted = [row for row in rows if row.get('latest_submission_id')]
     pending = sum(row['state'] in PENDING for row in submitted)
-    complete = sum(row['state'] in {'graded', 'published'} and _valid_score(row) for row in submitted)
+    complete = sum(row['state'] in {'graded', 'published'} and valid_score(row.get('score'), row.get('max_score')) for row in submitted)
     course_base = '/courses/' + quote(dashboard['course_key'], safe='') + '/instructor'
     cells, attributes = [], []
     attention = 0
@@ -171,12 +161,14 @@ def fragment(dashboard, *, portal, diagnostics):
         state = row.get('state')
         has_submission = bool(row.get('latest_submission_id'))
         waiting = has_submission and state in PENDING
-        valid = _valid_score(row) and state in {'graded', 'published'} and has_submission
+        valid = valid_score(row.get('score'), row.get('max_score')) and state in {'graded', 'published'} and has_submission
         needs_attention = has_submission and (state in FAILED or
             (state in {'graded', 'published'} and (not valid or row['score'] < row['max_score'])) or
+            (state == 'published' and not row.get('published_at')) or
             state not in LABELS)
         attention += needs_attention
-        label = LABELS.get(state, '상태 확인 필요') if has_submission else '미제출'
+        label = instructor_stage(state, valid_score=valid, published_at=row.get('published_at'),
+                                 assignment_ready=row.get('assignment_ready', True)) if has_submission else '미제출'
         partial = valid and row['score'] < row['max_score']
         tone = 'waiting' if waiting else 'partial' if partial else 'attention' if needs_attention else 'complete' if valid else 'neutral'
         if valid and row['score'] < row['max_score']:
@@ -203,10 +195,13 @@ def fragment(dashboard, *, portal, diagnostics):
             f'<span class="result-status {tone}">{_e(label)}</span>',
             f'<time datetime="{_e(stamp or "")}" title="{_e(stamp or "")}">{_e(formatted)}</time>',
             review + detail))
-        signature = json.dumps([row.get(name) for name in ('latest_submission_id', 'state', 'score',
+        signature = json.dumps([row.get(name) for name in ('latest_submission_id', 'state', 'published_at', 'assignment_ready', 'score',
             'max_score', 'submission_count', 'acceptance_count', 'download_count', 'download_status')])
         attributes.append({'id': 'result-' + key, 'data-result-key': key,
             'data-assignment-id': row['assignment_id'],
+            'data-publication': ('awaiting_publication' if valid and state == 'graded' else
+                                 'published' if valid and row.get('published_at') and row.get('assignment_ready', True) else
+                                 'completed' if valid else ''),
             'data-submitted': 'yes' if has_submission else 'no', 'data-pending': 'yes' if waiting else 'no',
             'data-attention': 'yes' if needs_attention else 'no',
             'data-version': hashlib.sha256(signature.encode()).hexdigest()[:16]})

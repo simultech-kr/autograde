@@ -16,7 +16,7 @@ import { sampleBootstrap, sampleResults } from "./fixtures.ts";
 // only these repository presentation modules in memory; no app, network,
 // browser globals, generated files, or new test dependency is needed.
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url));
-const allowed = ["features/results/ResultsView.tsx", "components/InstructorUI.tsx", "features/results/query.ts", "features/results/downloads.ts", "features/navigation.ts", "features/results/assignmentLabels.ts"]
+const allowed = ["features/results/ResultsView.tsx", "components/InstructorUI.tsx", "components/PortalLocation.tsx", "lib/courseLabel.ts", "lib/portalTime.ts", "features/results/query.ts", "features/results/downloads.ts", "features/navigation.ts", "features/results/assignmentLabels.ts"]
   .map(file => resolve(sourceRoot, file));
 const require = createRequire(import.meta.url);
 const cache = new Map<string, { exports: unknown }>();
@@ -32,7 +32,7 @@ function load(file: string): unknown {
   const localRequire = (name: string): unknown => {
     if (name.endsWith(".module.css")) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
     if (name.startsWith(".")) {
-      const target = allowed.find(candidate => candidate === resolve(dirname(file), `${name}.ts`) || candidate === resolve(dirname(file), `${name}.tsx`));
+      const target = allowed.find(candidate => candidate === resolve(dirname(file), name) || candidate === resolve(dirname(file), `${name}.ts`) || candidate === resolve(dirname(file), `${name}.tsx`));
       assert.ok(target, `Unexpected local dependency: ${name}`);
       return load(target);
     }
@@ -134,7 +134,7 @@ test("zero and partial scores remain current results, not a successful full-scor
     const html = render(value);
     assert.equal(resultPresentation(value).tone, "warning");
     assert.match(html, /data-tone="warning"/);
-    assert.match(html, /채점 완료 · 보완 필요/);
+    assert.match(html, /채점 완료 · 공개 대기 · 보완 필요/);
     assert.match(cell(html, "current-score"), new RegExp(`<strong>${score}</strong>`));
     assert.doesNotMatch(cell(html, "current-score"), /<strong>100<\/strong>/);
     assert.match(cell(html, "previous-best"), /<strong>100<\/strong>/);
@@ -301,4 +301,22 @@ test("stale results and failures stay visible even with manual mode or paused po
   assert.equal(refreshPresentation({ ...fresh, failed: true, paused: true }).tone, "error");
   assert.equal(refreshPresentation({ ...fresh, failed: true, lastSuccess: "" }).label, "조회 실패 · 결과 확인 필요");
   assert.deepEqual(refreshPresentation({ ...fresh, changed: true }), { tone: "warning", label: "새 결과 반영 필요" });
+});
+
+test("the instructor location keeps the chosen section visible in compact navigation", () => {
+  const html = renderToStaticMarkup(createElement(AppShell, {
+    children: "자료", course: {...sampleBootstrap.courses[0], name: "설계 실습", section: "01분반", year: 2027, semester: "winter"}, section: "results",
+  }));
+  assert.match(html, /aria-label="현재 위치"[\s\S]*>설계 실습 · 2027학년도 겨울학기 · 01분반 · [^<]+<\/a>/);
+  assert.doesNotMatch(html, /분반분반/);
+});
+
+test("shared assignment option labels prefer the course's deadline context, including a filtered page", () => {
+  const items = [
+    {assignment_id: "lab1", title: "자료구조", title_context: "마감 2035-04-02 13:00 KST"},
+    {assignment_id: "lab2", title: "자료구조", title_context: "마감 2035-04-03 13:00 KST"},
+  ];
+  assert.equal(assignmentLabels(items).get("lab2"), "자료구조 · 마감 2035-04-03 13:00 KST");
+  const html = renderToStaticMarkup(createElement(ResultsTable, {rows:[row({assignment_id:"lab2",title:"자료구조"})],assignments:items}));
+  assert.match(html, /<strong class="assignmentTitle">자료구조 · 마감 2035-04-03 13:00 KST/);
 });

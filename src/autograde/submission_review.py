@@ -11,6 +11,8 @@ from .platform_state import PlatformNotFound
 from .web_theme import THEME_CSS
 from .instructor_responsive import RESPONSIVE_CSS, result_table
 from .instructor_page import InstructorPageFragment
+from .submission_presentation import instructor_stage, score_pair
+from .student_portal_view import KST, instant
 
 MAX_SOURCE_BYTES = 256 * 1024
 MAX_LINES = 5000
@@ -36,6 +38,16 @@ def attention_reason(state, score=None, max_score=None):
 
 def _e(value):
     return escape(str(value if value is not None else ''), quote=True)
+
+
+def _time(value):
+    try:
+        moment = instant(value) if isinstance(value, str) else None
+        if moment is None or moment.tzinfo is None:
+            return '시각 확인 필요'
+        return f'<time datetime="{_e(value)}">{moment.astimezone(KST):%Y-%m-%d %H:%M:%S} KST</time>'
+    except (ValueError, OverflowError):
+        return '시각 확인 필요'
 
 
 def _visible_controls(text):
@@ -98,10 +110,10 @@ def render_comparison(state, store, course_key, submission_id, previous_id, file
     root = base + '/compare/' + quote(previous_id, safe='')
     body = (('' if fragment else f'<nav class="page-actions"><a href="{base}">제출 이력으로 돌아가기</a></nav><h1>제출 코드 비교</h1>') +
             f'<h2>{_e(current["student_key"])} · {_e(current["title"])}</h2>'
-            f'<p>이전: {_e(previous["received_at"])} · {_e(previous_id)}<br>현재: {_e(current["received_at"])} · {_e(submission_id)}</p>'
+            f'<p>이전: {_time(previous["received_at"])} · {_e(previous_id)}<br>현재: {_time(current["received_at"])} · {_e(submission_id)}</p>'
             '<p>− 이전 제출에서 삭제 / + 현재 제출에 추가. 코드 변경과 점수 변화의 인과관계를 자동 판정하지 않습니다. 줄바꿈은 정규화하여 비교합니다.</p>')
-    before_score = '미확정' if previous['score'] is None else f'{previous["score"]:g} / {previous["max_score"]:g}'
-    after_score = '미확정' if current['score'] is None else f'{current["score"]:g} / {current["max_score"]:g}'
+    before_score = '미확정' if previous['score'] is None else score_pair(previous['score'], previous['max_score'])
+    after_score = '미확정' if current['score'] is None else score_pair(current['score'], current['max_score'])
     delta = '비교 불가'
     if previous['score'] is not None and current['score'] is not None and previous['max_score'] == current['max_score']:
         delta = f'{current["score"] - previous["score"]:+g}'
@@ -168,18 +180,22 @@ def render_review(state, store, course_key, submission_id, file_index=None, hist
     row, history = state.get_instructor_submission_review(course_key=course_key, submission_id=submission_id, offset=history_offset)
     base = '/courses/' + quote(course_key, safe='') + '/instructor'
     root = base + '/submissions/' + quote(submission_id, safe='')
-    score = '미확정' if row['score'] is None else f"{row['score']:g} / {row['max_score']:g}"
+    def stage(attempt):
+        return instructor_stage(attempt['state'], valid_score=attempt['score'] is not None,
+                                published_at=attempt['published_at'], assignment_ready=row['assignment_ready'])
+
+    score = '미확정' if row['score'] is None else score_pair(row['score'], row['max_score'])
     body = (('' if fragment else f'<p><a href="{base}">수업 관리</a> · <a href="{base}/submissions">제출·채점 현황</a></p><h1>제출 코드 확인</h1>') +
             f'<h2>{_e(row["student_key"])} · {_e(row["title"])}</h2>'
             f'<p>과제 {_e(row["assignment_key"])} / 릴리스 {_e(row["release_id"])}</p>'
-            f'<p>제출 ID <code>{_e(submission_id)}</code><br>접수 {_e(row["received_at"])}</p>'
-            f'<p>상태 {_e(row["state"])} · 점수 {_e(score)} · {_e(attention_reason(row["state"], row["score"], row["max_score"]))}</p>'
+            f'<p>제출 ID <code>{_e(submission_id)}</code><br>접수 {_time(row["received_at"])}</p>'
+            f'<p>상태 {_e(stage(row))} · 점수 {_e(score)} · {_e(attention_reason(row["state"], row["score"], row["max_score"]))}</p>'
             f'<p>실패 코드: {_e(row["failure_code"] or "없음")}</p>'
             f'<p><a href="{root}/download.zip" download>이 접수의 제출 원본 ZIP 다운로드</a></p>'
             '<p class="notice">제출 당시 원본을 읽기 전용으로 표시합니다. 실행·수정·재채점하지 않습니다. '
             '감점이나 실패는 부정행위 판정이 아닙니다. 비공개 채점 자료는 포함하지 않습니다.</p>')
     best = state.get_bundle_previous_best(submission_id)
-    body += '<p>선택한 제출 이전 최고점: ' + (f'{best["score"]:g} / {best["max_score"]:g} · {_e(best["received_at"])} (공개 결과만)' if best else '이전 공개 점수 없음') + '</p>'
+    body += '<p>선택한 제출 이전 최고점: ' + (f'{score_pair(best["score"], best["max_score"])} · {_time(best["received_at"])} (공개 결과만)' if best else '이전 공개 점수 없음') + '</p>'
     body += '<details' + (' open' if file_index is None else '') + '><summary>이 학생의 동일 과제 제출 이력 (100건씩)</summary>'
     timeline = []
     for item in history[:100]:
@@ -187,17 +203,17 @@ def render_review(state, store, course_key, submission_id, file_index=None, hist
         delta = '—'
         if item['score'] is not None and item['previous_score'] is not None and item['max_score'] == item['previous_max_score']:
             delta = f'{item["score"] - item["previous_score"]:+g}'
-        earned = '미확정' if item['score'] is None else f'{item["score"]:g} / {item["max_score"]:g}'
+        earned = '미확정' if item['score'] is None else score_pair(item['score'], item['max_score'])
         comparison = '첫 제출'
         if item['previous_id']:
             comparison = f'<a href="{url}/compare/{quote(item["previous_id"], safe="")}">직전 제출과 코드 비교</a>'
             if item['source_digest'] == item['previous_digest']:
                 comparison += '<br>동일 소스 재제출'
         timeline.append((f'<a href="{url}">#{item["version"]} 제출' + (' · 선택됨' if item['submission_id'] == submission_id else '') + '</a>',
-                         _e(item['received_at']), '<code>' + _e(item['source_digest']) + '</code>',
-                         _e(earned), _e(delta), _e(item['state']), comparison,
+                         _time(item['received_at']), '<code>' + _e(item['source_digest']) + '</code>',
+                         _e(earned), _e(delta), _e(stage(item)), comparison,
                          f'<a href="{url}/download.zip" download>원본 ZIP 다운로드</a>'))
-    body += result_table(('접수 순번', '제출 시각 (UTC)', '코드 버전 (SHA-256)', '점수', '직전 대비 증감', '상태', '코드 비교', '원본 다운로드'), timeline, '학생별 점수·코드 변경 이력')
+    body += result_table(('접수 순번', '제출 시각 (한국 시간)', '코드 버전 (SHA-256)', '점수', '직전 대비 증감', '상태', '코드 비교', '원본 다운로드'), timeline, '학생별 점수·코드 변경 이력')
     body += '<p>순번은 보관된 접수 순서이며 SHA-256은 제출 묶음의 식별값입니다. 증감은 바로 이전 제출과 같은 배점일 때만 계산합니다. 미채점·실패·배점 변경은 0점으로 간주하지 않습니다. 과제 릴리스별 이력이며 과거에 중복 처리된 제출 클릭은 복원할 수 없습니다.</p>'
     if history_offset:
         body += f'<a href="{root}/history/{max(0, history_offset - 100)}">더 최근 제출 100건</a> '

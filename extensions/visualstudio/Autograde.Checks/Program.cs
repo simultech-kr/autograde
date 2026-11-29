@@ -130,6 +130,9 @@ internal static class Program
             Check((string)receipt["submission_id"] == "bsub_one", "submission envelope");
             Check(handler.Keys.Count == 2 && handler.Keys.Distinct().Count() == 1, "retry same idempotency key");
             Check((string)(await client.ResultAsync("bsub_one", None))["state"] == "queued", "result pending fallback");
+            var preparing = await client.ResultAsync("bsub_one", None);
+            Check((string)preparing["state"] == "result_pending" && !GradingPoller.IsFinished((string)preparing["state"]) &&
+                preparing["score"] == null && preparing["rubric"] == null && preparing["diagnostics"] == null, "publication must wait for this receipt's result response");
             Check((int?)(await client.ResultAsync("bsub_one", None))["score"] == 10, "published result envelope");
             await client.LogoutAsync(None);
             Check(!client.HasSession, "logout clears session");
@@ -169,7 +172,8 @@ internal static class Program
     sealed class FakeServer : HttpMessageHandler
     {
         readonly byte[] archive;
-        bool expired = true, resultPending = true;
+        bool expired = true;
+        int resultReads;
         public int RefreshCount;
         public bool OriginViolation;
         public bool RevokeRefresh, LogoutFails;
@@ -206,9 +210,11 @@ internal static class Program
                     if (Keys.Count == 1) throw new HttpRequestException("simulated lost response");
                     return Json(new JObject { ["submission"] = new JObject { ["submission_id"] = "bsub_one", ["assignment_id"] = "asn_one", ["state"] = "queued", ["source_sha256"] = Bundle.Digest(archive) } }.ToString(), 202);
                 case "/v1/submissions/bsub_one/result":
-                    if (resultPending) { resultPending = false; return Json("{\"error\":{\"code\":\"result_not_available\"}}", 404); }
+                    if (++resultReads <= 2) return Json("{\"error\":{\"code\":\"result_not_available\"}}", 404);
                     return Json("{\"result\":{\"submission_id\":\"bsub_one\",\"state\":\"published\",\"score\":10,\"max_score\":10}}");
-                case "/v1/submissions/bsub_one": return Json("{\"submission\":{\"submission_id\":\"bsub_one\",\"state\":\"queued\"}}");
+                case "/v1/submissions/bsub_one":
+                    if (resultReads == 2) return Json(@"{""submission"":{""submission_id"":""bsub_one"",""state"":""published"",""score"":2,""max_score"":9,""rubric"":{},""diagnostics"":[]}}");
+                    return Json("{\"submission\":{\"submission_id\":\"bsub_one\",\"state\":\"queued\"}}");
                 case "/v1/sessions/current":
                     if (LogoutFails) throw new HttpRequestException("simulated offline logout");
                     return Json("", 204);

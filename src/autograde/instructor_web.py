@@ -16,11 +16,13 @@ import re
 import secrets
 from urllib.parse import quote, urlencode
 
+from .course_labels import course_location_labels
 from .platform_auth import InvalidSignedValue, sign_browser_value, verify_browser_value
 from .platform_service import PlatformAPIError, PlatformFileResponse, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 from .web_theme import THEME_CSS
 from .instructor_responsive import RESPONSIVE_CSS, result_table
+from .assignment_choice import due_label
 from .instructor_assignment_catalog import (InstructorAssignmentCatalog, assignment_catalog_context,
                                            assignment_catalog_url, assignment_context_url)
 from .instructor_form_recovery import FormRecovery
@@ -344,11 +346,13 @@ class InstructorWeb:
     def _page(self, title, body, *, course=None, cookie=None, status=200, current_path='', current_query=None, styles=''):
         if self.principal:
             identity = f'{self.principal.display_name} ({self.principal.username}) · ' + {'admin': '관리자', 'instructor': '담당 교수자', 'assistant': '조교 · 조회 전용', 'evaluator': '평가자 · 조회 전용'}[self.principal.role]
+        from .instructor_navigation import page_location
         nav = navigation(self, course, current_path)
+        visible_courses = self.courses.list_courses()
+        labels = course_location_labels(visible_courses)
         options = '<option value="">수업 선택</option>' + ''.join(
             f'<option value="{_e(c["course_key"])}" {"selected" if course and c["course_key"] == course["course_key"] else ""}>'
-            f'{_e(c["code"])} · {_e(c.get("name") or "이름 미설정")} · {_e(c.get("year") or "학년도 미설정")} / {_e(c.get("semester") or "학기 미설정")} · {_e(c.get("section") or "분반 미설정")}</option>'
-            for c in self.courses.list_courses())
+            f'{_e(labels[c["course_key"]])}</option>' for c in visible_courses)
         switch = '<form method="get" action="/instructor/switch" class="course-switch"><label for="course_key">교과목·분반 전환</label><div class="actions"><select id="course_key" name="course_key" required>' + options + '</select><button>이동</button></div></form>'
         # Cache-Control and Referrer-Policy belong to the HTTP security boundary;
         # framework-neutral responses must not override those protected headers.
@@ -362,8 +366,8 @@ class InstructorWeb:
         if read_only:
             body = '<p class="notice">조회 전용 계정입니다. 변경·평가 저장·학생 IDE 요청은 담당 교수자에게 요청하세요.</p>' + body
         identity_caption = identity if self.principal else '공유 운영자 계정'
-        from .instructor_navigation import page_location
-        breadcrumb, back = page_location(self, course, current_path, title, query=current_query)
+        breadcrumb, back = page_location(self, course, current_path, title, query=current_query,
+                                         course_label=labels.get(course['course_key']) if course else None)
         document = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                     f'<title>{_e(title)} · Autograde</title><style>{_STYLE}{THEME_CSS}{RESPONSIVE_CSS}{PORTAL_STYLE}{DESIGN_STYLE}{STUDENTS_STYLE}{SEATS_STYLE}{ASSIGNMENT_STYLE}{MATERIAL_STYLE}{styles}</style></head><body class="responsive-instructor{" readonly-view" if read_only else ""}"><a class="skip-link" href="#main-content">본문으로 건너뛰기</a><header class="instructor-header"><a class="instructor-brand" href="/instructor"><span class="instructor-brand-mark" aria-hidden="true">A</span><div><h1>Autograde 교수자 포털</h1><small>{_e(identity_caption)}</small></div></a>{switch}</header>'
                     f'<div class="shell"><details class="portal-menu" open><summary>교수자 메뉴 · {_e(title)}</summary><nav class="portal-navigation" aria-label="교수자 메뉴">{nav}</nav></details><main id="main-content" tabindex="-1" data-audience="instructor"><div class="page-heading">{back}<nav class="page-breadcrumb" aria-label="현재 위치">{breadcrumb}</nav><h2>{_e(title)}</h2></div>{body}'
@@ -1174,7 +1178,7 @@ class InstructorWeb:
         rows = []
         for item in preview['items']:
             archived = not item['active'] and not item['ready']
-            rows.append((f'{_e(item["title"])}<div class="meta">{_e(item["assignment_id"])}</div>',
+            rows.append((f'{_e(item["title"])}<div class="meta">{_e(due_label(item["due_at"]))} · 과제 구분 {_e(item["assignment_id"])}</div>',
                          '보관됨' if archived else '보관 전',
                          f'수락 {item["accepted_students"]}명 · 제출 {item["submitted_students"]}명 · 접수 {item["submission_count"]}건'))
         body += result_table(('선택한 과제', '현재 상태', '학생 현황'), rows, f'일괄 {label} 대상 {preview["count"]}건')
@@ -1265,6 +1269,9 @@ class InstructorWeb:
         rows = []
         selectable = 0
         for item in catalog['items']:
+            title_context = item['title_context']
+            display_name = item['title'] + (' · ' + title_context if title_context else '')
+            detail_name = f' aria-label="{_e(display_name)}"' if title_context else ''
             target = base + ('/assignments/' + item['assignment_id'] if item['assignment_id'] else '/drafts/' + item['draft_id'])
             detail_target = assignment_context_url(target, context)
             download_target = assignment_context_url(target + '/downloads', context)
@@ -1276,18 +1283,18 @@ class InstructorWeb:
                       if item['assignment_id'] else '아직 비공개')
             if item['assignment_id'] and item['active'] and (item['ready'] or item['submission_count']):
                 query = urlencode({'assignment_id': item['assignment_id']})
-                counts += f'<br><a class="ui-action quiet" href="{base}/submissions?{_e(query)}" aria-label="{_e(item["title"])} · 제출·미제출 명단">제출 현황 보기</a>'
+                counts += f'<br><a class="ui-action quiet" href="{base}/submissions?{_e(query)}" aria-label="{_e(display_name)} · 제출·미제출 명단">제출 현황 보기</a>'
             selection = ''
             if not read_only and course['status'] != 'archived' and item['assignment_id'] and item['visibility'] != 'deleted':
                 selectable += 1
                 archived = 'true' if not item['active'] and not item['ready'] else 'false'
                 selection = (f'<label class="assignment-selection"><input type="checkbox" name="selected_{_e(item["assignment_id"])}" '
                              f'value="yes" data-assignment-select data-archived="{archived}" '
-                             f'aria-label="{_e(item["title"])} 선택"> 선택</label>')
+                             f'aria-label="{_e(display_name)} 선택"> 선택</label>')
             tone = {'open': 'success', 'scheduled': 'info', 'closed': 'neutral', 'draft': 'neutral',
                     'inactive': 'neutral', 'deleted': 'neutral', 'hidden': 'warning'}[item['visibility']]
-            rows.append((selection + f'<a class="catalog-title" href="{_e(detail_target)}">{_e(item["title"])}</a><div class="meta">{_e(origin)}</div>'
-                         + f'<a class="ui-action quiet" href="{_e(download_target)}" aria-label="{_e(item["title"])} · 등록 파일·제출물 다운로드">자료 다운로드</a>',
+            rows.append((selection + f'<a class="catalog-title" href="{_e(detail_target)}"{detail_name}>{_e(item["title"])}</a><div class="meta">{_e(title_context + " · " if title_context else "")}{_e(origin)}</div>'
+                         + f'<a class="ui-action quiet" href="{_e(download_target)}" aria-label="{_e(display_name)} · 등록 파일·제출물 다운로드">자료 다운로드</a>',
                          f'<span class="ui-badge" data-tone="{tone}">{_e(_VISIBILITY[item["visibility"]])}</span><div class="meta">{_e(check)}</div>',
                          _e(_timestamp(item['deleted_at']) if trash else _timestamp(item['due_at']) or '마감 없음'), counts))
         headers = ('삭제된 과제', '상태', '삭제 시각 (KST)', '보존된 학생 이력') if trash else ('과제', '공개·검증', '마감 (KST)', '학생 현황')

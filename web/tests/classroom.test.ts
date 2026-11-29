@@ -40,6 +40,15 @@ test("current zero grade remains separate from previous best and stale pending s
   assert.equal(submissionScore({ ...attempt, state: "running", score: 100, max_score: 100 }), "접수 완료 · 점수 미확정");
   assert.equal(submissionScore({ ...attempt, state: "infra_failed", score: 0, max_score: 100 }), "처리 오류 · 이력 확인");
 });
+test("classroom card names the official receipt and its current server-confirmed stage", () => {
+  for (const label of ["제출 접수", "채점 대기", "채점 중", "채점 완료 · 공개 대기", "결과 공개"]) {
+    const row = parseClassroom(fixture()).students[0];
+    row.submission.latest!.status_label = label;
+    assert.equal(submissionLabel(row), "공식 제출 · " + label);
+    assert.equal(submissionScore(row.submission.latest), label + " · 점수 미확정");
+  }
+});
+
 test("unselected assignment is never falsely labeled unsubmitted", () => {
   const row = parseClassroom(fixture()).students[0];
   row.submission = { state: "assignment_required", submitted: false, latest: null, previous_best: null };

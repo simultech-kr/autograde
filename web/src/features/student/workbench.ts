@@ -7,7 +7,7 @@ export type MaterialItem = {
   availability: "open" | "scheduled" | "closed"; revision: number; file_revision: number; edition: number;
   instructions: string; change_note: string; requested: boolean; download_path: string | null;
 };
-export type MaterialCatalog = {items: MaterialItem[]; truncated: boolean};
+export type MaterialCatalog = {items: MaterialItem[]; truncated: boolean; total?: number; page?: number; page_size?: number};
 export type FeedbackCriterion = {
   key: string; title: string; score: number | null; max_score: number | null;
   status?: "passed" | "partial" | "failed" | "blocked"; feedback: string; hint: string; location?: string;
@@ -41,7 +41,16 @@ export function parseMaterialCatalog(value: unknown, course: string): MaterialCa
   if (value === undefined) return undefined;
   const catalog = record(value), seen = new Set<string>();
   if (!Array.isArray(catalog.items) || catalog.items.length > 1000) throw new StudentContractError();
-  return {truncated: bool(catalog.truncated), items: catalog.items.map(raw => {
+  const truncated = bool(catalog.truncated);
+  const pagination: Pick<MaterialCatalog, "total" | "page" | "page_size"> = {};
+  if (catalog.total !== undefined || catalog.page !== undefined || catalog.page_size !== undefined) {
+    const total = Number(catalog.total), page = positive(catalog.page), size = positive(catalog.page_size);
+    if (!Number.isSafeInteger(catalog.total) || total < 0 || size > 200 ||
+        page > Math.max(1, Math.ceil(total / size)) || truncated !== (page * size < total) ||
+        catalog.items.length !== Math.min(size, total - (page - 1) * size)) throw new StudentContractError();
+    Object.assign(pagination, {total, page, page_size:size});
+  }
+  return {...pagination, truncated, items: catalog.items.map(raw => {
     const item = record(raw), id = identifier(item.id), kind = text(item.kind), availability = text(item.availability), format = text(item.format);
     if (!["material", "exam"].includes(kind) || !["open", "scheduled", "closed"].includes(availability) || !["pdf", "zip"].includes(format) || kind === "exam" && format !== "pdf" || seen.has(id)) throw new StudentContractError();
     seen.add(id);
@@ -57,6 +66,14 @@ export function parseMaterialCatalog(value: unknown, course: string): MaterialCa
       revision: positive(item.revision), file_revision: positive(item.file_revision), edition: positive(item.edition),
       instructions: optionalText(item.instructions), change_note: optionalText(item.change_note), requested: bool(item.requested), download_path: availability === "open" ? expected : null};
   })};
+}
+
+export function parseMaterialSearch(value: unknown, course: string, student: string): MaterialCatalog {
+  const result = record(unwrap(value));
+  if (result.course_key !== course || result.student_key !== student) throw new StudentContractError();
+  const page = parseMaterialCatalog(result, course);
+  if (!page?.page) throw new StudentContractError();
+  return page;
 }
 
 export function feedbackPath(course: string, submission: string) {return `/student/api/course/${courseKey(course)}/submissions/${identifier(submission)}`;}

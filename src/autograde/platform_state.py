@@ -558,6 +558,7 @@ class BundleDashboardRow:
     latest_score: Optional[float]
     max_score: float
     latest_published_at: Optional[str]
+    due_at: Optional[str]
 
 
 _MIGRATION_1 = """
@@ -2684,6 +2685,7 @@ class PlatformStateStore:
         claim_code_hmac: str,
         expires_at: DatetimeValue,
         at: Optional[DatetimeValue] = None,
+        replay: bool = False,
     ) -> AssignmentGrant:
         """Issue one claim after rechecking the verified password and scope."""
 
@@ -2734,6 +2736,21 @@ class PlatformStateStore:
                 assignment_id=assignment_id,
                 now=now,
             )
+            if replay:
+                try:
+                    existing = self._assignment_grant_row(connection, assignment_grant_id=assignment_grant_id)
+                except PlatformNotFound:
+                    existing = None
+                if existing is not None:
+                    if (existing["enrollment_id"] != enrollment_id or existing["assignment_id"] != assignment_id
+                            or existing["delivery_mode"] != delivery_mode):
+                        raise PlatformAccessDenied("claim scope changed")
+                    if existing["state"] != "issued" or existing["expires_at"] <= now:
+                        raise PlatformIdempotencyConflict("claim attempt already ended")
+                    if not hmac.compare_digest(existing["claim_code_hmac"], claim_code_hmac):
+                        # The original issuance skipped a colliding short tag.
+                        raise PlatformConflict("claim candidate did not match")
+                    return self._assignment_grant(existing)
             connection.execute(
                 "UPDATE platform_student_passwords "
                 "SET failed_attempts = 0, locked_until = NULL, updated_at = ? "
@@ -6905,22 +6922,25 @@ class PlatformStateStore:
             raise PlatformNotFound('history page unavailable')
         with self._connection() as connection:
             row = connection.execute(
-                """SELECT r.*, r.rowid AS receipt_order, p.student_key, a.title, a.assignment_key, a.release_id,
-                          COALESCE(result.max_score, a.max_score) AS max_score, result.score
+                f"""SELECT r.*, r.rowid AS receipt_order, p.student_key, a.title, a.assignment_key, a.release_id,
+                          (a.ready AND a.active) AS assignment_ready,
+                          COALESCE(g.max_score, a.max_score) AS max_score, g.score, g.published_at
                    FROM bundle_submission_requests r
                    JOIN bundle_assignment_releases a ON a.assignment_id = r.assignment_id
                    JOIN platform_students p ON p.id = r.student_id
-                   LEFT JOIN bundle_submission_results result ON result.submission_id = r.submission_id
+                   LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
+                     AND r.state IN ('graded','published') AND {VALID_SCORE_SQL}
                    WHERE a.course_key = ? AND r.submission_id = ?""",
                 (_required_text(course_key, "course_key"), _required_text(submission_id, "submission_id")),
             ).fetchone()
             if row is None:
                 raise PlatformNotFound("submission not found in this course")
             history = connection.execute(
-                """WITH attempts AS (
-                     SELECT r.*, r.rowid AS receipt_order, g.score, g.max_score
+                f"""WITH attempts AS (
+                     SELECT r.*, r.rowid AS receipt_order, g.score, g.max_score, g.published_at
                      FROM bundle_submission_requests r
-                     LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
+                     LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
+                       AND r.state IN ('graded','published') AND {VALID_SCORE_SQL}
                      WHERE r.student_id=? AND r.assignment_id=?
                    ), timeline AS (
                      SELECT *, ROW_NUMBER() OVER w AS version,
@@ -7265,7 +7285,7 @@ class PlatformStateStore:
                     a.assignment_id,
                     a.assignment_key,
                     a.release_id,
-                    a.title,
+                    a.title, a.due_at,
                     COALESCE(d.download_count, 0) AS download_count,
                     d.first_downloaded_at,
                     d.last_downloaded_at,
@@ -7296,7 +7316,8 @@ class PlatformStateStore:
                 LEFT JOIN bundle_submission_receipts AS receipt
                   ON receipt.submission_id = latest.submission_id
                 LEFT JOIN bundle_submission_results AS result
-                  ON result.submission_id = latest.submission_id
+                  ON result.submission_id = latest.submission_id AND result.student_id = latest.student_id
+                  AND latest.state IN ('graded','published')
                 WHERE e.course_key = ? AND e.active = 1
                   AND a.course_key = ?
                 """
@@ -7877,7 +7898,7 @@ class PlatformStateStore:
                 else float(row["latest_score"])
             ),
             max_score=float(row["max_score"]),
-            latest_published_at=row["latest_published_at"],
+            latest_published_at=row["latest_published_at"], due_at=row["due_at"],
         )
 
     @staticmethod

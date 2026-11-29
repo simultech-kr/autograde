@@ -1,5 +1,5 @@
 export type NavigationGroup = { label: string; items: { id: string; label: string; href: string }[] };
-export type Course = { course_key: string; name: string; code: string; section: string; status: string; navigation?: NavigationGroup[] };
+export type Course = { course_key: string; name: string; code: string; section: string; year?: number; semester?: string; status: string; navigation?: NavigationGroup[] };
 export type Metadata = { contract_version: "1"; request_id: string; server_time: string };
 export type Bootstrap = Metadata & {
   principal: { id: string; display_name: string; mode: "shared" | "personal" };
@@ -19,7 +19,7 @@ export type ResultRow = {
 };
 export type Assignment = {
   assignment_id: string; assignment_key: string; release_id: string; title: string;
-  ready: boolean; students: number; submitted: number; unsubmitted: number | null;
+  title_context?: string; ready: boolean; students: number; submitted: number; unsubmitted: number | null;
 };
 export type Summary = {
   scope: "course" | "assignment"; active_students: number; submitted_students: number;
@@ -63,7 +63,10 @@ function metadata(value: ObjectValue): Metadata {
 function course(value: unknown): Course {
   const c = object(value);
   const key = courseKey(c.course_key);
-  return { course_key: key, name: str(c.name), code: str(c.code), section: str(c.section), status: str(c.status),
+  const year = c.year == null ? undefined : count(c.year);
+  const semester = c.semester == null ? undefined : str(c.semester);
+  if (year !== undefined && (year < 2000 || year > 2200) || semester !== undefined && !["1", "2", "summer", "winter"].includes(semester)) throw new ContractError();
+  return { course_key: key, ...(year === undefined ? {} : {year}), ...(semester === undefined ? {} : {semester}), name: str(c.name), code: str(c.code), section: str(c.section), status: str(c.status),
     ...(c.navigation === undefined ? {} : { navigation: navigationGroups(c.navigation, key) }) };
 }
 
@@ -123,7 +126,7 @@ function row(value: unknown, key: string): ResultRow {
 function assignment(value: unknown): Assignment {
   const a = object(value);
   return { assignment_id: str(a.assignment_id), assignment_key: str(a.assignment_key), release_id: str(a.release_id),
-    title: str(a.title), ready: bool(a.ready), students: count(a.students), submitted: count(a.submitted), unsubmitted: nullable(a.unsubmitted, count) };
+    title: str(a.title), title_context: a.title_context === undefined ? undefined : str(a.title_context), ready: bool(a.ready), students: count(a.students), submitted: count(a.submitted), unsubmitted: nullable(a.unsubmitted, count) };
 }
 export function parseResults(value: unknown): Results {
   const v = object(value); const key = courseKey(v.course_key); const s = object(v.summary);

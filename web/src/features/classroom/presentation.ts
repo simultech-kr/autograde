@@ -23,13 +23,17 @@ const activityLabels: Record<string, string> = {
 };
 export const activityLabel = (kind?: string) => kind ? activityLabels[kind] || "수업 활동" : "활동 기록 없음";
 export function submissionLabel(student: ClassroomStudent) {
-  return student.submission.state === "assignment_required" ? "과제 선택 필요" : student.submission.state === "not_assigned" ? "배정 대상 아님" : student.submission.submitted ? "공식 제출 접수" : "공식 미제출";
+  const { state, submitted, latest } = student.submission;
+  if (state === "assignment_required") return "과제 선택 필요";
+  if (state === "not_assigned") return "배정 대상 아님";
+  const official = submitted ? "공식 제출" : "공식 미제출";
+  return latest?.status_label ? `${official} · ${latest.status_label}` : submitted ? "공식 제출 접수" : official;
 }
 export function submissionScore(submission: ClassroomSubmission | null) {
   if (!submission) return "제출 없음";
   if (["graded", "published"].includes(submission.state) && submission.score !== null && submission.max_score !== null) return `${submission.score} / ${submission.max_score}점`;
   if (["failed", "rejected", "infra_failed", "assessment_failed"].includes(submission.state)) return "처리 오류 · 이력 확인";
-  return "접수 완료 · 점수 미확정";
+  return submission.status_label ? submission.status_label + " · 점수 미확정" : "접수 완료 · 점수 미확정";
 }
 export function displayTime(value: string | null | undefined) {
   return value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + " KST" : "기록 없음";

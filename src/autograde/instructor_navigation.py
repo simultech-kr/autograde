@@ -9,6 +9,8 @@ from html import escape
 import re
 from urllib.parse import urlencode
 
+from .course_labels import course_location_label
+
 
 def results_url(web, course, query=None):
     """Choose the reviewed results UI without changing any course permission.
@@ -26,9 +28,9 @@ def results_url(web, course, query=None):
         value = query.get(key, '')
         if isinstance(value, str) and 0 < len(value) <= limit and not any(ord(c) < 32 or ord(c) == 127 for c in value):
             params[key] = value
-    for key, allowed in (('status', {'all', 'submitted', 'unsubmitted', 'pending', 'completed', 'attention'}),
+    for key, allowed in (('status', {'all', 'submitted', 'unsubmitted', 'pending', 'completed', 'awaiting_publication', 'published', 'attention'}),
                          ('sort', {'recent', 'student', 'assignment'})):
-        value = query.get(key)
+        value = query.get(key, query.get('result_view') if key == 'status' else None)
         if isinstance(value, str) and value in allowed:
             params[key] = value
     page = query.get('page', '')
@@ -97,14 +99,14 @@ def navigation_groups(web, course):
     return [(group['label'], [(item['href'], item['label']) for item in group['items']]) for group in groups]
 
 
-def page_ancestors(web, course, path, *, query=None):
+def page_ancestors(web, course, path, *, query=None, course_label=None):
     """Ordered ancestor destinations, including an explicit nearest parent."""
     ancestors = [('/instructor', '교수자 포털')]
     if course:
         base = web._base(course)
         if path == base:
             return ancestors
-        ancestors.append((base, course.get('name') or course['code']))
+        ancestors.append((base, course_label or course_location_label(course)))
         suffix = path[len(base) + 1:] if path.startswith(base + '/') else ''
         parts = suffix.split('/')
         segment = parts[0]
@@ -137,13 +139,15 @@ def page_ancestors(web, course, path, *, query=None):
     return ancestors
 
 
-def page_location(web, course, path, title, *, query=None):
-    ancestors = page_ancestors(web, course, path, query=query)
+def page_location(web, course, path, title, *, query=None, course_label=None):
+    ancestors = page_ancestors(web, course, path, query=query, course_label=course_label)
     e = lambda value: escape(str(value), quote=True)
     crumbs = ''.join(f'<a href="{e(url)}">{e(label)}</a><span aria-hidden="true">/</span>'
                      for url, label in ancestors)
     crumbs += f'<span aria-current="page">{e(title)}</span>'
     url, label = ancestors[-1]
+    if course and url == web._base(course):
+        label = '수업 개요'
     last = ord(label[-1]) if label else 0
     # A final Hangul consonant takes 으로, except ㄹ; keep 로 for course codes.
     particle = '으로' if 0xAC00 <= last <= 0xD7A3 and (last - 0xAC00) % 28 not in (0, 8) else '로'

@@ -17,6 +17,11 @@ def _path(ui, course, entry=None):
     return base + '/' + entry['draft_id'] if entry else base
 
 
+def _student_score_link(ui, course):
+    query = urlencode({'course_key': course['course_key'], 'view': 'scores', 'tab': 'gradebook'})
+    return f'<a class="button secondary" href="{_e(ui.web_url + "/app/student?" + query)}">학생용 시험·출석 성적 열기</a>'
+
+
 def _revision(form):
     value = _value(form, 'revision')
     if not re.fullmatch(r'[1-9][0-9]{0,11}', value):
@@ -39,13 +44,13 @@ def listing(ui, course, session, values=None, notice=''):
     path = _path(ui, course)
     entries = ui.gradebook.list_for_instructor(course['course_key'])
     body = notice + ('<p class="portal-intro">중간고사·기말고사·출석 등 엑셀의 항목을 학생에게 공개합니다. '
-                    '학생은 <strong>내 점수 → 교수자 공개 성적</strong>에서 본인의 값만 확인합니다.</p>'
+                    '학생은 <strong>내 점수 → 시험·출석 성적</strong>에서 본인의 값만 확인합니다.</p>'
                     '<ol class="draft-navigation"><li>1. 엑셀 업로드</li><li>2. 학번·항목 검토</li><li>3. 학생 공개</li></ol>')
     published = next((row for row in entries if row['status'] == 'published'), None)
     if published:
         body += ('<div class="notice"><strong>현재 공개 중: ' + _e(published['title']) + '</strong>'
                  f' · 공개본 {_e(published.get("version") or "—")} · {_e(published["student_count"])}명'
-                 f'<p><a class="button secondary" href="{_path(ui, course, published)}">공개 내용 확인</a></p></div>')
+                 f'<p><a class="button secondary" href="{_path(ui, course, published)}">공개 내용 확인</a> {_student_score_link(ui, course)}</p></div>')
     else:
         body += '<div class="notice">아직 학생에게 공개한 성적표가 없습니다. 업로드 후 미리보기를 확인하고 공개해 주세요.</div>'
     if course['status'] != 'archived':
@@ -249,6 +254,7 @@ def detail(ui, course, entry, session, notice='', options=None):
         if entry['status'] == 'draft':
             body += '<details><summary>이 업로드 초안 삭제</summary><p>현재 학생 공개본에는 영향을 주지 않습니다.</p>' + ui._form(path + '/delete', session, _revision_field(entry) + _checkbox('confirm', '이 비공개 초안을 삭제합니다.') + _button('초안 삭제', danger=True)) + '</details>'
         elif entry['status'] == 'published':
+            body += '<p>' + _student_score_link(ui, course) + '</p>'
             body += '<details><summary>학생 공개 중지</summary><p>학생의 점수 화면에서 이 성적표를 숨깁니다. 교수자는 이력에서 내용을 확인할 수 있습니다.</p>' + ui._form(path + '/hide', session, _revision_field(entry) + _checkbox('confirm', '이 성적표의 학생 공개를 중지합니다.') + _button('공개 중지', danger=True)) + '</details>'
     return ('학생 공개 내용 미리보기' if student_preview else '성적표 검토'), body
 

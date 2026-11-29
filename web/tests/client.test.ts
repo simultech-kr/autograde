@@ -7,6 +7,9 @@ import { sampleBootstrap } from "./fixtures.ts";
 
 test("entry stays in the instructor authentication routes and never accepts a return URL", () => {
   assert.equal(entryURL("come2201"), "/instructor/api/v1/entry?screen=results&course_key=come2201");
+  assert.equal(entryURL("come2201", "lab-01"), "/instructor/api/v1/entry?screen=results&course_key=come2201&assignment_id=lab-01");
+  assert.equal(entryURL("", "lab-01"), entryURL());
+  assert.equal(entryURL("come2201", "//other"), entryURL("come2201"));
 });
 test("results query pins snapshot for paging and omits it only on explicit refresh", () => {
   const url = resultsURL("come2201", { ...defaultQuery, page: 2, student: "가상 & 학생" }, "a".repeat(64));
@@ -42,4 +45,13 @@ test("trusted registry exposes only implemented, permitted features", () => {
   assert.deepEqual(availableModules([]), []);
   assert.deepEqual(availableModules(["results.read", "arbitrary-remote-plugin"]).map(m => m.id), ["results"]);
   assert.deepEqual(availableModules(["classroom.read"]).map(m => m.id), ["classroom"]);
+});
+
+test("student and instructor receipt clocks agree across the Korean New Year", async () => {
+  const {formatTime} = await import("../src/features/results/query.ts");
+  const {timeText} = await import("../src/features/student/model.ts");
+  const at = "2026-12-31T15:00:02Z";
+  assert.equal(timeText(at, "second"), formatTime(at));
+  assert.match(formatTime(at), /2027.*01.*01.*00:00:02/);
+  assert.equal(timeText("bad date"), "—");
 });

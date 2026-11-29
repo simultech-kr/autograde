@@ -195,6 +195,17 @@ def new_assignment_claim_code() -> str:
         secrets.choice(_USER_CODE_ALPHABET)
         for _ in range(_ASSIGNMENT_CLAIM_CHARACTERS)
     )
+    return _format_assignment_claim(raw)
+
+
+def replayable_assignment_claim_code(secret: bytes, grant_id: str, candidate: int) -> str:
+    """Recover a browser attempt's original code without persisting the secret."""
+    digest = bytes.fromhex(secret_digest(secret, "assignment-claim-retry", f"{grant_id}:{candidate}"))
+    raw = "".join(_USER_CODE_ALPHABET[b % len(_USER_CODE_ALPHABET)] for b in digest[:_ASSIGNMENT_CLAIM_CHARACTERS])
+    return _format_assignment_claim(raw)
+
+
+def _format_assignment_claim(raw: str) -> str:
     return "AK1-" + "-".join(
         raw[index : index + 4] for index in range(0, len(raw), 4)
     )

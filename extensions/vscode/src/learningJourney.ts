@@ -1,7 +1,9 @@
 import type { SubmissionSummary } from "./types";
 
 const publicationStep = "채점 완료 · 공개 대기";
-export const publicationGuidance = "교수자가 결과를 공개한 뒤 다시 확인하세요. 다시 제출할 필요는 없습니다.";
+export const publicationGuidance = (state?: string): string => state === "result_pending"
+  ? "서버에서 이번 제출의 공개 결과를 준비 중입니다. 잠시 후 다시 확인하세요. 다시 제출할 필요는 없습니다."
+  : "교수자가 결과를 공개한 뒤 다시 확인하세요. 다시 제출할 필요는 없습니다.";
 export const awaitingPublication = (state?: string): boolean => state === "graded" || state === "result_pending";
 
 /** The same receipt states are used by the student portal. Saving is not submitting. */

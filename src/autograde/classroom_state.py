@@ -13,6 +13,8 @@ import re
 from collections import Counter
 from datetime import datetime, timedelta
 
+from .assignment_choice import add_choice_contexts
+from .submission_presentation import instructor_stage
 from .platform_service import PlatformAPIError
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 
@@ -138,11 +140,14 @@ class ClassroomState:
         with self.state._connection() as db:
             db.execute('BEGIN')
             assignments = [dict(row) for row in db.execute('''
-                SELECT assignment_id,title,assignment_key,release_id,'bundle' AS delivery_mode
+                SELECT assignment_id,title,assignment_key,release_id,due_at,'bundle' AS delivery_mode
                 FROM bundle_assignment_releases WHERE course_key=? AND active=1
-                UNION ALL SELECT assignment_id,assignment_key AS title,assignment_key,release_id,'git' AS delivery_mode
+                UNION ALL SELECT assignment_id,assignment_key AS title,assignment_key,release_id,due_at,'git' AS delivery_mode
                 FROM platform_assignments WHERE course_key=? AND active=1
                 ORDER BY assignment_key,release_id,assignment_id''', (course_key, course_key))]
+            add_choice_contexts(assignments)
+            for row in assignments:
+                row.pop('due_at')
             if assignment and not any(row['assignment_id'] == assignment for row in assignments):
                 raise PlatformNotFound('classroom assignment not found')
             selected = next((item for item in assignments if item['assignment_id'] == assignment), None)
@@ -259,15 +264,15 @@ class ClassroomState:
         records = db.execute('''WITH attempts AS (
             SELECT r.student_id,r.submission_id,r.assignment_id,r.state,r.received_at,r.rowid AS ordering,
                 g.score,g.max_score,g.published_at,receipt.source_digest AS code_version,
-                receipt.submission_id IS NOT NULL AS receipt_recorded,'bundle' AS delivery_mode
+                receipt.submission_id IS NOT NULL AS receipt_recorded,'bundle' AS delivery_mode,a.ready AS assignment_ready
             FROM bundle_submission_requests r JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
-            LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
+            LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
             LEFT JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
             WHERE a.course_key=:course AND r.assignment_id=:assignment
             UNION ALL
             SELECT r.student_id,r.submission_id,r.assignment_id,r.state,r.received_at,r.rowid AS ordering,
                 g.score,g.max_score,g.published_at,receipt.commit_sha AS code_version,
-                receipt.submission_id IS NOT NULL AS receipt_recorded,'git' AS delivery_mode
+                receipt.submission_id IS NOT NULL AS receipt_recorded,'git' AS delivery_mode,a.active AS assignment_ready
             FROM submission_requests r JOIN platform_assignments a ON a.assignment_id=r.assignment_id
             LEFT JOIN submission_results g ON g.submission_id=r.submission_id
             LEFT JOIN submission_receipts receipt ON receipt.submission_id=r.submission_id
@@ -296,5 +301,10 @@ class ClassroomState:
 
     @staticmethod
     def _public_attempt(item):
-        return {key: item[key] for key in ('submission_id', 'assignment_id', 'received_at', 'state', 'score',
-                                         'max_score', 'code_version', 'delivery_mode')} if item else None
+        if not item:
+            return None
+        attempt = {key: item[key] for key in ('submission_id', 'assignment_id', 'received_at', 'state', 'score',
+                                               'max_score', 'code_version', 'delivery_mode')}
+        attempt['status_label'] = instructor_stage(item['state'], valid_score=item['score'] is not None,
+                                                  published_at=item['published_at'], assignment_ready=item['assignment_ready'])
+        return attempt

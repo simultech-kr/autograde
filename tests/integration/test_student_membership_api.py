@@ -162,6 +162,20 @@ def test_activation_code_bound_to_student_course_eligibility_and_expiry(portal):
     assert status == 403 and response['error']['code'] != 'invalid_activation_code'
 
 
+def test_member_password_typo_allows_correction_without_renewing_session(portal):
+    browser = CookieBrowser(portal[0])
+    data = register(browser)
+    fields = {'csrf': data['csrf'], 'current_password': 'incorrect test phrase',
+              'new_password': 'updated synthetic password', 'confirm_password': 'updated synthetic password'}
+    status, _, body = api(browser, 'password', {**fields, 'csrf': 'wrong'})
+    assert status == 403 and body['error']['code'] != 'invalid_current_password'
+    status, headers, body = api(browser, 'password', fields)
+    assert status == 403 and body['error']['code'] == 'invalid_current_password'
+    assert headers.get_all('Set-Cookie') is None and api(browser)[2]['result']['authenticated']
+    status, _, updated = api(browser, 'password', {**fields, 'current_password': PASSWORD})
+    assert status == 200 and not updated['result']['authenticated']
+
+
 def test_activation_typo_can_be_corrected_in_same_session_but_csrf_and_expired_sessions_cannot(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)

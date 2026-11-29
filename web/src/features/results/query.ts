@@ -1,11 +1,14 @@
-export const statuses = ["all", "submitted", "unsubmitted", "pending", "completed", "attention"] as const;
+import {portalTime} from "../../lib/portalTime.ts";
+
+export const statuses = ["all", "submitted", "unsubmitted", "pending", "completed", "awaiting_publication", "published", "attention"] as const;
 export type Status = typeof statuses[number];
 export const sorts = ["recent", "student", "assignment"] as const;
 export type Sort = typeof sorts[number];
 export type ResultsQuery = { assignment: string; student: string; status: Status; sort: Sort; page: number };
 export const defaultQuery: ResultsQuery = { assignment: "", student: "", status: "all", sort: "recent", page: 1 };
 export const statusNames: Record<Status, string> = {
-  all: "전체 상태", submitted: "제출함", unsubmitted: "미제출", pending: "접수·채점 대기", completed: "채점 완료", attention: "확인 필요",
+  all: "전체 상태", submitted: "제출함", unsubmitted: "미제출", pending: "접수·채점 중", completed: "채점 완료 전체",
+  awaiting_publication: "채점 완료 · 공개 대기", published: "결과 공개", attention: "확인 필요",
 };
 export function parseQuery(params: URLSearchParams): ResultsQuery {
   const status = params.get("status"); const sort = params.get("sort");
@@ -29,7 +32,5 @@ export function pollDelay(failures: number, random = Math.random()) {
   return Math.min(60000, 5000 * 2 ** Math.min(failures, 4)) + Math.floor(Math.max(0, Math.min(1, random)) * 500);
 }
 export function formatTime(value: string | null) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(value));
+  return portalTime(value, "second");
 }

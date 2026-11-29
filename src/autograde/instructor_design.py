@@ -53,8 +53,8 @@ STYLE = """
 .instructor-header .course-switch{flex:0 1 430px}
 .instructor-header .course-switch label{font-size:12px;color:var(--muted);font-weight:500;margin:0 0 4px}
 .instructor-header .course-switch .actions{flex-wrap:nowrap;gap:8px}
-.instructor-header .course-switch select{width:100%;flex:1;max-width:100%;font-size:14px;min-height:44px;padding:8px 12px}
-.instructor-header .course-switch button{font-size:14px;min-height:44px;padding:8px 12px;background:var(--surface);border:1px solid var(--control-border);color:var(--text)}
+.instructor-header .course-switch select{width:100%;flex:1;max-width:100%;font-size:var(--field-text-size);min-height:var(--control-target);padding:8px 12px}
+.instructor-header .course-switch button{font-size:14px;min-height:var(--control-target);padding:8px 12px;background:var(--surface);border:1px solid var(--control-border);color:var(--text)}
 .responsive-instructor .instructor-header+.shell{max-width:1600px;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 80px)}
 .portal-menu{margin:0;background:var(--surface);border-right:1px solid var(--border);min-width:0}
 .portal-menu>summary{display:none}
@@ -82,8 +82,9 @@ STYLE = """
 .responsive-instructor .ui-action.primary:hover{background:var(--accent);color:var(--on-accent)}
 .responsive-instructor .button, .responsive-instructor button{font-size:14px;border:1px solid transparent;min-height:44px;font-weight:600}
 .responsive-instructor button.secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
-.responsive-instructor input:not([type=checkbox]):not([type=radio]),.responsive-instructor select,.responsive-instructor textarea{font-size:14px;padding:10px 12px}
-.responsive-instructor select{height:44px;line-height:1.4}
+.responsive-instructor input:not([type=checkbox]):not([type=radio]),.responsive-instructor select,.responsive-instructor textarea{font-size:var(--field-text-size);min-height:var(--control-target);padding:10px 12px}
+.responsive-instructor select{line-height:1.4}
+.responsive-instructor :is(button,input,select,textarea):disabled{color:var(--muted);background:var(--secondary);border-color:var(--control-border);opacity:1;cursor:not-allowed}
 .responsive-instructor label{font-size:13px;font-weight:600;color:var(--text)}
 .responsive-instructor .shell main .ui-panel,.responsive-instructor .shell main>section{padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:4px;margin:0 0 20px}
 .responsive-instructor .shell main>section>h3{font-size:17px;letter-spacing:-.02em;margin-bottom:16px}
@@ -119,7 +120,7 @@ STYLE = """
 .responsive-instructor .result-table tbody th{background:transparent}
 .responsive-instructor .result-table .ui-action{font-size:12px;padding:8px 10px}
 .responsive-instructor .result-table details{margin:8px 0 0;font-size:12px;color:var(--muted)}
-.responsive-instructor .result-table summary{min-height:36px;padding:6px 0;color:var(--link);font-weight:500}
+.responsive-instructor .result-table summary{min-height:var(--control-target);padding:6px 0;color:var(--link);font-weight:500}
 .responsive-instructor .notice{border:1px solid var(--border);border-left:3px solid var(--accent);padding:14px 16px;font-size:13px;border-radius:3px}
 .responsive-instructor .notice.warning{border-left-color:var(--warning)}.responsive-instructor .notice.error{border-left-color:var(--error)}
 .responsive-instructor .portal-metrics{gap:12px;border:0}.responsive-instructor .portal-metrics>div{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px}
@@ -159,7 +160,7 @@ STYLE = """
 .responsive-instructor .draft-summary{padding:16px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-size:13px}
 .draft-overview{border:1px solid var(--border);background:var(--surface);border-radius:4px;padding:20px;margin-bottom:16px}
 .draft-overview p{margin:4px 0}.draft-overview .ui-toolbar{margin:0 0 12px}.draft-overview .ui-actions{margin-top:12px}
-.draft-overview details{font-size:13px;color:var(--muted);margin:8px 0 0}.draft-overview summary{font-weight:500;padding:4px 0;min-height:32px}
+.draft-overview details{font-size:13px;color:var(--muted);margin:8px 0 0}.draft-overview summary{font-weight:500;padding:4px 0;min-height:var(--control-target)}
 .responsive-instructor .account-notice{font-size:12px;color:var(--muted)}
 @media(min-width:1101px){.portal-menu nav{position:sticky;top:0;max-height:100vh;overflow-y:auto}}
 @media(max-width:1100px){.responsive-instructor .results-region{padding:0 12px 12px}.responsive-instructor .result-table th,.responsive-instructor .result-table td{padding:10px 0}}
@@ -189,7 +190,6 @@ STYLE = """
 @media(prefers-reduced-motion:reduce){.responsive-instructor *{scroll-behavior:auto!important}}
 @media(pointer:coarse){
  .responsive-instructor button,.responsive-instructor .button,.responsive-instructor .ui-action,.portal-menu nav a,.page-back,.page-heading .page-breadcrumb a{min-height:48px}
- .responsive-instructor select{height:48px}
 }
 @media(forced-colors:active){.ui-action,.ui-badge,.instructor-brand-mark,.portal-menu nav a[aria-current=page]{border:1px solid CanvasText}}
 .classroom-readiness .readiness-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px}

@@ -111,6 +111,49 @@ async function checkScores(page, fixture) {
   return '이번 35/100 · 이전 최고 95/100 · 점수 상단(홈/목록/새로고침) ' + [home, list, direct].join('/') + 'px';
 }
 
+async function checkUnavailableResult(page, fixture) {
+  const link = new URL(fixture.url);
+  link.search = new URLSearchParams({course_key:fixture.course_key, view:'scores', assignment:'qa_unknown', tab:'gradebook'});
+  await page.goto(link.href);
+  await page.locator('[name=student_key]').fill(fixture.student_key);
+  await page.locator('[name=password]').fill(fixture.password);
+  await page.locator('form').getByRole('button', {name:'로그인', exact:true}).click();
+  const fallback = page.getByRole('heading', {name:'이 링크의 과제를 확인할 수 없습니다'});
+  async function assertUnavailable() {
+    await fallback.waitFor();
+    assert.equal(await page.locator('[data-score-assignment], [aria-label="성적 종류"]').count(), 0);
+    assert.equal(await page.getByText('공식 제출 이력', {exact:false}).count(), 0);
+    assert.equal(await page.getByText('35 / 100점', {exact:true}).count(), 0);
+  }
+  await assertUnavailable();
+  await page.getByRole('link', {name:'이 수업 전체 점수 보기'}).click();
+  await page.locator('[data-score-assignment="qa_feedback"]').waitFor();
+  assert.equal(new URL(page.url()).searchParams.has('assignment'), false);
+  await page.goBack();
+  await assertUnavailable();
+  await page.reload();
+  await assertUnavailable();
+  link.searchParams.set('assignment', 'qa_feedback');
+  await page.goto(link.href);
+  const target = page.locator('[data-score-assignment="qa_feedback"]');
+  await target.waitFor();
+  assert.equal(await page.locator('[data-score-assignment]').count(), 1);
+  assert.equal(await target.locator('dl dd').first().innerText(), '35 / 100점');
+  assert.equal(await page.locator('[aria-label="성적 종류"]').count(), 0);
+  link.searchParams.set('assignment', 'qa_queued');
+  await page.goto(link.href);
+  const waiting = page.locator('[data-score-assignment="qa_queued"]');
+  await waiting.waitFor();
+  assert.deepEqual(await waiting.locator('dl dd').allInnerTexts(), ['점수 미확정', '80 / 100점']);
+  link.searchParams.set('assignment', 'qa_urgent');
+  await page.goto(link.href);
+  const unsubmitted = page.locator('[data-score-assignment="qa_urgent"]');
+  await unsubmitted.waitFor();
+  assert.deepEqual(await unsubmitted.locator('dl dd').allInnerTexts(), ['—', '—']);
+  assert.equal(await page.locator('[data-score-assignment]').count(), 1);
+  return '없는 링크에서 전체 점수 미노출 · 뒤로·새로고침 · 채점 대기/이전 최고 80점 · 미제출 점수 없음';
+}
+
 async function checkActivation(page, fixture) {
   await page.goto(fixture.url);
   await page.getByRole('button', {name:'회원가입', exact:true}).click();
@@ -145,6 +188,52 @@ async function checkActivation(page, fixture) {
   return '오타 후 같은 화면·입력란 초점 · 재입력 후 수강 연결';
 }
 
+async function checkClaimRecovery(page, fixture) {
+  await login(page, fixture);
+  const firstTask = page.getByRole('button', {name:/Iterator.*실습 (시작하기|이어가기)/});
+  await firstTask.waitFor();
+  assert.equal(await firstTask.evaluate(button => button.closest('li') === button.closest('ul')?.firstElementChild), true);
+  await firstTask.click();
+  const card = page.locator('[data-assignment="qa_urgent"]');
+  const path = new URL('/student/api/course/' + fixture.course_key + '/claims', fixture.url).href;
+  let delivered, count = 0, same;
+  await page.route(path, async route => {
+    const response = await route.fetch();
+    assert.equal(response.status(), 200);
+    const grant = (await response.json()).result.claim;
+    if (++count === 1) {
+      delivered = grant;
+      await route.fulfill({status:503, contentType:'text/plain', body:'Temporary interruption'});
+    } else {
+      same = grant.code === delivered.code && grant.expires_at === delivered.expires_at;
+      await route.fulfill({response});
+    }
+  });
+  await card.getByRole('button', {name:/코드 발급$/}).click();
+  await card.getByRole('alert').filter({hasText:'발급 결과를 확인하지 못했습니다'}).waitFor();
+  await card.getByRole('button', {name:/발급 다시 확인$/}).click();
+  await page.getByRole('region', {name:'과제 수령 코드'}).waitFor();
+  assert(count === 2 && same, 'The retry must return the original grant and expiry');
+  return '서버 발급 후 응답 유실 · 같은 과제에서 원래 코드 복구';
+}
+
+async function checkPasswordCorrection(page, fixture) {
+  await login(page, fixture);
+  await page.getByRole('navigation', {name:'학생 메뉴'}).getByRole('link', {name:'내 계정', exact:true}).click();
+  const current = page.getByLabel('현재 회원 비밀번호', {exact:true});
+  await current.fill('wrong current test password');
+  await page.getByLabel('새 회원 비밀번호', {exact:true}).fill('New local fixture password');
+  await page.getByLabel('새 회원 비밀번호 확인', {exact:true}).fill('New local fixture password');
+  const submit = page.getByRole('button', {name:'비밀번호 변경', exact:true});
+  await submit.click();
+  await page.waitForFunction(() => document.activeElement?.matches('[name=current_password][aria-invalid=true]'));
+  assert.equal(await current.inputValue(), '');
+  await current.fill(fixture.password);
+  await submit.click();
+  await page.getByRole('heading', {name:'학생 로그인', exact:true}).waitFor();
+  return '오타 후 같은 입력란 재시도 · 변경 성공 후 로그인 종료';
+}
+
 async function main() {
   const config = options();
   const health = await fetch(new URL('/app/healthz', config.next), {redirect:'error', signal:AbortSignal.timeout(5000)});
@@ -154,7 +243,8 @@ async function main() {
   try {
     for (const viewport of viewports) {
       await withFixture(config, async fixture => {
-        for (const [label, check] of [['분반 동의', checkConsent], ['과제별 결과', checkScores], ['활성화 복구', checkActivation]]) {
+        for (const [label, check] of [['분반 동의', checkConsent], ['과제별 결과', checkScores], ['없는 과제 링크 복귀', checkUnavailableResult], ['활성화 복구', checkActivation],
+          ['수령 코드 복구', checkClaimRecovery], ['현재 비밀번호 수정', checkPasswordCorrection]]) {
           const context = await browser.newContext({viewport, locale:'ko-KR', serviceWorkers:'block'});
           try {
             await context.route('**/*', route => new URL(route.request().url()).origin === config.origin ? route.continue() : route.abort());

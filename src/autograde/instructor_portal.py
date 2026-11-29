@@ -10,11 +10,11 @@ from html import escape
 
 from .portal_runtime_view import STATES as RUNTIME_STATES, overview as runtime_overview, time_label
 from .instructor_design import navigation_icon, task_card
+from .course_labels import SEMESTER, section_label
 from .instructor_navigation import can_manage_courses, navigation_groups, results_url
 
 
 STATUS = {'active': '운영', 'preparation': '준비', 'archived': '보관'}
-SEMESTER = {'1': '1학기', '2': '2학기', 'summer': '여름학기', 'winter': '겨울학기'}
 
 STYLE = """
 .instructor-header + .shell > nav.portal-navigation{display:block}
@@ -68,7 +68,7 @@ def _e(value):
 def course_caption(course):
     year = f'{course["year"]}학년도' if course.get('year') else '학년도 미설정'
     semester = SEMESTER.get(course.get('semester'), course.get('semester') or '학기 미설정')
-    section = f'{course["section"]}분반' if course.get('section') else '분반 미설정'
+    section = section_label(course.get('section')) or '분반 미설정'
     return f'{year} · {semester} · {section}'
 
 

@@ -41,8 +41,9 @@ export function resultsURL(course: string, query: ResultsQuery, version?: string
 export function results(course: string, query: ResultsQuery, signal: AbortSignal, version?: string) {
   return read(resultsURL(course, query, version), parseResults, signal);
 }
-export function entryURL(course = "") {
+export function entryURL(course = "", assignment = "") {
   const p = new URLSearchParams({ screen: "results" });
   if (course) p.set("course_key", course);
+  if (course && /^[A-Za-z0-9_.~-]{1,128}$/.test(assignment)) p.set("assignment_id", assignment);
   return `${PREFIX}/entry?${p}`;
 }

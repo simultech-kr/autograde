@@ -84,12 +84,16 @@ def test_upload_review_choose_columns_publish_replace_hide_and_delete(gradebook)
     assert '&lt;script&gt;private&lt;/script&gt;' in page.body and '<script>private</script>' not in page.body
     assert '미입력' in page.body and '>0<' in page.body
     assert '검토 중 · 학생 비공개' in page.body
+    student_url = '/app/student?course_key=come2201&amp;view=scores&amp;tab=gradebook'
+    assert student_url not in page.body
     keys = [column['key'] for column in entry['columns'][:3]]
     published = browser.post(path + '/publish', **publish_fields(entry, keys))
     assert published.status == 303
     updated = browser.web.gradebook.review('come2201', entry['draft_id'])
     assert updated['status'] == 'published' and updated['selected_columns'] == keys
     rendered = browser.get(path).body
+    assert student_url in rendered and student_url in browser.get(ROOT).body
+    assert '내 점수 → 시험·출석 성적' in browser.get(ROOT).body
     assert '이 버전에서 선택한 공개 항목' in rendered and '교수자 메모 (학생 비공개)' in rendered
     second, draft = upload(browser, [['학번', '중간고사'], ['00123', 99], ['00456', 100]])
     assert browser.web.gradebook.review('come2201', entry['draft_id'])['status'] == 'published'

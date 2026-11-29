@@ -17,7 +17,7 @@ STYLE = """
 .student-roster-product .result-table tbody tr:hover>*{background:var(--surface-raised)}
 .student-roster-product strong{font-size:.9375rem;font-variant-numeric:tabular-nums}
 .roster-student-name,.roster-enrollment,.roster-member{display:block}.roster-student-name{color:var(--muted);font-size:.8125rem;font-weight:400;margin-top:3px}.roster-enrollment{font-size:.875rem}.roster-member{font-size:.8125rem;margin-top:3px}
-.roster-state-details{margin:6px 0 0!important}.roster-state-details summary{padding:0!important;min-height:36px!important;display:list-item!important;align-content:center;color:var(--muted);font-size:.8125rem;font-weight:400}
+.roster-state-details{margin:6px 0 0!important}.roster-state-details summary{padding:0!important;display:list-item!important;align-content:center;color:var(--muted);font-size:.8125rem;font-weight:400}
 .roster-state-details p{font-size:.8125rem;margin:8px 0;line-height:1.65}.roster-state-details dl{font-size:.8125rem;margin:12px 0}.roster-state-details dl>div{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:8px;margin:4px 0}.roster-state-details dt{color:var(--muted)}.roster-state-details dd{margin:0}
 .student-roster-product .ui-action.roster-row-action{margin:0;min-height:44px;padding:8px 12px;font-size:.8125rem;max-width:100%;white-space:normal;text-align:left;gap:8px}
 .roster-row-note{display:block;font-size:.8125rem;line-height:1.6;padding:8px 0;max-width:24ch}

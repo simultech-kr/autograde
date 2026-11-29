@@ -11,7 +11,7 @@ from test_instructor_portal import Elements
 
 @pytest.mark.parametrize(('path', 'parent', 'back_label'), [
     ('', '/instructor', '교수자 포털로 돌아가기'),
-    ('/assignments', BASE, 'come2201로 돌아가기'),
+    ('/assignments', BASE, '수업 개요로 돌아가기'),
     ('/assignments/new', BASE + '/assignments', '과제 관리로 돌아가기'),
     ('/drafts/draft_example', BASE + '/assignments', '과제 관리로 돌아가기'),
     ('/drafts/draft_example/downloads', BASE + '/drafts/draft_example', '과제 작성으로 돌아가기'),
@@ -75,3 +75,25 @@ def test_teacher_bootstrap_never_contains_other_course_or_admin_links(setup, tmp
     assert response.status == 200
     assert [c['course_key'] for c in response.body['courses']] == ['come2201']
     assert not any(item['id'] in {'admin', 'operations', 'accounts'} for group in response.body['portal_navigation'] for item in group['items'])
+
+@pytest.mark.parametrize('section', ['02', '02분반'])
+def test_course_location_identifies_section_and_course_parent(setup, section):
+    browser, _, courses, *_ = setup
+    course = courses.update_course('come2201', name='공통 실습', year=2026, semester='1', section=section)
+    later = courses.create_course(code='come2201', name='공통 실습', year=2027, semester='summer', section=section)
+    browser.web.next_ui_policy = lambda: {course['course_key'], later['course_key']}
+    for endpoint in ['/instructor/api/v1/bootstrap', '/instructor/api/v1/classroom/bootstrap']:
+        items = {item['course_key']: item for item in browser.get(endpoint).body['courses']}
+        assert (items['come2201']['year'], items['come2201']['semester']) == (2026, '1')
+        assert (items[later['course_key']]['year'], items[later['course_key']]['semester']) == (2027, 'summer')
+    html = browser.web._page('과제 관리', '', course=course, current_path=BASE + '/assignments').body
+    assert f'<a href="{BASE}">공통 실습 · 2026학년도 1학기 · 02분반 · come2201</a>' in html
+    assert '공통 실습 · 2027학년도 여름학기 · 02분반 · come2201</option>' in html
+    assert '수업 개요로 돌아가기' in html
+
+def test_missing_section_and_legacy_identical_display_fields_remain_distinguishable():
+    from autograde.course_labels import course_location_labels
+    base = dict(name='공통 실습', code='cs', year=None, semester=None, section='')
+    labels = course_location_labels([{**base, 'course_key': 'legacy-a'}, {**base, 'course_key': 'legacy-b'},
+                                    {**base, 'course_key': 'other', 'code': 'it'}])
+    assert list(labels.values()) == ['공통 실습 · cs · legacy-a', '공통 실습 · cs · legacy-b', '공통 실습 · it']

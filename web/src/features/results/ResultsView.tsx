@@ -30,7 +30,7 @@ export function SummaryCards({ summary }: { summary: Summary }) {
         label="채점 완료"
         value={summary.completed}
         unit="건"
-        description="점수 확인 가능 · 만점 미달 포함"
+        description="공개 대기와 결과 공개 포함 · 만점 미달 포함"
       />
       <MetricCard
         label="확인 필요"
@@ -140,7 +140,7 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows }: {
           <th scope="col" role="columnheader">실습 과제</th>
           <th scope="col" role="columnheader">최신 제출</th>
           <th scope="col" role="columnheader">최신 제출 점수</th>
-          <th scope="col" role="columnheader">이전 최고점<span className={styles.secondaryLine}>현재 제출 제외</span></th>
+          <th scope="col" role="columnheader">이전 최고점<span className={styles.secondaryLine}>현재 제출 제외 · 공개된 결과</span></th>
           <th scope="col" role="columnheader">검토</th>
         </tr>
       </thead>
@@ -186,7 +186,7 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows }: {
                   <Score value={row.previous_best.score} max={row.previous_best.max_score} />
                   <time className={styles.secondaryLine} dateTime={row.previous_best.received_at}>{formatTime(row.previous_best.received_at)}</time>
                 </>
-              ) : <span className={styles.muted}>이전 결과 없음</span>}
+              ) : <span className={styles.muted}>공개된 이전 점수 없음</span>}
             </td>
             <td role="cell" data-label="검토">
               {row.detail_url || downloadURL ? (

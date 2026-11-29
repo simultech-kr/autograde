@@ -22,7 +22,7 @@ def result_table(headers, rows, caption, *, row_attributes=None):
         attributes = ''
         if row_attributes is not None:
             for name, value in row_attributes[row_index].items():
-                if name not in {'id', 'data-result-key', 'data-assignment-id', 'data-submitted', 'data-pending', 'data-attention', 'data-version'}:
+                if name not in {'id', 'data-result-key', 'data-assignment-id', 'data-submitted', 'data-pending', 'data-publication', 'data-attention', 'data-version'}:
                     raise ValueError('unsupported result row attribute')
                 attributes += f' {name}="{escape(str(value), quote=True)}"'
         body.append('<tr role="row"' + attributes + '>' + ''.join(cells) + '</tr>')

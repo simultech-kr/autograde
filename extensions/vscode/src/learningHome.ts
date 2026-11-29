@@ -137,7 +137,7 @@ export function learningNextStep(state: LearningHomeState): { title: string; det
   if (!state.authenticated) return { title: "수령 코드로 과제를 연결하세요", detail: "학생 포털에서 내 수업과 과제를 선택하고 수령 코드를 받으세요. 웹 비밀번호는 IDE에 입력하지 않습니다.", action: "claim" };
   if (!state.assignment) return { title: "수락한 과제를 확인하세요", detail: "현재 인증으로 이용할 수 있는 과제와 자료를 확인하고 실습할 과제를 선택하세요.", action: "downloads" };
   if (!state.hasAssignmentFolder) return { title: "과제 폴더를 열어 실습을 이어가세요", detail: "기존 폴더를 연결하거나 과제·자료에서 새로 다운로드하세요. 공용 실습의 이전 코드는 서버 저장본에서 복원합니다.", action: "open" };
-  if (state.assignment.latestSubmission && awaitingPublication(state.assignment.latestSubmission.state)) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: publicationGuidance, action: "result" };
+  if (state.assignment.latestSubmission && awaitingPublication(state.assignment.latestSubmission.state)) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: publicationGuidance(state.assignment.latestSubmission.state), action: "result" };
   if (state.assignment.latestSubmission) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: ["received", "pinning", "verifying", "accepted", "queued", "running"].includes(state.assignment.latestSubmission.state)
     ? "접수번호가 발급되었습니다. 다시 제출하지 않아도 같은 접수의 채점 상태를 확인할 수 있습니다."
     : "이번 제출의 공개 결과와 이전 최고점을 확인하세요. 코드를 수정했다면 모두 저장한 뒤 공식 제출을 다시 진행하세요.", action: "result" };

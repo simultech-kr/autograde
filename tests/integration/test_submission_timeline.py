@@ -79,7 +79,7 @@ def test_a_b_a_latest_best_timeline_and_compare(portal, tmp_path, admin_enabled)
     if admin_enabled:
         assert 'aria-label="교수자 메뉴"'.encode() in html
         assert html.count(b'<!doctype html>') == 1
-    for expected in ('#3', '+7', '-5', '10 / 10', '직전 제출과 코드 비교', '이전 최고점'):
+    for expected in ('#3', '+7', '-5', '10 / 10', '직전 제출과 코드 비교', '이전 최고점', '결과 공개', '제출 시각 (한국 시간)', ' KST</time>'):
         assert expected.encode() in html
     (tmp_path / 'timeline.html').write_bytes(html)
     path = BASE + '/' + second + '/compare/' + first

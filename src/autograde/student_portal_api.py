@@ -10,7 +10,7 @@ from .platform_service import PlatformAPIError, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
 from .student_portal_data import submission_overview
 
-_PATH = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})(/claims)?')
+_PATH = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})(?:(/claims)|/assignments/([A-Za-z0-9_-]{1,256}))?')
 
 
 def _json(status, result=None, *, code=None, message=None):
@@ -27,7 +27,7 @@ def request(portal, method, path, form, cookies, origin):
     match = _PATH.fullmatch(path)
     if match is None:
         return None
-    course, claims = match.groups()
+    course, claims, target = match.groups()
     if method != ('POST' if claims else 'GET'):
         return _json(405, code='method_not_allowed', message='지원하지 않는 요청입니다.')
     if method == 'POST' and origin != portal.web_url:
@@ -47,22 +47,28 @@ def request(portal, method, path, form, cookies, origin):
             _key, session = portal._session(course, cookies)
             service = portal.services[course]
             if claims:
-                if (set(form) != {'csrf', 'assignment_id'} or
+                if (set(form) not in ({'csrf', 'assignment_id'}, {'csrf', 'assignment_id', 'request_id'}) or
                         not all(isinstance(value, str) for value in form.values()) or
                         not hmac.compare_digest(session.csrf.encode(), form['csrf'].encode())):
                     return _json(403, code='invalid_csrf', message='화면을 새로 열고 다시 시도하세요.')
                 assignment = service.state.get_bundle_assignment(form['assignment_id'])
                 if assignment.course_key != course:
                     raise PlatformNotFound()
-                grant, code = service.create_authenticated_assignment_claim(session.credential, assignment.assignment_id)
+                attempt = None
+                if 'request_id' in form:
+                    if not re.fullmatch(r'[0-9a-f]{32}', form['request_id']):
+                        return _json(400, code='invalid_request', message='발급 요청을 새로 시작하세요.')
+                    attempt = (session.csrf, form['request_id'])
+                grant, code = service.create_authenticated_assignment_claim(session.credential, assignment.assignment_id,
+                                                                            attempt_key=attempt)
                 return _json(200, {'schema_version': 1, 'student_key': session.credential.student_key, 'csrf': session.csrf, 'claim': {
                     'code': code, 'expires_at': grant.expires_at, 'api_url': portal.api_url,
                     'assignment_id': assignment.assignment_id, 'title': assignment.title}})
             if form:
                 return _json(400, code='invalid_request', message='불필요한 조회 조건이 있습니다.')
-            overview = submission_overview(service.state, session.credential)
+            overview = submission_overview(service.state, session.credential, assignment_id=target)
             gradebook = portal.gradebook.student_view(course, session.credential,
-                member_verifier=member.member_verifier) if portal.gradebook else None
+                member_verifier=member.member_verifier) if portal.gradebook and target is None else None
             details = portal.courses.get_course(course) if portal.courses else {}
             base = '/courses/' + course
             links = {'assignments': base + '/assignments'}
@@ -70,18 +76,20 @@ def request(portal, method, path, form, cookies, origin):
                 links['materials'] = base + '/materials'
             if portal.exam_papers is not None:
                 links['exam_papers'] = base + '/exam-papers'
-            materials = material_catalog(portal, course, session.credential)
+            materials = material_catalog(portal, course, session.credential) if target is None else None
             portal._session(course, cookies)
             return _json(200, {
                 'schema_version': 1,
                 'student_key': session.credential.student_key,
                 'course': {key: details.get(key, '') for key in ('name', 'code', 'section', 'year', 'semester')} | {'course_key': course},
-                'overview': overview, 'gradebook': gradebook, 'materials': materials, 'links': links, 'csrf': session.csrf,
+                'assignment_scope': target, 'overview': overview, 'gradebook': gradebook, 'materials': materials, 'links': links, 'csrf': session.csrf,
                 'server_time': utc_iso(), 'api_base_url': portal.api_url,
             })
     except PlatformAPIError as exc:
         message = ('수령 기간·수강 상태를 확인하고 다시 시도하세요.' if claims else
                    '이 수업을 이용할 수 없습니다. 수강 연결 상태를 확인하세요.')
+        if exc.code == 'claim_attempt_closed':
+            message = '이 요청의 수령 코드가 이미 사용되었거나 만료되었습니다. IDE 연결 상태를 확인하세요.'
         return _json(exc.status, code=exc.code, message=message)
     except PlatformNotFound:
         return _json(404, code='not_found', message='수업 또는 과제를 찾을 수 없습니다.')

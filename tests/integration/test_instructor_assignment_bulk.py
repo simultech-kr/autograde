@@ -337,3 +337,21 @@ def test_get_bulk_routes_cannot_change_assignment_state(setup):
                                        **selections('get_target')), browser.cookies, authorization=AUTH)
         assert response.status == 404
     assert state.get_bundle_assignment('get_target').active
+
+
+def test_same_named_releases_keep_deadline_and_identity_from_catalog_to_review(setup):
+    browser, state, *_ = setup
+    for index in range(21):
+        release(state, assignment_id=f'lab_{index:02d}', due_at='2030-09-23T04:50:00Z')
+    for page in ('1', '2'):
+        result = browser.web.request('GET', BASE + '/assignments', {'page': page}, browser.cookies, authorization=AUTH)
+        assert result.status == 200
+        inputs = [control for control in Controls(result.body).controls if control.get('name', '').startswith('selected_')]
+        assert len(inputs) == (20 if page == '1' else 1)
+        for control in inputs:
+            identity = control['name'].removeprefix('selected_')
+            assert control['aria-label'] == f'CLI <Lab> · 마감 2030-09-23 13:50 KST · 과제 구분 {identity} 선택'
+    preview = browser.post(PREVIEW, action='archive', selected_lab_00='yes')
+    assert preview.status == 200
+    assert '마감 2030-09-23 13:50 KST · 과제 구분 lab_00' in preview.body
+    assert 'lab_01' not in preview.body
