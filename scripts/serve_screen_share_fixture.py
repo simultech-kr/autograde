@@ -34,7 +34,7 @@ TEACHER = BASE + '/students/20260001/screen-share'
 
 
 def serve(policy, ready_file, directory, client_platform='macos'):
-    os_name = {'macos': 'macos', 'windows': 'windows', 'wslg': 'linux'}[client_platform]
+    os_name = {'macos': 'macos', 'windows': 'windows', 'wslg': 'linux', 'linux': 'linux'}[client_platform]
     client_id = f'synthetic-{client_platform}-001'
     seat = {'client_session_id': client_id, 'environment': {'os': os_name, 'remote_name': 'none', 'ide': 'autograde'}}
     with ExitStack() as resources:
@@ -129,7 +129,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--policy', required=True,type=Path)
     parser.add_argument('--ready-file',required=True,type=Path)
-    parser.add_argument('--client-platform', choices=('macos','windows','wslg'), default='macos')
+    parser.add_argument('--client-platform', choices=('macos','windows','wslg','linux'), default='macos')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='autograde-share-fixture-') as root:
         serve(SharePolicy.load(args.policy),args.ready_file,Path(root),args.client_platform)

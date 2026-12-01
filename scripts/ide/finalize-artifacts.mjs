@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const targets = {
   'macos-arm64': { platform: 'darwin', architecture: 'arm64', artifacts: ['macos-native'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-macos', 'macos-policy-smoke'] },
-  'linux-x64': { platform: 'linux', architecture: 'x64', artifacts: ['linux-native', 'windows-wsl2-payload'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-linux', 'linux-packaged-cli-version', 'package-wsl', 'wsl-packaged-cli-version'] },
+  'linux-x64': { platform: 'linux', architecture: 'x64', artifacts: ['linux-native', 'windows-wsl2-payload'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-linux', 'linux-packaged-cli-version', 'linux-packaged-local-python', 'package-wsl', 'wsl-packaged-cli-version'] },
   'windows-x64': { platform: 'win32', architecture: 'x64', artifacts: ['windows-native'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-windows', 'windows-packaged-cli-version', 'windows-native-job-acl-msvc-checks'] },
   'windows-launcher': { platform: 'win32', architecture: 'x64', artifacts: ['windows-wsl2-launcher'], checks: ['windows-launcher-compile', 'windows-launcher-self-tests', 'windows-launcher-version'] },
 };

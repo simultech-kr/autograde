@@ -154,6 +154,7 @@ export function linuxLaunchSpec(bundle, layout, environment, sandbox, inherited 
     if (fs.existsSync(authority)) desktopEnv.XAUTHORITY = authority;
   }
   const env = { ...learnerEnvironment(layout, desktopEnv),
+    AUTOGRADE_LINUX_DESKTOP: environment.gui,
     TMPDIR: temp, TMP: temp, TEMP: temp,
     HOME: home, ZDOTDIR: home, HISTFILE: path.join(home, '.shell_history'),
     PYTHON_HISTORY: path.join(home, '.python_history'), PYTHONHISTFILE: path.join(home, '.python_history'),

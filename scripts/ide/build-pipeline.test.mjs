@@ -122,6 +122,14 @@ test('a supplied standalone launcher must still validate even when the native bu
   assert.throws(() => verifyReports(input, expected), /same Autograde revision and extension version/);
 });
 
+test('a Linux candidate requires a successful practice run in the packaged editor', t => {
+  const input = fixture(t);
+  editReport(input, 'linux-x64', report => {
+    report.checks.find(check => check.name === 'linux-packaged-local-python').result = 'failed';
+  });
+  assert.throws(() => verifyReports(input, expected), /Missing required build check: linux-packaged-local-python/);
+});
+
 test('pairing rejects version skew or missing policy compilation', t => {
   const input = fixture(t);
   editReport(input, 'linux-x64', report => { report.extensionVersion = '0.5.13'; });

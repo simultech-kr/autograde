@@ -32,7 +32,8 @@ export function linuxEntryScript(script = 'linux-launcher.mjs') {
     'TERM', 'COLORTERM', 'TZ', 'DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'XDG_RUNTIME_DIR', 'XDG_DATA_HOME',
     'XDG_SESSION_TYPE', 'XDG_CURRENT_DESKTOP', 'XDG_SESSION_DESKTOP', 'DESKTOP_SESSION', 'XDG_CONFIG_DIRS',
     'XDG_DATA_DIRS', 'DBUS_SESSION_BUS_ADDRESS', 'GTK_IM_MODULE', 'QT_IM_MODULE', 'XMODIFIERS', 'PULSE_SERVER', 'PIPEWIRE_REMOTE'];
-  const inherited = environment.map(name => `${name}="\${${name}-}"`).join(' ');
+  // GTK uses system data and MIME defaults only when its XDG variables stay unset.
+  const inherited = environment.map(name => `\${${name}+"${name}=$${name}"}`).join(' ');
   return `#!/bin/sh
 set -eu
 # Resolve this package independently of the current working directory.
@@ -108,6 +109,38 @@ export function assembleLinuxPackage({ source, node, nodeLicense, electronRoot, 
 
 export const archiveLinuxPackage = archiveWslPackage;
 
+// The individual development modules issue thousands of parallel Electron file
+// requests. On Linux this can exhaust shared memory before the window renders.
+// Use the pinned editor's optimized workbench, keeping the existing launcher,
+// extension host and CSP. Copy only the shipped assets, without source maps.
+export function installLinuxWorkbench(renderer, appOut) {
+  const workbench = 'vs/workbench/workbench.desktop.main';
+  const js = path.join(renderer, workbench + '.js');
+  regular(js);
+  const bundle = fs.readFileSync(js, 'utf8');
+  for (const marker of ['_autograde.installCourseExtension', '_autograde.controlOwnWindowShare', 'AUTOGRADE_LINUX_DESKTOP']) {
+    if (!bundle.includes(marker)) throw new Error(`Compiled Linux workbench lacks the Autograde policy: ${marker}`);
+  }
+  regular(path.join(appOut, workbench + '.js'));
+  fs.copyFileSync(js, path.join(appOut, workbench + '.js'));
+  copyFile(path.join(renderer, workbench + '.css'), path.join(appOut, workbench + '.css'));
+  const media = path.join(renderer, 'media');
+  regular(path.join(media, 'codicon.ttf'));
+  for (const entry of fs.readdirSync(media)) {
+    copyFile(path.join(media, entry), path.join(appOut, 'media', entry));
+  }
+  const stylesheet = '<link rel="stylesheet" href="../../../workbench/workbench.desktop.main.css">';
+  for (const filename of ['workbench-dev.html', 'workbench.html']) {
+    const htmlFile = path.join(appOut, 'vs/code/electron-browser/workbench', filename);
+    regular(htmlFile);
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    if (html.split('</head>').length !== 2) throw new Error(`Unexpected Linux workbench template: ${filename}`);
+    if (!html.includes('href="../../../workbench/workbench.desktop.main.css"')) {
+      fs.writeFileSync(htmlFile, html.replace('</head>', `${stylesheet}\n\t</head>`));
+    }
+  }
+}
+
 function cleanBuildEnvironment() {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NODE_|ELECTRON_|VSCODE_|AUTOGRADE_|LD_)/.test(key)));
 }
@@ -166,6 +199,11 @@ export function packageLinux({ source, node, output, institutionProfile, archive
   const payload = path.join(staging, path.basename(output));
   try {
     assembleLinuxPackage({ source, node, nodeLicense, electronRoot, electronFiles, editorPlan, destination: payload, manifest });
+    const renderer = path.join(staging, 'renderer');
+    execFileSync(node, ['build/next/index.ts', 'bundle', '--target', 'desktop', '--minify', '--out', path.relative(source, renderer)],
+      {cwd: source, stdio: 'inherit'});
+    installLinuxWorkbench(renderer, path.join(payload, 'editor/app/out'));
+    fs.rmSync(renderer, {recursive: true});
     prepareDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
     // Reserve a new empty destination before moving the owned build into place.
     fs.mkdirSync(output, { mode: 0o755 }); fs.renameSync(payload, output); fs.rmdirSync(staging);

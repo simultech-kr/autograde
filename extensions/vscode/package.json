@@ -2,7 +2,7 @@
   "name": "autograde-vscode",
   "displayName": "Autograde",
   "description": "Python·C/C++ 과제 수령, 학생 PC 연습 실행, 공식 제출과 서버 채점 결과를 한곳에서 확인하는 수업용 확장.",
-  "version": "0.5.25",
+  "version": "0.5.26",
   "autogradePythonManifestSha256": "93d9137edb6493c60e9c802198c5851764b8a1812817e45286c4574a9709dd6d",
   "private": true,
   "publisher": "autograde",

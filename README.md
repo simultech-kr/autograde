@@ -2,7 +2,9 @@
 
 Autograde는 교수자가 과제·자료를 배포하고 학생이 IDE에서 연습한 뒤 공식 제출하면 서버가 채점하는 기관 설치형 수업 도구입니다. 현재 파일럿은 SQLite를 사용합니다. 학생은 수업 포털에서 과제 수령 코드를 발급받아 IDE를 연결합니다.
 
-Autograde IDE 0.5.25는 Python 3.12를 내장하고, C17·C++17은 좌석의 컴파일러로 실행합니다. 교수자는 수업별로 원격 Linux 실습을 추가로 허용할 수 있습니다. Windows 네이티브와 WSL2는 각각 별도의 실습 환경입니다. [학생 PC 실습과 공식 제출](docs/operations/local-practice.md)
+Autograde IDE는 Python 3.12를 내장하고, C17·C++17은 좌석의 컴파일러로 실행합니다. 교수자는 수업별로 원격 Linux 실습을 추가로 허용할 수 있습니다. Windows 네이티브와 WSL2는 각각 별도의 실습 환경입니다. [학생 PC 실습과 공식 제출](docs/operations/local-practice.md)
+
+Ubuntu Desktop용 **Autograde IDE 0.5.26**을 제공합니다. 운영자가 Linux x64 배포본을 설치하고 앱 메뉴에 등록하면 학생은 **Autograde IDE** 아이콘으로 실습을 시작합니다. Python은 내장되어 있고, 로컬 C/C++ 실습에는 좌석의 GCC/G++ 또는 Clang을 사용합니다. [Ubuntu 설치 및 실습석 점검](docs/operations/autograde-linux-app.md)
 
 [설계 결정 — 설치·실습·채점·데이터 보관](design/adr/0007-institution-practice-and-grading.md) · [제품화 로드맵과 기관 인수 기준](docs/operations/product-roadmap.md)
 

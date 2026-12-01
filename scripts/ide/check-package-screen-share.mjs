@@ -1,5 +1,5 @@
 // Consent and relayed video acceptance for a packaged Electron workbench.
-// Windows and WSLg require an extracted candidate, its bundled Node and --as-built.
+// Windows, WSLg and native Linux require an extracted candidate, its bundled Node and --as-built.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -21,11 +21,12 @@ for (let i=2; i<process.argv.length; i++) {
 }
 const mac = process.platform === 'darwin', windows = process.platform === 'win32';
 if (!opts['--package'] || !opts['--fixture-info']) throw new Error('Supply --package and --fixture-info.');
-if (!mac && !opts['--as-built']) throw new Error('Windows/WSLg acceptance requires --as-built.');
+if (!mac && !opts['--as-built']) throw new Error('Windows, WSLg and native Linux acceptance requires --as-built.');
 const source = opts['--source'] || path.join(root,'.cache/code-oss-node26-validation');
 const pin = JSON.parse(fs.readFileSync(path.join(root,'ide/code-oss/upstream.json')));
 const fixture = fixtureHelpers.readPrivateFixture(opts['--fixture-info']);
-const clientPlatform = mac ? 'macos' : windows ? 'windows' : 'wslg';
+const wsl = process.platform === 'linux' && /microsoft/i.test(os.release());
+const clientPlatform = mac ? 'macos' : windows ? 'windows' : wsl ? 'wslg' : 'linux';
 if (fixture.client_session_id !== 'synthetic-'+clientPlatform+'-001') {
   throw new Error('Start the fixture with --client-platform '+clientPlatform+' for this host.');
 }
@@ -85,7 +86,7 @@ try {
       bundle = launcher.loadWindowsPackage(candidate);
       spec = launcher.windowsLaunchSpec(bundle,layout);
       sourceApp = bundle.editor;
-    } else if (process.platform === 'linux') {
+    } else if (wsl) {
       const launcher = await packagedModule('wsl-launcher.mjs');
       bundle = launcher.loadWslBundle(candidate);
       launcher.assertLinuxStorage(tmp);
@@ -93,8 +94,18 @@ try {
       spec = launcher.wslLaunchSpec(bundle,layout,environment,sandbox);
       if (spec.options.env.AUTOGRADE_WSLG !== '1') throw new Error('Rebuild the WSLg package with the screen-sharing launcher.');
       sourceApp = bundle.source;
+    } else if (process.platform === 'linux') {
+      const launcher = await packagedModule('linux-launcher.mjs');
+      bundle = launcher.loadLinuxBundle(candidate);
+      launcher.assertNativeLinuxStorage(tmp);
+      const environment = launcher.inspectLinuxEnvironment();
+      const sandbox = launcher.checkLinuxSandbox(bundle);
+      launcher.preflightLinux(bundle, {environment, sandbox});
+      spec = launcher.linuxLaunchSpec(bundle, layout, environment, sandbox);
+      if (spec.options.env.AUTOGRADE_LINUX_DESKTOP !== environment.gui) throw new Error('Rebuild the Linux desktop package with the screen-sharing launcher.');
+      sourceApp = bundle.source;
     } else {
-      throw new Error('Use macOS, Windows x64 or WSL2 with WSLg.');
+      throw new Error('Use macOS, Windows x64, WSL2 with WSLg, or native Linux desktop.');
     }
     manifest = bundle.manifest;
     launch = spec.executable;
@@ -103,7 +114,7 @@ try {
     for (const name of ['home','tmp','config','cache','data','state','materials','appdata','localappdata']) {
       fs.mkdirSync(path.join(tmp,name),{mode:0o700});
     }
-    // Use the installed Electron (including the WSLg sandbox) and a writable copy of its editor.
+    // Use the installed Electron (including its Linux sandbox) and a writable copy of its editor.
     app = path.join(tmp,'app');
     fs.cpSync(sourceApp,app,{recursive:true,verbatimSymlinks:true,mode:fs.constants.COPYFILE_FICLONE});
   }
@@ -200,7 +211,7 @@ try {
       await delay(100);
     }
   }
-  const host = mac ? 'macOS' : windows ? 'Windows x64' : 'WSLg';
+  const host = mac ? 'macOS' : windows ? 'Windows x64' : wsl ? 'WSLg' : 'Linux desktop';
   console.log(host+' synthetic IDE ready; waiting for the instructor request');
   await page.getByRole('button',{name:'이 창 미리보기',exact:true}).click({timeout:600000});
   let start;

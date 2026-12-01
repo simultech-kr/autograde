@@ -7,7 +7,9 @@
 | 과제 실행환경 | CLI에서 과제에 `python-3.12`를 고정한다. IDE에 포함된 CPython을 학생 PC에서 실행한다. 교수자가 수업별로 서버 워커의 개인 Linux 공간도 허용할 수 있다. 공식 채점은 서버가 담당한다. | 웹 마법사의 패키지 선택, 여러 버전의 카탈로그, 전체 Linux 환경이 필요한 로컬 VM |
 | 학생 IDE 창 | 개인 교수자 계정으로 학생 카드에서 요청한다. 학생이 현재 창의 미리보기를 확인하고 승인하면 교내 TURN을 통해 교수자 한 명에게 영상이 전달된다. | Windows 네이티브·WSLg 좌석 실기 인수, 동시 다중 보기, 학생이 먼저 공유를 제안하는 흐름 |
 
-설치에는 [과제별 Python 환경](../operations/remote-learning-runtime.md)과 [교내 화면 공유 설정](../operations/classroom-screen-sharing.md)을 사용한다. Mac에서 확인한 범위와 재현 순서는 [실기 시험 기록](../testing/mac-python-and-lan-screen-share.md)에 있다. 0.5.24에서는 Windows 네이티브와 기관 WSLg 편집기에 창 공유를 연결했다. 설치한 좌석에서 [Windows 인수 절차](../testing/windows-classroom-acceptance.md)로 확인한다. 패키지를 조합하는 카탈로그는 후속 설계다. Python 기초 과제의 기본 흐름은 [로컬 연습 운영](../operations/local-practice.md)을 따른다.
+설치에는 [과제별 Python 환경](../operations/remote-learning-runtime.md)과 [교내 화면 공유 설정](../operations/classroom-screen-sharing.md)을 사용한다. Mac에서 확인한 범위와 재현 순서는 [실기 시험 기록](../testing/mac-python-and-lan-screen-share.md)에 있다. 0.5.24에서는 Windows 네이티브와 기관 WSLg 편집기에 창 공유를 연결했다. 설치한 좌석에서 [Windows 인수 절차](../testing/windows-classroom-acceptance.md)로 확인한다. 0.5.26에서는 Ubuntu 로컬 X11·Wayland 실행기에서도 같은 창 공유와 학생 승인 절차를 사용한다. [Ubuntu 좌석 시험](../operations/classroom-screen-sharing.md#ubuntu-좌석에서-배포본-시험)
+
+패키지를 조합하는 카탈로그는 후속 설계다. Python 기초 과제의 기본 흐름은 [로컬 연습 운영](../operations/local-practice.md)을 따른다.
 
 ## 1. 학생이 사용할 실습환경 패키지
 

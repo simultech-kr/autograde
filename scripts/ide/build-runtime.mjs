@@ -316,6 +316,7 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
       const name = `package-${kind}`;
       const value = journal.step(name, {key: {basename, suffix, pipeline: inputs.pipeline, ide: inputs.ide}, deps: ['overlay-verification', 'launcher-and-policy-tests'],
         validate: previous => validateArtifact(output, previous.artifact)
+          && (kind !== 'linux' || previous.checks?.includes('linux-packaged-local-python'))
           && (kind !== 'windows' || previous.checks?.includes('windows-wsl2-launcher-checks'))}, () => {
         // Keep failed package trees outside the artifact directory: candidate
         // finalization must not traverse partial apps or their runtime links.
@@ -326,8 +327,14 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
         else {
           const electron = path.join(directory, 'editor/electron', kind === 'windows' ? `${product.nameShort}.exe` : product.applicationName);
           const app = path.join(directory, 'editor/app');
-          run(electron, [path.join(app, 'out/cli.js'), app, '--version'], app, {env: {...env, ELECTRON_RUN_AS_NODE: '1'}});
+          const cliEnv = {...env, ELECTRON_RUN_AS_NODE: '1'};
+          if (kind === 'linux') Object.assign(cliEnv, {VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development'});
+          run(electron, [path.join(app, 'out/cli.js'), app, '--version'], app, {env: cliEnv});
           checks.push(`${kind}-packaged-cli-version`);
+          if (kind === 'linux') {
+            run(electron, [path.join(root, 'scripts/ide/check-linux-practice.cjs'), directory], app, {env: cliEnv});
+            checks.push('linux-packaged-local-python');
+          }
         }
         if (kind === 'windows') checks.push('windows-native-job-acl-msvc-checks', 'windows-wsl2-launcher-checks');
         const artifact = publishArchive(`${directory}${suffix}`, output,

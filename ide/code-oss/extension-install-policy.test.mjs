@@ -72,13 +72,17 @@ test('the private window bridge probes without capturing and rejects unsupported
   const builtin = {identifier:{value:common.AUTOGRADE_INSTALLER_ID}, isBuiltin:true, isUserBuiltin:false,
     isUnderDevelopment:false, extensionLocation:{scheme:'file'}};
   const wsl2 = '6.6.87.2-microsoft-standard-WSL2';
-  for (const [platform, wslg, kernel, allowed] of [['darwin', undefined, '25.0.0', true], ['win32', undefined, '10.0.26100', true],
+  for (const [platform, wslg, kernel, allowed, desktop] of [['darwin', undefined, '25.0.0', true], ['win32', undefined, '10.0.26100', true],
     ['linux', '1', wsl2, true], ['linux', undefined, wsl2, false], ['linux', '0', wsl2, false], ['linux', '1', '6.8.0-generic', false],
-    ['linux', '1', '4.4.0-19041-Microsoft', false], ['freebsd', '1', undefined, false]]) {
+    ['linux', '1', '4.4.0-19041-Microsoft', false], ['freebsd', '1', undefined, false],
+    ['linux', undefined, '6.8.0-generic', true, 'x11'], ['linux', undefined, '6.8.0-generic', true, 'wayland'],
+    ['linux', undefined, '6.8.0-generic', false], ['linux', undefined, '6.8.0-generic', false, 'tty'],
+    ['linux', '1', '6.8.0-generic', false, 'wayland'], ['linux', undefined, wsl2, false, 'wayland'],
+    ['linux', undefined, '4.4.0-19041-Microsoft', false, 'x11'], ['linux', undefined, undefined, false, 'x11']]) {
     let calls = 0;
     function make({electron = true, managed = true, remote = null, kind = 'local', remoteServer = null, extension = builtin} = {}) {
       return Object.assign(bridge(common.supportsAutogradeWindowShare, common.assertAutogradeInstaller, common.autogradeInstallError,
-        common.AUTOGRADE_INSTALLER_ID, {LocalProcess:'local'}, electron, platform, {AUTOGRADE_WSLG:wslg}), {
+        common.AUTOGRADE_INSTALLER_ID, {LocalProcess:'local'}, electron, platform, {AUTOGRADE_WSLG:wslg, AUTOGRADE_LINUX_DESKTOP:desktop}), {
         productService:{autogradeManagedExtensions:managed}, environmentService:{os:{release:kernel}},
         extHostContext:{remoteAuthority:remote, extensionHostKind:kind},
         extensionManagementServerService:{remoteExtensionManagementServer:remoteServer}, _extensionService:{getExtension:async () => extension},

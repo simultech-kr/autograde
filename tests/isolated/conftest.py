@@ -3,6 +3,7 @@ import pytest
 
 def pytest_addoption(parser):
     parser.addoption("--learning-runtime-image", default=None, help="Preloaded learning worker Linux Docker image ID (sha256:...)")
+    parser.addoption("--linux-ide-package", help="Extracted Linux desktop package for the official Python grading test")
     parser.addoption("--python-grading-image", default=None,
         help="Preloaded immutable OCI reference built from examples/direct-bundle/runner (Python 3.12)")
     parser.addoption("--isolated-grading-image", default=None,

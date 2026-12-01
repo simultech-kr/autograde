@@ -38,7 +38,7 @@ function readPrivateFixture(file) {
   }
   const fixture = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!/^http:\/\/127\.0\.0\.1:[0-9]+\/?$/.test(fixture.base_url) || !/^[\w-]{40,128}$/.test(fixture.fixture_key)
-      || !/^synthetic-(macos|windows|wslg)-001$/.test(fixture.client_session_id) || fixture.course_key !== "come3105" || fixture.student_key !== "20260001") {
+      || !/^synthetic-(macos|windows|wslg|linux)-001$/.test(fixture.client_session_id) || fixture.course_key !== "come3105" || fixture.student_key !== "20260001") {
     throw new Error("Use only the isolated loopback synthetic fixture.");
   }
   return fixture;

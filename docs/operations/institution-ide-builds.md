@@ -12,7 +12,7 @@ Windows 실행 성공을 뜻하지 않는다.
 | --- | --- | --- | --- |
 | macOS Apple Silicon | `macos-15`, ARM64 | `.app.zip` | Mac 앱 아이콘 |
 | Windows 네이티브 기본 | `windows-2022`, x64 | `windows-native-x64.zip` | Windows EXE 아이콘, WSL 불필요 |
-| Linux x64 | `ubuntu-22.04`, x64 | `linux-x64.tar.gz` | Linux 데스크톱 아이콘 |
+| Linux x64 | `ubuntu-22.04`, x64 | `linux-x64.tar.gz` | [Ubuntu 설치와 아이콘 등록](autograde-linux-app.md) |
 | Windows WSL2 항상 포함 | Linux x64 + Windows x64 | WSL2 payload `.tar.gz` + Windows 패키지의 `wsl/` 실행기·설치기 | 설정한 Windows 아이콘이 WSL2/WSLg 편집기를 실행 |
 
 0.5.25 기준 Windows 네이티브 IDE 실행과 내장 Python 3.12 연습에는 학생 PC의 MSVC·Windows SDK·Python 설치가 필요하지 않다. 로컬 C17·C++17 빌드에는 MSVC x64와 Windows SDK를 사용한다. 교수자가 수업에서 원격 실습을 허용하면 학생은 서버의 Linux 공간도 선택할 수 있다. Windows·WSL2 실물 좌석은 아래 인수 절차로 확인한다. [실행 위치와 공식 채점](local-practice.md)

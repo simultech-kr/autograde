@@ -116,7 +116,7 @@ export class ScreenShareView implements vscode.Disposable {
   }
   public async show(): Promise<void> {
     this.reconcile();
-    if (!this.supported) { void vscode.window.showInformationMessage("IDE 창 공유는 이 기능이 포함된 Autograde IDE의 로컬 창에서 사용할 수 있습니다. Windows, Windows용 WSL2·WSLg 실습 앱 또는 Mac에서 여세요."); return; }
+    if (!this.supported) { void vscode.window.showInformationMessage("IDE 창 공유는 이 기능이 포함된 Autograde IDE의 로컬 창에서 사용할 수 있습니다. Ubuntu 데스크톱, Mac, Windows 또는 WSL2·WSLg의 수업용 실행기로 여세요."); return; }
     if (this.open) { if (this.open.panel) this.open.panel.reveal();
       else void vscode.window.showInformationMessage("IDE 창을 공유하고 있습니다. 상태 표시줄에서 즉시 중지할 수 있습니다."); return; }
     if (!this.scope) { void vscode.window.showInformationMessage("수업에 연결하고 신뢰한 과제 폴더를 여세요."); return; }

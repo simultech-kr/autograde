@@ -1,10 +1,10 @@
 # Autograde IDE — Linux 운영자 설치 안내
 
-이 패키지는 기관 공용 실습용 Linux 데스크톱 앱입니다. Node와 편집기 실행 파일이 포함되므로 학생 PC에 Node·npm이나 저장소 체크아웃이 필요하지 않습니다. Windows용 WSL2 배포본과 별도이며 macOS에서 만든 실행 파일로 대체할 수 없습니다.
+이 안내서는 Ubuntu Desktop 22.04·24.04의 x86-64 실습석을 기준으로 합니다. 운영자가 앱을 한 번 설치하면 학생은 앱 메뉴의 **Autograde IDE**를 클릭합니다. Node와 편집기가 패키지에 포함되어 있습니다.
 
 ## 설치 조건
 
-- x64 또는 arm64 Linux와 동일 아키텍처로 만든 배포본을 사용합니다. 빌드한 배포판보다 오래된 glibc 환경은 지원한다고 가정하지 않습니다. 실제 배포 대상 배포판에서 수용 검증이 필요합니다.
+- 배포본의 CPU 아키텍처가 PC와 일치해야 합니다. `uname -m`이 `x86_64`인 PC에는 `linux-x64` 패키지를 사용합니다. 기관에서 운영하는 Ubuntu 버전과 데스크톱 환경에서 아래 수용 검사를 진행합니다.
 - 일반 사용자로 로그인한 로컬 X11 또는 Wayland 데스크톱이 필요합니다. SSH X11 전달, root 실행, WSL 환경은 이 실행기에서 거절합니다.
 - 번들 Node.js 26.13.0에는 `libatomic` 런타임이 필요합니다. Ubuntu/Debian에서는 운영자가
   `sudo apt-get install libatomic1`을 실행하고 RPM 계열에서는 해당 `libatomic` 패키지를 준비합니다.
@@ -25,7 +25,7 @@
 "/opt/Autograde IDE/bin/install-autograde-desktop"
 ```
 
-두 번째 명령은 현재 사용자의 `$XDG_DATA_HOME/applications` 또는 `~/.local/share/applications`에 `autograde-ide.desktop`을 새로 만듭니다. 기존 파일이나 연결된 폴더는 덮어쓰지 않습니다. 앱 메뉴의 **Autograde IDE**로 실행합니다. 화면 바탕에 아이콘을 추가하려면 실제 바탕화면 폴더를 직접 지정합니다.
+첫 번째 명령의 JSON에서 `event`가 `ready`이고 `gui`가 `x11` 또는 `wayland`인지 확인합니다. 두 번째 명령은 현재 사용자의 `$XDG_DATA_HOME/applications` 또는 `~/.local/share/applications`에 `autograde-ide.desktop`을 등록합니다. 같은 설치 경로로 여러 번 실행할 수 있습니다. 앱 메뉴의 **Autograde IDE**로 실행합니다. 화면 바탕에 아이콘을 추가하려면 실제 바탕화면 폴더를 직접 지정합니다.
 
 ```sh
 "/opt/Autograde IDE/bin/install-autograde-desktop" \
@@ -33,7 +33,20 @@
   --desktop-dir "$HOME/Desktop"
 ```
 
-앱 메뉴와 바탕화면 아이콘을 동시에 설치하려면 위 명령을 최초 등록 시 사용합니다. 이미 등록했다면 운영자가 이전 `.desktop` 파일을 확인하여 별도 보관한 뒤 다시 실행합니다. 데스크톱 환경이 요구하는 “실행 허용/신뢰” 승인은 사용자가 직접 처리합니다. 설치기는 자동으로 신뢰 속성을 변경하지 않습니다.
+메뉴를 먼저 등록한 뒤 같은 명령에 `--desktop-dir`을 추가해도 됩니다. 한국어 바탕화면 경로는 `xdg-user-dir DESKTOP`으로 확인합니다. 데스크톱 환경이 요구하는 “실행 허용/신뢰” 승인은 사용자가 직접 처리합니다. 설치기는 자동으로 신뢰 속성을 변경하지 않습니다.
+
+## 업데이트 및 아이콘 제거
+
+1. 학생이 작업을 서버에 저장하고 IDE를 종료합니다.
+2. 새 배포본의 체크섬을 확인하고 다른 고정 폴더에 압축을 풀어 새 실행기의 `--check`를 실행합니다.
+3. 기존 패키지의 `bin/install-autograde-desktop --uninstall`을 실행합니다. 바탕화면에도 등록했다면 설치 시 사용한 `--desktop-dir`과 사용자 지정 `--applications-dir`을 함께 지정합니다.
+4. 새 패키지의 `bin/install-autograde-desktop`으로 같은 위치에 등록합니다. 앱 메뉴에서 정상 실행되는지 확인한 후 운영자가 이전 앱 폴더를 정리합니다. 이전 버전으로 돌아갈 때도 같은 순서로 아이콘의 대상을 전환합니다.
+
+제거 명령은 현재 사용자가 소유하며 해당 설치 경로를 가리키는 원래 내용의 바로가기만 제거합니다. 다른 프로그램이 만든 파일이나 수정한 바로가기가 있으면 경로를 확인하라는 오류를 표시합니다. `--uninstall`이 없는 구버전이라면 바로가기 속성에서 `Exec` 경로를 확인하고 해당 바로가기를 직접 제거합니다.
+
+## 학생 실습
+
+앱 메뉴에서 **Autograde IDE**를 열고 학생 포털이 발급한 과제 수령 코드를 입력합니다. 과제를 열고 **이 컴퓨터에서 연습 실행**을 선택하면 실습석의 도구로 실행합니다. C/C++ 수업은 운영자가 GCC/G++ 또는 Clang/Clang++을 설치해야 합니다. Python 과제는 IDE에 내장된 CPython 3.12로 실행합니다. **공식 제출**을 누르면 서버에서 공식 채점하고 결과를 IDE에 표시합니다.
 
 ## 실습 종료와 개인정보
 
@@ -60,4 +73,4 @@ node ide/code-oss/package-linux.mjs \
 
 배포 대상에서 `--check` 성공, 메뉴 실행, 과제 열기·빌드·제출, 승인 확장 설치, 일반 VSIX/CLI 설치 차단, 종료 후 세션 삭제, 다음 학생의 빈 상태, 내보낸 파일 보존을 확인합니다. `--check`는 실제 전체 GUI 수용 검증을 대체하지 않습니다.
 
-30초 주기 작업 저장·복원은 [공용 작업 폴더 안내](../../../docs/operations/shared-workspace-checkpoints.md)를 참고합니다.
+작업 저장은 30초 주기로 시도합니다. 자리를 떠나기 전 IDE에서 최근 서버 저장 상태와 공식 제출 결과를 확인합니다.

@@ -6,7 +6,7 @@ import * as os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { linuxEntryScript, linuxManifest, assembleLinuxPackage, archiveLinuxPackage,
+import { linuxEntryScript, linuxManifest, assembleLinuxPackage, archiveLinuxPackage, installLinuxWorkbench,
   parseLinuxOptions, packageLinux, validateLinuxNativeModules, selectLinuxRuntimeFiles, selectPlatformPrebuilds } from './package-linux.mjs';
 import { electronRuntimePlan } from './package-wsl.mjs';
 import { loadLinuxBundle } from './linux-launcher.mjs';
@@ -56,6 +56,32 @@ test('native package contains runnable entry points, bundled Node, cleanup modul
   assert.throws(() => assembleLinuxPackage(f.options), /already exists/);
 });
 
+test('Linux renderer packages optimized styles and icons, preserves each entry CSP and requires the Autograde bridge', t => {
+  const f = fixture(t), renderer = path.join(f.root, 'optimized'), out = path.join(f.root, 'app/out');
+  const workbench = 'vs/workbench/workbench.desktop.main';
+  const templates = ['workbench-dev.html', 'workbench.html'].map(name => 'vs/code/electron-browser/workbench/' + name);
+  const originalHtml = '<head><meta http-equiv="Content-Security-Policy" content="trusted-types vscode-bootstrapImportMap"></head>';
+  const js = '_autograde.controlOwnWindowShare _autograde.installCourseExtension AUTOGRADE_LINUX_DESKTOP';
+  for (const template of templates) f.write('app/out/' + template, originalHtml);
+  f.write('app/out/' + workbench + '.js', 'import "./original"');
+  const bundle = f.write('optimized/' + workbench + '.js', 'missing-policies');
+  f.write('optimized/' + workbench + '.css', 'body { color: red }');
+  f.write('optimized/' + workbench + '.js.map', 'source map');
+  f.write('optimized/media/codicon.ttf', 'font');
+  assert.throws(() => installLinuxWorkbench(renderer, out), /lacks the Autograde policy/);
+  fs.writeFileSync(bundle, js);
+  installLinuxWorkbench(renderer, out);
+  for (const name of templates) {
+    const html = fs.readFileSync(path.join(out, name), 'utf8');
+    assert.match(html, /Content-Security-Policy" content="trusted-types vscode-bootstrapImportMap"/);
+    assert.match(html, /href="\.\.\/\.\.\/\.\.\/workbench\/workbench\.desktop\.main\.css"/);
+  }
+  assert.equal(fs.readFileSync(path.join(out, workbench + '.js'), 'utf8'), js);
+  assert.equal(fs.readFileSync(path.join(out, workbench + '.css'), 'utf8'), 'body { color: red }');
+  assert.equal(fs.readFileSync(path.join(out, 'media/codicon.ttf'), 'utf8'), 'font');
+  assert.equal(fs.existsSync(path.join(out, workbench + '.js.map')), false);
+});
+
 test('native metadata cannot masquerade as WSL or persistent student profiles', t => {
   const f = fixture(t); assembleLinuxPackage(f.options);
   const file = path.join(f.options.destination, 'linux-package.json');
@@ -98,10 +124,12 @@ test('entry executes bundled Node with literal paths and arguments after droppin
   // Test the entry's invocation, using the host runtime without relocating its shared libraries.
   fs.symlinkSync(process.execPath, path.join(root, 'runtime/bin/node'));
   fs.writeFileSync(path.join(root, 'bin/autograde-ide'), linuxEntryScript(), { mode: 0o755 });
-  fs.writeFileSync(path.join(root, 'autograde/linux-launcher.mjs'), 'console.log(JSON.stringify({args:process.argv.slice(2),options:process.env.NODE_OPTIONS,path:process.env.NODE_PATH,coverage:process.env.NODE_V8_COVERAGE,token:process.env.GITHUB_TOKEN}));');
+  fs.writeFileSync(path.join(root, 'autograde/linux-launcher.mjs'), 'console.log(JSON.stringify({args:process.argv.slice(2),dataDirs:process.env.XDG_DATA_DIRS,imModule:process.env.GTK_IM_MODULE,language:process.env.LANGUAGE,options:process.env.NODE_OPTIONS,path:process.env.NODE_PATH,coverage:process.env.NODE_V8_COVERAGE,token:process.env.GITHUB_TOKEN}));');
   const argument = '$(touch SHOULD_NOT_EXIST); "literal"';
-  const result = JSON.parse(execFileSync(path.join(root, 'bin/autograde-ide'), [argument], { cwd: f.root, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '--require /missing', NODE_PATH: '/untrusted', NODE_V8_COVERAGE: path.join(f.root, 'external-coverage'), GITHUB_TOKEN: 'secret' } }));
-  assert.deepEqual(result, { args: [argument] }); assert.equal(fs.existsSync(path.join(f.root, 'external-coverage')), false); assert.equal(fs.existsSync(path.join(f.root, 'SHOULD_NOT_EXIST')), false);
+  const inherited = { ...process.env, GTK_IM_MODULE: '', LANGUAGE: 'ko KR' };
+  delete inherited.XDG_DATA_DIRS;
+  const result = JSON.parse(execFileSync(path.join(root, 'bin/autograde-ide'), [argument], { cwd: f.root, encoding: 'utf8', env: { ...inherited, NODE_OPTIONS: '--require /missing', NODE_PATH: '/untrusted', NODE_V8_COVERAGE: path.join(f.root, 'external-coverage'), GITHUB_TOKEN: 'secret' } }));
+  assert.deepEqual(result, { args: [argument], imModule: '', language: 'ko KR' }); assert.equal(fs.existsSync(path.join(f.root, 'external-coverage')), false); assert.equal(fs.existsSync(path.join(f.root, 'SHOULD_NOT_EXIST')), false);
   assert.throws(() => linuxEntryScript('../bad'), /Unknown/);
 });
 
@@ -116,11 +144,19 @@ test('desktop entries quote spaces and shell metacharacters and reject field cod
 
 test('operator installs menu and optional desktop shortcuts using the bundled fixed package', t => {
   const f = fixture(t), root = assembleLinuxPackage(f.options), applicationsDir = path.join(f.root, 'my applications'), desktopDir = path.join(f.root, 'my Desktop');
-  const result = installDesktop({ root, applicationsDir, desktopDir }, f.installOptions);
+  const menu = installDesktop({ root, applicationsDir }, f.installOptions).files[0];
+  const originalMenuInode = fs.statSync(menu).ino;
+  const options = { root, applicationsDir, desktopDir };
+  const result = installDesktop(options, f.installOptions);
   assert.equal(result.files.length, 2);
+  assert.equal(fs.statSync(menu).ino, originalMenuInode);
   for (const file of result.files) assert.equal(fs.readFileSync(file, 'utf8'), desktopEntry(root));
   assert.equal(fs.statSync(path.join(desktopDir, 'autograde-ide.desktop')).mode & 0o777, 0o700);
-  assert.throws(() => installDesktop({ root, applicationsDir }, f.installOptions), /never replaced/);
+  assert.deepEqual(installDesktop(options, f.installOptions), result);
+  assert.deepEqual(installDesktop({ ...options, uninstall: true }, f.installOptions).files, result.files);
+  assert.ok(result.files.every(file => !fs.existsSync(file)));
+  assert.deepEqual(installDesktop({ ...options, uninstall: true }, f.installOptions).files, []);
+  assert.ok(fs.statSync(root).isDirectory());
 });
 
 test('existing destination, symlink directory and wrong ownership modes never authorize overwrite', t => {
@@ -128,6 +164,10 @@ test('existing destination, symlink directory and wrong ownership modes never au
   fs.mkdirSync(apps); fs.mkdirSync(desktop); const existing = path.join(desktop, 'autograde-ide.desktop'); fs.writeFileSync(existing, 'keep');
   assert.throws(() => installDesktop({ root, applicationsDir: apps, desktopDir: desktop }, f.installOptions), /never replaced/);
   assert.equal(fs.readFileSync(existing, 'utf8'), 'keep'); assert.deepEqual(fs.readdirSync(apps), []);
+  const [menu] = installDesktop({ root, applicationsDir: apps }, f.installOptions).files;
+  assert.throws(() => installDesktop({ root, applicationsDir: apps, desktopDir: desktop, uninstall: true }, f.installOptions), /never replaced/);
+  assert.equal(fs.readFileSync(existing, 'utf8'), 'keep');
+  assert.equal(fs.readFileSync(menu, 'utf8'), desktopEntry(root));
   const linked = path.join(f.root, 'linked-apps'); fs.symlinkSync(apps, linked);
   assert.throws(() => installDesktop({ root, applicationsDir: linked }, f.installOptions), /real directories/);
   fs.chmodSync(apps, 0o777);
@@ -139,7 +179,8 @@ test('package and registration parsers reject unsupported and repeated options',
   assert.equal(parseLinuxOptions(['--output', '/tmp/new Linux', '--no-archive']).archive, false);
   assert.equal(parseDesktopOptions(['--desktop-dir', '/home/learner/바탕 화면'], { HOME: '/home/learner' }).desktopDir, '/home/learner/바탕 화면');
   for (const args of [['--no-sandbox'], ['--output'], ['--output', '/tmp/a', '--output', '/tmp/b']]) assert.throws(() => parseLinuxOptions(args));
-  for (const args of [['--desktop-dir', 'relative'], ['--replace'], ['--desktop-dir', '/tmp/a', '--desktop-dir', '/tmp/b']]) assert.throws(() => parseDesktopOptions(args, { HOME: '/home/user' }));
+  assert.equal(parseDesktopOptions(['--uninstall'], { HOME: '/home/learner' }).uninstall, true);
+  for (const args of [['--uninstall', '--uninstall'], ['--desktop-dir', 'relative'], ['--replace'], ['--desktop-dir', '/tmp/a', '--desktop-dir', '/tmp/b']]) assert.throws(() => parseDesktopOptions(args, { HOME: '/home/user' }));
   if (process.platform !== 'linux') assert.throws(() => packageLinux({}), /native Linux payload on Linux/);
 });
 

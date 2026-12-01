@@ -18,9 +18,12 @@ export const AUTOGRADE_INSTALL_COMMAND = '_autograde.installCourseExtension';
 export const AUTOGRADE_FRAME_COMMAND = '_autograde.controlOwnWindowShare';
 export const AUTOGRADE_INSTALLER_ID = 'autograde.autograde-vscode';
 
-export function supportsAutogradeWindowShare(electron: boolean, platform: string, wslg: string | undefined, kernel: string | undefined): boolean {
-	return electron && (platform === 'darwin' || platform === 'win32'
-		|| (platform === 'linux' && wslg === '1' && /microsoft.*wsl2/i.test(kernel ?? '')));
+export function supportsAutogradeWindowShare(electron: boolean, platform: string, wslg: string | undefined, kernel: string | undefined, desktop: string | undefined): boolean {
+	if (!electron) { return false; }
+	if (platform === 'darwin' || platform === 'win32') { return true; }
+	if (platform !== 'linux' || !kernel) { return false; }
+	if (/microsoft|wsl/i.test(kernel)) { return wslg === '1' && /microsoft.*wsl2/i.test(kernel); }
+	return !wslg && (desktop === 'wayland' || desktop === 'x11');
 }
 
 export function autogradeInstallError(): Error {
@@ -294,7 +297,7 @@ import { ExtensionHostKind } from '../../services/extensions/common/extensionHos
   edit(main, '\t$registerCommand(id: string): void {', '\t$registerCommand(id: string): void {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
   edit(main, '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {', '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
   edit(main, '\t$getCommands(): Promise<string[]> {', `\tasync $controlAutogradeWindowShare(operation: string, key: string, payload: string, callerId: string): Promise<string | undefined> {
-			if (!supportsAutogradeWindowShare(isElectron, platform, env['AUTOGRADE_WSLG'], this.environmentService.os?.release)
+			if (!supportsAutogradeWindowShare(isElectron, platform, env['AUTOGRADE_WSLG'], this.environmentService.os?.release, env['AUTOGRADE_LINUX_DESKTOP'])
 				|| !this.productService.autogradeManagedExtensions || callerId !== AUTOGRADE_INSTALLER_ID
 				|| this.extHostContext.remoteAuthority || this.extHostContext.extensionHostKind !== ExtensionHostKind.LocalProcess
 				|| this.extensionManagementServerService.remoteExtensionManagementServer) {

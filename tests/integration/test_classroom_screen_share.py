@@ -38,11 +38,14 @@ def post(server, path, body, *, headers=None, address='10.40.0.11', proof=PROOF)
 
 
 @pytest.fixture
-def room(api, tmp_path):
+def room(api, tmp_path, request):
     portal, controller = api
     web, ide = portal[:2]
     _, token, *_ = scenario(portal,tmp_path)
-    assert report(api,token,'workspace_opened',1)[0] == 200
+    os_name = getattr(request, 'param', 'macos')
+    client = f'synthetic-{os_name}-001'
+    assert report(api, token, 'workspace_opened', 1, client_session_id=client,
+                  environment={'os':os_name, 'remote_name':'none', 'ide':'autograde'})[0] == 200
     identities = InstructorIdentityStore(tmp_path/'share-identities.sqlite3',browser_auth=True)
     identities.initialize()
     identities.create('owner','관리자','admin',PASSWORD)
@@ -62,7 +65,7 @@ def room(api, tmp_path):
         return post(web,TEACHER, {'action':action,'csrf':bootstrap['csrf'],**fields.get('data',{})},
                     headers={'Origin':WEB,'Cookie':session},**{k:v for k,v in fields.items() if k != 'data'})
     def student(action, **fields):
-        return post(ide,IDE, {'action':action,'client_session_id':CLIENT,**fields.get('data',{})},
+        return post(ide,IDE, {'action':action,'client_session_id':client,**fields.get('data',{})},
                     headers={'Authorization':'Bearer '+token},**{k:v for k,v in fields.items() if k != 'data'})
     return shares, teacher, student, identities
 
@@ -72,6 +75,7 @@ def sdp(direction, ip='10.40.0.8'):
         'a=fingerprint:sha-256 '+':'.join(['12']*32), f'a=candidate:1 1 UDP 16777215 {ip} 45000 typ relay',''])
 
 
+@pytest.mark.parametrize('room', ['macos','linux'], indirect=True)
 def test_approved_single_recipient_signalling_and_explicit_stop(room):
     shares, teacher, student, _ = room
     assert student('poll') == (200, {'share':None})

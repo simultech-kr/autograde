@@ -37,7 +37,7 @@ function realDirectoryChain(target, create = false) {
   }
 }
 
-export function installDesktop({ root, applicationsDir, desktopDir }, { platform = process.platform, uid = process.getuid?.(), load = loadLinuxBundle } = {}) {
+export function installDesktop({ root, applicationsDir, desktopDir, uninstall = false }, { platform = process.platform, uid = process.getuid?.(), load = loadLinuxBundle } = {}) {
   if (platform !== 'linux' || !Number.isSafeInteger(uid) || uid <= 0) throw new Error('Run desktop registration as the ordinary Linux desktop user');
   root = fs.realpathSync(safeAbsolute(root));
   load(root);
@@ -52,17 +52,41 @@ export function installDesktop({ root, applicationsDir, desktopDir }, { platform
   if (desktopDir) desktopDir = path.resolve(safeAbsolute(desktopDir));
   const destinations = [...new Set([applicationsDir, desktopDir].filter(Boolean))];
   if (!destinations.length) throw new Error('An applications directory is required');
+  const targets = [];
   for (const folder of destinations) {
-    realDirectoryChain(folder, true);
+    if (uninstall && !present(folder)) continue;
+    realDirectoryChain(folder, !uninstall);
     const info = fs.lstatSync(folder);
     if (info.uid !== uid || (info.mode & 0o022)) throw new Error('Desktop destination must belong to this user and not be writable by other users');
-    if (present(path.join(folder, 'autograde-ide.desktop'))) throw new Error('An Autograde desktop entry already exists; existing files are never replaced');
+    const file = path.join(folder, 'autograde-ide.desktop');
+    const existing = present(file);
+    if (existing) {
+      if (!existing.isFile() || existing.nlink !== 1 || existing.uid !== uid || (existing.mode & 0o022) ||
+          existing.size !== Buffer.byteLength(entry) || fs.readFileSync(file, 'utf8') !== entry) {
+        throw new Error('Desktop entry belongs to another package or has been edited; existing files are never replaced');
+      }
+    }
+    targets.push({file, existing, desktop: folder === desktopDir});
+  }
+  if (uninstall) {
+    const removed = [];
+    for (const {file, existing} of targets) {
+      if (!existing) continue;
+      const current = present(file);
+      if (!current) continue;
+      if (current.dev !== existing.dev || current.ino !== existing.ino || current.ctimeMs !== existing.ctimeMs) {
+        throw new Error('Desktop entry changed during removal');
+      }
+      fs.unlinkSync(file);
+      removed.push(file);
+    }
+    return { event: 'desktop-uninstalled', files: removed, package: root };
   }
   const created = [];
   try {
-    for (const folder of destinations) {
-      const file = path.join(folder, 'autograde-ide.desktop');
-      fs.writeFileSync(file, entry, { flag: 'wx', mode: folder === desktopDir ? 0o700 : 0o644 });
+    for (const {file, existing, desktop} of targets) {
+      if (existing) continue;
+      fs.writeFileSync(file, entry, { flag: 'wx', mode: desktop ? 0o700 : 0o644 });
       const info = fs.lstatSync(file); created.push({ file, dev: info.dev, ino: info.ino });
     }
   } catch (error) {
@@ -72,7 +96,7 @@ export function installDesktop({ root, applicationsDir, desktopDir }, { platform
     }
     throw error;
   }
-  return { event: 'desktop-installed', files: created.map(item => item.file), package: root };
+  return { event: 'desktop-installed', files: targets.map(item => item.file), package: root };
 }
 
 export function parseDesktopOptions(args, env = process.env) {
@@ -82,8 +106,11 @@ export function parseDesktopOptions(args, env = process.env) {
   const options = { root, applicationsDir: path.join(dataHome, 'applications') };
   const seen = new Set();
   for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--uninstall' && !seen.has('uninstall')) {
+      options.uninstall = true; seen.add('uninstall'); continue;
+    }
     const key = { '--applications-dir': 'applicationsDir', '--desktop-dir': 'desktopDir' }[args[i]];
-    if (!key || seen.has(key) || !args[i + 1]) throw new Error('Usage: install-autograde-desktop [--applications-dir ABSOLUTE_DIR] [--desktop-dir ABSOLUTE_DIR]');
+    if (!key || seen.has(key) || (!args[i + 1] || args[i + 1].startsWith('--'))) throw new Error('Usage: install-autograde-desktop [--uninstall] [--applications-dir ABSOLUTE_DIR] [--desktop-dir ABSOLUTE_DIR]');
     seen.add(key); options[key] = safeAbsolute(args[++i]);
   }
   return options;

@@ -1,6 +1,7 @@
 """Submit the Python 3.12 starter and a solution through the official isolated grading path."""
 import json
 from pathlib import Path
+import subprocess
 import time
 from urllib.request import Request, urlopen
 
@@ -17,7 +18,19 @@ from autograde.workspace import WorkspaceBuilder
 from test_fixed_stdio_capacity import request as http_request, serving
 
 
-def test_local_practice_course_grades_python_submissions_in_oci(tmp_path, request, isolated_runtime):
+def run_linux_client(package, settings):
+    script = Path(__file__).resolve().parents[2] / "scripts/ide/check-linux-grade.cjs"
+    result = subprocess.run([Path(package) / "runtime/bin/node", script, package],
+        input=json.dumps(settings), text=True, stdout=subprocess.PIPE, check=True, timeout=150)
+    return json.loads(result.stdout)
+
+
+@pytest.mark.parametrize("client", ["http", "linux-package"])
+def test_local_practice_course_grades_python_submissions_in_oci(tmp_path, request, isolated_runtime, client):
+    package = request.config.getoption("--linux-ide-package")
+    if client == "linux-package" and not package:
+        pytest.skip("Packaged Linux client requires --linux-ide-package")
+
     image = request.config.getoption("--python-grading-image")
     if not image:
         pytest.skip("Real Python 3.12 grading requires --python-grading-image")
@@ -46,12 +59,19 @@ def test_local_practice_course_grades_python_submissions_in_oci(tmp_path, reques
         service.set_student_password(student_key=student.student_key, password="781423")
         credential = service.authenticate_student_password(student.student_key, "781423")
         _, claim = service.create_authenticated_assignment_claim(credential, assignment)
-        device = service.create_device_authorization({"device_name": "Python acceptance", "claim_code": claim})
-        service.redeem_assignment_claim({"claim_code": claim, "device_code": device["device_code"]})
-        token = service.exchange_device_authorization({"device_code": device["device_code"]})["access_token"]
         worker.start()
         try:
             with serving(CourseAPI({course: service}, secret)) as server:
+                service.public_base_url = f"http://127.0.0.1:{server.server_port}"
+                if client == "linux-package":
+                    report = run_linux_client(package, {"origin": service.public_base_url, "claim": claim})
+                    assert [row["score"] for row in report["submissions"]] == [2, 10]
+                    for row in report["submissions"]:
+                        assert state.get_bundle_receipt(row["id"]).runner_image == image
+                    return
+                device = service.create_device_authorization({"device_name": "Python acceptance", "claim_code": claim})
+                service.redeem_assignment_claim({"claim_code": claim, "device_code": device["device_code"]})
+                token = service.exchange_device_authorization({"device_code": device["device_code"]})["access_token"]
                 status, body = http_request(server, "GET", "/v1/accepted-assignments", token)
                 assert status == 200
                 item, = body["assignments"]
@@ -87,4 +107,4 @@ def test_local_practice_course_grades_python_submissions_in_oci(tmp_path, reques
                     assert state.get_bundle_receipt(sid).runner_image == image
         finally:
             assert worker.stop()
-    assert not grader.active_container_names
+            assert not grader.active_container_names
