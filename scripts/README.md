@@ -1,5 +1,17 @@
 # Scripts
 
+## 개발 PC의 디스크 사용량
+
+저장소 루트에서 아래 명령을 실행하면 Git, IDE 배포본, 빌드·시험 자료, 의존성의 논리 크기와 디스크 여유 공간을 볼 수 있다. Windows에서는 `python3` 자리에 `py -3`을 사용한다.
+
+```sh
+python3 scripts/maintenance/workspace_storage.py
+```
+
+빌드와 개발 서버를 종료한 뒤 같은 명령에 `--apply`를 붙이면 24시간 이상 지난 지정 컴파일·테스트 캐시와 빈 임시 폴더를 정리한다. 출력에는 삭제한 파일의 논리 크기가 표시된다. APFS 복제나 스냅샷이 있는 볼륨에서는 실제 여유 공간 변화와 다를 수 있다. 배포 ZIP·VSIX와 빠른 빌드·복귀 기준본의 보관 주기는 릴리스 담당자가 관리한다. [기관 서버의 자료·백업 용량 관리](../docs/operations/institution-operations.md#저장-공간-관리)
+
+## 개발·시험 명령
+
 - `run-portal.sh`: 기존 포털 CSV로 Python 포털과 Next.js를 함께 실행. `./scripts/run-portal.sh --config pilot/portal.https.local`을 사용하며 최초 웹 준비는 `--build`, 실행 전 검사는 `--check`. [실행·종료·Nginx 연결 안내](../docs/operations/pilot-full-stack-launcher.md).
 
 - `deploy/ubuntu.sh`, `deploy/macos.sh`, `deploy/windows.ps1`: 기관 설치형 및 SSH 클라우드 설치형 실행기. [설치 절차](../docs/operations/deployment-installers.md).

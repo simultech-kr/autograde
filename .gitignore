@@ -56,3 +56,6 @@ submissions/
 !examples/submissions/**
 
 .data-https
+
+# Full institution backups contain student data and keys.
+autograde-backup-*.tar.gz
