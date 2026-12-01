@@ -89,6 +89,7 @@ def submission_overview(state, credential, *, limit=100, include_history=True, a
             (a.due_at IS NULL), CASE WHEN a.due_at>:now THEN a.due_at END, a.due_at DESC'''
         visible = f'''
             SELECT a.assignment_id, a.assignment_key, a.title, a.opens_at, a.due_at,
+                   a.environment_package, c.remote_practice_enabled,
                    MAX(accepted.accepted_at) AS accepted_at,
                    COUNT(*) OVER (PARTITION BY a.title COLLATE NOCASE) AS same_title,
                    COUNT(*) OVER (PARTITION BY a.title COLLATE NOCASE,
@@ -101,6 +102,7 @@ def submission_overview(state, credential, *, limit=100, include_history=True, a
                          AND receipt.course_key=a.course_key
                    ) AS has_submission
             FROM bundle_assignment_releases a
+            LEFT JOIN admin_courses c ON c.course_key=a.course_key
             LEFT JOIN platform_assignment_acceptances accepted
               ON accepted.assignment_id=a.assignment_id AND accepted.delivery_mode='bundle'
              AND accepted.enrollment_id=:enrollment
@@ -120,6 +122,7 @@ def submission_overview(state, credential, *, limit=100, include_history=True, a
     for row in assignments[:limit]:
         item = dict(row)
         item['has_submission'] = bool(item['has_submission'])
+        item['remote_practice_enabled'] = bool(item['remote_practice_enabled'])
         context = choice_context(item['due_at'], item['assignment_id'],
             same_title=item.pop('same_title'), same_minute=item.pop('same_minute'))
         if context:

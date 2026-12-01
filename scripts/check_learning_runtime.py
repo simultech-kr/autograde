@@ -297,7 +297,10 @@ def main():
     parser.add_argument("--serve", action="store_true", help="Keep synthetic portal/API running for IDE/browser tests")
     parser.add_argument("--api-port", type=int, default=18180)
     parser.add_argument("--web-port", type=int, default=18181)
+    parser.add_argument("--environment-package", choices=["python-3.12"], help="Pin the primary assignment in a --serve client fixture")
     args = parser.parse_args()
+    if args.environment_package and not args.serve:
+        parser.error("--environment-package is used with --serve for the compiled IDE client gate")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image):
         parser.error("--image must be an immutable sha256 Docker image ID")
     if args.serve:
@@ -306,13 +309,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix="agrt-", dir="/tmp") as temporary:
         root = Path(temporary).resolve()
         with worker(root, args.image) as socket:
-            fixture = PilotFixture(root, learning_runtime_socket=socket, starter_files={
+            fixture = PilotFixture(root, learning_runtime_socket=socket, environment_package=args.environment_package, starter_files={
                 "main.c": '#include <stdio.h>\nint main(void){int n;if(scanf("%d",&n)!=1)return 2;printf("C:%d\\n",n*2);return 0;}\n',
                 "main.cpp": '#include <iostream>\nint main(){std::string name;std::cin>>name;std::cout<<"Hello "<<name<<"\\n";}\n',
                 "main.py": "from helper import twice\nprint('Python:', twice(int(input())))\n",
                 "helper.py": "def twice(value): return value * 2\n",
                 "README.md": "# Remote Linux C/C++/Python test\n\nC: input 21, expected C:42. C++: input Autograde, expected Hello Autograde. Python: input 21, expected Python: 42.\n",
             })
+            fixture.courses.set_remote_practice(COURSE, True)
             with serving(fixture.portal, pilot_fixture.WEB_ORIGIN, port=args.web_port if args.serve else 0) as web, \
                  serving(fixture.api, pilot_fixture.API_ORIGIN, port=args.api_port if args.serve else 0) as api:
                 if args.serve:

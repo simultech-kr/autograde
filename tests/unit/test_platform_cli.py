@@ -2678,6 +2678,8 @@ def test_bundle_assignment_cli_creates_immutable_release_and_manages_visibility(
             "lab01-v1",
             "--title",
             "Lab 01",
+            "--environment-package",
+            "python-3.12",
             "--starter",
             str(starter),
             "--assessment",
@@ -2692,6 +2694,7 @@ def test_bundle_assignment_cli_creates_immutable_release_and_manages_visibility(
     created = output(capsys)["result"]
     assert created["assignment_id"] == "basn_lab01"
     assert created["delivery_mode"] == "bundle"
+    assert created["environment_package"] == "python-3.12"
     assert created["grading_runtime"] == "pilot-local"
     assert created["runner_image"] == platform_cli.PILOT_LOCAL_RUNNER
     assert created["starter_digest"].startswith("sha256:")

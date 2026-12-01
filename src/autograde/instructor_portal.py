@@ -180,7 +180,7 @@ def course_workflows(web, course):
     if web.exam_papers is not None:
         preparation.append((base + '/exam-papers', '시험지 배포', '시험 자료를 배정하고 학생들이 수령했는지 확인합니다.'))
     teaching = [(base + '/classroom', '실습 교실 열기', '접속한 학생과 최근 활동을 확인하고 공지·과제 열기·저장 요청을 전달합니다.'),
-                (base + '/environments', '실습 환경 확인', '학생별 실행공간과 서버 저장·종료 상태를 확인합니다.')]
+                (base + '/environments', '실습 환경 확인', '학생 PC와 원격 서버 중 실습 실행 위치를 선택하고 원격 실행공간을 확인합니다.')]
     if web.extension_distribution is not None:
         teaching.append((base + '/extensions', 'IDE 확장 업데이트', '수업에 필요한 확장을 승인하고 설치·업데이트를 전달합니다.'))
     review = [(results_url(web, course), '제출·점수 확인', '최신 제출과 이전 최고점을 비교하고, 미제출 학생·코드·제출 이력을 확인합니다.')]
@@ -212,15 +212,27 @@ def course_summary(web, course):
             '미제출 여부·마감·점수는 제출·채점 현황에서 개별 확인하세요.</p>')
 
 
-def environment_page(web, course):
-    """Read-only view; a web visit must never create or destroy a workspace."""
+def environment_page(web, course, session):
+    """Render course policy and worker status without allocating a workspace."""
     base = web._base(course)
     reader = web.learning_runtime_overview
     state = runtime_overview((lambda: reader(course['course_key'])) if callable(reader) else None)
-    body = ('<p class="portal-intro">학생은 IDE에서 자신의 실습 공간을 준비하고 C/C++·Python 코드를 실행합니다. '
-            '이 화면은 현재 수업의 연결·저장·종료 상태를 조회하며, 공식 제출과 채점 현황은 별도로 관리합니다.</p>'
-            f'<div class="actions"><a href="{_e(base)}/environments">상태 새로고침</a>'
-            f'<a href="{_e(base)}/classroom">실습 교실</a><a href="{_e(results_url(web, course))}">공식 제출 확인</a></div>')
+    enabled = bool(course['remote_practice_enabled'])
+    body = ('<section><h3>실습 실행 위치</h3>'
+            '<p>학생 PC에서는 IDE에 설치된 도구로 실행합니다. 원격 실습을 허용하면 학생이 IDE에서 수업 서버의 Linux 실행공간을 사용할 수 있습니다. '
+            '공식 제출은 두 방식 모두 수업 서버에서 채점합니다.</p>')
+    if course['status'] == 'archived' or (web.principal and web.principal.read_only):
+        body += '<p>' + ('원격 실습 허용' if enabled else '학생 PC에서 실습') + '</p>'
+    else:
+        body += web._form(base + '/environments', session,
+            f'<input type="hidden" name="revision" value="{int(course["revision"])}">'
+            '<label for="practice-mode">이 수업의 실습 방식</label><select name="practice_mode" id="practice-mode">'
+            f'<option value="local" {"" if enabled else "selected"}>학생 PC에서 실습 (기본)</option>'
+            f'<option value="remote" {"selected" if enabled else ""}>원격 실습 허용</option></select>'
+            '<button type="submit">실습 설정 저장</button>')
+    body += ('</section><h3>원격 서버 상태</h3>'
+             f'<div class="actions"><a href="{_e(base)}/environments">상태 새로고침</a>'
+             f'<a href="{_e(base)}/classroom">실습 교실</a><a href="{_e(results_url(web, course))}">공식 제출 확인</a></div>')
     if state['status'] == 'disabled':
         body += ('<div class="portal-runtime-status" data-state="disabled" role="status"><strong>원격 실습 환경 미설정</strong>'
                  '<p>학생별 Linux 실행공간이 아직 연결되지 않았습니다. 서버 운영자가 실행 관리자를 준비하고 '
@@ -254,9 +266,10 @@ def environment_page(web, course):
                          f'<dt>실행공간 식별자</dt><dd><code>{_e(item.get("id"))}</code></dd></dl></article>')
             body += '</div>'
         body += '</section>'
-    body += ('<section><h3>수업 진행 절차</h3><ol><li>과제와 공개 테스트를 등록하고 학생에게 수령을 안내합니다.</li>'
-             '<li>학생은 IDE에서 작업을 서버에 저장한 뒤 원격 실습 환경을 준비합니다.</li>'
-             '<li>학생이 실행 결과를 확인하고, 평가를 받으려면 별도로 공식 제출합니다.</li>'
-             '<li>실습 종료 시 최신 작업 저장과 실행공간 삭제 결과를 확인합니다. 정리 오류가 있으면 운영자에게 전달합니다.</li></ol>'
-             '<p class="portal-summary-note">C/C++ 빌드·실행과 Python 실행을 제공합니다. Java·디버거·환경 조합 편집은 후속 기능입니다.</p></section>')
+    if enabled:
+        body += ('<section><h3>수업 진행 절차</h3><ol><li>과제와 공개 테스트를 등록하고 학생에게 수령을 안내합니다.</li>'
+                 '<li>학생은 IDE에서 작업을 서버에 저장한 뒤 원격 실습 환경을 준비합니다.</li>'
+                 '<li>학생이 실행 결과를 확인하고, 평가를 받으려면 별도로 공식 제출합니다.</li>'
+                 '<li>실습 종료 시 최신 작업 저장과 실행공간 삭제 결과를 확인합니다. 정리 오류가 있으면 운영자에게 전달합니다.</li></ol>'
+                 '<p class="portal-summary-note">C/C++ 빌드·실행과 Python 실행을 제공합니다. Java·디버거·환경 조합 편집은 후속 기능입니다.</p></section>')
     return '실습 환경', body

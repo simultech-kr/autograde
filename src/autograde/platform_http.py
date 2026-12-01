@@ -515,6 +515,12 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         self, path: str
     ) -> tuple[Optional[str], Mapping[str, str], frozenset[str]]:
         facade = self.platform_server.facade
+        from .classroom_screen_share import TEACHER_PATH, STUDENT_PATH
+        if path == STUDENT_PATH and callable(getattr(facade, '_service', None)):
+            return 'screen_share', {}, frozenset({'POST'})
+        teacher_share = TEACHER_PATH.fullmatch(path)
+        if teacher_share and getattr(facade, 'instructor', None) is not None:
+            return 'screen_share', {'course': teacher_share[1], 'student': teacher_share[2]}, frozenset({'POST'})
         if path == '/v1/operations/seats/report' and callable(getattr(facade, 'report_seat_status', None)):
             return 'seat_report', {}, frozenset({'POST'})
         seat_policy = re.fullmatch(r'/v1/operations/seats/([a-z0-9][a-z0-9_-]{0,63})/policy', path)
@@ -751,6 +757,10 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             assignment_id, checkpoint_id = self._identifier(parts[3]), self._identifier(parts[5])
             if assignment_id is not None and checkpoint_id is not None and callable(getattr(facade, "get_learning_checkpoint_bundle", None)):
                 return ("learning_checkpoint_bundle", {"assignment_id": assignment_id, "checkpoint_id": checkpoint_id}, frozenset({"GET"}))
+        if len(parts) == 6 and parts[:3] == ["", "v1", "assignments"] and parts[4:] == ["learning-runtime", "info"]:
+            assignment_id = self._identifier(parts[3])
+            if assignment_id is not None and callable(getattr(facade, "get_learning_runtime", None)):
+                return ("learning_runtime_status", {"assignment_id": assignment_id}, frozenset({"GET"}))
         if len(parts) == 6 and parts[:3] == ["", "v1", "assignments"] and parts[4:] == ["learning-runtime", "sessions"]:
             assignment_id = self._identifier(parts[3])
             if assignment_id is not None and callable(getattr(facade, "create_learning_runtime", None)):
@@ -806,6 +816,11 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         query: Mapping[str, str],
     ) -> tuple[Any, int]:
         facade = self.platform_server.facade
+        if route == 'screen_share':
+            from .classroom_screen_share import handle
+            if query:
+                raise PlatformHTTPError(400, 'invalid_query', 'Unexpected query parameter')
+            return handle(self, parameters.get('course'), parameters.get('student')), 200
         participation_fields = {'assignment_id', 'result_view'}
         portal_path = parameters.get('path', '') if route == 'portal' else ''
         if getattr(facade, 'instructor', None) is not None and re.fullmatch(

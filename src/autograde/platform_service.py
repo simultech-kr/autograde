@@ -902,6 +902,7 @@ class StudentPlatformService:
         except PlatformAccessDenied as exc:
             raise PlatformAPIError(403, "access_denied", "course enrollment is inactive") from exc
         projected = []
+        remote_practice_enabled = self.state.remote_practice_enabled(self.course_key)
         for assignment in assignments:
             if assignment_scope is not None and assignment_scope != (
                 "git",
@@ -936,7 +937,7 @@ class StudentPlatformService:
                 assignment.assignment_id,
             ):
                 continue
-            item = dict(self._bundle_assignment_projection(assignment))
+            item = dict(self._bundle_assignment_projection(assignment, remote_practice_enabled))
             latest = self.state.get_latest_owned_bundle_submission(
                 access_token_hash=verifier,
                 course_key=self.course_key,
@@ -2845,6 +2846,8 @@ class StudentPlatformService:
             "course_key": assignment.course_key,
             "release_id": assignment.release_id,
             "delivery_mode": "git",
+            "remote_practice_enabled": False,
+            "environment_package": None,
             "status": "ready" if assignment.ready and assignment.active else "unavailable",
             "submission_mode": assignment.submission_mode.value,
             "assignment_path": assignment.assignment_path,
@@ -2855,7 +2858,7 @@ class StudentPlatformService:
         }
 
     def _bundle_assignment_projection(
-        self, assignment: BundleAssignmentRelease
+        self, assignment: BundleAssignmentRelease, remote_practice_enabled: bool
     ) -> Mapping[str, Any]:
         encoded_id = quote(assignment.assignment_id, safe="")
         starter_url = f"{self.public_base_url}/v1/assignments/{encoded_id}/starter"
@@ -2879,6 +2882,8 @@ class StudentPlatformService:
             "opens_at": assignment.opens_at,
             "due_at": assignment.due_at,
             "max_score": assignment.max_score,
+            "environment_package": assignment.environment_package,
+            "remote_practice_enabled": remote_practice_enabled,
             "starter_url": starter_url,
             "document": metadata(document) if document is not None else None,
             "submission_url": submission_url,

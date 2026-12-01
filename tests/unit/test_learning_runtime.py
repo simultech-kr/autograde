@@ -9,6 +9,7 @@ import threading
 
 import pytest
 
+from autograde.course_admin import CourseAdminService
 from autograde.learning_runtime import rpc, cancel_course, runtime_identity
 from autograde.learning_runtime_worker import (DockerEngine, LearningRuntimeWorker, RuntimeFault,
                                               WorkerServer, source_files)
@@ -20,6 +21,16 @@ from test_platform_service_bundle import bundle_platform
 
 CP = "lcp_" + "a" * 32
 OWNER = {"course_key": "come2201", "student_identity": "a" * 64, "assignment_id": "basn_lab01"}
+
+
+@pytest.fixture()
+def remote_checkpoints(checkpoints):
+    state = checkpoints[0]
+    with state._write() as db:
+        db.execute("INSERT INTO admin_courses(course_key,code,status,created_at,updated_at) VALUES (?,?,'active',?,?)",
+                   (COURSE, COURSE, NOW.isoformat(), NOW.isoformat()))
+    CourseAdminService(state).set_remote_practice(COURSE, True)
+    return checkpoints
 
 
 def files(content=b"int main(void) { return 0; }", name="main.c"):
@@ -129,6 +140,66 @@ def test_python_uses_one_entry_with_owned_snapshot_modules():
             assert error.value.status == 400
         assert len(engine.calls) == 1
         assert call(path, "close", session_id=sid, checkpoint_id=CP)["cleanup_verified"]
+
+
+@pytest.mark.parametrize("bundle_platform", ["python-3.12"], indirect=True)
+def test_course_bound_python_package_is_enforced_on_status_prepare_and_run(remote_checkpoints, monkeypatch):
+    state, store, service, token, notifications, payload = remote_checkpoints
+    import json
+    import sqlite3
+    from autograde.platform_portal import CourseAPI
+    from test_platform_http_bundle import running_server, request
+    with state._write() as db, pytest.raises(sqlite3.IntegrityError, match="immutable"):
+        db.execute("UPDATE bundle_assignment_releases SET environment_package=NULL WHERE assignment_id=?", (ASSIGNMENT,))
+    assignment, = service.list_assignments(token)["assignments"]
+    assert assignment["environment_package"] == "python-3.12"
+    with running_server(CourseAPI({COURSE: service}, b"s" * 32)) as server:
+        root = f"/v1/assignments/{ASSIGNMENT}/learning-runtime/info"
+        status, _, body = request(server, "GET", root, headers={"Authorization":"Bearer " + token})
+        assert status == 200 and json.loads(body)["environment_package"] == "python-3.12"
+        assert request(server, "GET", root)[0] == 401
+    checkpoint = save(service, token, payload)["checkpoint"]["checkpoint_id"]
+    info = service.get_learning_runtime(token, ASSIGNMENT)
+    assert info["environment_package"] == "python-3.12" and info["languages"] == ["python"]
+    assert info["enabled"] is False
+    with running_worker() as (worker, engine, path):
+        service.learning_runtime_socket = str(path)
+        probes = []
+        monkeypatch.setattr(engine, "verify_python312", lambda: probes.append(True), raising=False)
+        assert service.get_learning_runtime(token, ASSIGNMENT)["status"] == "ready"
+        created = service.create_learning_runtime(token, ASSIGNMENT, {"checkpoint_id": checkpoint})["session"]
+        args = {"checkpoint_id": checkpoint, "sources": ["main.py"], "language": "python"}
+        assert service.run_learning_runtime(token, ASSIGNMENT, created["id"], args)["status"] == "completed"
+        assert len(probes) == 3 and len(engine.calls) == 1
+        with pytest.raises(PlatformAPIError) as wrong:
+            service.run_learning_runtime(token, ASSIGNMENT, created["id"], {**args, "language": "c"})
+        assert wrong.value.status == 400
+        with pytest.raises(PlatformAPIError) as injected:
+            service.run_learning_runtime(token, ASSIGNMENT, created["id"], {**args, "environment_package": None})
+        assert injected.value.status == 400
+        def unavailable():
+            raise RuntimeFault(503, "learning_runtime_package_unavailable", "package check failed")
+        monkeypatch.setattr(engine, "verify_python312", unavailable)
+        with pytest.raises(PlatformAPIError) as missing:
+            service.create_learning_runtime(token, ASSIGNMENT, {"checkpoint_id": checkpoint})
+        assert missing.value.status == 503 and missing.value.code == "learning_runtime_package_unavailable"
+        assert len(engine.calls) == 1
+        assert service.close_learning_runtime(token, ASSIGNMENT, created["id"], {"checkpoint_id": checkpoint})["cleanup_verified"]
+        assert service.get_learning_checkpoint_bundle(token, ASSIGNMENT, checkpoint).path.exists()
+
+
+def test_version_probe_rejects_other_python_and_caches_only_verified_image(monkeypatch):
+    engine = DockerEngine("sha256:" + "a" * 64, "b" * 24)
+    checks = []
+    monkeypatch.setattr(engine, "prepare", lambda *_: None)
+    monkeypatch.setattr(engine, "run", lambda *args: {"status":"completed", "run":{"exit_code":0, "stdout":checks.pop(0)}})
+    checks.extend(["3 13\n", "3 12\n"])
+    with pytest.raises(RuntimeFault) as missing:
+        engine.verify_python312()
+    assert missing.value.code == "learning_runtime_package_unavailable"
+    engine.verify_python312()
+    engine.verify_python312()
+    assert not checks
 
 
 def test_course_cancellation_cleans_only_course_and_persists_creation_fence(tmp_path):
@@ -288,11 +359,11 @@ def test_disabled_runtime_still_requires_assignment_authorization(checkpoints):
     assert wrong.value.status == 403
     with pytest.raises(PlatformAPIError) as disabled:
         service.create_learning_runtime(token, ASSIGNMENT, {"checkpoint_id": CP})
-    assert disabled.value.code == "learning_runtime_disabled"
+    assert disabled.value.status == 403 and disabled.value.code == "remote_practice_disabled"
 
 
-def test_service_uses_only_durable_owned_checkpoints_and_keeps_grades_unchanged(checkpoints):
-    state, store, service, token, notifications, payload = checkpoints
+def test_service_uses_only_durable_owned_checkpoints_and_keeps_grades_unchanged(remote_checkpoints):
+    state, store, service, token, notifications, payload = remote_checkpoints
     checkpoint = save(service, token, payload)["checkpoint"]["checkpoint_id"]
     before = state.list_bundle_dashboard_rows(course_key=COURSE)
     with running_worker() as (worker, _engine, path):
@@ -307,8 +378,8 @@ def test_service_uses_only_durable_owned_checkpoints_and_keeps_grades_unchanged(
         assert state.list_bundle_dashboard_rows(course_key=COURSE) == before and notifications == []
 
 
-def test_service_cross_student_and_revocation_fail_closed(checkpoints):
-    state, _store, service, token, _notifications, payload = checkpoints
+def test_service_cross_student_and_revocation_fail_closed(remote_checkpoints):
+    state, _store, service, token, _notifications, payload = remote_checkpoints
     cp = save(service, token, payload)["checkpoint"]["checkpoint_id"]
     with running_worker() as (_worker, _engine, path):
         service.learning_runtime_socket = str(path)
@@ -325,8 +396,8 @@ def test_service_cross_student_and_revocation_fail_closed(checkpoints):
         assert revoked.value.status == 401
 
 
-def test_student_portal_projection_is_credential_bound(checkpoints):
-    state, _store, service, token, _notifications, payload = checkpoints
+def test_student_portal_projection_is_credential_bound(remote_checkpoints):
+    state, _store, service, token, _notifications, payload = remote_checkpoints
     cp = save(service, token, payload)["checkpoint"]["checkpoint_id"]
     credential = state.get_student_password_credential(student_key="s001", course_key=COURSE)
     with running_worker() as (_worker, _engine, path):
@@ -340,8 +411,8 @@ def test_student_portal_projection_is_credential_bound(checkpoints):
             service.learning_runtime_student_overview(credential)
 
 
-def test_missing_worker_returns_readable_unavailable_without_host_fallback(checkpoints):
-    _state, _store, service, token, _notifications, payload = checkpoints
+def test_missing_worker_returns_readable_unavailable_without_host_fallback(remote_checkpoints):
+    _state, _store, service, token, _notifications, payload = remote_checkpoints
     service.learning_runtime_socket = "/no-such-private-runtime/worker.sock"
     assert service.learning_runtime_overview()["status"] == "unavailable"
     with pytest.raises(PlatformAPIError) as missing:
@@ -416,8 +487,9 @@ def test_ambiguous_container_creation_retains_resource_and_blocks_reuse(tmp_path
     worker.close()
 
 
-def test_authorization_revoked_during_run_cancels_worker(checkpoints):
-    state, store, service, token, _notifications, _payload = checkpoints
+@pytest.mark.parametrize("revoked", ["token", "course_policy"])
+def test_authorization_revoked_during_run_cancels_worker(remote_checkpoints, revoked):
+    state, store, service, token, _notifications, _payload = remote_checkpoints
     tree = store.root.parent / "runtime-c"
     tree.mkdir()
     (tree / "main.c").write_text("int main(void) { return 0; }\n")
@@ -445,7 +517,10 @@ def test_authorization_revoked_during_run_cancels_worker(checkpoints):
         thread = threading.Thread(target=run)
         thread.start()
         assert entered.wait(3)
-        service.revoke_current(token)
+        if revoked == "token":
+            service.revoke_current(token)
+        else:
+            CourseAdminService(service.state).set_remote_practice(COURSE, False)
         thread.join(5)
         assert not thread.is_alive() and errors[0].status in {401, 403}
         assert cancelled.is_set() and worker.sessions[sid]["status"] == "closed"
@@ -488,8 +563,8 @@ def test_old_create_cancellation_does_not_close_newer_create(tmp_path):
     worker.close()
 
 
-def test_revocation_during_create_cleans_exact_inflight_space(checkpoints, monkeypatch):
-    _state, _store, service, token, _notifications, payload = checkpoints
+def test_revocation_during_create_cleans_exact_inflight_space(remote_checkpoints, monkeypatch):
+    _state, _store, service, token, _notifications, payload = remote_checkpoints
     cp = save(service, token, payload)["checkpoint"]["checkpoint_id"]
     with running_worker() as (worker, _engine, path):
         service.learning_runtime_socket = str(path)
@@ -576,11 +651,11 @@ def test_python_executor_uses_isolated_interpreter_without_a_compile_phase(monke
     assert "runpy.run_path" in calls[0][0][5] and "'/workspace'" in calls[0][0][5]
 
 
-def test_http_runtime_unicode_envelope_and_query_boundary(checkpoints):
+def test_http_runtime_unicode_envelope_and_query_boundary(remote_checkpoints):
     import json
     from autograde.platform_portal import CourseAPI
     from test_platform_http_bundle import running_server, request
-    _state, store, service, token, _notifications, _payload = checkpoints
+    _state, store, service, token, _notifications, _payload = remote_checkpoints
     tree = store.root.parent / "runtime-http-c"
     tree.mkdir()
     (tree / "main.c").write_text("int main(void) { return 0; }\n")
@@ -606,3 +681,17 @@ def test_http_runtime_unicode_envelope_and_query_boundary(checkpoints):
             assert request(server, "GET", root)[0] == 401
             oversized = json.dumps({"checkpoint_id": cp, "language": "c", "sources": ["main.c"], "stdin": "a" * 70000}).encode()
             assert request(server, "POST", root + "/sessions/" + sid + "/run", headers=headers, body=oversized)[0] == 400
+            CourseAdminService(service.state).set_remote_practice(COURSE, False)
+            count = len(engine.calls)
+            for endpoint, payload in (("/sessions", {"checkpoint_id": cp}),
+                    ("/sessions/" + sid + "/run", {"language": "c", "sources": ["main.c"], "checkpoint_id": cp})):
+                status, _, raw = request(server, "POST", root + endpoint, headers=headers, body=json.dumps(payload).encode())
+                assert status == 403 and json.loads(raw)["error"]["code"] == "remote_practice_disabled"
+            assert len(engine.calls) == count
+            status, _, raw = request(server, "GET", root, headers=headers)
+            assert status == 200
+            info = json.loads(raw)
+            assert info["enabled"] is False and info["status"] == "disabled" and info["session"]["id"] == sid
+            status, _, raw = request(server, "POST", root + "/sessions/" + sid + "/close", headers=headers,
+                                     body=json.dumps({"checkpoint_id": cp}).encode())
+            assert status == 200 and json.loads(raw)["cleanup_verified"] is True

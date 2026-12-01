@@ -378,6 +378,12 @@ class ScopedCourses:
             raise PlatformAccessDenied()
         return self.service.update_course(key, **fields)
 
+    def set_remote_practice(self, key, enabled, **options):
+        self.get_course(key)
+        if self.principal.read_only:
+            raise PlatformAccessDenied()
+        return self.service.set_remote_practice(key, enabled, **options)
+
     def set_status(self, key, status, **options):
         self.get_course(key)
         if self.principal.read_only:

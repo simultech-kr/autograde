@@ -76,6 +76,8 @@ def test_assignment_link_returns_only_its_own_public_receipts_or_an_indistinguis
     assert selected['gradebook'] is None and selected['materials'] is None
     overview = selected['overview']
     assert [row['assignment_id'] for row in overview['assignments']] == [target]
+    item, = overview['assignments']
+    assert item['remote_practice_enabled'] is False and item['environment_package'] is None
     latest, = overview['latest']
     assert latest['submission_id'] == queued and latest['score'] is None
     assert (latest['previous_best_id'], latest['previous_best_score']) == (published, 3)

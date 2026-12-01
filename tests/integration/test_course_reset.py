@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from autograde.course_admin import CourseAdminService
 from autograde.course_reset import DOCUMENT_GUARD, GUARD, _digest, reset_course
 from autograde.exam_papers import ExamPaperService
 from autograde.student_materials import StudentMaterialService
@@ -45,6 +46,7 @@ def apply(paths, plan):
 
 def test_preview_reset_backup_and_reregister(records):
     paths, state, roster = records
+    CourseAdminService(state).set_remote_practice('come2201', True)
     before = fingerprint(paths)
     plan = reset_course(paths, "come2201")
     assert plan["counts"]["platform_enrollments"] == 2
@@ -55,6 +57,8 @@ def test_preview_reset_backup_and_reregister(records):
         assert _digest(connection) == before
     assert backup.stat().st_mode & 0o777 == 0o700
     assert (backup / "state.sqlite3").stat().st_mode & 0o777 == 0o600
+    assert state.remote_practice_enabled('come2201')
+    assert not state.remote_practice_enabled('come3105')
     assert len(state.list_course_student_summaries(course_key="come2201")) == 0
     assert verify_student_password("183927", state.get_student_password_credential(
         student_key="001", course_key="come3105").password_hash)
@@ -131,7 +135,7 @@ def test_unsafe_apply_refused_without_deletion(records, case, tmp_path):
     if case == "symlink":
         (paths.root / "unsafe-link").symlink_to(tmp_path / "student_roster.csv")
     before = fingerprint(paths)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='supports schema versions' if case == 'schema' else None):
         reset_course(paths, "come2201", apply=True,
                      confirm_course="come3105" if case == "wrong_confirmation" else "come2201",
                      expected_state="0" * 64 if case == "stale_preview" else plan["expected_state"])

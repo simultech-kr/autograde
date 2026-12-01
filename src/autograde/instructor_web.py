@@ -619,9 +619,13 @@ class InstructorWeb:
                 return current.courses.get_course(key)
             return request(self, method, course, form, session, reauthorize=authorize_deletion)
         if route == 'environments':
-            if method != 'GET':
-                raise PlatformAPIError(405, 'method_not_allowed', '실습 환경 화면은 조회만 지원합니다.')
-            response = environment_page(self, course)
+            if method == 'POST':
+                mode = _value(form, 'practice_mode')
+                if set(form) != {'csrf', 'revision', 'practice_mode'} or mode not in {'local', 'remote'}:
+                    raise ValueError('실습 실행 위치를 선택하세요.')
+                self.courses.set_remote_practice(key, mode == 'remote', revision=int(_value(form, 'revision')))
+                return self._redirect(base + '/environments')
+            response = environment_page(self, course, session)
             # A worker status read may block briefly. Recheck revocations before
             # returning any student session details obtained during that read.
             self._scoped(authorization).courses.get_course(key)

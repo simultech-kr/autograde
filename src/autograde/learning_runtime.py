@@ -47,7 +47,7 @@ def rpc(socket_path, payload, *, authorize=None):
                 error = reply["error"]
                 if (not isinstance(error, dict) or type(error.get("status")) is not int
                         or error.get("code") not in {"learning_runtime_unavailable", "learning_runtime_busy",
-                            "learning_runtime_not_found", "learning_runtime_invalid", "learning_runtime_cleanup_failed", "learning_runtime_expired"}):
+                            "learning_runtime_not_found", "learning_runtime_invalid", "learning_runtime_package_unavailable", "learning_runtime_cleanup_failed", "learning_runtime_expired"}):
                     raise ValueError("invalid worker error")
                 raise fault(error["code"], error["status"])
             return reply["result"]
@@ -108,7 +108,17 @@ def request(service, access_token, assignment_id, operation, payload=None, sessi
 def _request_guarded(service, access_token, assignment_id, operation, payload=None, session_id=None):
     from .platform_service import PlatformAPIError, _strict_object
     owner = service._checkpoint_owner(access_token, assignment_id)
-    base = {"enabled": bool(service.learning_runtime_socket), "provider": "remote_linux", "languages": ["c", "cpp", "python"]}
+    package = service.state.get_bundle_assignment(assignment_id).environment_package
+
+    def read_policy():
+        enabled = service.state.remote_practice_enabled(service.course_key)
+        if operation in {"create", "run"} and not enabled:
+            raise PlatformAPIError(403, "remote_practice_disabled", "이 수업은 학생 PC에서 실습합니다.")
+        return enabled
+
+    practice_enabled = read_policy()
+    base = {"enabled": bool(service.learning_runtime_socket) and practice_enabled, "provider": "remote_linux",
+            "environment_package": package, "languages": ["python"] if package else ["c", "cpp", "python"]}
     if not service.learning_runtime_socket:
         if operation == "status":
             return {**base, "status": "disabled", "session": None}
@@ -122,6 +132,10 @@ def _request_guarded(service, access_token, assignment_id, operation, payload=No
     fields, required = allowed[operation]
     _strict_object(values, allowed=fields, required=required)
     call = {"operation": operation, "owner": owner, **values}
+    if practice_enabled and package and operation in {"status", "create", "run"}:
+        if operation == "run" and values.get("language") != "python":
+            raise PlatformAPIError(400, "learning_runtime_invalid", "이 과제는 Python 3.12로 실행하세요.")
+        call.update(operation="package", action=operation, environment_package=package)
     if operation == "create":
         call["request_id"] = "lrr_" + secrets.token_hex(16)
     if session_id is not None:
@@ -134,7 +148,12 @@ def _request_guarded(service, access_token, assignment_id, operation, payload=No
                 service._checkpoint_call(service._checkpoint_store().download, **owner, checkpoint_id=checkpoint_id)
             else:
                 call["files"] = service._checkpoint_call(lambda: checkpoint_files(service, owner, checkpoint_id))
-        authorize = lambda: service._checkpoint_owner(access_token, assignment_id)
+
+        def authorize():
+            service._checkpoint_owner(access_token, assignment_id)
+            if operation in {"create", "run"}:
+                read_policy()
+
         authorize()
         try:
             result = rpc(service.learning_runtime_socket, call, authorize=authorize)
@@ -155,7 +174,8 @@ def _request_guarded(service, access_token, assignment_id, operation, payload=No
                 except RuntimeFault:
                     pass  # Bounded worker lease and run timeout remain in force.
             raise
-        return {**base, "status": "ready", **result} if operation == "status" else result
+        # Explicit status still returns an existing owned workspace for cleanup after a policy change.
+        return {**base, "status": "ready" if base["enabled"] else "disabled", **result} if operation == "status" else result
     except RuntimeFault as exc:
         raise PlatformAPIError(exc.status, exc.code, str(exc)) from exc
 
@@ -180,6 +200,8 @@ def overview(service, *, credential=None):
             raise PlatformAccessDenied("student credential is inactive")
 
     authorize_student()
+    if credential is not None and not service.state.remote_practice_enabled(service.course_key):
+        return {**base, "enabled": False, "status": "disabled", "remote_practice_enabled": False}
     if not service.learning_runtime_socket:
         return {**base, "status": "disabled"}
     if credential is not None:

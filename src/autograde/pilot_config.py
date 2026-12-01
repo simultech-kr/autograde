@@ -32,7 +32,7 @@ _REQUIRED_KEYS = frozenset(
 _OPTIONAL_KEYS = frozenset(
     {"grading_runtime", "bundle_worker_count", "external_access_mode", "web_public_base_url", "web_port",
      "instructor_assignment_web_enabled", "instructor_rubric_web_enabled", "instructor_auth_mode", "roster_bootstrap_mode",
-     "instructor_next_results_enabled", "instructor_next_course_keys", "next_web_port", "learning_runtime_socket", "instructor_runner_image"}
+     "instructor_next_results_enabled", "instructor_next_course_keys", "next_web_port", "learning_runtime_socket", "instructor_runner_image", "classroom_screen_share_policy"}
 )
 _ALLOWED_KEYS = _REQUIRED_KEYS | _OPTIONAL_KEYS
 _SECRET_KEY_PARTS = frozenset(
@@ -173,6 +173,13 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
             raise PilotConfigError("web and API must use separate ports and origins")
         if urlsplit(values["web_public_base_url"]).scheme != urlsplit(values["public_base_url"]).scheme:
             raise PilotConfigError("web and API must use the same transport scheme")
+    if "classroom_screen_share_policy" in raw_values:
+        if instructor_mode != 'personal' or any(not values.get(key, '').startswith('https://') for key in ('web_public_base_url','public_base_url')):
+            raise PilotConfigError('classroom screen sharing requires HTTPS and personal instructor authentication')
+        policy_file = raw_values['classroom_screen_share_policy']
+        if not policy_file.strip():
+            raise PilotConfigError('classroom screen sharing requires a policy file')
+        values['classroom_screen_share_policy'] = str(source.parent / policy_file)
     _validate_local_http_binding(values)
     if 'next_web_port' in raw_values:
         if 'web_port' not in values:

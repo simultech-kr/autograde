@@ -188,6 +188,11 @@ def run(config, *, isolated=False):
                         ide_updates=IDEUpdateDistribution(paths.root / 'ide-updates'))
         web = CoursePortal(services, secret, values["web_public_base_url"], values["public_base_url"],
                            courses=courses, instructor=controller, exam_papers=exam_papers, student_materials=student_materials)
+        screen_sharing = None
+        if values.get('classroom_screen_share_policy'):
+            from .classroom_screen_share import ScreenSharing, SharePolicy
+            screen_sharing = ScreenSharing(SharePolicy.load(values['classroom_screen_share_policy']))
+            web.instructor.screen_sharing = screen_sharing
         servers = []
         readiness = PortalReadiness(paths, workers, stop)
         web_readiness = PortalReadiness(paths, workers, stop, module_checks=web_module_checks)
@@ -197,6 +202,7 @@ def run(config, *, isolated=False):
         ):
             server = create_server((values["listen"], port), facade, public_base_url=origin,
                                    readiness_check=web_readiness if facade is web else readiness)
+            server.screen_sharing = screen_sharing
             stack.callback(server.server_close)
             servers.append(server)
         # Bind both sockets and validate assignments before committing initialization.
@@ -233,7 +239,8 @@ def run(config, *, isolated=False):
                               "deployment_ready": False,
                               "mode": "isolated-staging" if isolated else "trusted-pilot"}), flush=True)
             while not stop.wait(0.25):
-                pass
+                if screen_sharing:
+                    screen_sharing.expire()
         finally:
             for server, thread in zip(servers, threads):
                 if thread.is_alive():

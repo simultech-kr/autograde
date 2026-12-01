@@ -225,7 +225,7 @@ def test_student_home_distinguishes_issued_code_from_accepted_assignment(portal)
     status, _, body = request(web, '/courses/come3105/portal', cookie=token)
     assert status == 200 and b'data-accepted-assignment="asn_come3105"' in body
     assert '공식 제출 전' in body.decode()
-    assert '원격 실행공간은 아직 설정되지 않았습니다' in body.decode()
+    assert '이 수업은 학생 PC에서 실습합니다' in body.decode()
 
 
 def test_student_runtime_status_uses_credential_and_only_visible_accepted_assignments(portal):

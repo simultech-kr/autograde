@@ -129,7 +129,7 @@ def stats(samples):
 
 
 class PilotFixture:
-    def __init__(self, root, *, learning_runtime_socket=None, starter_files=None):
+    def __init__(self, root, *, learning_runtime_socket=None, starter_files=None, environment_package=None):
         self.root = root
         self.state = PlatformStateStore(root / "synthetic.sqlite3")
         self.bundles = BundleStore(root / "bundles")
@@ -174,16 +174,16 @@ class PilotFixture:
             self.state.upsert_enrollment(student_id=student.id, course_key=COURSE)
             self.services[COURSE].set_student_password(student_key=key, password=f"{number:06d}")
             self.students.append((number, student))
-        self.release(0)
+        self.release(0, environment_package=environment_package)
         self.release(0, course=OTHER_COURSE)
 
     @staticmethod
     def assignment(index, course=COURSE):
         return f"pilot_{course}_{index:02d}"
 
-    def release(self, index, course=COURSE):
+    def release(self, index, course=COURSE, environment_package=None):
         self.state.register_bundle_assignment_release(
-            assignment_id=self.assignment(index, course), course_key=course,
+            assignment_id=self.assignment(index, course), course_key=course, environment_package=environment_package,
             assignment_key=f"lab-{index:02d}", release_id="v1", title=f"Synthetic exercise {index:02d}",
             starter_path=str(self.starter.path), starter_digest=self.starter.digest,
             starter_size_bytes=self.starter.compressed_bytes, assessment_path=str(self.root / "unused-assessment"),

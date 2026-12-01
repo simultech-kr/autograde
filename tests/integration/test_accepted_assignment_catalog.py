@@ -16,7 +16,8 @@ CATALOG = "/v1/accepted-assignments/catalog"
 COURSE = "come3105"
 FIRST = "asn_come3105"
 FIELDS = {"assignment_id", "assignment_key", "release_id", "title", "delivery_mode", "course_key",
-          "accepted_at", "current_session_authorized", "can_reconnect", "can_submit", "status"}
+          "accepted_at", "current_session_authorized", "can_reconnect", "can_submit", "status",
+          "environment_package", "remote_practice_enabled"}
 
 
 def clone_release(portal, assignment_id, **overrides):

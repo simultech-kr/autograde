@@ -104,7 +104,7 @@ def _home(portal, course, session, overview):
         body += f'<section class="portal-card"><h2>내 자료</h2><p>학번별로 배정된 PDF·ZIP과 수정 배포본을 받습니다.</p><a href="{course_path}/materials">내 자료 받기</a></section>'
     if portal.exam_papers is not None:
         body += f'<section class="portal-card"><h2>시험지</h2><p>수업에 공개된 시험지를 배포 기간에 받습니다.</p><a href="{course_path}/exam-papers">시험지 받기</a></section>'
-    body += ('<section class="portal-card"><h2>실습 공간</h2><p>원격 환경 연결과 서버 작업 저장 상태를 확인하고 IDE에서 이어서 실습합니다.</p>'
+    body += ('<section class="portal-card"><h2>실습 공간</h2><p>수업의 실습 방식을 확인하고 IDE에서 과제를 실행합니다.</p>'
              '<a href="#learning-space">내 실습 공간 확인</a></section></div>')
     body += _password_link(course, session)
     body += _accepted_assignments(course_path, overview, now)
@@ -165,6 +165,10 @@ def _accepted_assignments(course_path, overview, now):
 def _learning_space(service, session, overview):
     read = getattr(service, 'learning_runtime_student_overview', None)
     state = runtime_overview((lambda: read(session.credential)) if callable(read) else None)
+    if state.get('remote_practice_enabled') is False:
+        return ('<section class="portal-section" id="learning-space"><h2>내 실습 환경</h2>'
+                '<p data-runtime-state="local">이 수업은 학생 PC에서 실습합니다. IDE에서 과제를 열어 실행하고, '
+                '채점을 받으려면 공식 제출을 선택하세요.</p></section>')
     body = '<section class="portal-section" id="learning-space"><h2>내 원격 실습 공간</h2>'
     if state['status'] == 'disabled':
         return body + ('<p class="portal-empty" data-runtime-state="disabled">이 수업의 원격 실행공간은 아직 설정되지 않았습니다. '

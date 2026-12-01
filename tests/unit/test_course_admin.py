@@ -18,6 +18,24 @@ def services(tmp_path):
     return state, CourseAdminService(state), EnrollmentAdminService(state, b's' * 32)
 
 
+def test_practice_policy_defaults_to_local_on_upgrade_and_new_courses(tmp_path, monkeypatch):
+    import autograde.platform_state as platform_state
+    database = tmp_path / 'existing.sqlite3'
+    with monkeypatch.context() as patch:
+        patch.setattr(platform_state, '_LATEST_SCHEMA_VERSION', 25)
+        previous = CourseAdminService(PlatformStateStore(database))
+        old = previous.create_course(code='py101', name='Existing Python', year=2026, semester='2')
+    state = PlatformStateStore(database)
+    courses = CourseAdminService(state)
+    new = courses.create_course(code='py102', name='New Python', year=2026, semester='2')
+    assert not state.remote_practice_enabled(old['course_key'])
+    assert not state.remote_practice_enabled(new['course_key'])
+    courses.set_remote_practice(old['course_key'], True)
+    reopened = PlatformStateStore(database)
+    assert reopened.remote_practice_enabled(old['course_key'])
+    assert not reopened.remote_practice_enabled(new['course_key'])
+
+
 def test_course_seed_create_duplicate_and_locked_identity(services):
     state, courses, _ = services
     initialize_course_admin(state)

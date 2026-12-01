@@ -8,6 +8,7 @@ from autograde.instructor_identity import InstructorIdentityStore
 from autograde.platform_service import PlatformAPIError
 from test_instructor_web import AUTH, BASE, Forms, setup
 from test_instructor_ux import release
+from test_course_portal import portal
 
 
 class Elements(HTMLParser):
@@ -170,19 +171,20 @@ def test_portal_reads_one_summary_snapshot_per_page(setup, monkeypatch):
     assert len(calls) == 2
 
 
-def test_remote_environment_page_is_read_only_and_explicit_when_not_configured(setup):
+def test_remote_environment_page_defaults_to_local_and_describes_worker_availability(setup):
     browser, *_ = setup
     page = browser.get(BASE + '/environments')
     assert page.status == 200
     assert '원격 실습 환경 미설정' in page.body
     assert 'data-state="ready"' not in page.body
-    assert not [form for form in Forms(page.body).forms if form.get('method') == 'post']
+    policy, = [form for form in Forms(page.body).forms if form.get('method') == 'post']
+    assert policy['action'] == BASE + '/environments'
+    assert {'csrf', 'revision'} == set(policy['fields'])
+    assert '<option value="local" selected>' in page.body
     links = Elements(page.body).all('a')
     assert [link['href'] for link in links if link.get('aria-current') == 'page'] == [BASE + '/environments']
     assert BASE + '/environments' in {link['href'] for link in Elements(browser.get(BASE).body).all('a')}
-    with pytest.raises(PlatformAPIError) as error:
-        browser.post(BASE + '/environments')
-    assert error.value.status == 405
+    assert browser.post(BASE + '/environments', practice_mode='invalid', revision='1').status == 400
 
 
 def test_remote_environment_page_uses_scoped_projection_and_omits_worker_details(setup):
@@ -244,3 +246,53 @@ def test_teacher_environment_projection_cannot_cross_grants_or_survive_revocatio
     browser.web.learning_runtime_overview = revoked
     response = get(BASE + '/environments')
     assert response.status == 404 and 'PRIVATE_AFTER_REVOKE' not in response.body
+
+def test_teacher_switches_only_granted_course_over_http(portal, tmp_path):
+    from test_course_portal import WEB, SECRET, claim, connect, cookie, request
+    from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+    from autograde.instructor_web import InstructorWeb
+    import json
+
+    web, api, services, facade, _store = portal
+    course = 'come2201'
+    service = services[course]
+    courses = CourseAdminService(service.state)
+    identities = InstructorIdentityStore(tmp_path / 'policy-instructors.sqlite3')
+    identities.initialize()
+    password = 'synthetic-practice-teacher-password'
+    identities.create('teacher', 'Teacher', 'instructor', password)
+    identities.set_grant('teacher', course, allowed=True)
+    auth = 'Basic ' + base64.b64encode(f'teacher:{password}'.encode()).decode()
+    facade.instructor = InstructorWeb(courses, EnrollmentAdminService(service.state, SECRET), None,
+        authorize=service._authorize_instructor, secret=SECRET, web_url=WEB, identities=identities)
+    _, tokens = connect(api, claim(web, course, password='000002'))
+    def metadata(endpoint):
+        status, _, data = request(api, endpoint, token=tokens['access_token'])
+        assert status == 200
+        item, = json.loads(data)['assignments']
+        return item
+
+    # A broken worker must not block assignment metadata or policy changes.
+    service.learning_runtime_socket = str(tmp_path / 'unreachable.sock')
+    route = BASE + '/environments'
+    def page():
+        status, headers, body = request(web, route, authorization=auth)
+        assert status == 200
+        return cookie(headers), next(form['fields'] for form in Forms(body.decode()).forms if form['action'] == route)
+
+    session, fields = page()
+    options = dict(method='POST', authorization=auth, origin=WEB, cookie=session)
+    form = {**fields, 'practice_mode': 'remote'}
+    assert request(web, route, data={**form, 'csrf': 'bad'}, **options)[0] == 403
+    assert request(web, route, data=form, **{**options, 'origin': 'https://wrong.example'})[0] == 403
+    assert request(web, '/courses/come3105/instructor/environments', data=form, **options)[0] == 404
+    assert metadata('/v1/accepted-assignments')['remote_practice_enabled'] is False
+    assert request(web, route, data=form, **options)[0] == 303
+    for endpoint in ('/v1/accepted-assignments', '/v1/accepted-assignments/catalog'):
+        item = metadata(endpoint)
+        assert item['remote_practice_enabled'] is True and item['environment_package'] is None
+    assert not service.state.remote_practice_enabled('come3105')
+    assert request(web, route, data={**form, 'practice_mode': 'local'}, **options)[0] == 409
+    session, fields = page()
+    assert request(web, route, data={**fields, 'practice_mode': 'local'}, **{**options, 'cookie': session})[0] == 303
+    assert metadata('/v1/accepted-assignments')['remote_practice_enabled'] is False

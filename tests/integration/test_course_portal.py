@@ -154,6 +154,11 @@ def test_separate_listeners_auth_download_submit_refresh_and_logout(portal, tmp_
     assert status == 200
     assert b"come3105" in raw and b"come2201" not in raw
     assert json.loads(request(api, "/v1/accepted-assignments", token=token)[2]) == json.loads(raw)
+    assignment, = json.loads(raw)["assignments"]
+    assert assignment["remote_practice_enabled"] is False and assignment["environment_package"] is None
+    status, _, denied = request(api, "/v1/assignments/asn_come3105/learning-runtime/sessions", method="POST",
+                                token=token, data={"checkpoint_id": "lcp_" + "a" * 32})
+    assert status == 403 and json.loads(denied)["error"]["code"] == "remote_practice_disabled"
     assert request(api, "/v1/assignments/asn_come3105/starter", token=token)[0] == 200
     assert request(api, "/v1/assignments/asn_come2201/starter", token=token)[0] in (403, 404)
     submission = tmp_path / "submission"

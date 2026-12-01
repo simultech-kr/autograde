@@ -40,6 +40,7 @@ class RuntimeFault(Exception):
 def fault(code="learning_runtime_unavailable", status=503):
     messages = {
         "learning_runtime_unavailable": "원격 실습 실행기가 준비되지 않았습니다. 교수자에게 확인해 주세요.",
+        "learning_runtime_package_unavailable": "과제에 지정된 Python 3.12 환경을 확인하지 못했습니다. 교수자에게 실행 환경 점검을 요청하세요.",
         "learning_runtime_busy": "원격 실행 중입니다. 잠시 후 다시 시도하세요.",
         "learning_runtime_not_found": "본인의 실행공간을 찾을 수 없습니다. 다시 준비해 주세요.",
         "learning_runtime_invalid": "실습 실행 요청의 파일·언어·입력값을 확인해 주세요.",
@@ -108,6 +109,8 @@ class DockerEngine:
         if not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
             raise ValueError("an exact approved local image ID is required")
         self.image, self.instance, self.docker = image, instance, docker
+        self._package_lock = threading.Lock()
+        self._python312_verified = False
 
     def command(self, arguments, *, timeout=10):
         try:
@@ -121,6 +124,32 @@ class DockerEngine:
         result = self.command(["image", "inspect", self.image, "--format", "{{.Id}} {{.Os}}"])
         if result.returncode or result.stdout.decode().strip() != self.image + " linux":
             raise fault()
+
+    def verify_python312(self):
+        """Verify the approved image using its normal isolated executor, once per worker."""
+        with self._package_lock:
+            if self._python312_verified:
+                return
+            name = "ag-learning-" + self.instance + "-" + secrets.token_hex(8)
+            with tempfile.TemporaryDirectory(prefix="ag-runtime-probe-") as temp:
+                source = Path(temp) / "source"
+                source.mkdir()
+                (source / "probe.py").write_text("import sys\nprint(sys.version_info.major, sys.version_info.minor)\n", encoding="ascii")
+                (source / "probe.py").chmod(0o444)
+                source.chmod(0o755)
+                try:
+                    self.prepare(name, source)
+                    result = self.run(name, source, {"language": "python", "sources": ["probe.py"], "stdin": ""})
+                except RuntimeFault as exc:
+                    # prepare may have created a container before an interrupted response.
+                    self.remove(name)
+                    if exc.code == "learning_runtime_cleanup_failed":
+                        raise
+                    raise fault("learning_runtime_package_unavailable") from exc
+            ran = result.get("run") or {}
+            if result.get("status") != "completed" or ran.get("exit_code") != 0 or ran.get("stdout") != "3 12\n":
+                raise fault("learning_runtime_package_unavailable")
+            self._python312_verified = True
 
     def remove(self, name):
         try:
@@ -351,10 +380,20 @@ class LearningRuntimeWorker:
 
     def dispatch(self, request):
         if (not isinstance(request, dict) or not isinstance(request.get("operation"), str)
-                or request.get("operation") not in {"status", "create", "cancel_create", "run", "close", "cancel", "overview", "cancel_course", "identity"}):
+                or request.get("operation") not in {"status", "create", "cancel_create", "run", "close", "cancel", "overview", "cancel_course", "identity", "package"}):
             raise fault("learning_runtime_invalid", 400)
         self.reap()
         operation = request["operation"]
+        package = None
+        if operation == "package":
+            # A distinct RPC prevents an older worker from ignoring a required profile.
+            operation = request.get("action")
+            package = request.get("environment_package")
+            if package != "python-3.12" or operation not in ("status", "create", "run"):
+                raise fault("learning_runtime_invalid", 400)
+            if operation == "run" and request.get("language") != "python":
+                raise fault("learning_runtime_invalid", 400)
+            self.engine.verify_python312()
         if operation == "identity":
             return {"instance": self.instance}
         if operation in {"overview", "cancel_course"}:
@@ -435,6 +474,8 @@ class LearningRuntimeWorker:
                     raise fault("learning_runtime_expired", 409)
                 item = next((i for i in self.sessions.values() if i["owner"] == key and i["status"] not in {"closed", "expired"}), None)
                 if item:
+                    if item.get("environment_package") != package:
+                        raise fault("learning_runtime_package_unavailable")
                     if item["status"] == "cleanup_failed":
                         raise fault("learning_runtime_cleanup_failed")
                     if item["status"] != "ready":
@@ -442,7 +483,7 @@ class LearningRuntimeWorker:
                 else:
                     if sum(i["status"] not in {"closed", "expired"} for i in self.sessions.values()) >= self.max_sessions:
                         raise fault("learning_runtime_busy", 429)
-                    item = {"id": "lr_" + secrets.token_hex(16), "owner": key, **owner,
+                    item = {"id": "lr_" + secrets.token_hex(16), "owner": key, **owner, "environment_package": package,
                             "status": "ready", "created_at": stamp(self.clock()), "container": None}
                 self._stage(item, files, request.get("checkpoint_id"))
                 self._renew(item)
@@ -462,9 +503,9 @@ class LearningRuntimeWorker:
                 finally:
                     self._save()
                 return {"status": "closed", "checkpoint_id": checkpoint_id, "cleanup_verified": True}
-        return self._run(owner, request)
+        return self._run(owner, request, package)
 
-    def _run(self, owner, request):
+    def _run(self, owner, request, package=None):
         language, sources, stdin = request.get("language"), request.get("sources"), request.get("stdin", "")
         if (not isinstance(language, str) or language not in {"c", "cpp", "python"}
                 or not isinstance(sources, list) or not 1 <= len(sources) <= (1 if language == "python" else 32)
@@ -490,6 +531,8 @@ class LearningRuntimeWorker:
                 if owner["course_key"] in self.deleted_courses:
                     raise fault("learning_runtime_expired", 409)
                 item = self._owned(owner, request.get("session_id"))
+                if item.get("environment_package") != package:
+                    raise fault("learning_runtime_package_unavailable")
                 if item["status"] != "ready":
                     raise fault("learning_runtime_busy", 409)
                 self._stage(item, files, request.get("checkpoint_id"))

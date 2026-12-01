@@ -31,7 +31,7 @@ def overview(read):
     status = 'disabled' if not enabled else 'ready' if result.get('status') == 'ready' else 'unavailable'
     sessions = result.get('sessions', [])
     languages = result.get('languages', [])
-    return {'enabled': enabled, 'status': status,
+    return {'enabled': enabled, 'status': status, 'remote_practice_enabled': result.get('remote_practice_enabled'),
             'languages': [lang for lang in ('c', 'cpp', 'python') if isinstance(languages, list) and lang in languages],
             'sessions': [session for session in sessions[:100] if isinstance(session, dict)]
                         if status == 'ready' and isinstance(sessions, list) else []}

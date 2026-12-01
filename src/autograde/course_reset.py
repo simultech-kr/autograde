@@ -73,8 +73,10 @@ def _digest(connection, excluded=None):
 
 def _preflight(connection, course):
     version = connection.execute("SELECT MAX(version) FROM platform_schema_migrations").fetchone()[0]
-    if version not in (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23):
-        raise ValueError("reset supports schema 10/11/12/13/14/15/16/17/18/19/20/21/22/23 only; do not modify the database manually")
+    # v24 adds course material review drafts (retained with distributions).
+    # v25 and v26 add retained assignment and course practice settings.
+    if version not in range(10, 27):
+        raise ValueError("reset supports schema versions 10 through 26 only; do not modify the database manually")
     if version >= 11:
         if not connection.execute("SELECT 1 FROM admin_courses WHERE course_key=?", (course,)).fetchone():
             raise ValueError("course must already be registered")

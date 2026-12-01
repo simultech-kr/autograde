@@ -41,7 +41,7 @@ def _connect(service: StudentPlatformService) -> str:
 
 
 @pytest.fixture()
-def bundle_platform(tmp_path):
+def bundle_platform(tmp_path, request):
     state = PlatformStateStore(tmp_path / "state.sqlite3")
     student = state.upsert_local_student(
         student_key="s001", auth_subject="school:s001", at=NOW
@@ -57,6 +57,7 @@ def bundle_platform(tmp_path):
         course_key=COURSE,
         assignment_key="lab01",
         release_id="lab01-v1",
+        environment_package=getattr(request, "param", None),
         title="Lab <One>",
         starter_path=str(starter.path),
         starter_digest=starter.digest,

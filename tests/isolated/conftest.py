@@ -2,6 +2,9 @@ import pytest
 
 
 def pytest_addoption(parser):
+    parser.addoption("--learning-runtime-image", default=None, help="Preloaded learning worker Linux Docker image ID (sha256:...)")
+    parser.addoption("--python-grading-image", default=None,
+        help="Preloaded immutable OCI reference built from examples/direct-bundle/runner (Python 3.12)")
     parser.addoption("--isolated-grading-image", default=None,
         help="Preloaded immutable Linux OCI image with Python3, GCC and G++ for real container acceptance")
     parser.addoption("--isolated-grading-runtime", default="docker", choices=("docker", "podman"))

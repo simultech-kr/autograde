@@ -454,6 +454,7 @@ class BundleAssignmentRelease:
     updated_at: str
     opens_at: Optional[str] = None
     due_at: Optional[str] = None
+    environment_package: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -1548,6 +1549,14 @@ _MIGRATIONS = {
     22: _CLASSROOM_COMMAND_SCHEMA,
     23: _EXTENSION_DISTRIBUTION_SCHEMA,
     24: _STUDENT_MATERIAL_BATCH_SCHEMA,
+    25: """ALTER TABLE bundle_assignment_releases ADD COLUMN environment_package TEXT
+           CHECK(environment_package IS NULL OR environment_package='python-3.12');
+           CREATE TRIGGER trg_bundle_environment_package_immutable
+           BEFORE UPDATE OF environment_package ON bundle_assignment_releases
+           WHEN NEW.environment_package IS NOT OLD.environment_package
+           BEGIN SELECT RAISE(ABORT, 'bundle environment package is immutable'); END;""",
+    26: """ALTER TABLE admin_courses ADD COLUMN remote_practice_enabled INTEGER NOT NULL DEFAULT 0
+           CHECK(remote_practice_enabled IN (0, 1));""",
 }
 _LATEST_SCHEMA_VERSION = max(_MIGRATIONS)
 
@@ -3025,6 +3034,12 @@ class PlatformStateStore:
             return None
         return str(row["delivery_mode"]), str(row["assignment_id"])
 
+    def remote_practice_enabled(self, course_key: str) -> bool:
+        with self._connection() as db:
+            row = db.execute("SELECT remote_practice_enabled FROM admin_courses WHERE course_key=?",
+                             (course_key,)).fetchone()
+        return bool(row and row["remote_practice_enabled"])
+
     def list_accepted_assignment_catalog(
         self, *, access_token_hash: str, course_key: str,
         at: Optional[DatetimeValue] = None,
@@ -3067,6 +3082,7 @@ class PlatformStateStore:
                        COALESCE(b.assignment_key, g.assignment_key) AS assignment_key,
                        COALESCE(b.release_id, g.release_id) AS release_id,
                        COALESCE(b.title, g.assignment_key) AS title,
+                       b.environment_package, c.remote_practice_enabled,
                        COALESCE(b.active, g.active, 0) AS active,
                        COALESCE(b.ready, g.ready, 0) AS ready,
                        COALESCE(b.opens_at, g.opens_at) AS opens_at,
@@ -3074,6 +3090,7 @@ class PlatformStateStore:
                        {deletion_select} AS deleted
                 FROM platform_assignment_acceptances AS a
                 JOIN platform_enrollments AS e ON e.id = a.enrollment_id
+                LEFT JOIN admin_courses AS c ON c.course_key = e.course_key
                 LEFT JOIN bundle_assignment_releases AS b
                   ON a.delivery_mode = 'bundle' AND b.assignment_id = a.assignment_id
                  AND b.course_key = e.course_key
@@ -3112,6 +3129,8 @@ class PlatformStateStore:
                     "delivery_mode": row["delivery_mode"], "course_key": course_key,
                     "accepted_at": row["accepted_at"],
                     "current_session_authorized": authorized,
+                    "environment_package": row["environment_package"],
+                    "remote_practice_enabled": row["delivery_mode"] == "bundle" and bool(row["remote_practice_enabled"]),
                     "can_reconnect": status == "available",
                     "can_submit": authorized and status == "available", "status": status,
                 })
@@ -5999,6 +6018,7 @@ class PlatformStateStore:
         result_policy: Union[ResultPolicy, str],
         data_path: Optional[str] = None,
         dataset_digest: str = "",
+        environment_package: Optional[str] = None,
         opens_at: Optional[DatetimeValue] = None,
         due_at: Optional[DatetimeValue] = None,
         active: bool = True,
@@ -6021,6 +6041,8 @@ class PlatformStateStore:
         assessment_digest = _sha256_digest(
             assessment_digest, "assessment_digest"
         )
+        if environment_package not in (None, "python-3.12"):
+            raise ValueError("unsupported environment_package")
         runner_image = _runner_image(runner_image)
         rubric_version = _required_text(rubric_version, "rubric_version")
         max_score = _finite_score(max_score, "max_score")
@@ -6088,32 +6110,21 @@ class PlatformStateStore:
             ).fetchone()
             if existing is not None:
                 actual = tuple(existing[column] for column in immutable_columns)
-                if actual != immutable_values:
+                old_package = existing["environment_package"] if "environment_package" in existing.keys() else None
+                if actual != immutable_values or old_package != environment_package:
                     raise PlatformConflict(
                         "opaque assignment_id already identifies a different bundle release"
                     )
                 return self._bundle_assignment(existing)
+            columns = ("assignment_id", *immutable_columns, "active", "ready", "created_at", "updated_at")
+            values = (assignment_id, *immutable_values, int(active), int(ready), now, now)
+            if environment_package is not None:
+                columns += ("environment_package",)
+                values += (environment_package,)
+            placeholders = ", ".join("?" for _ in columns)
             try:
-                connection.execute(
-                    """
-                    INSERT INTO bundle_assignment_releases (
-                        assignment_id, course_key, assignment_key, release_id,
-                        title, starter_path, starter_digest, starter_size_bytes,
-                        assessment_path, assessment_digest, data_path,
-                        dataset_digest, runner_image, rubric_version, max_score,
-                        result_policy, opens_at, due_at, active, ready,
-                        created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        assignment_id,
-                        *immutable_values,
-                        int(active),
-                        int(ready),
-                        now,
-                        now,
-                    ),
-                )
+                connection.execute(f"INSERT INTO bundle_assignment_releases ({', '.join(columns)}) "
+                                   f"VALUES ({placeholders})", values)
             except sqlite3.IntegrityError as exc:
                 raise PlatformConflict(
                     "bundle assignment id or course release is already registered"
@@ -7782,6 +7793,7 @@ class PlatformStateStore:
             updated_at=row["updated_at"],
             opens_at=row["opens_at"],
             due_at=row["due_at"],
+            environment_package=row["environment_package"] if "environment_package" in row.keys() else None,
         )
 
     @staticmethod

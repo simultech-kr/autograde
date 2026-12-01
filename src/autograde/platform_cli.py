@@ -323,6 +323,8 @@ def build_parser() -> argparse.ArgumentParser:
     bundle_add.add_argument("assignment_key")
     bundle_add.add_argument("--assignment-id")
     bundle_add.add_argument("--release-id", required=True)
+    bundle_add.add_argument("--environment-package", choices=("python-3.12",),
+        help="require this remote practice environment for the assignment release")
     bundle_add.add_argument("--title", required=True)
     bundle_add.add_argument("--starter", type=Path, required=True)
     bundle_add.add_argument("--assessment", type=Path, required=True)
@@ -1550,6 +1552,7 @@ def _bundle_assignment_summary(
         "assignment_id": assignment.assignment_id,
         "assignment_key": assignment.assignment_key,
         "release_id": assignment.release_id,
+        "environment_package": assignment.environment_package,
         "title": assignment.title,
         "delivery_mode": "bundle",
         "starter_digest": assignment.starter_digest,

@@ -231,6 +231,17 @@ class CourseAdminService:
                 raise PlatformConflict('this course, year, semester and section already exist') from exc
             return _course(db, key)
 
+    def set_remote_practice(self, course_key, enabled, *, revision=None):
+        if type(enabled) is not bool:
+            raise ValueError('실습 실행 위치를 선택하세요.')
+        with self.state._write() as db:
+            course = _course(db, course_key, writable=True)
+            if revision is not None and revision != course['revision']:
+                raise PlatformConflict('다른 화면에서 수업 설정이 변경되었습니다. 새로고침 후 다시 시도하세요.')
+            if bool(course['remote_practice_enabled']) != enabled:
+                db.execute('UPDATE admin_courses SET remote_practice_enabled=?,revision=revision+1,updated_at=? '
+                           'WHERE course_key=?', (enabled, utc_iso(), course_key))
+
     def update_course(self, course_key, **fields):
         expected_revision = fields.pop('revision', None)
         if expected_revision is not None and (isinstance(expected_revision, bool) or

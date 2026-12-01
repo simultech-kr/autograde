@@ -115,6 +115,13 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
                 principal={'id': principal.user_id if principal else 'shared',
                            'display_name': principal.display_name if principal else '공유 교수자',
                            'mode': 'personal' if principal else 'shared'}, csrf=session['csrf'], capabilities=['classroom.read'] + ([] if principal and principal.read_only else ['classroom.control']))
+            sharing = getattr(web, 'screen_sharing', None)
+            if sharing and principal and not principal.read_only:
+                for course in payload['courses']:
+                    if course['status'] == 'active' and course['course_key'] in sharing.policy.courses and principal.allows(course['course_key']):
+                        course['screen_share'] = True
+                if any(course.get('screen_share') for course in payload['courses']):
+                    payload['capabilities'].append('classroom.screen_share')
             if signed:
                 headers['Set-Cookie'] = _cookie(scoped, signed)
             return PlatformResponse(200, {**metadata, **payload}, headers)
