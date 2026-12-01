@@ -107,12 +107,13 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
   const env = { PATH: '/usr/bin:/bin', DISPLAY: ':0', XDG_RUNTIME_DIR: '/mnt/wslg/runtime-dir',
     NODE_OPTIONS: '--require secret', ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old',
     LD_PRELOAD: '/bad', AUTOGRADE_SESSION_ROOT: '/old', CHROME_DEVEL_SANDBOX: '/untrusted', WSLENV: 'NODE_OPTIONS',
-    BASH_ENV: '/shared/startup', SSH_AUTH_SOCK: '/shared/agent' };
+    AUTOGRADE_WSLG: 'inherited', BASH_ENV: '/shared/startup', SSH_AUTH_SOCK: '/shared/agent' };
   const clean = cleanWslEnvironment(env);
   assert.deepEqual(Object.keys(clean).sort(), ['DISPLAY', 'PATH', 'XDG_RUNTIME_DIR']);
   const spec = wslLaunchSpec(bundle, layout, environment, sandbox, env);
   assert.equal(spec.executable, path.join(f.install, f.manifest.executable));
   assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
+  assert.equal(spec.options.env.AUTOGRADE_WSLG, '1');
   assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config'));
   assert.equal(spec.options.env.XDG_CACHE_HOME, path.join(layout.root, 'cache'));
   assert.equal(spec.options.env.HOME, path.join(layout.root, 'home'));

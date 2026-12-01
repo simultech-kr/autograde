@@ -17,7 +17,7 @@ const expected = {
   materials: "autograde.studentMaterials",
   content: "autograde.syncContent",
   extensions: "autograde.manageCourseExtensions",
-  remoteLearning: "autograde.remoteLearning",
+  remoteLearning: "autograde.remoteLearning", localPractice: "autograde.localPractice", closeRemotePractice: "autograde.closeRemotePractice",
   exportLearning: "autograde.exportLearning",
   checkpointSave: "autograde.saveLearningCheckpoint", checkpointRestore: "autograde.restoreLearningCheckpoint",
   endSession: "autograde.endLearningSession",
@@ -51,7 +51,8 @@ test("automatic home never takes over normal hosts, existing folders, workspace 
 test("session, trust, workspace and busy restrictions are rechecked independently of button state", () => {
   for (const action of Object.keys(expected) as LearningHomeAction[]) {
     if (action === "endSession") continue;
-    assert.equal(learningHomeBlockedReason(action, ready), undefined);
+    const connected = {...ready, hasAssignmentFolder:true, assignment:{id:"a",title:"A",deliveryMode:"bundle",remotePracticeEnabled:true},remoteNeedsClose:true};
+    assert.equal(learningHomeBlockedReason(action, connected), undefined);
     assert.match(learningHomeBlockedReason(action, {...ready, busy: true})!, /이전 작업/);
   }
   for (const action of ["open", "accepted", "submit", "result", "history", "materials", "content", "extensions", "checkpointSave", "checkpointRestore"] as const) {
@@ -69,7 +70,7 @@ test("session, trust, workspace and busy restrictions are rechecked independentl
 
 test("rendered home is theme-aware, responsive, nonce-protected and never persists submitted codes", () => {
   const html = renderLearningHome(ready, "safe-nonce");
-  for (const action of Object.keys(expected).filter(action => !["endSession", "materials", "content"].includes(action))) assert.ok(html.includes(`data-action="${action}"`));
+  for (const action of Object.keys(expected).filter(action => !["endSession", "materials", "content", "localPractice", "remoteLearning", "closeRemotePractice"].includes(action))) assert.ok(html.includes(`data-action="${action}"`));
   assert.match(html, /data-action="downloads" class="primary"/);
   assert.doesNotMatch(html, /data-action="(?:materials|content)"/);
   assert.match(html, /var\(--vscode-editor-background\)/);
@@ -175,4 +176,16 @@ test("manual home and all delegated actions remain contributed commands", async 
     assert.ok(manifest.contributes.commands.some(item => item.command === command), command);
   }
   assert.ok(manifest.contributes.menus["view/title"].some(item => item.command === LEARNING_HOME_COMMAND));
+});
+
+test("connected bundle defaults to local practice and keeps official submission and enabled server practice distinct", () => {
+  const assignment = {id:"a",title:"A",deliveryMode:"bundle",environmentPackage:"python-3.12"};
+  const state = {...ready, hasAssignmentFolder:true, assignment};
+  const html = renderLearningHome(state, "n");
+  assert.match(html, /data-action="localPractice" class="primary">이 컴퓨터에서 연습 실행/);
+  assert.match(html, /data-action="submit">공식 제출 · 서버 채점/);
+  assert.doesNotMatch(html, /data-action="remoteLearning"/);
+  assert.match(learningHomeBlockedReason("remoteLearning", state)!, /교수자/);
+  assert.match(renderLearningHome({...state, assignment:{...assignment, remotePracticeEnabled:true}}, "n"), /data-action="remoteLearning">서버 실습 선택/);
+  assert.doesNotMatch(renderLearningHome({...state, assignment:{...assignment, remotePracticeEnabled:true}}, "n"), /data-action="remoteLearning" class="primary"/);
 });

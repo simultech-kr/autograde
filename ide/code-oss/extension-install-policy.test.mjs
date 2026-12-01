@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, lstat, realpath, rm, symlink } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import * as path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -11,9 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { policyHelperSources, policySources } from './extension-install-policy.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const checkout = path.join(root, '.cache/code-oss');
-const available = existsSync(path.join(checkout, '.git'));
-const readUpstream = file => execFileSync('git', ['show', `HEAD:${file}`], {cwd: checkout, encoding: 'utf8'});
+const {commit} = JSON.parse(readFileSync(new URL('./upstream.json', import.meta.url), 'utf8'));
+const requested = process.env.AUTOGRADE_TEST_CODE_OSS;
+const candidates = requested ? [requested] : ['.cache/code-oss', '.cache/code-oss-node26-validation'].map(dir => path.join(root, dir));
+const checkout = candidates.find(dir => spawnSync('git', ['--git-dir', path.join(dir, '.git'), 'cat-file', '-e', commit + '^{commit}']).status === 0);
+if (requested && !checkout) throw new Error('AUTOGRADE_TEST_CODE_OSS must contain the pinned Code-OSS revision');
+const available = Boolean(checkout);
+const readUpstream = file => execFileSync('git', ['show', `${commit}:${file}`], {cwd: checkout, encoding: 'utf8'});
 let generated;
 function sources() { return generated ??= policySources(readUpstream); }
 const commonKey = 'src/vs/platform/extensionManagement/common/autogradeExtensionPolicy.ts';
@@ -36,7 +40,7 @@ test('overlay requires every pristine anchor exactly once and remains determinis
   assert.deepEqual([...sources()], [...policySources(readUpstream)]);
   assert.throws(() => policySources(() => ''), /anchor must occur exactly once/);
   assert.throws(() => policySources(file => readUpstream(file) + readUpstream(file)), /anchor must occur exactly once/);
-  assert.equal(sources().size, 14);
+  assert.equal(sources().size, 15);
 });
 
 test('only the shipped installer identity can use the private route', async t => {
@@ -55,6 +59,50 @@ test('only the shipped installer identity can use the private route', async t =>
     {publisher: 'class', name: 'extension', extensionPack: ['other.extension']}, {publisher: 'autograde', name: 'autograde-vscode'},
     {publisher: 'autograde', name: 'autograde-ide-profile'}]) {
     assert.throws(() => common.assertAutogradeManifest(manifest), /교수자/);
+  }
+});
+
+test('the private window bridge probes without capturing and rejects unsupported hosts before calling the sender', {skip: !available}, async t => {
+  const {common} = await helpers(t);
+  const main = sources().get('src/vs/workbench/api/browser/mainThreadCommands.ts');
+  const method = main.slice(main.indexOf('async $controlAutogradeWindowShare('), main.indexOf('async $installAutogradeExtension('));
+  const probe = stripTypeScriptTypes('class Probe { ' + method + ' }');
+  const bridge = new Function('supportsAutogradeWindowShare', 'assertAutogradeInstaller', 'autogradeInstallError',
+    'AUTOGRADE_INSTALLER_ID', 'ExtensionHostKind', 'isElectron', 'platform', 'env', probe + '\nreturn new Probe();');
+  const builtin = {identifier:{value:common.AUTOGRADE_INSTALLER_ID}, isBuiltin:true, isUserBuiltin:false,
+    isUnderDevelopment:false, extensionLocation:{scheme:'file'}};
+  const wsl2 = '6.6.87.2-microsoft-standard-WSL2';
+  for (const [platform, wslg, kernel, allowed] of [['darwin', undefined, '25.0.0', true], ['win32', undefined, '10.0.26100', true],
+    ['linux', '1', wsl2, true], ['linux', undefined, wsl2, false], ['linux', '0', wsl2, false], ['linux', '1', '6.8.0-generic', false],
+    ['linux', '1', '4.4.0-19041-Microsoft', false], ['freebsd', '1', undefined, false]]) {
+    let calls = 0;
+    function make({electron = true, managed = true, remote = null, kind = 'local', remoteServer = null, extension = builtin} = {}) {
+      return Object.assign(bridge(common.supportsAutogradeWindowShare, common.assertAutogradeInstaller, common.autogradeInstallError,
+        common.AUTOGRADE_INSTALLER_ID, {LocalProcess:'local'}, electron, platform, {AUTOGRADE_WSLG:wslg}), {
+        productService:{autogradeManagedExtensions:managed}, environmentService:{os:{release:kernel}},
+        extHostContext:{remoteAuthority:remote, extensionHostKind:kind},
+        extensionManagementServerService:{remoteExtensionManagementServer:remoteServer}, _extensionService:{getExtension:async () => extension},
+        windowSender:{handle:async () => { calls++; return 'frame'; }},
+      });
+    }
+    const run = (target, operation = 'supported', caller = common.AUTOGRADE_INSTALLER_ID) =>
+      target.$controlAutogradeWindowShare(operation, '', '', caller);
+    if (allowed) {
+      assert.equal(await run(make()), 'supported');
+      assert.equal(calls, 0);
+      assert.equal(await run(make(), 'preview'), 'frame');
+      assert.equal(calls, 1);
+    } else {
+      await assert.rejects(run(make()), /교수자/);
+    }
+    const before = calls;
+    for (const bad of [{electron:false}, {managed:false}, {remote:'wsl+Ubuntu'}, {remote:'ssh-remote+classroom'}, {remoteServer:{}},
+      {kind:'webworker'}, {kind:'remote'}, {extension:{...builtin, isUnderDevelopment:true}},
+      {extension:{...builtin, isUserBuiltin:true}}, {extension:{...builtin, isBuiltin:false}}]) {
+      await assert.rejects(run(make(bad), 'preview'), /교수자/);
+    }
+    await assert.rejects(run(make(), 'preview', 'classroom.other-extension'), /교수자/);
+    assert.equal(calls, before);
   }
 });
 
@@ -120,5 +168,5 @@ test('private route is absent from command registry and ordinary install has no 
   assert.match(main, /extensionHostKind !== ExtensionHostKind.LocalProcess/);
   assert.match(main, /assertAutogradeInstaller\(await this._extensionService.getExtension\(callerId\)\)/);
   assert.doesNotMatch(main, /registerCommand\(AUTOGRADE_INSTALL_COMMAND/);
-  assert.match(s.get('src/vs/workbench/api/common/extHostCommands.ts'), /if \(id === AUTOGRADE_INSTALL_COMMAND\) \{\n\t\t\tthrow autogradeInstallError\(\);/);
+  assert.match(s.get('src/vs/workbench/api/common/extHostCommands.ts'), /if \(id === AUTOGRADE_INSTALL_COMMAND \|\| id === AUTOGRADE_FRAME_COMMAND\) \{\n\t\t\tthrow autogradeInstallError\(\);/);
 });

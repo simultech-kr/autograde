@@ -134,6 +134,8 @@ export function wslLaunchSpec(bundle, layout, environment, sandbox, inherited = 
   const temp = path.join(layout.root, 'tmp');
   const home = path.join(layout.root, 'home');
   const env = { ...learnerEnvironment(layout, cleanWslEnvironment(inherited)),
+    // Only this launcher advertises the local WSL2 desktop after WSLg preflight.
+    AUTOGRADE_WSLG: '1',
     TMPDIR: temp, TMP: temp, TEMP: temp,
     HOME: home, ZDOTDIR: home, HISTFILE: path.join(home, '.shell_history'),
     PYTHON_HISTORY: path.join(home, '.python_history'), PYTHONHISTFILE: path.join(home, '.python_history'),

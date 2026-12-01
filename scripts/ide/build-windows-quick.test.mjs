@@ -358,7 +358,7 @@ test('folder build executes only preparation, bounded tests, packaging and verif
   assert.deepEqual(f.baselines[0], {repository:f.repository, source:f.source, buildOutput:f.buildOutput, pin:f.pin, host:f.host});
   assert.equal(f.calls.length, 3);
   assert.deepEqual(f.calls[0], {command:f.node, args:['--test', ...extensionChecks], cwd:path.join(f.repository, 'extensions/vscode'), extra:{}});
-  assert.deepEqual(f.calls[1], {command:f.node, args:['--test', 'ide/code-oss/package-windows.test.mjs', 'ide/code-oss/windows-native-bootstrap.test.mjs'], cwd:f.repository, extra:{}});
+  assert.deepEqual(f.calls[1], {command:f.node, args:['--test', 'ide/code-oss/package-windows.test.mjs', 'ide/code-oss/windows-native-bootstrap.test.mjs', 'ide/code-oss/screen-share-sender.test.mjs'], cwd:f.repository, extra:{}});
   assert.ok(!JSON.stringify(f.calls.map(({command, args}) => [command, args]))
     .match(/npm(?:\.cmd)?|gulp|compile-client|compile-extensions/));
   assert.equal(result.schema, 'autograde-windows-quick-build-v1');

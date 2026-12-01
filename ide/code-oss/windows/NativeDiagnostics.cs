@@ -76,12 +76,8 @@ namespace Autograde.NativeWindows
                 "Cannot start the bundled runtime.");
             Add(result, "process-stop-timeout", "실습 프로세스가 제한 시간 안에 모두 종료되지 않았습니다.", "잠시 기다린 뒤 이전 Autograde 창과 실습 프로그램의 종료 상태를 확인하세요.",
                 "Session processes are still stopping; cleanup is blocked.");
-            Add(result, "toolchain-missing", "MSVC C/C++ 도구 또는 Windows SDK를 찾지 못했습니다.", "Visual Studio Installer에서 C++ 데스크톱 개발, MSVC x64 도구와 Windows SDK 설치 상태를 확인하세요.",
-                "MSVC C++ 도구와 Windows SDK가 필요합니다. 담당자가 Visual Studio Build Tools의 C++ 데스크톱 개발을 먼저 설치해 주세요.",
-                "MSVC x64 도구 설치를 확인해 주세요.",
-                "MSVC와 Windows SDK 헤더·라이브러리 설치가 완료되지 않았습니다. 담당자에게 확인해 주세요.");
-            Add(result, "toolchain-environment", "Windows 개발 도구의 실행 환경을 준비하지 못했습니다.", "Visual Studio 개발자 명령 프롬프트가 정상적으로 열리는지 담당자가 확인해 주세요.",
-                "Windows 개발 도구 환경을 준비하지 못했습니다. 담당자에게 확인해 주세요.");
+            Add(result, "toolchain-path", "Visual Studio가 반환한 설치 경로를 안전하게 사용할 수 없습니다.", "담당자에게 Visual Studio Installer의 설치 경로 확인을 요청하세요.",
+                "Invalid Visual Studio installation path.");
             Add(result, "toolchain-timeout", "Windows 개발 도구 확인이 제한 시간을 초과했습니다.", "다른 설치·업데이트 작업이 끝난 뒤 다시 실행하고 반복되면 Visual Studio 설치 상태를 확인하세요.",
                 "Toolchain discovery timed out.");
             Add(result, "invalid-environment", "실행기 환경 값의 형식이 올바르지 않습니다.", "담당자에게 Windows 환경 변수 설정 확인을 요청하세요. 진단에는 환경 변수 값을 기록하지 않습니다.",

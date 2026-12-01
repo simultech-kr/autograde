@@ -593,7 +593,7 @@ function canonicalComponent(value: string): string {
     .replaceAll("ς", "σ");
 }
 
-function isIgnoredDirectoryName(value: string): boolean {
+export function isIgnoredDirectoryName(value: string): boolean {
   return IGNORED_DIRECTORY_NAMES.has(canonicalComponent(value));
 }
 

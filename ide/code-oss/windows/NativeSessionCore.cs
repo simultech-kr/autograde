@@ -314,26 +314,44 @@ namespace Autograde.NativeWindows
 
     public static class NativeToolchain
     {
+        internal const string ModeVariable = "AUTOGRADE_NATIVE_TOOLCHAIN";
         public static Dictionary<string, string> EnvironmentFor(string temporary)
+        {
+            string vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft Visual Studio\Installer\vswhere.exe");
+            return EnvironmentFor(temporary, vswhere, Capture);
+        }
+        internal static Dictionary<string, string> EnvironmentFor(string temporary, string vswhere, Func<string, string, IDictionary<string, string>, string> capture)
         {
             var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (string key in new[] { "SystemRoot", "WINDIR", "SystemDrive", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "COMSPEC", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE" }) { string value = Environment.GetEnvironmentVariable(key); if (!String.IsNullOrEmpty(value)) env[key] = value; }
             string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             env["PATH"] = Path.Combine(windows, "System32") + ";" + windows + ";" + Path.Combine(windows, @"System32\Wbem"); env["TEMP"] = temporary; env["TMP"] = temporary;
-            string vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft Visual Studio\Installer\vswhere.exe");
-            if (!File.Exists(vswhere)) throw new InvalidDataException("MSVC C++ 도구와 Windows SDK가 필요합니다. 담당자가 Visual Studio Build Tools의 C++ 데스크톱 개발을 먼저 설치해 주세요.");
-            string install = Capture(vswhere, "-latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath", env).Trim();
-            if (String.IsNullOrEmpty(install) || Regex.IsMatch(install, "[\r\n\"&|<>^%!]") || !Path.IsPathRooted(install)) throw new InvalidDataException("MSVC x64 도구 설치를 확인해 주세요.");
-            string setup = Path.Combine(install, @"VC\Auxiliary\Build\vcvarsall.bat"); NativePaths.NoLinks(setup);
+            var compiler = FindMsvc(windows, vswhere, env, capture);
+            var selected = compiler ?? env;
+            string git = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Git\cmd");
+            if (File.Exists(Path.Combine(git, "git.exe"))) selected["PATH"] += ";" + git;
+            selected[ModeVariable] = compiler == null ? "remote" : "msvc";
+            return selected;
+        }
+        private static Dictionary<string, string> FindMsvc(string windows, string vswhere, Dictionary<string, string> baseline, Func<string, string, IDictionary<string, string>, string> capture)
+        {
+            if (!File.Exists(vswhere)) return null;
+            string install = (capture(vswhere, "-latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath", baseline) ?? "").Trim();
+            if (install.Length == 0) return null;
+            if (Regex.IsMatch(install, "[\r\n\"&|<>^%!]") || !Path.IsPathRooted(install)) throw new InvalidDataException("Invalid Visual Studio installation path.");
+            string setup = Path.Combine(install, @"VC\Auxiliary\Build\vcvarsall.bat");
+            if (!File.Exists(setup)) return null;
+            NativePaths.NoLinks(setup);
             // Only this discovered Microsoft setup script uses cmd; no learner
             // input, workspace text or arbitrary arguments become shell code.
-            string output = Capture(Path.Combine(windows, @"System32\cmd.exe"), "/d /s /c \"\"" + setup + "\" x64 >nul && set\"", env);
+            string output = capture(Path.Combine(windows, @"System32\cmd.exe"), "/d /s /c \"\"" + setup + "\" x64 >nul && set\"", baseline);
+            if (String.IsNullOrEmpty(output)) return null;
+            // Commit the setup environment only after validating the compiler and SDK together.
+            var env = new Dictionary<string, string>(baseline, StringComparer.OrdinalIgnoreCase);
             foreach (string line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) { int equals = line.IndexOf('='); if (equals > 0) env[line.Substring(0, equals)] = line.Substring(equals + 1); }
             string tools, sdk, version;
             if (!env.TryGetValue("VCToolsInstallDir", out tools) || !env.TryGetValue("WindowsSdkDir", out sdk) || !env.TryGetValue("WindowsSDKVersion", out version) ||
-                !File.Exists(Path.Combine(tools, @"bin\Hostx64\x64\cl.exe")) || !File.Exists(Path.Combine(sdk, "Include", version.TrimEnd('\\'), @"um\Windows.h")) || !File.Exists(Path.Combine(sdk, "Lib", version.TrimEnd('\\'), @"um\x64\kernel32.lib"))) throw new InvalidDataException("MSVC와 Windows SDK 헤더·라이브러리 설치가 완료되지 않았습니다. 담당자에게 확인해 주세요.");
-            string git = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Git\cmd");
-            if (File.Exists(Path.Combine(git, "git.exe"))) env["PATH"] += ";" + git;
+                !File.Exists(Path.Combine(tools, @"bin\Hostx64\x64\cl.exe")) || !File.Exists(Path.Combine(sdk, "Include", version.TrimEnd('\\'), @"um\Windows.h")) || !File.Exists(Path.Combine(sdk, "Lib", version.TrimEnd('\\'), @"um\x64\kernel32.lib"))) return null;
             return env;
         }
         private static string Capture(string program, string arguments, IDictionary<string, string> environment)
@@ -341,7 +359,18 @@ namespace Autograde.NativeWindows
             NativePaths.NoLinks(program);
             var info = new ProcessStartInfo(program, arguments) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
             info.EnvironmentVariables.Clear(); foreach (var pair in environment) info.EnvironmentVariables[pair.Key] = pair.Value;
-            using (var child = Process.Start(info)) { var output = child.StandardOutput.ReadToEndAsync(); var error = child.StandardError.ReadToEndAsync(); if (!child.WaitForExit(60000)) { child.Kill(); child.WaitForExit(); throw new InvalidOperationException("Toolchain discovery timed out."); } child.WaitForExit(); if (child.ExitCode != 0) throw new InvalidDataException("Windows 개발 도구 환경을 준비하지 못했습니다. 담당자에게 확인해 주세요."); return output.Result; }
+            using (var child = Process.Start(info)) {
+                var output = child.StandardOutput.ReadToEndAsync();
+                var errors = child.StandardError.ReadToEndAsync();
+                if (!child.WaitForExit(60000)) {
+                    child.Kill();
+                    child.WaitForExit();
+                    throw new InvalidOperationException("Toolchain discovery timed out.");
+                }
+                if (child.ExitCode != 0) return null;
+                System.Threading.Tasks.Task.WaitAll(output, errors);
+                return output.Result;
+            }
         }
     }
 }

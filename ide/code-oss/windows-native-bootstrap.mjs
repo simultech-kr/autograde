@@ -28,7 +28,7 @@ export function loadWindowsPackage(root, host = process) {
     defaults: JSON.parse(fs.readFileSync(packagePath(root, 'autograde/runtime-settings.json'), 'utf8')) };
 }
 
-export function prepareWindowsSession(bundle, sessionRoot, launcherPid, { parentPid = process.ppid } = {}) {
+export function prepareWindowsSession(bundle, sessionRoot, launcherPid, { parentPid = process.ppid, toolchain = process.env.AUTOGRADE_NATIVE_TOOLCHAIN } = {}) {
   if (path.basename(sessionRoot) !== 'current' || path.basename(path.dirname(sessionRoot)) !== 'sessions' || !path.isAbsolute(sessionRoot) ||
       path.resolve(sessionRoot) !== sessionRoot ||
       !Number.isSafeInteger(launcherPid) || launcherPid < 1 || launcherPid !== parentPid) throw new Error('Native supervisor required');
@@ -55,22 +55,26 @@ export function prepareWindowsSession(bundle, sessionRoot, launcherPid, { parent
       ['schema', 'root', 'sessionId', 'launcherPid', 'launcherStarted', 'sid', 'rootIdentity', 'jobName'].some(field => owner[field] !== anchor[field])) throw new Error('Native session ownership mismatch');
   const workspace = path.join(sessionRoot, 'workspace'), materials = path.join(sessionRoot, 'materials'), runtime = path.join(sessionRoot, 'r'), build = path.join(sessionRoot, 'build');
   for (const relative of ['workspace', 'materials', 'tmp', 'home', 'appdata', 'localappdata', 'build', 'r/user-data/User', 'r/extensions', 'r/shared-data']) fs.mkdirSync(path.join(sessionRoot, relative), { recursive: true });
+  const hasMsvc = toolchain === 'msvc';
+  const terminalName = hasMsvc ? 'Autograde MSVC' : 'Autograde';
   fs.writeFileSync(path.join(runtime, 'user-data/User/settings.json'), JSON.stringify({ ...bundle.defaults,
-    'terminal.integrated.defaultProfile.windows': 'Autograde MSVC',
-    'terminal.integrated.profiles.windows': { 'Autograde MSVC': { path: path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32/cmd.exe'), args: ['/d'] } },
-    'terminal.integrated.cwd': workspace, 'files.defaultLanguage': 'cpp', 'files.hotExit': 'off', 'workbench.localHistory.enabled': false,
+    'terminal.integrated.defaultProfile.windows': terminalName,
+    'terminal.integrated.profiles.windows': { [terminalName]: { path: path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32/cmd.exe'), args: ['/d'] } },
+    'terminal.integrated.cwd': workspace, ...(hasMsvc ? { 'files.defaultLanguage': 'cpp' } : {}), 'files.hotExit': 'off', 'workbench.localHistory.enabled': false,
     'window.restoreWindows': 'none', 'window.confirmBeforeClose': 'always' }), { flag: 'wx' });
   // User-level tasks continue to work when an assignment opens a subfolder.
-  fs.writeFileSync(path.join(runtime, 'user-data/User/tasks.json'), JSON.stringify({ version: '2.0.0', tasks: ['C++17', 'C17'].map(language => (
-    { label: `Autograde: Build current ${language} file (MSVC)`, type: 'process', command: 'cl.exe',
-      args: ['/nologo', language === 'C17' ? '/TC' : '/TP', language === 'C17' ? '/std:c17' : '/std:c++17', '/EHsc', '/Zi', '${file}',
-        `/Fo:${build}${path.sep}`, `/Fd:${build}${path.sep}`, `/Fe:${build}${path.sep}` + '${fileBasenameNoExtension}.exe'],
-      options: { cwd: build }, problemMatcher: '$msCompile', group: { kind: 'build', isDefault: language === 'C++17' } }
-  )) }), { flag: 'wx' });
+  if (hasMsvc) {
+    fs.writeFileSync(path.join(runtime, 'user-data/User/tasks.json'), JSON.stringify({ version: '2.0.0', tasks: ['C++17', 'C17'].map(language => (
+      { label: `Autograde: Build current ${language} file (MSVC)`, type: 'process', command: 'cl.exe',
+        args: ['/nologo', language === 'C17' ? '/TC' : '/TP', language === 'C17' ? '/std:c17' : '/std:c++17', '/EHsc', '/Zi', '${file}',
+          `/Fo:${build}${path.sep}`, `/Fd:${build}${path.sep}`, `/Fe:${build}${path.sep}` + '${fileBasenameNoExtension}.exe'],
+        options: { cwd: build }, problemMatcher: '$msCompile', group: { kind: 'build', isDefault: language === 'C++17' } }
+    )) }), { flag: 'wx' });
+  }
   const stat = fs.statSync(sessionRoot);
   fs.writeFileSync(path.join(sessionRoot, '.autograde-session.json'), JSON.stringify({ schema: 1, sessionId: id, root: sessionRoot,
     rootDev: stat.dev, rootIno: stat.ino, launcherPid, phase: 'running', policy: 'standard', cleanupMode }), { flag: 'wx' });
-  return { root: sessionRoot, workspace, materials, runtime, id, cleanupMode };
+  return { root: sessionRoot, workspace, materials, runtime, id, cleanupMode, hasMsvc };
 }
 
 function nativeCleanupMode(layout) {
@@ -93,6 +97,7 @@ export function windowsLaunchSpec(bundle, layout, inherited = process.env) {
     TEMP: path.join(layout.root, 'tmp'), TMP: path.join(layout.root, 'tmp'),
     AUTOGRADE_LEARNING_POLICY: 'standard', AUTOGRADE_LEARNING_LIFETIME: 'shared',
     AUTOGRADE_SESSION_CLEANUP_MODE: cleanupMode,
+    AUTOGRADE_NATIVE_TOOLCHAIN: layout.hasMsvc ? 'msvc' : 'remote',
     AUTOGRADE_LEARNER_WORKSPACE: layout.workspace, AUTOGRADE_LEARNER_MATERIALS: layout.materials,
     AUTOGRADE_SESSION_ROOT: layout.root, AUTOGRADE_SESSION_ID: layout.id,
     VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development' });

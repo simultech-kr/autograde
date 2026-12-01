@@ -170,10 +170,67 @@ namespace Autograde.NativeWindows
             store.Recover(); Assert(!Directory.Exists(legacy) && File.Exists(exported), "Legacy session migration failed or removed exports.");
             Console.WriteLine("PASS: fixed path, fresh identity, live-process protection, interrupted cleanup, replacement/junction protection and legacy migration");
         }
+        internal static void CheckToolchainDiscovery(string temporary)
+        {
+            string locator = Path.Combine(temporary, "vswhere.exe"), install = Path.Combine(temporary, "Visual Studio");
+            string location = "", setupOutput = null;
+            Func<string, string, IDictionary<string, string>, string> capture = (program, arguments, env) => program == locator ? location : setupOutput;
+            Func<Dictionary<string, string>> discover = () => NativeToolchain.EnvironmentFor(temporary, locator, capture);
+            var clean = NativeToolchain.EnvironmentFor(temporary, locator, delegate { throw new Exception("Tried to run missing vswhere."); });
+            Assert(clean[NativeToolchain.ModeVariable] == "remote" && clean["TEMP"] == temporary && clean["TMP"] == temporary && !clean.ContainsKey("VCToolsInstallDir"), "Missing compiler changed the private remote environment.");
+            File.WriteAllText(locator, "");
+            Assert(discover()[NativeToolchain.ModeVariable] == "remote", "No matching Visual Studio installation blocked remote practice.");
+            location = "invalid&path";
+            Assert(Blocked(() => discover()), "Unsafe Visual Studio location was accepted.");
+            location = install;
+            Assert(discover()[NativeToolchain.ModeVariable] == "remote", "Missing setup script blocked remote practice.");
+            string setup = Path.Combine(install, @"VC\Auxiliary\Build\vcvarsall.bat");
+            Directory.CreateDirectory(Path.GetDirectoryName(setup));
+            File.WriteAllText(setup, "");
+            Assert(discover()[NativeToolchain.ModeVariable] == "remote", "Failed setup blocked remote practice.");
+            string tools = Path.Combine(temporary, "tools"), sdk = Path.Combine(temporary, "sdk");
+            setupOutput = "PATH=fixture-compiler-path\r\nVCToolsInstallDir=" + tools + "\r\nWindowsSdkDir=" + sdk +
+                "\r\nWindowsSDKVersion=10\\\r\n" + NativeToolchain.ModeVariable + "=fixture";
+            string compiler = Path.Combine(tools, @"bin\Hostx64\x64\cl.exe"), header = Path.Combine(sdk, "Include", "10", @"um\Windows.h"),
+                library = Path.Combine(sdk, "Lib", "10", @"um\x64\kernel32.lib");
+            foreach (string file in new[] { compiler, header, library }) {
+                var partial = discover();
+                Assert(partial[NativeToolchain.ModeVariable] == "remote" && partial["PATH"] == clean["PATH"] && !partial.ContainsKey("WindowsSdkDir"), "Partial toolchain changed the base environment.");
+                Directory.CreateDirectory(Path.GetDirectoryName(file));
+                File.WriteAllText(file, "");
+            }
+            var complete = discover();
+            Assert(complete[NativeToolchain.ModeVariable] == "msvc" && complete["PATH"].StartsWith("fixture-compiler-path", StringComparison.Ordinal)
+                && complete["VCToolsInstallDir"] == tools && complete["WindowsSdkDir"] == sdk, "Complete MSVC environment was lost.");
+            Console.WriteLine("PASS: absent, incomplete and available local toolchain selection and safe remote environment");
+        }
+        private static void CheckInstalledCompiler(string temporary, bool required)
+        {
+            var compilerEnvironment = NativeToolchain.EnvironmentFor(temporary);
+            if (compilerEnvironment[NativeToolchain.ModeVariable] == "remote") {
+                Assert(!required, "Local C/C++ acceptance requires MSVC x64 and the Windows SDK.");
+                Console.WriteLine("SKIP: MSVC C17/C++17 compile and link (no usable local toolchain; remote practice seat)");
+                return;
+            }
+            string compiler = Path.Combine(compilerEnvironment["VCToolsInstallDir"], @"bin\Hostx64\x64\cl.exe");
+            using (var compileJob = new NativeJob(@"Local\AutogradeCompilerCheck-" + Guid.NewGuid().ToString("N"))) {
+                try {
+                    foreach (string language in new[] { "c", "cpp" }) {
+                        string source = Path.Combine(temporary, "hello." + language), binary = Path.Combine(temporary, "hello-" + language + ".exe");
+                        File.WriteAllText(source, language == "c" ? "#include <windows.h>\nint main(void){return GetCurrentProcessId()==0;}\n" : "#include <optional>\n#include <windows.h>\nint main(){std::optional<int> x=0;return *x+(GetCurrentProcessId()==0);}\n");
+                        Assert(compileJob.Run(compiler, new[] { "/nologo", language == "c" ? "/TC" : "/TP", language == "c" ? "/std:c17" : "/std:c++17", "/EHsc", source, "/Fe:" + binary }, temporary, compilerEnvironment) == 0, "MSVC compile failed.");
+                        Assert(compileJob.Run(binary, new string[0], temporary, compilerEnvironment) == 0, "Compiled native program failed.");
+                    }
+                } finally { compileJob.StopAndDrain(); }
+            }
+            Console.WriteLine("PASS: actual MSVC C17/C++17 compile, Windows SDK linking and native program execution");
+        }
         private static int Main(string[] args)
         {
             if (args.Length == 2 && args[0] == "--grandchild") { File.WriteAllText(args[1], Process.GetCurrentProcess().Id.ToString()); Thread.Sleep(Timeout.Infinite); return 0; }
             if (args.Length == 2 && args[0] == "--child") { Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--grandchild " + NativePaths.Quote(args[1])) { UseShellExecute = false, CreateNoWindow = true }); Thread.Sleep(Timeout.Infinite); return 0; }
+            bool requireMsvc = args.Length == 1 && args[0] == "--require-msvc";
+            if (args.Length != 0 && !requireMsvc) return 2;
             string root = Path.Combine(Path.GetTempPath(), "autograde-native-check-" + Guid.NewGuid().ToString("N"));
             try {
                 CheckBlockedHelper();
@@ -213,19 +270,8 @@ namespace Autograde.NativeWindows
                     }
                     File.Delete(marker); Console.WriteLine("PASS: suspended start, Windows job process-tree termination and drained cleanup");
                     string temporary = Path.Combine(root, "tmp"); NativePaths.PrivateDirectory(temporary, true);
-                    var compilerEnvironment = NativeToolchain.EnvironmentFor(temporary);
-                    string compiler = Path.Combine(compilerEnvironment["VCToolsInstallDir"], @"bin\Hostx64\x64\cl.exe");
-                    using (var compileJob = new NativeJob(@"Local\AutogradeCompilerCheck-" + Guid.NewGuid().ToString("N"))) {
-                        try {
-                            foreach (string language in new[] { "c", "cpp" }) {
-                                string source = Path.Combine(temporary, "hello." + language), binary = Path.Combine(temporary, "hello-" + language + ".exe");
-                                File.WriteAllText(source, language == "c" ? "#include <windows.h>\nint main(void){return GetCurrentProcessId()==0;}\n" : "#include <optional>\n#include <windows.h>\nint main(){std::optional<int> x=0;return *x+(GetCurrentProcessId()==0);}\n");
-                                Assert(compileJob.Run(compiler, new[] { "/nologo", language == "c" ? "/TC" : "/TP", language == "c" ? "/std:c17" : "/std:c++17", "/EHsc", source, "/Fe:" + binary }, temporary, compilerEnvironment) == 0, "MSVC compile failed.");
-                                Assert(compileJob.Run(binary, new string[0], temporary, compilerEnvironment) == 0, "Compiled native program failed.");
-                            }
-                        } finally { compileJob.StopAndDrain(); }
-                    }
-                    Console.WriteLine("PASS: actual MSVC C17/C++17 compile, Windows SDK linking and native program execution");
+                    CheckToolchainDiscovery(temporary);
+                    CheckInstalledCompiler(temporary, requireMsvc);
                 }
                 Directory.Delete(root, true); return 0;
             } catch (Exception error) { Console.Error.WriteLine(error); return 1; }

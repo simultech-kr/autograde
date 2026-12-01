@@ -11,7 +11,7 @@ const gitFiles = (root, args) => execFileSync('git', ['-C', root, 'ls-files', '-
 // student extension sources are rebuilt separately by the quick Windows path.
 export const runtimeCoreConfigurationPaths = Object.freeze([
   'ide/code-oss/upstream.json', 'ide/code-oss/product.json', 'ide/code-oss/profile',
-  'ide/code-oss/extension-install-policy.mjs', 'ide/code-oss/policy-runtime.mjs',
+  'ide/code-oss/extension-install-policy.mjs', 'ide/code-oss/screen-share-sender.ts', 'ide/code-oss/policy-runtime.mjs',
   'ide/code-oss/node-compatibility.mjs',
 ]);
 const present = file => {

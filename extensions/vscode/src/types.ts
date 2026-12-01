@@ -13,6 +13,8 @@ export interface Assignment {
   readonly dueAt?: string;
   readonly submissionMode?: string;
   readonly assignmentPath?: string;
+  readonly environmentPackage?: string;
+  readonly remotePracticeEnabled?: boolean;
   readonly repository?: AssignedRepository;
   readonly latestSubmission?: SubmissionSummary;
   readonly document?: AssignmentDocumentMetadata;

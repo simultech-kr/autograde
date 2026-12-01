@@ -6,3 +6,7 @@
 *.jpg -text
 *.jpeg -text
 *.gif -text
+extensions/vscode/resources/local-python/python.wasm -text
+extensions/vscode/resources/local-python/python312.zip -text
+# The upstream license includes a final blank line; ship the original bytes.
+extensions/vscode/resources/local-python/notices/wasi-libc-LICENSE-APACHE-LLVM.txt whitespace=-blank-at-eof

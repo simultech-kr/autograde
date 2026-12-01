@@ -1,3 +1,4 @@
+import { isScreenShareSupported, ScreenShareView } from "./screenShareView";
 import { lstat, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import * as path from "node:path";
@@ -99,7 +100,9 @@ import { LearningCheckpointView, SAVE_LEARNING_CHECKPOINT_COMMAND, RESTORE_LEARN
 import { learningCheckpointLabel, sameLearningScope, type LearningCheckpointStatus } from "./learningCheckpoint";
 import { resolveUnsavedSharedExit } from "./sharedExitDecision";
 import { ServerDownloadsView, SERVER_DOWNLOADS_COMMAND } from "./serverDownloadsView";
-import { REMOTE_LEARNING_COMMAND } from "./remoteLearning";
+import { LocalPracticeView, LOCAL_PRACTICE_COMMAND } from "./localPracticeView";
+import { practiceDocumentPath } from "./localPracticeWorkspace";
+import { CLOSE_REMOTE_PRACTICE_COMMAND, REMOTE_LEARNING_COMMAND } from "./remoteLearning";
 import { RemoteLearningView } from "./remoteLearningView";
 let diagnosticExtensionVersion = "0.5.8";
 
@@ -174,6 +177,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let studentState = new EphemeralStudentState();
   let authenticationUiState = false;
   let classroomIdentity: number | undefined;
+  const screenShareSupported = await isScreenShareSupported(context);
+  await vscode.commands.executeCommand("setContext", "autograde.screenShareSupported", screenShareSupported);
+  let screenShare: ScreenShareView | undefined;
   let classroomCommands: ClassroomCommands | undefined;
   let managedExtensions: ManagedExtensions | undefined;
   let learningCheckpoints: LearningCheckpointView | undefined;
@@ -246,7 +252,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       ...Array.from(assignmentWorkspaces.attached.values()).map(uri => uri.fsPath),
     ],
   });
-  assignmentWorkspaces.onSelected = id => { learningHome.refresh(); examAssignmentId = id; examMode.reconcile(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); };
+  assignmentWorkspaces.onSelected = id => { refreshPracticeContexts(); learningHome.refresh(); examAssignmentId = id; examMode.reconcile(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); screenShare?.reconcile(); };
   let classroomStatus: ClassroomSharingStatus = "inactive";
   let classroomDisclosureIdentity: number | undefined;
   const homeAssignment = () => {
@@ -265,6 +271,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     classroomCommandStatus,
     checkpointStatus: learningCheckpointLabel(checkpointStatus),
     remoteLearningStatus,
+    screenShareSupported,
+    localPracticeAvailable: Boolean(localPracticeScope()),
+    remoteNeedsClose: remoteLearning?.controller.needsClose,
     sharedSession: Boolean(sharedSession),
     cleanupMode: sharedSession?.cleanupMode,
     sessionNeedsRestart: Boolean(sharedSession?.authenticationUsed && !authenticationUiState),
@@ -309,7 +318,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }, reportedEnvironment ?? { os: "linux", ide: "vscode" }, status => {
     classroomStatus = status; learningHome.refresh();
     classroomCommands?.reconcile();
-    managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile();
+    managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); screenShare?.reconcile();
     const identity = tokens.getSessionGeneration();
     if (status === "sharing" && classroomDisclosureIdentity !== identity) {
       classroomDisclosureIdentity = identity;
@@ -333,9 +342,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (!authenticated) diagnosticTargets.clear();
     authenticationUiState = authenticated;
     classroomIdentity = authenticated ? tokens.getSessionGeneration() : undefined;
+    refreshPracticeContexts();
     classroom.reconcile();
     classroomCommands?.reconcile();
-    managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile();
+    managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); screenShare?.reconcile();
     learningHome.refresh();
     serverDownloads?.reconcile();
     await Promise.all([
@@ -582,6 +592,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return {baseUrl: transport.getBaseUrl(), generation: tokens.getSessionGeneration(), assignmentId: selected.assignment.id,
         rootPath: selected.rootPath, scheme: uri.scheme, authority: uri.authority ?? ""};
     };
+  const localPracticeScope = () => {
+    const scope = learningScope();
+    if (!scope || (vscode.env.remoteName && vscode.env.remoteName !== "wsl") ||
+      (scope.scheme === "vscode-remote" && vscode.env.remoteName !== "wsl")) return undefined;
+    return {...scope, environmentPackage: homeAssignment()?.environmentPackage};
+  };
+  const localPractice = new LocalPracticeView({
+    currentScope: localPracticeScope,
+    validateRoot: root => sharedSession?.assertWorkspacePath(root) ?? Promise.resolve(),
+  });
+  const remoteAllowed = () => Boolean(learningScope() && homeAssignment()?.remotePracticeEnabled === true);
+  const refreshPracticeContexts = () => {
+    localPractice.reconcile();
+    const scope = localPracticeScope();
+    const activePath = scope && practiceDocumentPath(scope, vscode.window.activeTextEditor?.document.uri);
+    void vscode.commands.executeCommand("setContext", "autograde.localPracticeAvailable", Boolean(scope));
+    void vscode.commands.executeCommand("setContext", "autograde.activePracticeFile", Boolean(activePath && /\.(py|c|cpp|cc|cxx)$/.test(activePath)));
+    void vscode.commands.executeCommand("setContext", "autograde.remotePracticeEnabled", remoteAllowed());
+    void vscode.commands.executeCommand("setContext", "autograde.hasPracticeWorkspace", Boolean(learningScope()));
+  };
   learningCheckpoints = new LearningCheckpointView(client, {
     currentScope: learningScope,
     isBusy: () => assignmentOperations.isBusy || submitting,
@@ -597,14 +627,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     onStatus: status => { checkpointStatus = status; learningHome.refresh(); },
   });
   remoteLearning = new RemoteLearningView(client, {
+    remoteAllowed,
     currentScope: learningScope,
     saveSnapshot: scope => learningCheckpoints!.saveForExecution(scope),
     onStatus: status => { remoteLearningStatus = status; learningHome.refresh(); },
   });
-  classroomCommands = new ClassroomCommands(client, () => {
+  const classroomContext = () => {
     const scope = classroom.getCommandContext();
     return scope && assignmentWorkspaces.selected ? {...scope, workspaceKey: assignmentWorkspaces.selected.rootPath} : undefined;
-  }, async (command, signal) => {
+  };
+  screenShare = new ScreenShareView(client, classroomContext, screenShareSupported);
+  classroomCommands = new ClassroomCommands(client, classroomContext, async (command, signal) => {
     const approve = command.kind === "notice" ? "확인" : "수락";
     const title = CLASSROOM_COMMAND_LABELS[command.kind];
     const plain = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\$\(/g, "＄(");
@@ -728,6 +761,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }, "먼저 내보내기", "실습 종료");
     if (action === "먼저 내보내기") { await vscode.commands.executeCommand("autograde.exportLearning"); return; }
     if (action !== "실습 종료") return;
+    screenShare?.stop();
     const remoteClosed = await remoteLearning?.finishBeforeExit();
     if (remoteClosed === false) {
       const decision = await vscode.window.showWarningMessage("원격 실행공간의 서버 저장 또는 삭제를 확인하지 못했습니다.",
@@ -766,6 +800,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     classroom,
     learningCheckpoints,
     remoteLearning,
+    localPractice,
+    vscode.window.onDidChangeActiveTextEditor(refreshPracticeContexts),
+    vscode.commands.registerCommand(LOCAL_PRACTICE_COMMAND, (uri?: vscode.Uri) => runCommand(() => localPractice.show(uri))),
+    vscode.commands.registerCommand(CLOSE_REMOTE_PRACTICE_COMMAND, () => runCommand(() => remoteLearning!.closeExisting())),
+    screenShare,
+    vscode.commands.registerCommand("autograde.screenShare", () => screenShare!.show()),
+    vscode.commands.registerCommand("autograde.stopScreenShare", () => screenShare!.stop()),
     vscode.commands.registerCommand(REMOTE_LEARNING_COMMAND, () => runCommand(() => remoteLearning!.show())),
     vscode.commands.registerCommand(SAVE_LEARNING_CHECKPOINT_COMMAND, () => runCommand(() => learningCheckpoints!.saveNow())),
     vscode.commands.registerCommand(RESTORE_LEARNING_CHECKPOINT_COMMAND, () => runAssignmentCommand(() => learningCheckpoints!.restore())),
@@ -821,9 +862,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     serverDownloads,
     vscode.commands.registerCommand(SERVER_DOWNLOADS_COMMAND, () => serverDownloads!.show()),
     vscode.commands.registerCommand(END_LEARNING_SESSION_COMMAND, () => runCommand(endSharedSession)),
-    vscode.workspace.onDidChangeWorkspaceFolders(() => { learningHome.refresh(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); }),
+    vscode.workspace.onDidChangeWorkspaceFolders(() => { refreshPracticeContexts(); learningHome.refresh(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); screenShare?.reconcile(); }),
     documentView,
-    treeProvider.onDidChangeTreeData(() => { learningHome.refresh(); documentView.reconcileAccepted(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); }),
+    treeProvider.onDidChangeTreeData(() => { refreshPracticeContexts(); learningHome.refresh(); documentView.reconcileAccepted(); classroom.reconcile(); classroomCommands?.reconcile(); managedExtensions?.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile(); screenShare?.reconcile(); }),
     vscode.workspace.registerTextDocumentContentProvider(ASSIGNMENT_DOCUMENT_SCHEME, documentView),
     vscode.commands.registerCommand("autograde.viewAssignmentDocument", (item?: AssignmentTreeItem) => runAssignmentCommand(async () => {
       const candidates = treeProvider.getAssignments().filter(isBundleAssignment);
@@ -857,7 +898,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       learningHome.refresh();
     })),
     vscode.commands.registerCommand("autograde.signOut", () => sharedSession ? runCommand(endSharedSession)
-      : runCommand(() => { studentMaterials.clear(); contentSync.clear(); examMode.clear(); return auth.signOut(); })),
+      : runCommand(() => { screenShare?.stop(); studentMaterials.clear(); contentSync.clear(); examMode.clear(); return auth.signOut(); })),
     vscode.commands.registerCommand(
       "autograde.redeemAssignmentClaim",
       () => runAssignmentCommand(redeemAssignmentClaim),

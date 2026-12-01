@@ -13,6 +13,13 @@ import { inputFingerprint, runtimeCoreFingerprint, snapshotPaths, snapshotMatche
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+export const windowsExtensionChecks = [
+  'helpers', 'filesystemFixtures', 'learningEnvironment', 'learningExport', 'learningExportView',
+  'sharedLearningSession', 'learningCheckpoint', 'managedExtensions', 'managedExtensionsApi', 'managedExtensionsView',
+  'remoteLearning', 'remoteLearningView', 'localPractice', 'localPracticeView', 'nativePractice', 'screenShare', 'screenShareView',
+].map(name => `out/test/${name}.test.js`);
+export const windowsLauncherChecks = ['package-windows.test.mjs', 'windows-native-bootstrap.test.mjs', 'screen-share-sender.test.mjs'];
+
 export function sha256(file) {
   const hash = createHash('sha256'), buffer = Buffer.alloc(1024 * 1024), fd = fs.openSync(file, 'r');
   try { let length; while ((length = fs.readSync(fd, buffer, 0, buffer.length, null))) hash.update(buffer.subarray(0, length)); }
@@ -255,16 +262,14 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
         npm(['run', 'clean'], path.join(root, 'extensions/vscode')); npm(['run', 'compile'], path.join(root, 'extensions/vscode'));
       });
       extensionTests = 'extension-platform-tests';
-      stage(extensionTests, {key: {inputs: inputs.extension, pipeline: inputs.pipeline}, deps: ['extension-compile']}, () => run(node, ['--test',
-        'out/test/helpers.test.js', 'out/test/filesystemFixtures.test.js', 'out/test/learningEnvironment.test.js',
-        'out/test/learningExport.test.js', 'out/test/learningExportView.test.js', 'out/test/sharedLearningSession.test.js',
-        'out/test/learningCheckpoint.test.js', 'out/test/managedExtensions.test.js', 'out/test/managedExtensionsApi.test.js', 'out/test/managedExtensionsView.test.js'], path.join(root, 'extensions/vscode')));
+      stage(extensionTests, {key: {inputs: inputs.extension, pipeline: inputs.pipeline}, deps: ['extension-compile']}, () =>
+        run(node, ['--test', ...windowsExtensionChecks], path.join(root, 'extensions/vscode')));
     } else {
       extensionTests = 'extension-tests';
       stage(extensionTests, {key: inputs.extension, deps: ['extension-dependencies']}, () => npm(['test'], path.join(root, 'extensions/vscode')));
     }
     stage('launcher-and-policy-tests', {key: {ide: inputs.ide, pipeline: inputs.pipeline}}, () => {
-      const tests = fs.readdirSync(path.join(root, 'ide/code-oss')).filter(name => name.endsWith('.test.mjs') && (process.platform !== 'win32' || ['package-windows.test.mjs', 'windows-native-bootstrap.test.mjs'].includes(name))).map(name => path.join(root, 'ide/code-oss', name));
+      const tests = fs.readdirSync(path.join(root, 'ide/code-oss')).filter(name => name.endsWith('.test.mjs') && (process.platform !== 'win32' || windowsLauncherChecks.includes(name))).map(name => path.join(root, 'ide/code-oss', name));
       run(node, ['--test', ...tests]);
     });
     stage('upstream-commit-and-node', {key: pin, validate: () => { assertReusableSource(source, pin); return true; }}, () => {

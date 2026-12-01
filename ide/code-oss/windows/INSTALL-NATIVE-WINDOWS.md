@@ -43,8 +43,10 @@ WSL 실습의 코드·자료·인증 정리는 별도 Linux 실행 패키지가 
   번들 Node.js 26.13.0의 공식 x64 하한은 Windows 10/Server 2016이며 실제 기관용
   Windows 데스크톱에서 별도 인수가 필요하다.
   [Node 플랫폼 요구사항](https://github.com/nodejs/node/blob/v26.13.0/BUILDING.md#platform-list)
-- Visual Studio 2022 이상 또는 Build Tools의 **C++ 데스크톱 개발**, MSVC x64 도구,
-  Windows 10/11 SDK. 설치기는 포함하지 않으며 자동 설치하지 않는다.
+- 학생이 IDE에서 로그인하고 과제를 편집·제출하는 데 로컬 컴파일러와 Python 설치는 필요하지 않다.
+  교수자가 서버에서 원격 실습을 활성화한 과제는 **원격 C/C++/Python 실습 · 실행**에서 실행한다.
+- 학생 PC에서 C/C++를 직접 빌드하는 수업은 Visual Studio 2022 이상 또는 Build Tools의
+  **C++ 데스크톱 개발**, MSVC x64 도구와 Windows 10/11 SDK를 설치한다.
 - Git 기반 수업에는 Git for Windows를 기본 Program Files 위치에 설치한다.
 - 디버거·C/C++ 언어 기능은 교수자가 허용한 확장을 수업 정책으로 배포한다. 이 후보에
   상용 C/C++ 확장 또는 디버거 UI가 기본 포함되었다고 간주하지 않는다.
@@ -58,9 +60,10 @@ libs (Latest)**다. 도구 버전을 지정했다면 동일 버전의 항목을 
 따른다. 완성된 IDE를 실행하거나 일반 학생 과제를 컴파일하는 PC가 이 선택 라이브러리를
 항상 요구하는 것은 아니다. 해당 과제의 컴파일 옵션에 따라 결정된다.
 
-실행기는 설치된 `vswhere`와 Microsoft `vcvarsall.bat`로 x64 개발 환경을 찾는다. `cl.exe`,
-Windows SDK 헤더와 라이브러리가 없으면 설명을 표시하고 시작을 멈춘다. IDE 터미널은
-해당 환경을 사용하며 사용자 범위의 C17·C++17 현재 파일 빌드 작업을 제공한다.
+실행기는 설치된 `vswhere`와 Microsoft `vcvarsall.bat`로 x64 개발 환경을 찾는다. MSVC와
+Windows SDK를 준비한 좌석에서는 터미널과 C17·C++17 현재 파일 빌드 작업에 해당 환경을 사용한다.
+Visual Studio가 없거나 설치에 필요한 도구·헤더·라이브러리가 빠진 좌석에서도 IDE가 열린다.
+이 경우 원격 실습을 사용할 수 있으며 IDE의 로컬 MSVC 빌드 작업은 표시하지 않는다.
 MSVC·SDK는 학생 C/C++ 개발 도구다. 번들 Node를 26으로 바꾸어도 Electron 내장 Node와
 확장 호스트의 네이티브 ABI를 바꾸는 것은 아니다.
 빌드 결과는 과제 제출 폴더 밖의 세션 임시 빌드 폴더에 저장한다.
@@ -141,7 +144,8 @@ Set-Acl -LiteralPath $deviceFile -AclObject $fileAcl
 
 현재 산출물은 **서명되지 않은 release candidate**다. Windows에서 실행한 빌드 검사는 별도
 report에 기록한다. 다른 OS에서 C# 컴파일 또는 PE 형식 검사만 한 결과를 Windows 실행 성공으로
-표기하지 않는다. 기관 PC에서 아이콘 실행, MSVC C/C++ 컴파일, 인증·과제·제출·내보내기,
+표기하지 않는다. 기관 PC에서 개발 도구가 없는 좌석의 아이콘 실행·원격 실습, 로컬 빌드 수업용
+좌석의 MSVC C/C++ 컴파일, 인증·과제·제출·내보내기,
 종료/강제 종료/재부팅 후 정리, 다른 사용자 접근, 교수자 확장 설치 정책 및 서명 배포를 승인해야 한다.
 
 ## 시작·정리 오류 확인
@@ -149,6 +153,9 @@ report에 기록한다. 다른 OS에서 C# 컴파일 또는 PE 형식 검사만 
 오류 창에 실패 단계와 진단 코드, 예외 유형, HResult 및 확인 가능한 Windows 오류 번호를
 표시한다. 진단 로그 위치는 `%LOCALAPPDATA%\AutogradeNativeDiagnostics`이며 창에도 나온다.
 로그에는 학생 코드·학번·인증 값·전체 경로·스택을 남기지 않는다. 종료·복구 보호는 그대로 유지한다.
-`Autograde Native Checks.exe`가 모두 PASS여도 실제 설치 경로와 기존 작업 공간은 별도로
-확인해야 한다. 실행기만 갱신하는 절차는 저장소의
+`Autograde Native Checks.exe`는 로컬 개발 도구를 찾은 좌석에서 실제 컴파일을 검사하고,
+도구가 없는 좌석에서는 해당 항목에 `SKIP`을 표시한다. 로컬 빌드 수업용 좌석은 PowerShell에서
+`& '.\Autograde Native Checks.exe' --require-msvc`로 도구 누락도 실패로 검사한다.
+패키지를 만드는 PC의 `Build-NativeLauncher.ps1 -RunChecks`도 같은 필수 검사를 실행한다.
+실제 설치 경로와 기존 작업 공간은 별도로 확인한다. 실행기만 갱신하는 절차는 저장소의
 `docs/operations/windows-native-startup-diagnostics.md`를 따른다.

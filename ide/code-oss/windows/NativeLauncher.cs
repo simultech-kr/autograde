@@ -62,7 +62,10 @@ namespace Autograde.NativeWindows
                     lock (gate) { active = job; }
                     mayClean = false;
                     return NativeDiagnostics.WithCleanup(delegate {
-                        BeginInvoke((Action)delegate { status.Text = cleanupPolicy.StartupMessage + "\n종료할 때 로그인·IDE 상태를 삭제합니다. 직접 내보낸 파일은 보존합니다.\n서버의 마지막 저장 성공·실패 표시를 확인하세요."; stop.Enabled = true; });
+                        string practice = env[NativeToolchain.ModeVariable] == "msvc"
+                            ? "이 좌석에서 MSVC로 C/C++ 파일을 빌드할 수 있습니다."
+                            : "서버에서 실행하려면 ‘원격 C/C++/Python 실습 · 실행’을 여세요.";
+                        BeginInvoke((Action)delegate { status.Text = cleanupPolicy.StartupMessage + "\n" + practice + "\n종료할 때 로그인·IDE 상태를 삭제합니다. 직접 내보낸 파일은 보존합니다.\n서버의 마지막 저장 성공·실패 표시를 확인하세요."; stop.Enabled = true; });
                         return NativeDiagnostics.Run("runtime", () => job.Run(node, new[] { bootstrap, session, Process.GetCurrentProcess().Id.ToString() }, package, env, Path.Combine(session, ".native-launch-pending.json")));
                     }, delegate {
                         NativeDiagnostics.Run("process-stop", delegate {

@@ -12,6 +12,7 @@ import { assignmentLabels } from "../results/assignmentLabels";
 import { availableModules } from "../registry";
 import { selectedCourse } from "../navigation";
 import { ClassroomControls } from "./ClassroomControls";
+import { ClassroomScreenShare } from "./ClassroomScreenShare";
 import styles from "./classroom.module.css";
 
 type Stream = "connecting" | "live" | "reconnecting" | "paused" | "denied";
@@ -179,6 +180,8 @@ export function ClassroomDashboard() {
         <h3>관측된 수업 활동</h3><dl className={styles.facts}><dt>과제 열기</dt><dd>{validDetail.analysis.workspace_opened}회</dd><dt>파일 저장</dt><dd>{validDetail.analysis.file_saved}회</dd><dt>제출 시도</dt><dd>{validDetail.analysis.submission_started}회</dd><dt>제출 응답 확인</dt><dd>{validDetail.analysis.submission_finished}회 · 공식 접수와 별도</dd></dl><p>{validDetail.analysis.note}</p>
         <ol className={styles.history}>{validDetail.activities.map((a, i) => <li key={`${a.received_at}-${i}`}><span>{activityLabel(a.kind)}</span><time>{displayTime(a.received_at)}</time></li>)}</ol><p className={styles.footnote}>IDE가 보고한 수업 활동만 표시합니다. 다른 앱·키 입력·웹 검색·화면은 수집하지 않습니다.</p>
       </>}
+      {selected && identity?.capabilities.includes("classroom.screen_share") && selectedCourse(identity.courses, course)?.screen_share && stream !== "denied" && tab === "control" &&
+        <ClassroomScreenShare key={JSON.stringify([course, selected, identity.csrf])} course={course} student={selected} csrf={identity.csrf} />}
       {selected && identity && tab === "control" && <ClassroomControls key={`${course}/${selected}/${assignment}`} course={course} student={selected} assignment={assignment} csrf={identity.csrf} allowed={identity.capabilities.includes("classroom.control") && stream !== "denied"} supported={!!scopedDetail?.controls.supported} actions={scopedDetail?.controls.actions || []} commands={scopedDetail?.commands || []} historyStale={!!detailError || !scopedDetail || scopedDetail.commands_version !== selectedCard?.commands_version} intents={commandIntents.current} onCreated={() => setDetailRefresh(n => n + 1)} onDenied={err => { commandIntents.current.clear(); setSelected(null); setDetail(null); setData(null); setError(failure(err)); setIdentity(null); }} />}
     </dialog>
   </AppShell>;

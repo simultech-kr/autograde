@@ -575,6 +575,8 @@ export function normalizeAssignments(payload: unknown): Assignment[] {
       dueAt: firstString(raw, ["due_at", "deadline", "deadline_at"]),
       submissionMode: firstString(raw, ["submission_mode"]),
       assignmentPath: firstString(raw, ["assignment_path"]),
+      environmentPackage: firstString(raw, ["environment_package"]),
+      remotePracticeEnabled: raw.remote_practice_enabled === true,
       repository,
       latestSubmission,
       document: parseDocumentMetadata(raw.document),

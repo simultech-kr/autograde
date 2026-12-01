@@ -13,7 +13,7 @@ const result = (checkpoint = "cp_1"): LearningRuntimeResult => ({session:session
 const input: RuntimeRunRequest = {language:"cpp",sources:["main.cpp","helper.cpp"],stdin:"42\n"};
 
 function fixture() {
-  const state = {scope:scope as LearningCheckpointScope | undefined, next:1, saveFails:false, enabled:true,
+  const state = {scope:scope as LearningCheckpointScope | undefined, next:1, saveFails:false, enabled:true, courseEnabled:true,
     session:null as LearningRuntimeSession | null, calls:[] as string[], onCreate:async (_signal:AbortSignal) => {},
     onRun:async (_signal:AbortSignal) => {}, onSave:async()=>{}, closeFails:false, getFails:false, python:true};
   const api:LearningRuntimeApi = {
@@ -22,7 +22,7 @@ function fixture() {
     async runLearningRuntime(_scope,_session,id,_request,signal) {state.calls.push(`run:${id}`);await state.onRun(signal);return result(id);},
     async closeLearningRuntime(_scope,_session,id) {state.calls.push(`close:${id}`);if(state.closeFails)throw {status:503};return {status:"closed",checkpoint_id:id,cleanup_verified:true};},
   };
-  const controller = new RemoteLearningController(api,{currentScope:()=>state.scope,
+  const controller = new RemoteLearningController(api,{currentScope:()=>state.scope,remoteAllowed:()=>state.courseEnabled,
     saveSnapshot:async()=>{state.calls.push(`save:${state.next}`);if(state.saveFails)throw new Error("현재 코드의 서버 저장을 확인하지 못했습니다.");await state.onSave();return snapshot(state.next++);},onState:()=>{}});
   return {controller,state};
 }
@@ -31,7 +31,7 @@ test("runtime info and receipts reject malformed, stale or unverified responses"
   assert.equal(parseRuntimeInfo({enabled:true,provider:"remote_linux",languages:["c","cpp"],session:session()}).session?.id,"space_one");
   for(const value of [null,{}, {enabled:true,provider:"local",languages:["c"],session:null},
     {enabled:true,provider:"remote_linux",languages:["cpp","cpp"],session:null},
-    {enabled:false,provider:"remote_linux",languages:[],session:session()}]) assert.throws(()=>parseRuntimeInfo(value));
+    {enabled:false,provider:"remote_linux",languages:[],session:{id:"bad"}}]) assert.throws(()=>parseRuntimeInfo(value));
   for(const value of [{...session(),id:"../private"},{...session(),status:"unknown"},{...session(),expires_at:"bad"}]) assert.throws(()=>parseRuntimeSession(value));
   assert.throws(()=>parseRuntimeSession(session(),"cp_other")); assert.throws(()=>parseRuntimeSession(session(),undefined,"other"));
   assert.throws(()=>parseRuntimeClosed({status:"closed",checkpoint_id:"cp_1",cleanup_verified:false},"cp_1"));
@@ -175,4 +175,20 @@ test("source defaults use current language, renderer escapes output and binds a 
   assert.match(html,/실행 이후 코드가 변경/);assert.match(html,/코드 버전: cp_1/);assert.match(html,/max-height:360px/);
   assert.match(html,/표준입력/);assert.match(html,/컴파일/);assert.match(html,/프로그램 실행/);
   const disabled=renderRemoteLearning({phase:"disabled"},input,false,true,"n");assert.match(disabled,/data-action="run" disabled/);
+});
+
+test("revoking server practice blocks new runs while allowing the existing session to close using its last checkpoint", async () => {
+  const f = fixture();
+  await f.controller.prepare();
+  f.state.courseEnabled = false;
+  const before = f.state.calls.length;
+  assert.equal(await f.controller.run(input), false);
+  assert.equal(await f.controller.prepare(), false);
+  assert.equal(f.state.calls.length, before);
+  assert.equal(await f.controller.close(), true);
+  assert.deepEqual(f.state.calls.slice(before), ["close:cp_1"]);
+  assert.equal(f.controller.getState().closedWithNewSave, false);
+  const info = parseRuntimeInfo({enabled:false,provider:"remote_linux",languages:[],session:session()});
+  assert.equal(info.session?.id, "space_one");
+  f.controller.dispose();
 });

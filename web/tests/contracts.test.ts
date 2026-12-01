@@ -49,3 +49,10 @@ test("only scoped existing instructor detail links are accepted", () => {
   const result = parseResults({ ...sampleResults, rows: [{ ...sampleResults.rows[0], detail_url: "/courses/come2201/instructor/students/SAMPLE-001/submissions?assignment_id=observer" }] });
   assert.match(result.rows[0].detail_url!, /^\/courses\/come2201\/instructor\//);
 });
+
+test("screen sharing is enabled only on explicitly marked courses", () => {
+  const course = sampleBootstrap.courses[0];
+  const payload = {...sampleBootstrap, courses: [course, {...course, course_key: "other", navigation: undefined, screen_share: true}]};
+  assert.deepEqual(parseBootstrap(payload).courses.map(c => c.screen_share === true), [false, true]);
+  assert.throws(() => parseBootstrap({...payload, courses: [{...course, screen_share:"yes"}]}), ContractError);
+});

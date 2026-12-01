@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // This overlay is generated from the pinned, pristine Code-OSS sources. It is
 // application policy, not protection against modification by the OS account.
 const commonPath = 'src/vs/platform/extensionManagement/common/autogradeExtensionPolicy.ts';
@@ -14,7 +15,13 @@ import type { IExtensionDescription, IExtensionManifest } from '../../extensions
 import type { IProductConfiguration } from '../../../base/common/product.js';
 
 export const AUTOGRADE_INSTALL_COMMAND = '_autograde.installCourseExtension';
+export const AUTOGRADE_FRAME_COMMAND = '_autograde.controlOwnWindowShare';
 export const AUTOGRADE_INSTALLER_ID = 'autograde.autograde-vscode';
+
+export function supportsAutogradeWindowShare(electron: boolean, platform: string, wslg: string | undefined, kernel: string | undefined): boolean {
+	return electron && (platform === 'darwin' || platform === 'win32'
+		|| (platform === 'linux' && wslg === '1' && /microsoft.*wsl2/i.test(kernel ?? '')));
+}
 
 export function autogradeInstallError(): Error {
 	return new Error(localize('autograde.managedExtensionsOnly', "확장은 교수자가 관리합니다. ‘수업 확장 설치·업데이트 확인’에서 설치하세요."));
@@ -162,7 +169,7 @@ export async function snapshotAutogradeExtension(candidate: string, expectedSha2
 
 /** Standalone helpers remain executable in tests without an upstream checkout. */
 export function policyHelperSources() {
-  return new Map([[commonPath, commonSource], [nodePath, nodeSource]]);
+  return new Map([[commonPath, commonSource], [nodePath, nodeSource], ['src/vs/workbench/api/browser/autogradeWindowSender.ts', readFileSync(new URL('./screen-share-sender.ts', import.meta.url), 'utf8')]]);
 }
 
 /** Return all overlay sources without mutating the upstream checkout. */
@@ -244,11 +251,17 @@ export function policySources(readUpstream) {
   ]) guard(wb, signature);
 
   const protocol = api + 'common/extHost.protocol.ts';
-  edit(protocol, 'export interface MainThreadCommandsShape extends IDisposable {', 'export interface MainThreadCommandsShape extends IDisposable {\n\t$installAutogradeExtension(vsix: UriComponents, expectedSha256: string, callerId: string): Promise<void>;');
+  edit(protocol, 'export interface MainThreadCommandsShape extends IDisposable {', 'export interface MainThreadCommandsShape extends IDisposable {\n\t$controlAutogradeWindowShare(operation: string, key: string, payload: string, callerId: string): Promise<string | undefined>;\n\t$installAutogradeExtension(vsix: UriComponents, expectedSha256: string, callerId: string): Promise<void>;');
 
   const extApi = api + 'common/extHost.api.impl.ts';
-  importBefore(extApi, "import type * as vscode from 'vscode';", "import { AUTOGRADE_INSTALL_COMMAND, assertAutogradeInstaller, autogradeInstallError } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';");
+  importBefore(extApi, "import type * as vscode from 'vscode';", "import { AUTOGRADE_FRAME_COMMAND, AUTOGRADE_INSTALL_COMMAND, assertAutogradeInstaller, autogradeInstallError } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';");
   edit(extApi, '\t\t\texecuteCommand<T>(id: string, ...args: unknown[]): Thenable<T> {\n\t\t\t\treturn extHostCommands.executeCommand<T>(id, ...args);', `\t\t\texecuteCommand<T>(id: string, ...args: unknown[]): Thenable<T> {
+				if (id === AUTOGRADE_FRAME_COMMAND) {
+					assertAutogradeInstaller(extension);
+					const [operation, key, payload] = args;
+					if (args.length !== 3 || typeof operation !== 'string' || typeof key !== 'string' || typeof payload !== 'string') { throw autogradeInstallError(); }
+					return rpcProtocol.getProxy(MainContext.MainThreadCommands).$controlAutogradeWindowShare(operation, key, payload, extension.identifier.value).then(frame => frame as T);
+				}
 				if (id === AUTOGRADE_INSTALL_COMMAND) {
 					assertAutogradeInstaller(extension);
 					const [vsix, expectedSha256] = args;
@@ -260,21 +273,40 @@ export function policySources(readUpstream) {
 				return extHostCommands.executeCommand<T>(id, ...args);`);
 
   const commands = api + 'common/extHostCommands.ts';
-  importBefore(commands, "import { validateConstraint } from '../../../base/common/types.js';", "import { AUTOGRADE_INSTALL_COMMAND, autogradeInstallError } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';");
-  edit(commands, "\t\tthis._logService.trace('ExtHostCommands#registerCommand', id);", "\t\tif (id === AUTOGRADE_INSTALL_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}\n\t\tthis._logService.trace('ExtHostCommands#registerCommand', id);");
-  edit(commands, "\t\tthis._logService.trace('ExtHostCommands#executeCommand', id);", "\t\tif (id === AUTOGRADE_INSTALL_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}\n\t\tthis._logService.trace('ExtHostCommands#executeCommand', id);");
+  importBefore(commands, "import { validateConstraint } from '../../../base/common/types.js';", "import { AUTOGRADE_FRAME_COMMAND, AUTOGRADE_INSTALL_COMMAND, autogradeInstallError } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';");
+  edit(commands, "\t\tthis._logService.trace('ExtHostCommands#registerCommand', id);", "\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}\n\t\tthis._logService.trace('ExtHostCommands#registerCommand', id);");
+  edit(commands, "\t\tthis._logService.trace('ExtHostCommands#executeCommand', id);", "\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}\n\t\tthis._logService.trace('ExtHostCommands#executeCommand', id);");
 
   const main = api + 'browser/mainThreadCommands.ts';
-  importBefore(main, "import { isString } from '../../../base/common/types.js';", `import { AUTOGRADE_INSTALL_COMMAND, AUTOGRADE_INSTALLER_ID, assertAutogradeInstaller, autogradeInstallError } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';
+  importBefore(main, "import { isString } from '../../../base/common/types.js';", `import { AUTOGRADE_FRAME_COMMAND, AUTOGRADE_INSTALL_COMMAND, AUTOGRADE_INSTALLER_ID, assertAutogradeInstaller, autogradeInstallError, supportsAutogradeWindowShare } from '../../../platform/extensionManagement/common/autogradeExtensionPolicy.js';
+import { IHostService } from '../../services/host/browser/host.js';
+import { AutogradeWindowSender } from './autogradeWindowSender.js';
+import { isElectron } from '../../../base/common/platform.js';
+import { env, platform } from '../../../base/common/process.js';
+import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { IProductService } from '../../../platform/product/common/productService.js';
 import { IExtensionManagementServerService } from '../../services/extensionManagement/common/extensionManagement.js';
 import { ExtensionHostKind } from '../../services/extensions/common/extensionHostKind.js';`);
   edit(main, '\t\textHostContext: IExtHostContext,', '\t\tprivate readonly extHostContext: IExtHostContext,');
-  edit(main, '\t\t@IExtensionService private readonly _extensionService: IExtensionService,', '\t\t@IExtensionService private readonly _extensionService: IExtensionService,\n\t\t@IProductService private readonly productService: IProductService,\n\t\t@IExtensionManagementServerService private readonly extensionManagementServerService: IExtensionManagementServerService,');
-  edit(main, '\t$registerCommand(id: string): void {', '\t$registerCommand(id: string): void {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
-  edit(main, '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {', '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
-  edit(main, '\t$getCommands(): Promise<string[]> {', `\tasync $installAutogradeExtension(vsix: UriComponents, expectedSha256: string, callerId: string): Promise<void> {
+  edit(main, '\t\t@IExtensionService private readonly _extensionService: IExtensionService,', '\t\t@IExtensionService private readonly _extensionService: IExtensionService,\n\t\t@IProductService private readonly productService: IProductService,\n\t\t@IHostService private readonly hostService: IHostService,\n\t\t@IEnvironmentService private readonly environmentService: IEnvironmentService & { readonly os?: { readonly release: string } },\n\t\t@IExtensionManagementServerService private readonly extensionManagementServerService: IExtensionManagementServerService,');
+  edit(main, '\tdispose() {', '\tprivate readonly windowSender = new AutogradeWindowSender(() => this.hostService.getScreenshot());\n\n\tdispose() {\n\t\tthis.windowSender.dispose();');
+  edit(main, '\t$registerCommand(id: string): void {', '\t$registerCommand(id: string): void {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
+  edit(main, '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {', '\tasync $executeCommand<T>(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<T | undefined> {\n\t\tif (id === AUTOGRADE_INSTALL_COMMAND || id === AUTOGRADE_FRAME_COMMAND) {\n\t\t\tthrow autogradeInstallError();\n\t\t}');
+  edit(main, '\t$getCommands(): Promise<string[]> {', `\tasync $controlAutogradeWindowShare(operation: string, key: string, payload: string, callerId: string): Promise<string | undefined> {
+			if (!supportsAutogradeWindowShare(isElectron, platform, env['AUTOGRADE_WSLG'], this.environmentService.os?.release)
+				|| !this.productService.autogradeManagedExtensions || callerId !== AUTOGRADE_INSTALLER_ID
+				|| this.extHostContext.remoteAuthority || this.extHostContext.extensionHostKind !== ExtensionHostKind.LocalProcess
+				|| this.extensionManagementServerService.remoteExtensionManagementServer) {
+				throw autogradeInstallError();
+			}
+			assertAutogradeInstaller(await this._extensionService.getExtension(callerId));
+			if (operation === 'supported') { return 'supported'; }
+			// The native service binds this call to this IDE window. No display/source ID or audio is accepted.
+			return this.windowSender.handle(operation, key, payload);
+		}
+
+		async $installAutogradeExtension(vsix: UriComponents, expectedSha256: string, callerId: string): Promise<void> {
 		if (!this.productService.autogradeManagedExtensions || callerId !== AUTOGRADE_INSTALLER_ID
 			|| this.extHostContext.remoteAuthority || this.extHostContext.extensionHostKind !== ExtensionHostKind.LocalProcess
 			|| this.extensionManagementServerService.remoteExtensionManagementServer) {
@@ -292,12 +324,12 @@ import { ExtensionHostKind } from '../../services/extensions/common/extensionHos
 
   // Preserve the upstream command tests after adding injected policy services.
   const mainTest = api + 'test/browser/mainThreadCommands.test.ts';
-  importBefore(mainTest, "import assert from 'assert';", "import { IProductService } from '../../../../platform/product/common/productService.js';\nimport { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';");
+  importBefore(mainTest, "import assert from 'assert';", "import { IProductService } from '../../../../platform/product/common/productService.js';\nimport { IHostService } from '../../../services/host/browser/host.js';\nimport { IEnvironmentService } from '../../../../platform/environment/common/environment.js';\nimport { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';");
   for (const name of ['dispose on unregister', 'unregister all on dispose']) {
     const before = `\ttest('${name}', function () {\n\n\t\tconst commands = new MainThreadCommands(SingleProxyRPCProtocol(null), undefined!, new class extends mock<IExtensionService>() { });`;
-    edit(mainTest, before, before.replace('mock<IExtensionService>() { });', 'mock<IExtensionService>() { }, new class extends mock<IProductService>() { }, new class extends mock<IExtensionManagementServerService>() { });'));
+    edit(mainTest, before, before.replace('mock<IExtensionService>() { });', 'mock<IExtensionService>() { }, new class extends mock<IProductService>() { }, new class extends mock<IHostService>() { }, new class extends mock<IEnvironmentService>() { }, new class extends mock<IExtensionManagementServerService>() { });'));
   }
-  edit(mainTest, "\t\t\t\t\tactivations.push(id);\n\t\t\t\t\treturn Promise.resolve();\n\t\t\t\t}\n\t\t\t}\n\t\t);", "\t\t\t\t\tactivations.push(id);\n\t\t\t\t\treturn Promise.resolve();\n\t\t\t\t}\n\t\t\t},\n\t\t\tnew class extends mock<IProductService>() { },\n\t\t\tnew class extends mock<IExtensionManagementServerService>() { }\n\t\t);");
+  edit(mainTest, "\t\t\t\t\tactivations.push(id);\n\t\t\t\t\treturn Promise.resolve();\n\t\t\t\t}\n\t\t\t}\n\t\t);", "\t\t\t\t\tactivations.push(id);\n\t\t\t\t\treturn Promise.resolve();\n\t\t\t\t}\n\t\t\t},\n\t\t\tnew class extends mock<IProductService>() { },\n\t\t\tnew class extends mock<IHostService>() { },\n\t\t\tnew class extends mock<IEnvironmentService>() { },\n\t\t\tnew class extends mock<IExtensionManagementServerService>() { }\n\t\t);");
 
   return sources;
 }

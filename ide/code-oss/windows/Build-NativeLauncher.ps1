@@ -35,5 +35,5 @@ $policyChecks = Join-Path $target 'Autograde Policy Checks.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Native cleanup policy check compilation failed.' }
 & $policyChecks
 if ($LASTEXITCODE -ne 0) { throw 'Native cleanup policy checks failed.' }
-if ($RunChecks) { & $checks; if ($LASTEXITCODE -ne 0) { throw 'Native Windows lifecycle checks failed.' } }
+if ($RunChecks) { & $checks '--require-msvc'; if ($LASTEXITCODE -ne 0) { throw 'Native Windows lifecycle and local compiler checks failed.' } }
 Write-Output $app

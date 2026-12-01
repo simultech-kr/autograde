@@ -11,14 +11,14 @@ const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {AutogradeClient, HttpTransport, TokenManager, ApiError} = require('../extensions/vscode/out/api.js');
 const {RemoteLearningController} = require('../extensions/vscode/out/remoteLearning.js');
-const {createSubmissionBundle, extractSubmissionBundle, writeWorkspaceMarker} = require('../extensions/vscode/out/bundle.js');
+const {createSubmissionBundle, extractStarterBundle, extractSubmissionBundle, sha256Hex, writeWorkspaceMarker} = require('../extensions/vscode/out/bundle.js');
 
 const COURSE = 'come2201', ASSIGNMENT = 'pilot_come2201_00';
 const args = process.argv.slice(2);
 const config = {api: 'http://127.0.0.1:18180', web: 'http://127.0.0.1:18181', report: 'build/learning-runtime-client-report.json'};
 for (let i = 0; i < args.length; i += 2) {
   const key = args[i]?.replace(/^--/, '');
-  if (!['api', 'web', 'report'].includes(key) || !args[i+1]) throw new Error('Use --api URL --web URL --report PATH');
+  if (!['api', 'web', 'report','environment-package'].includes(key) || !args[i+1]) throw new Error('Use --api URL --web URL --report PATH [--environment-package python-3.12]');
   config[key] = args[i+1];
 }
 function loopbackOnly(value) {
@@ -27,6 +27,7 @@ function loopbackOnly(value) {
     throw new Error('This gate accepts only http://127.0.0.1:<port> fixture origins');
   return url.origin;
 }
+if (config['environment-package'] && config['environment-package'] !== 'python-3.12') throw new Error('Unsupported fixture environment package');
 config.api = loopbackOnly(config.api); config.web = loopbackOnly(config.web);
 const reportPath = path.resolve(config.report);
 const checks = [], cookieJar = new Map();
@@ -48,7 +49,9 @@ async function webRequest(endpoint, fields) {
   assert.equal(response.status, 200, `Fixture web ${endpoint} should return 200`);
   for (const value of response.headers.getSetCookie()) {
     const pair = value.split(';', 1)[0], at = pair.indexOf('=');
-    cookieJar.set(pair.slice(0,at), pair.slice(at+1));
+    const name = pair.slice(0, at);
+    if (/;\s*Max-Age=0(?:;|$)/i.test(value)) cookieJar.delete(name);
+    else cookieJar.set(name, pair.slice(at+1));
   }
   const body = await response.text();
   assert.ok(Buffer.byteLength(body) <= 1024 * 1024, 'Fixture web response too large');
@@ -60,10 +63,13 @@ function csrf(html) {
 }
 
 async function authenticate() {
-  stage = 'fixture_web_claim';
+  stage = 'fixture_web_entry';
   const entry = await webRequest(`/courses/${COURSE}`);
+  stage = 'fixture_web_login';
   const selected = await webRequest(`/courses/${COURSE}/login`, {csrf:csrf(entry),student_key:'20260003',password:'000003'});
+  stage = 'fixture_web_claim';
   const claimed = await webRequest(`/courses/${COURSE}/claims`, {csrf:csrf(selected),assignment_id:ASSIGNMENT});
+  stage = 'fixture_web_code';
   const code = claimed.match(/<code>(AK1-[A-Z0-9-]+)<\/code>/)?.[1];
   assert.ok(code, 'Fixture claim was not issued');
   stage = 'compiled_client_authentication';
@@ -97,11 +103,51 @@ async function captureAndSave(selected) {
   throw new Error('Checkpoint save exhausted');
 }
 
+async function checkPythonPackage(root, assignment) {
+  stage = 'package_assignment_download';
+  assert.ok(assignment?.starterSha256);
+  const starter = await client.getStarter(assignment.id, assignment.starterUrl);
+  verify('received_starter_matches_release', sha256Hex(starter) === assignment.starterSha256);
+  await extractStarterBundle(starter, root);
+  await writeWorkspaceMarker(root, {schemaVersion:1, serviceBaseUrl:config.api, assignmentId:ASSIGNMENT});
+  assert.match(await readFile(path.join(root,'main.py'),'utf8'), /from helper import twice/);
+  await writeFile(path.join(root,'main.py'), "import sys\nfrom helper import twice\nprint(sys.version_info[:2], twice(int(input())))\n");
+  stage = 'package_prepare';
+  assert.equal(await controller.prepare(), true);
+  const {info,session} = controller.getState();
+  verify('python312_selected_by_assignment', info?.environment_package === 'python-3.12' && info.languages.join() === 'python');
+  verify('owned_session_ready', session?.status === 'ready');
+  stage = 'package_execution';
+  assert.equal(await controller.run({language:'python',sources:['main.py'],stdin:'21\n'}),true);
+  verify('pinned_python_runs_downloaded_project',controller.getState().result?.run?.stdout === '(3, 12) 42\n');
+  stage = 'package_cleanup';
+  assert.equal(await controller.close(),true);
+  verify('server_work_saved_and_session_removed',controller.getState().cleanupVerified === true &&
+    (await client.getLearningRuntime(scope,new AbortController().signal)).session === null);
+  verify('practice_does_not_create_a_grade',(await client.getSubmissionHistory(ASSIGNMENT)).submissions.length === 0);
+  stage = 'complete';
+  return {status:'passed',environment_package:'python-3.12',check_count:checks.length,checks,
+    provider:'compiled-ide-client-and-real-linux-worker',node_version:process.version,
+    production_data_used:false, formal_submissions_created:0, credentials_or_claims_recorded:false};
+}
+
 async function main() {
   await authenticate();
   temporary = await mkdtemp(path.join(tmpdir(),'autograde-client-runtime-'));
-  const root = path.join(temporary,'source'); await mkdir(root,{mode:0o700});
+  const root = path.join(temporary,'source');
   scope = {baseUrl:config.api,generation:tokens.getSessionGeneration(),assignmentId:ASSIGNMENT,rootPath:root,scheme:'file',authority:''};
+  stage = 'assignment_practice_policy';
+  const assignment = (await client.getAssignments()).find(item => item.id === ASSIGNMENT && item.courseKey === COURSE);
+  verify('course_allows_remote_practice', assignment?.remotePracticeEnabled === true);
+  verify('assigned_environment_package', (assignment.environmentPackage || null) === (config['environment-package'] || null));
+  controller = new RemoteLearningController(client, {
+    currentScope: () => scope,
+    remoteAllowed: () => scope?.assignmentId === assignment.id && assignment.remotePracticeEnabled === true,
+    saveSnapshot: captureAndSave,
+    onState: () => {},
+  });
+  if (config['environment-package']) return checkPythonPackage(root, assignment);
+  await mkdir(root,{mode:0o700});
   const c = '#include <stdio.h>\nint main(void){int n;if(scanf("%d",&n)!=1)return 2;printf("C:%d\\n",n*2);return 0;}\n';
   const cpp = '#include <iostream>\nint main(){std::string n;std::cin>>n;std::cout<<"Hello "<<n<<"\\n";}\n';
   const edited = '#include <iostream>\nint main(){std::string n;std::cin>>n;std::cout<<"Updated "<<n<<"\\n";}\n';
@@ -111,7 +157,6 @@ async function main() {
   await writeWorkspaceMarker(root,{schemaVersion:1,serviceBaseUrl:config.api,assignmentId:ASSIGNMENT});
   const initial = await client.getSubmissionHistory(ASSIGNMENT);
   assert.equal(initial.submissions.length,0,'Use the clean synthetic fixture student 20260003');
-  controller = new RemoteLearningController(client,{currentScope:()=>scope,saveSnapshot:captureAndSave,onState:()=>{}});
   stage = 'environment_preparation';
   assert.equal(await controller.prepare(),true,'Compiled controller prepare');
   const prepared = controller.getState();

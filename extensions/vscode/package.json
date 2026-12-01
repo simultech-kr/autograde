@@ -1,8 +1,9 @@
 {
   "name": "autograde-vscode",
   "displayName": "Autograde",
-  "description": "C/C++ 실습 과제 수령·다운로드·제출·채점 피드백을 VS Code에서. Linux, macOS, Windows WSL2 수업용 Autograde 확장.",
-  "version": "0.5.22",
+  "description": "Python·C/C++ 과제 수령, 학생 PC 연습 실행, 공식 제출과 서버 채점 결과를 한곳에서 확인하는 수업용 확장.",
+  "version": "0.5.25",
+  "autogradePythonManifestSha256": "93d9137edb6493c60e9c802198c5851764b8a1812817e45286c4574a9709dd6d",
   "private": true,
   "publisher": "autograde",
   "repository": {
@@ -60,6 +61,9 @@
     "onCommand:autograde.restoreLearningCheckpoint",
     "onCommand:autograde.openServerDownloads",
     "onCommand:autograde.remoteLearning",
+    "onCommand:autograde.localPractice",
+    "onCommand:autograde.closeRemotePractice",
+    "onCommand:autograde.screenShare",
     "onCommand:autograde.openStudentPortal",
     "onCommand:autograde.discoverServers"
   ],
@@ -189,8 +193,8 @@
       },
       {
         "command": "autograde.submitCurrentCommit",
-        "title": "Autograde: Submit Assignment",
-        "shortTitle": "과제 제출",
+        "title": "Autograde: 공식 제출 · 서버 채점",
+        "shortTitle": "공식 제출 · 서버 채점",
         "enablement": "autograde.authenticated && isWorkspaceTrusted",
         "icon": "$(cloud-upload)"
       },
@@ -234,10 +238,27 @@
         "icon": "$(cloud-download)"
       },
       {
+        "command": "autograde.screenShare",
+        "title": "Autograde: 교수자의 IDE 창 공유 요청 확인",
+        "enablement": "autograde.authenticated && isWorkspaceTrusted && autograde.screenShareSupported"
+      },
+      {
+        "command": "autograde.localPractice",
+        "title": "Autograde: 이 컴퓨터에서 연습 실행",
+        "shortTitle": "로컬 연습 실행",
+        "enablement": "autograde.authenticated && isWorkspaceTrusted && autograde.localPracticeAvailable",
+        "icon": "$(play)"
+      },
+      {
+        "command": "autograde.closeRemotePractice",
+        "title": "Autograde: 기존 서버 실습 확인 및 종료",
+        "enablement": "autograde.authenticated && isWorkspaceTrusted && autograde.hasPracticeWorkspace"
+      },
+      {
         "command": "autograde.remoteLearning",
-        "title": "Autograde: Remote C/C++ Learning Space",
-        "shortTitle": "원격 C/C++/Python 실습 · 실행",
-        "enablement": "autograde.authenticated && isWorkspaceTrusted",
+        "title": "Autograde: 수업에서 허용한 서버 실습 선택",
+        "shortTitle": "서버 실습 선택",
+        "enablement": "autograde.authenticated && isWorkspaceTrusted && autograde.remotePracticeEnabled",
         "icon": "$(remote)"
       },
       {
@@ -358,7 +379,23 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        { "command": "autograde.remoteLearning", "when": "autograde.remotePracticeEnabled" },
+        { "command": "autograde.closeRemotePractice", "when": "autograde.hasPracticeWorkspace" }
+      ],
+      "editor/title": [
+        {
+          "command": "autograde.localPractice",
+          "when": "autograde.activePracticeFile && autograde.localPracticeAvailable && isWorkspaceTrusted",
+          "group": "navigation@1"
+        }
+      ],
       "view/title": [
+        {
+          "command": "autograde.localPractice",
+          "when": "view == autograde.assignments && autograde.localPracticeAvailable && isWorkspaceTrusted",
+          "group": "1_assignment@1"
+        },
         {
           "command": "autograde.openServerDownloads",
           "when": "view == autograde.assignments",
@@ -479,7 +516,7 @@
     "compile": "tsc -p ./",
     "test": "npm run clean && npm run compile && node --test out/test/*.test.js",
     "package:vsix": "vsce package --dependencies --baseContentUrl https://github.com/simultech-kr/autograde/blob/main/extensions/vscode/ --baseImagesUrl https://github.com/simultech-kr/autograde/raw/main/extensions/vscode/",
-    "vscode:prepublish": "npm run clean && npm run compile"
+    "vscode:prepublish": "node scripts/local-practice-assets.mjs && npm run clean && npm run compile"
   },
   "dependencies": {
     "multicast-dns": "7.2.5",

@@ -1,3 +1,4 @@
+import {parseShareSignal, ShareAction, ShareSignal} from "./screenShare";
 import { randomUUID } from "node:crypto";
 import { studentWorkspaceKey } from "./studentWorkspaceKey";
 import {
@@ -594,6 +595,16 @@ export class AutogradeClient {
       throw new ApiError("교수자 요청 세션이 변경되었습니다.", 401, "login_required");
     }
     if (!/^[A-Za-z0-9_-]{8,96}$/.test(context.clientSessionId)) throw new Error("수업 연결 정보가 올바르지 않습니다.");
+  }
+  public async screenShareSignal(scope: ClassroomCommandContext, action: ShareAction, id?: string, sdp?: string): Promise<ShareSignal> {
+    const signal = new AbortController().signal;
+    this.checkClassroomCommandScope(scope, signal);
+    const reply = await this.authorizedRequest<unknown>("/v1/classroom/screen-share", {
+      method: "POST", body: JSON.stringify({client_session_id: scope.clientSessionId, action,
+        ...(id ? {share_id:id} : {}), ...(action === "offer" ? {sdp} : {})}),
+    }, {timeoutMs: 5000, signal, expectedBaseUrl: scope.baseUrl});
+    this.checkClassroomCommandScope(scope, signal);
+    return parseShareSignal(reply);
   }
   public async pollClassroomCommands(context: ClassroomCommandContext, signal: AbortSignal): Promise<readonly ClassroomCommand[]> {
     this.checkClassroomCommandScope(context, signal);

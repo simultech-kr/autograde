@@ -1,6 +1,7 @@
 /** Pure presentation and message routing for the bundled learning IDE. */
 import { learningPolicyLabel, type LearningPolicy } from "./learningEnvironment";
 import type { ClassroomSharingStatus } from "./classroomActivity";
+import { isBundleAssignment } from "./helpers";
 import type { Assignment } from "./types";
 import { awaitingPublication, publicationGuidance, publicSubmissionScore, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
 import { STUDENT_PORTAL_COMMAND } from "./studentPortalLink";
@@ -23,7 +24,10 @@ export interface LearningHomeState {
   readonly classroomStatus?: ClassroomSharingStatus;
   readonly classroomCommandStatus?: string;
   readonly checkpointStatus?: string;
+  readonly screenShareSupported?: boolean;
   readonly remoteLearningStatus?: string;
+  readonly localPracticeAvailable?: boolean;
+  readonly remoteNeedsClose?: boolean;
   readonly sharedSession?: boolean;
   readonly cleanupMode?: SharedSessionCleanupMode;
   readonly sessionNeedsRestart?: boolean;
@@ -79,9 +83,12 @@ const actions = {
   accepted: { command: "autograde.acceptedAssignmentHistory", label: "수락 이력 · 과제 전환", session: true, trust: false, workspace: false },
   materials: { command: "autograde.studentMaterials", label: "내 배포 자료 · PDF / ZIP 받기", session: true, trust: false, workspace: false },
   content: { command: "autograde.syncContent", label: "강의자료 업데이트 · 변경분 받기 / 내 폴더에 저장", session: true, trust: false, workspace: false },
-  remoteLearning: { command: "autograde.remoteLearning", label: "원격 C/C++/Python 실습 · 실행", session: true, trust: true, workspace: true },
+  screenShare: { command: "autograde.screenShare", label: "교수자의 화면 공유 요청 확인", session: true, trust: true, workspace: true },
+  localPractice: { command: "autograde.localPractice", label: "이 컴퓨터에서 연습 실행", session: true, trust: true, workspace: true },
+  closeRemotePractice: { command: "autograde.closeRemotePractice", label: "기존 서버 실습 종료", session: true, trust: true, workspace: true },
+  remoteLearning: { command: "autograde.remoteLearning", label: "서버 실습 선택", session: true, trust: true, workspace: true },
   extensions: { command: "autograde.manageCourseExtensions", label: "수업 확장 설치·업데이트 확인", session: true, trust: true, workspace: true },
-  submit: { command: "autograde.submitCurrentCommit", label: "현재 과제 공식 제출", session: true, trust: true, workspace: true },
+  submit: { command: "autograde.submitCurrentCommit", label: "공식 제출 · 서버 채점", session: true, trust: true, workspace: true },
   result: { command: "autograde.viewLatestResult", label: "이번 제출 결과 확인", session: true, trust: false, workspace: false },
   history: { command: "autograde.submissionHistory", label: "제출 이력 · 코드 복원", session: true, trust: false, workspace: false },
   checkpointSave: { command: "autograde.saveLearningCheckpoint", label: "지금 작업 서버 저장 · 공식 제출 아님", session: true, trust: true, workspace: true },
@@ -118,7 +125,10 @@ export function learningHomeBlockedReason(action: LearningHomeAction, state: Lea
   if (item.trust && !state.trusted) return "파일을 열거나 제출하려면 신뢰할 수 있는 과제 폴더를 열고 작업 영역을 신뢰하세요.";
   if (item.session && !state.authenticated) return "학생 웹에서 새 수령 코드를 받아 먼저 연결하세요. 로그인 정보는 저장되지 않습니다.";
   if (item.workspace && !state.hasWorkspace) return "기존 과제 이어서 열기 또는 과제 다운로드로 제출할 작업 영역을 먼저 여세요.";
-  if (["submit", "checkpointSave", "remoteLearning"].includes(action) && state.hasAssignmentFolder === false) return "현재 수령 코드의 과제 폴더를 먼저 연결하세요. 다른 작업 폴더는 제출하지 않습니다.";
+  if (action === "remoteLearning" && state.assignment?.remotePracticeEnabled !== true) return "교수자가 서버 실습을 허용한 수업에서 선택할 수 있습니다.";
+  if (action === "closeRemotePractice" && !state.remoteNeedsClose) return "현재 확인된 서버 실행공간이 없습니다.";
+  if (action === "localPractice" && !localPracticeReady(state)) return "이 컴퓨터 또는 WSL에서 연결한 과제 폴더를 열어 주세요.";
+  if (["submit", "checkpointSave", "remoteLearning", "closeRemotePractice", "localPractice"].includes(action) && state.hasAssignmentFolder === false) return "현재 수령 코드의 과제 폴더를 먼저 연결하세요. 다른 작업 폴더는 제출하지 않습니다.";
   return undefined;
 }
 
@@ -131,6 +141,10 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]!));
 }
 
+function localPracticeReady(state: LearningHomeState): boolean {
+  return state.localPracticeAvailable ?? Boolean(state.assignment && isBundleAssignment(state.assignment) && state.hasAssignmentFolder);
+}
+
 export function learningNextStep(state: LearningHomeState): { title: string; detail: string; action: LearningHomeAction } {
   if (state.sessionNeedsRestart) return { title: "공용 실습을 종료하세요", detail: "이전 학생의 공간은 다시 인증하지 않습니다. 필요한 코드를 내보낸 뒤 종료하고 새로 실행하세요.", action: "endSession" };
   if (!state.authenticated && needsCourseFolder(state)) return { title: "실습할 수업 폴더를 먼저 여세요", detail: "과제를 저장할 폴더를 선택하세요. 열린 폴더에서 학생 포털의 수령 코드를 입력합니다.", action: "prepareWorkspace" };
@@ -141,6 +155,7 @@ export function learningNextStep(state: LearningHomeState): { title: string; det
   if (state.assignment.latestSubmission) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: ["received", "pinning", "verifying", "accepted", "queued", "running"].includes(state.assignment.latestSubmission.state)
     ? "접수번호가 발급되었습니다. 다시 제출하지 않아도 같은 접수의 채점 상태를 확인할 수 있습니다."
     : "이번 제출의 공개 결과와 이전 최고점을 확인하세요. 코드를 수정했다면 모두 저장한 뒤 공식 제출을 다시 진행하세요.", action: "result" };
+  if (localPracticeReady(state)) return { title: "이 컴퓨터에서 코드를 실행해 보세요", detail: "연습 결과는 여기에서 확인하세요. 점수를 받으려면 공식 제출을 선택해 서버 채점을 요청하세요.", action: "localPractice" };
   return { title: "코드를 저장하고 공식 제출하세요", detail: "자동 저장은 작업 보관용입니다. 점수를 받으려면 현재 과제를 공식 제출해야 합니다.", action: "submit" };
 }
 
@@ -212,7 +227,7 @@ aside { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--vscode-
 <p class="status" role="status" aria-live="polite">${status} · ${state.hasWorkspace ? "작업 영역 열림" : "작업 영역 없음"}${state.trusted ? "" : " · 제한 모드"}${state.busy ? " · 작업 진행 중" : ""}</p>
 ${state.assignment ? `<section class="context" aria-label="현재 수업과 과제"><p class="eyebrow">현재 수업 · ${escapeHtml(state.assignment.courseLabel ?? state.assignment.courseKey ?? "수업 정보 없음")}</p><h2>${escapeHtml(state.assignment.title)}</h2><p>${state.hasAssignmentFolder ? "과제 폴더 연결됨" : "수령 완료 · 과제 폴더 연결 필요"}${state.assignment.dueAt ? ` · 마감 ${escapeHtml(submissionTime(state.assignment.dueAt))}` : ""}</p></section>` : ""}
 ${submission ? `<section class="result" aria-label="이번 공식 제출"><h2>이번 공식 제출 · ${escapeHtml(submissionLabel(submission.state))}</h2><p>접수번호 <code>${escapeHtml(submission.id)}</code><br>접수 시각 ${escapeHtml(submissionTime(submission.receivedAt))}</p><ol class="steps" aria-label="채점 진행 단계">${progress.map(step => `<li${step.current ? ' aria-current="step"' : ''}>${step.complete ? "✓ " : ""}${step.label}</li>`).join("")}</ol><dl class="scores"><div><dt>이번 제출 점수</dt><dd>${escapeHtml(publicSubmissionScore(submission) ?? (submission.state === "published" ? "결과 확인 필요" : "아직 공개되지 않음"))}</dd></div><div><dt>이전 제출 중 최고점</dt><dd>${escapeHtml(bestScore ?? "공개 기록 없음")}</dd></div></dl><p class="detail">새 제출의 채점이 끝나기 전에는 이전 점수를 이번 점수로 표시하지 않습니다.</p></section>` : ""}
-<section class="next" aria-labelledby="next-action"><p class="eyebrow">다음 할 일</p><h2 id="next-action">${escapeHtml(next.title)}</h2><p>${escapeHtml(next.detail)}</p>${button(next.action, true)}${!state.trusted ? '<p role="status">제한 모드에서는 과제 파일 작업이 비활성화됩니다. 신뢰할 수 있는 과제 폴더인지 확인하세요.</p>' : ""}</section>
+<section class="next" aria-labelledby="next-action"><p class="eyebrow">다음 할 일</p><h2 id="next-action">${escapeHtml(next.title)}</h2><p>${escapeHtml(next.detail)}</p>${button(next.action, true)}${localPracticeReady(state) && next.action !== "localPractice" ? button("localPractice") : ""}${localPracticeReady(state) ? button("submit") : ""}${state.assignment?.remotePracticeEnabled ? button("remoteLearning") : ""}${!state.trusted ? '<p role="status">제한 모드에서는 과제 파일 작업이 비활성화됩니다. 신뢰할 수 있는 과제 폴더인지 확인하세요.</p>' : ""}</section>
 <div class="toolbar">${button("portal")}${button("downloads")}${button("exportLearning")}</div>
 <p class="detail">학생 포털의 웹 로그인과 IDE 수령 코드 연결은 별개입니다. 공용 PC를 떠날 때는 웹에서도 로그아웃하세요.</p>
 <section class="discovery" aria-labelledby="discovery-heading" aria-busy="${discovery?.status === "searching"}"><div class="discovery-heading"><h2 id="discovery-heading">수업 서버 찾기</h2>${button("discoverServer")}</div><p role="status" aria-live="polite">${escapeHtml(discoveryMessage)}</p><p class="detail">등록된 기관과 접속 주소가 일치하는 서버만 표시합니다. 검색 결과만으로 로그인하거나 학교 네트워크 설정을 바꾸지 않습니다.</p>
@@ -232,7 +247,8 @@ ${needsCourseFolder(state) ? "" : `<section class="inline-connect" aria-labelled
 <section aria-labelledby="resume"><h2 id="resume">2. 실습과 배포 자료</h2><p>${state.sharedSession ? "이번 실습의 새 폴더에 과제를 받습니다. 이전 작업은 서버 작업 저장본 또는 제출 이력에서 새 폴더로 복원할 수 있습니다. 코드와 자료를 보관하려면 내 학습내용 내보내기를 사용하세요." : "IDE를 다시 열었다면 새 수령 코드로 연결한 뒤 기존 폴더를 여세요. 강의자료는 학생별 캐시에 변경분만 받고, 필요할 때 별도 폴더에 저장합니다. 과제 코드는 덮어쓰지 않습니다."}</p><div class="actions">${button("downloads", true)}${button("open")}${button("checkpointRestore")}${button("accepted")}${button("extensions")}</div></section>
 <section aria-labelledby="submit"><h2 id="submit">3. 제출과 피드백</h2><p>제출할 과제 폴더를 확인하세요. 제출 접수와 채점 완료는 별도이며, 현재 제출의 결과와 이전 이력을 확인할 수 있습니다.</p><div class="actions">${button("submit", true)}${button("result")}${button("history")}${button("exportLearning")}</div></section>
 </div></details>
-<aside><h2>개인 원격 실행공간</h2><p role="status">${escapeHtml(state.remoteLearningStatus ?? "과제 연결 후 환경을 준비하세요")}</p><p class="detail">현재 코드를 서버에 저장한 뒤 Linux에서 컴파일·실행합니다. 공식 제출·채점은 별도입니다.</p>${button("remoteLearning")}</aside>
+${state.screenShareSupported ? '<aside><h2>교수자에게 내 IDE 창 공유</h2><p>교수자와 공유할 창을 미리 확인하고 시작하거나 중지할 수 있습니다.</p>' + button("screenShare") + '</aside>' : ''}
+${state.assignment?.remotePracticeEnabled || state.remoteNeedsClose ? `<aside><h2>서버 실습</h2><p role="status">${escapeHtml(state.remoteLearningStatus ?? "서버 실습 대기")}</p>${state.assignment?.remotePracticeEnabled ? `<p>이 수업에서는 서버 실습도 선택할 수 있습니다. 선택하면 코드를 서버에 저장하고 Linux에서 실행합니다.</p>${button("remoteLearning")}` : ""}${state.remoteNeedsClose ? button("closeRemotePractice") : ""}</aside>` : ""}
 <aside aria-label="작업 코드 자동 저장"><h2>작업 코드 자동 저장 · 공식 제출과 별도</h2><p role="status" aria-live="polite">${escapeHtml(state.checkpointStatus ?? "대기 · 연결된 과제 폴더 없음")}</p><p>현재 인증으로 연결한 과제 폴더의 편집 내용을 저장하고, 변경된 코드를 30초마다 서버에 보관합니다. 다른 과제·강의자료·다른 프로그램 활동은 이 기능으로 보내지 않습니다. 서버의 접수 응답을 받아야 저장 완료로 표시합니다. 공용 실습에서 새로 받은 템플릿은 수정하거나 지금 저장을 눌렀을 때 보관합니다.</p><p>자동 저장은 공식 제출이나 채점을 시작하지 않습니다. 연결이 끊기거나 파일을 저장할 수 없으면 최신 코드가 서버에 없을 수 있습니다. 최신 상태를 확인하고 필요하면 내보내기를 사용하세요.</p>${state.sharedSession ? `<p><strong>공용 실습 종료 전 확인:</strong> 학습 홈의 종료 버튼을 사용하면 저장 재시도·내보내기·폐기를 선택할 수 있습니다. ${sharedSessionCleanupNotice(state.cleanupMode)} 창 닫기·강제 종료 시 마지막 서버 저장 이후 변경은 복구되지 않을 수 있습니다.</p>` : ''}${button("checkpointSave")}</aside>
 ${state.sharedSession ? `<aside aria-label="공용 실습 공간"><h2>공용 PC · 이번 실습만 보관</h2><p>${sharedSessionCleanupNotice(state.cleanupMode)} 서버 저장이 확인된 작업본·공식 제출본과 별도로 내보낸 폴더·ZIP은 보존합니다. 비정상 종료 후 새 수령 코드로 같은 과제를 연결하면 서버 작업 저장본을 새 폴더로 복원할 수 있습니다. 서버 저장을 확인하지 못한 코드는 먼저 내보내세요. Mac에서는 창 닫기만으로 앱이 종료되지 않을 수 있습니다.</p>${state.sessionNeedsRestart ? '<p role="alert">이 학습 공간에서는 새 학생으로 다시 연결할 수 없습니다. 필요한 코드를 내보낸 뒤 실습을 종료하고 새로 실행하세요.</p>' : ''}<div class="actions">${button("endSession")}</div></aside>` : ''}
 <details class="tools"><summary>교수자 요청·수업 공유·환경 안내</summary><aside><h2>교수자 요청</h2><p role="status">${escapeHtml(state.classroomCommandStatus ?? "과제 연결 후 요청을 확인할 수 있습니다.")}</p><p>공지, 과제 열기, 강의자료 동기화, 환경 점검, 저장·제출 요청은 먼저 확인창으로 알려드립니다. 수락하거나 거절할 수 있으며 확인 여부·처리 결과를 교수자에게 전달합니다. 임의 명령 실행·PC 잠금·파일 삭제는 제공하지 않습니다.</p><h2>수업 상태 공유 · ${sharing}</h2><p>로그인하여 연결한 과제에서 IDE 연결 상태, 과제 열기, 파일 저장 발생, 제출 요청 활동을 교수자에게 전달합니다. 파일명·경로·코드 내용·다른 프로그램·브라우저 활동은 이 기능으로 수집하지 않습니다. 활동 공유는 코드 백업이나 공식 제출이 아닙니다.</p><p class="detail">공식 제출 여부와 점수는 서버의 제출 접수·채점 기록으로만 표시합니다. 연결이 끊기면 활동 기록 일부가 누락될 수 있으며, 로그아웃·IDE 종료 후 공유를 중단합니다. 강제 종료는 서버가 마지막 연결 시각으로 판별합니다.</p><h2>학습 환경</h2><p>${learningPolicyLabel(state.learningPolicy)}</p><p class="detail">실행 설정에 따른 안내이며 정책 준수 인증이 아닙니다. 프로필·폴더 분리는 OS 샌드박스가 아니며, 같은 OS 계정의 다른 프로그램·브라우저·외부 AI 접근을 차단하지 않습니다.</p>${button("exam")}<p>로그인 정보는 저장하지 않습니다. 창을 다시 열면 새 수령 코드로 연결하세요. 연결 상태는 아래 상태 표시줄에서 확인할 수 있습니다.</p>${!state.trusted ? '<p>제한 모드에서는 과제 파일 열기·자료 저장·다운로드·제출이 비활성화됩니다. 신뢰할 수 있는 폴더만 신뢰하세요.</p>' : ""}<p class="detail">시험 모드는 별도 관리 서버와 Agent의 상태를 표시합니다. 확장 자체는 생성형 AI나 외부 프로그램·네트워크 사용을 차단하지 않습니다. 실제 제한과 해제는 감독자가 관리하는 Agent에서 수행합니다.</p></aside>

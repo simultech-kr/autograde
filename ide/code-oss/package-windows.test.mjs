@@ -47,6 +47,8 @@ test('Windows assembly materializes aliases and bundles only explicit runtime in
   assert.equal(fs.existsSync(path.join(destination, 'editor/app/.env')), false);
   const manifest = JSON.parse(fs.readFileSync(path.join(destination, 'windows-package.json'), 'utf8'));
   assert.equal(manifest.requires.wsl, false);
+  assert.equal(manifest.requires.toolchain, undefined);
+  assert.match(manifest.optional.nativeBuild, /MSVC/);
   assert.deepEqual(manifest.wsl, {launcher: 'wsl/Autograde IDE.exe', installer: 'wsl/Install-Shortcut.ps1',
     runtime: 'separate-linux-payload', requires: ['WSL2', 'WSLg']});
   assert.throws(() => assembleWindowsPackage({ source, node, nodeLicense, editorPlan: plan, electronRoot: electron, electronFiles: [], destination, manifest: {} }), /new Windows package/);

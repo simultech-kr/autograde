@@ -1,0 +1,20 @@
+Autograde local Python runtime
+
+CPython 3.12.12 from the cpython-wasi-build v3.12.12 release
+https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.12.12
+Copyright © 2001-2025 Python Software Foundation. All rights reserved.
+The PSF license and third-party notices accompany this distribution.
+
+Autograde removes debug sections from the WebAssembly executable, limits its
+linear memory to 128 MiB, and repackages the supplied standard library as an
+uncompressed Python ZIP library. The preparation inputs and SHA-256 checks
+are in scripts/ide/prepare-practice-python.py in the Autograde source tree.
+
+The WASI C library includes components under the licenses listed in
+wasi-libc-LICENSE.txt. The dlmalloc allocator was written by Doug Lea
+and released into the public domain (CC0 1.0).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+browser_wasi_shim 0.4.2 is distributed with its MIT and Apache-2.0
+license texts in ../shim/.
+https://github.com/bjorn3/browser_wasi_shim

@@ -1,5 +1,5 @@
 export type NavigationGroup = { label: string; items: { id: string; label: string; href: string }[] };
-export type Course = { course_key: string; name: string; code: string; section: string; year?: number; semester?: string; status: string; navigation?: NavigationGroup[] };
+export type Course = { course_key: string; name: string; code: string; section: string; year?: number; semester?: string; status: string; screen_share?: boolean; navigation?: NavigationGroup[] };
 export type Metadata = { contract_version: "1"; request_id: string; server_time: string };
 export type Bootstrap = Metadata & {
   principal: { id: string; display_name: string; mode: "shared" | "personal" };
@@ -67,6 +67,7 @@ function course(value: unknown): Course {
   const semester = c.semester == null ? undefined : str(c.semester);
   if (year !== undefined && (year < 2000 || year > 2200) || semester !== undefined && !["1", "2", "summer", "winter"].includes(semester)) throw new ContractError();
   return { course_key: key, ...(year === undefined ? {} : {year}), ...(semester === undefined ? {} : {semester}), name: str(c.name), code: str(c.code), section: str(c.section), status: str(c.status),
+    ...(c.screen_share === undefined ? {} : { screen_share: bool(c.screen_share) }),
     ...(c.navigation === undefined ? {} : { navigation: navigationGroups(c.navigation, key) }) };
 }
 

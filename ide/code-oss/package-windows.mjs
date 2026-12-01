@@ -64,7 +64,8 @@ export function windowsManifest({ version, extensionVersion, nodeVersion, upstre
   return { schema: 1, platform: 'win32', arch: 'x64', version, extensionVersion, nodeVersion, upstreamCommit,
     editorRoot: 'editor/app', executable: `editor/electron/${binaryName}`, node: 'runtime/node.exe', approvedBuiltins,
     policy: 'standard', lifecycle: 'shared', distribution: 'windows-native-shared-lab-candidate',
-    requires: { toolchain: 'Administrator-provisioned MSVC x64 and Windows SDK', filesystem: 'local NTFS', framework: '.NET Framework 4.8', wsl: false },
+    requires: { filesystem: 'local NTFS', framework: '.NET Framework 4.8', wsl: false },
+    optional: { nativeBuild: 'MSVC x64 and Windows SDK for local C/C++ tasks' },
     wsl: windowsWslSupport(),
     acceptance: 'not-tested-on-institution-windows', productionReady: false };
 }

@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
+import { practiceAssets } from '../../extensions/vscode/scripts/local-practice-assets.mjs';
 import { policySources } from './extension-install-policy.mjs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
 import { nodeCompatibilityPath, prepareNodeCompatibility, verifyNodeCompatibility } from './node-compatibility.mjs';
@@ -81,6 +82,9 @@ export function extensionBundle(root) {
       if (name === 'out' && (relative.startsWith('test/') || !relative.endsWith('.js'))) continue;
       files.set(`${name}/${relative}`, bytes);
     }
+  }
+  if (manifest.autogradePythonManifestSha256 !== undefined) {
+    for (const [name, bytes] of practiceAssets(root, manifest.autogradePythonManifestSha256)) files.set(name, bytes);
   }
   const main = manifest.main.replace(/^\.\//, '');
   if (!files.has(main)) throw new Error('Compile the extension before preparing the IDE');

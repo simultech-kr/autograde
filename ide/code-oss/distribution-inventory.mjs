@@ -55,6 +55,14 @@ export function distributionInventory(root, {ideVersion, extensionVersion, nodeV
         if (/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(version)) electronVersion = version;
       }
       if (/^(?:licen[cs]e|copying|notice|thirdpartynotices)(?:[.-].*)?$/i.test(name)) notices.push({path: relative(file), sha256: digest(readRegular(file, 100 * 1024 * 1024))});
+      if (name === 'runtime.json' && relative(file).endsWith('/extensions/autograde/resources/local-python/runtime.json')) {
+        const runtime = JSON.parse(readRegular(file));
+        const binary = digest(readRegular(path.join(directory, 'python.wasm'), 32 * 1024 * 1024));
+        if (runtime.files?.['python.wasm'] !== binary) throw new Error('Invalid bundled Python interpreter hash');
+        packages.push({type: 'application', 'bom-ref': 'runtime:' + relative(file), name: 'CPython (WASI)',
+          version: runtime.version, hashes: [{alg: 'SHA-256', content: binary}],
+          licenses: [{license: {id: 'PSF-2.0'}}], properties: [{name: 'autograde:manifest', value: relative(file)}]});
+      }
       if (name !== 'package.json') continue;
       const bytes = readRegular(file), pkg = JSON.parse(bytes.toString('utf8'));
       if (typeof pkg.name !== 'string' || typeof pkg.version !== 'string') continue;

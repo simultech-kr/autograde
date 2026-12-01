@@ -1,6 +1,7 @@
 import { sameLearningScope, type LearningCheckpointScope, type SavedLearningSnapshot } from "./learningCheckpoint";
 
 export const REMOTE_LEARNING_COMMAND = "autograde.remoteLearning";
+export const CLOSE_REMOTE_PRACTICE_COMMAND = "autograde.closeRemotePractice";
 export const MAX_RUNTIME_OUTPUT = 256 * 1024;
 export const MAX_RUNTIME_STDIN = 64 * 1024;
 export type RuntimeLanguage = "c" | "cpp" | "python";
@@ -14,6 +15,7 @@ export interface LearningRuntimeSession {
 export interface LearningRuntimeInfo {
   readonly enabled: boolean;
   readonly provider: "remote_linux";
+  readonly environment_package?: "python-3.12" | null;
   readonly languages: readonly RuntimeLanguage[];
   readonly session: LearningRuntimeSession | null;
 }
@@ -55,9 +57,12 @@ export function parseRuntimeInfo(value: unknown): LearningRuntimeInfo {
   const item = object(value);
   if (typeof item.enabled !== "boolean" || item.provider !== "remote_linux" || !Array.isArray(item.languages)
     || item.languages.length > 3 || item.languages.some(lang => lang !== "c" && lang !== "cpp" && lang !== "python")
-    || new Set(item.languages).size !== item.languages.length || item.enabled && !item.languages.length
-    || !item.enabled && item.session !== null) throw new Error("실습 환경 지원 정보를 확인할 수 없습니다.");
-  return {enabled: item.enabled, provider: "remote_linux", languages: item.languages, session: item.session === null ? null : parseRuntimeSession(item.session)};
+    || new Set(item.languages).size !== item.languages.length || item.enabled && !item.languages.length) throw new Error("실습 환경 지원 정보를 확인할 수 없습니다.");
+  const pinned = item.environment_package;
+  if (pinned != null && (pinned !== "python-3.12" || item.enabled && (item.languages.length !== 1 || item.languages[0] !== "python"))) {
+    throw new Error("과제에 지정된 실행환경 패키지를 이 IDE에서 확인할 수 없습니다.");
+  }
+  return {enabled: item.enabled, provider: "remote_linux", environment_package: pinned ?? null, languages: item.languages, session: item.session === null ? null : parseRuntimeSession(item.session)};
 }
 function parseOutput(value: unknown): RuntimeOutput {
   const item = object(value);
@@ -99,6 +104,8 @@ export function validateRuntimeRun(value: unknown): RuntimeRunRequest {
 }
 export function runtimeErrorMessage(error: unknown): string {
   const item = error && typeof error === "object" ? error as {status?: unknown; code?: unknown; retryAfterMs?: unknown} : {};
+  if (item.code === "remote_practice_disabled") return "이 수업은 로컬 실습을 사용합니다. 기존 서버 실행공간은 종료할 수 있습니다.";
+  if (item.code === "learning_runtime_package_unavailable") return "이 과제에 지정된 Python 3.12 패키지를 준비할 수 없습니다. 교수자에게 실습 워커의 승인 이미지와 Python 버전 확인을 요청하세요.";
   if (item.status === 401 || item.status === 403) return "인증 또는 과제 권한을 확인할 수 없습니다. 필요한 코드를 내보낸 뒤 새 수령 코드로 연결하세요.";
   if (item.status === 404 || item.status === 503) return "원격 실습 환경을 사용할 수 없습니다. 서버의 실행 관리자와 과제 설정을 교수자에게 확인해 주세요.";
   if (item.status === 429) return "다른 작업을 처리 중이거나 저장 간격 제한에 걸렸습니다. 잠시 후 다시 시도하세요.";
@@ -118,6 +125,7 @@ export interface RemoteLearningState {
   readonly resultLanguage?: RuntimeLanguage;
   readonly editedSinceResult?: boolean;
   readonly cleanupVerified?: boolean;
+  readonly closedWithNewSave?: boolean;
   readonly message?: string;
 }
 
@@ -131,6 +139,7 @@ export class RemoteLearningController {
   private state: RemoteLearningState = {phase: "idle"};
   constructor(private readonly api: LearningRuntimeApi, private readonly options: {
     currentScope(): LearningCheckpointScope | undefined;
+    remoteAllowed(): boolean;
     saveSnapshot(scope: LearningCheckpointScope): Promise<SavedLearningSnapshot>;
     onState(state: RemoteLearningState): void;
   }) {}
@@ -158,17 +167,21 @@ export class RemoteLearningController {
       cleanupVerified: info.session?.status === "closed" ? this.state.cleanupVerified : false});
   }); }
   async prepare(): Promise<boolean> { return this.action(async (scope, signal, guard) => {
+    this.requireRemote();
     const info = await this.api.getLearningRuntime(scope, signal); guard();
-    if (!info.enabled) {this.update({phase: "disabled", info}); return;}
+    if (!info.enabled) {this.update({phase: "disabled", info, session: info.session ?? undefined}); return;}
+    this.requireRemote();
     this.update({...this.state, phase: "saving", info, message: undefined, cleanupVerified: false});
     const revision = this.editRevision;
     const snapshot = await this.options.saveSnapshot(scope); guard();
+    this.requireRemote();
     this.update({...this.state, phase: "preparing", snapshot, editedSinceResult: revision !== this.editRevision});
     this.remoteMayExist = true;
     const session = await this.api.createLearningRuntime(scope, snapshot.checkpoint.checkpoint_id, signal); guard();
     this.update({...this.state, phase: "ready", session, result: undefined, resultLanguage: undefined});
   }); }
   async run(request: RuntimeRunRequest): Promise<boolean> { return this.action(async (scope, signal, guard) => {
+    this.requireRemote();
     request = validateRuntimeRun(request);
     if (!this.state.info?.enabled || !runtimeSessionActive(this.state.session)) throw new Error("먼저 실행공간을 준비하세요.");
     if (!this.state.info.languages.includes(request.language)) throw new Error("이 서버에서 선택한 언어를 지원하지 않습니다.");
@@ -177,6 +190,7 @@ export class RemoteLearningController {
     const revision = this.editRevision;
     const snapshot = await this.options.saveSnapshot(scope); guard();
     if (request.sources.some(source => !snapshot.filePaths.includes(source))) throw new Error("현재 저장본에 선택한 소스가 없습니다. 실행공간을 다시 준비하세요.");
+    this.requireRemote();
     this.update({...this.state, phase: "running", snapshot, result: undefined, resultLanguage: request.language, editedSinceResult: revision !== this.editRevision});
     const result = await this.api.runLearningRuntime(scope, session.id, snapshot.checkpoint.checkpoint_id, request, signal); guard();
     // Edits made while the immutable version runs never relabel it as the newest code.
@@ -191,14 +205,23 @@ export class RemoteLearningController {
     }
     if (!session) { this.remoteMayExist = false; return; }
     if (session.status === "closed" && this.state.cleanupVerified) return;
-    this.update({...this.state, phase: "saving", message: undefined});
-    const snapshot = await this.options.saveSnapshot(scope); guard();
-    this.update({...this.state, phase: "closing", snapshot});
-    await this.api.closeLearningRuntime(scope, session.id, snapshot.checkpoint.checkpoint_id, signal); guard();
+    let checkpointId = session.checkpoint_id;
+    const saveCurrent = this.options.remoteAllowed() && this.state.info?.enabled !== false;
+    if (saveCurrent) {
+      this.update({...this.state, phase: "saving", message: undefined});
+      const snapshot = await this.options.saveSnapshot(scope); guard();
+      checkpointId = snapshot.checkpoint.checkpoint_id;
+      this.update({...this.state, snapshot});
+    }
+    this.update({...this.state, phase: "closing", message: undefined});
+    await this.api.closeLearningRuntime(scope, session.id, checkpointId, signal); guard();
     this.remoteMayExist = false;
-    this.update({...this.state, phase: "closed", cleanupVerified: true,
-      session: {...session, checkpoint_id: snapshot.checkpoint.checkpoint_id, status: "closed"}});
+    this.update({...this.state, phase: "closed", cleanupVerified: true, closedWithNewSave: saveCurrent,
+      session: {...session, checkpoint_id: checkpointId, status: "closed"}});
   }); }
+  private requireRemote(): void {
+    if (!this.options.remoteAllowed()) throw Object.assign(new Error(), {code: "remote_practice_disabled"});
+  }
   private async action(operation: (scope: LearningCheckpointScope, signal: AbortSignal, guard: () => void) => Promise<void>): Promise<boolean> {
     this.reconcile();
     if (this.disposed || this.flight) return false;

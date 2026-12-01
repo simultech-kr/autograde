@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {lockBuildDirectories} from './build-resume.mjs';
 import {inputFingerprint} from './build-inputs.mjs';
-import {assertBuildHost, readBuildSource, sha256} from './build-runtime.mjs';
+import {assertBuildHost, readBuildSource, sha256, windowsExtensionChecks, windowsLauncherChecks} from './build-runtime.mjs';
 import {validateBaseline} from './windows-quick-baseline.mjs';
 import {discoverWindowsBuilds, newQuickOutput} from './windows-quick-discovery.mjs';
 import {prepare, verify, verifyCoreOverlay} from '../../ide/code-oss/manage.mjs';
@@ -77,10 +77,7 @@ function selectBaseline(options, {root, host, pin, dependencies}) {
   throw new Error(`No reusable Windows full build found under this repository's dist, build or .cache directories.${details}\nComplete build-runtime.mjs --target windows-x64 first, or resume the previous full build with --resume. Use --build-output COMPLETED_BUILD_OUTPUT to select a build outside these locations.`);
 }
 
-export const extensionChecks = [
-  'helpers', 'filesystemFixtures', 'learningEnvironment', 'learningExport', 'learningExportView',
-  'sharedLearningSession', 'learningCheckpoint', 'managedExtensions', 'managedExtensionsApi', 'managedExtensionsView',
-].map(name => `out/test/${name}.test.js`);
+export const extensionChecks = windowsExtensionChecks;
 
 function verifyWslPackage(payload, manifest) {
   const expected = windowsWslSupport(), actual = manifest.wsl;
@@ -138,7 +135,7 @@ export function buildWindowsQuick(options, dependencies = {}) {
     console.log('[quick] Reusing verified Code-OSS, native dependencies and Electron. No npm ci or Code-OSS compile.');
     stage('autograde-extension-compile-and-prepare', () => (dependencies.prepare ?? prepare)(source));
     stage('extension-platform-tests', () => run(node, ['--test', ...extensionChecks], path.join(root, 'extensions/vscode')));
-    stage('launcher-package-tests', () => run(node, ['--test', 'ide/code-oss/package-windows.test.mjs', 'ide/code-oss/windows-native-bootstrap.test.mjs'], root));
+    stage('launcher-package-tests', () => run(node, ['--test', ...windowsLauncherChecks.map(name => `ide/code-oss/${name}`)], root));
     stage('overlay-verification', () => (dependencies.verify ?? verify)(source));
     attempt = fs.mkdtempSync(path.join(path.dirname(destination), `.${path.basename(destination)}.quick-attempt-`));
     const payload = path.join(attempt, path.basename(destination));

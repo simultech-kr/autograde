@@ -65,7 +65,7 @@ const vscode = {
     onDidChangeTextDocument: disposable, onDidSaveTextDocument: disposable, onDidChangeWorkspaceFolders: disposable, onDidGrantWorkspaceTrust: disposable,
     onDidChangeConfiguration: disposable, registerTextDocumentContentProvider: disposable},
   languages: {createDiagnosticCollection: () => ({dispose: noOp, clear: noOp})},
-  window: {activeTextEditor: undefined, tabGroups: {all: []},
+  window: {activeTextEditor: undefined, onDidChangeActiveTextEditor: disposable, tabGroups: {all: []},
     createTreeView: () => ({dispose: noOp, onDidChangeSelection: disposable}),
     createOutputChannel: () => ({dispose: noOp, clear: noOp, hide: noOp}),
     createStatusBarItem: () => ({dispose: noOp, show: noOp, hide: noOp}),

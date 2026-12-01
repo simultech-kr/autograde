@@ -30,7 +30,7 @@ test('native bootstrap requires the matching bundled Windows runtime and contain
 test('session marker uses real inode/device, parent supervisor and policy-compatible runtime layout', t => {
   const { bundle, session, pid } = fixture(t);
   assert.throws(() => prepareWindowsSession(bundle, session, pid + 1, { parentPid: pid }), /supervisor/);
-  const layout = prepareWindowsSession(bundle, session, pid, { parentPid: pid });
+  const layout = prepareWindowsSession(bundle, session, pid, { parentPid: pid, toolchain: "msvc" });
   const marker = JSON.parse(fs.readFileSync(path.join(session, '.autograde-session.json'), 'utf8')), stat = fs.statSync(session);
   assert.equal(marker.rootDev, stat.dev); assert.equal(marker.rootIno, stat.ino); assert.equal(marker.policy, 'standard');
   assert.equal(marker.sessionId, 'a'.repeat(24)); assert.equal(path.basename(layout.root), 'current');
@@ -45,6 +45,20 @@ test('session marker uses real inode/device, parent supervisor and policy-compat
   assert.equal(fs.existsSync(path.join(layout.workspace, '.vscode')), false);
   assert.equal(JSON.parse(fs.readFileSync(path.join(layout.runtime, 'user-data/User/settings.json'), 'utf8'))['workbench.localHistory.enabled'], false);
   assert.equal(JSON.parse(fs.readFileSync(path.join(layout.runtime, 'user-data/User/settings.json'), 'utf8'))['window.confirmBeforeClose'], 'always');
+});
+
+test('remote-only seats open a normal terminal without unusable local build tasks', t => {
+  const {bundle, session, pid} = fixture(t);
+  const layout = prepareWindowsSession(bundle, session, pid, {parentPid: pid, toolchain: 'remote'});
+  const user = path.join(layout.runtime, 'user-data/User');
+  const settings = JSON.parse(fs.readFileSync(path.join(user, 'settings.json'), 'utf8'));
+  assert.equal(settings['terminal.integrated.defaultProfile.windows'], 'Autograde');
+  assert.ok(settings['terminal.integrated.profiles.windows'].Autograde);
+  assert.equal(settings['files.defaultLanguage'], undefined);
+  assert.equal(fs.existsSync(path.join(user, 'tasks.json')), false);
+  const spec = windowsLaunchSpec(bundle, layout, {AUTOGRADE_NATIVE_TOOLCHAIN:'msvc'});
+  assert.equal(spec.options.env.AUTOGRADE_NATIVE_TOOLCHAIN, 'remote');
+  assert.equal(spec.options.env.AUTOGRADE_SESSION_ROOT, session);
 });
 
 test('the supervisor cleanup snapshot reaches the session marker, IDE environment and machine reporter', t => {

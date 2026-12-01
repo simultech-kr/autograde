@@ -110,6 +110,20 @@ test('production closure contains nested and hoisted dependencies but not extens
   assert.deepEqual(manifest.dependencies, {parent: '1.0.0'});
 });
 
+test('built-in extension ships the pinned offline Python payload and detects altered assets', t => {
+  const f = fixture(t);
+  const extension = path.join(repoRoot, 'extensions/vscode');
+  const manifestPath = path.join(f.extensionRoot, 'package.json');
+  write(manifestPath, { ...readJson(manifestPath), autogradePythonManifestSha256: readJson(path.join(extension, 'package.json')).autogradePythonManifestSha256 });
+  const resources = path.join(f.extensionRoot, 'resources');
+  fs.cpSync(path.join(extension, 'resources'), resources, {recursive: true});
+  const files = extensionBundle(f.extensionRoot);
+  for (const name of ['local-practice-worker.mjs', 'local-python/python.wasm', 'local-python/python312.zip',
+    'local-python/shim/dist/index.js', 'local-python/notices/NOTICE.txt']) assert.ok(files.has('resources/' + name), name);
+  fs.appendFileSync(path.join(resources, 'local-python/python.wasm'), 'invalid');
+  assert.throws(() => extensionBundle(f.extensionRoot), /checksum mismatch/);
+});
+
 test('upstream commit, version, Node pin and modified tracked sources fail closed', async t => {
   for (const [label, modify, expected] of [
     ['commit', f => {f.options.upstream = {...f.options.upstream, commit: '0'.repeat(40)};}, /commit does not match/],
