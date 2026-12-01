@@ -1,5 +1,11 @@
 # Documentation
 
+[채택한 설계 결정](../design/adr/0007-institution-practice-and-grading.md) · [기관 제품화 로드맵](operations/product-roadmap.md)
+
+- [학생 PC에서 연습하고 서버에서 채점하기](operations/local-practice.md). 학생 실행 절차, 수업별 서버 실습 허용 및 공식 채점 검증을 다룬다.
+
+- [실습환경 패키지 관리와 교내 LAN 화면 공유](architecture/lab-runtime-packages-and-screen-sharing.md)에서 과제 지정 Python 환경과 학생 승인형 IDE 창 공유의 범위를 확인할 수 있다. Windows 설치 후 점검은 [네이티브·WSLg 좌석 시험](testing/windows-classroom-acceptance.md)을 따른다.
+
 - [공통 UX 설계·개발 지침](../design/portal-ux-guidelines.md), [기능별 UX 검토 양식](../design/templates/ux-design-review.md): 교수자·학생·관리자, 웹·IDE·실습실과 SES 모듈의 공통 기준. 설계 목표와 구현·시험 상태를 구분해 사용한다.
 - [공통 UX 적용 결과와 재검증 시나리오](testing/common-ux-review-2026-11-20.md)에서 성적표 공개 미리보기, 결과 갱신, 수강 신청, 과제 일괄 관리의 변경 근거를 확인할 수 있다.
 - [교수자·학생이 같은 과제와 점수를 확인하는 인수 시험](testing/role-consistency-2026-11-28.md)에서 두 역할의 기대 결과와 로컬 재현 방법을 확인할 수 있다.

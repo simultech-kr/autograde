@@ -15,11 +15,13 @@ Windows 실행 성공을 뜻하지 않는다.
 | Linux x64 | `ubuntu-22.04`, x64 | `linux-x64.tar.gz` | Linux 데스크톱 아이콘 |
 | Windows WSL2 항상 포함 | Linux x64 + Windows x64 | WSL2 payload `.tar.gz` + Windows 패키지의 `wsl/` 실행기·설치기 | 설정한 Windows 아이콘이 WSL2/WSLg 편집기를 실행 |
 
-Windows 네이티브는 관리자 설치 MSVC x64와 Windows SDK를 찾고 번들 Node·Electron을 사용한다.
-학생이 Node를 설치하거나 시작 명령을 입력하지 않는다. 담당자가 전체 패키지를 설치한 다음
-`Autograde IDE.exe`의 바로가기를 만든다. C17·C++17 사용자 범위 빌드 작업과 MSVC 터미널을
-제공한다. 디버거·언어 기능은 교수자가 허용한 C/C++ 확장을 별도로 배포해야 한다. 기본 패키지에
-상용 C/C++ 확장이나 디버거 UI가 포함되었다고 간주하지 않는다.
+0.5.25 기준 Windows 네이티브 IDE 실행과 내장 Python 3.12 연습에는 학생 PC의 MSVC·Windows SDK·Python 설치가 필요하지 않다. 로컬 C17·C++17 빌드에는 MSVC x64와 Windows SDK를 사용한다. 교수자가 수업에서 원격 실습을 허용하면 학생은 서버의 Linux 공간도 선택할 수 있다. Windows·WSL2 실물 좌석은 아래 인수 절차로 확인한다. [실행 위치와 공식 채점](local-practice.md)
+
+학생이 승인한 IDE 창을 보려면 Windows 네이티브 또는 WSLg용 편집기와 실행기, 내장 확장을
+함께 갱신한다. 이전 편집기에는 새 Windows 창 공유 브리지가 없으므로 이번 업그레이드의
+첫 빌드는 [기존 전체 빌드 재개](#실패한-빌드-재개)를 사용한다. 새 편집기 코어를 검증한
+이후의 확장·실행기 변경은 빠른 빌드를 사용할 수 있다.
+[교내 서버 설정](classroom-screen-sharing.md) · [Windows 좌석 인수 시험](../testing/windows-classroom-acceptance.md)
 
 Windows 전체 빌드와 빠른 빌드는 모두 `wsl/` 폴더에 검사한 실행기·설치 도구를 포함한다.
 Linux 전체 빌드는 Linux 네이티브 패키지와 WSL2용 Linux payload를 함께 만든다. Windows

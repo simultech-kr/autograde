@@ -1,7 +1,9 @@
 # Windows IDE 시작 실패 진단
 
-`Autograde Native Checks.exe`는 별도의 시험 폴더에서 권한, 복구, 프로세스 종료와 MSVC를
-확인한다. 모두 PASS여도 실제 `%LOCALAPPDATA%\AutogradeNative` 폴더나 설치한 패키지의
+`Autograde Native Checks.exe`는 별도의 시험 폴더에서 권한, 복구, 프로세스 종료를 확인한다.
+0.5.24부터 MSVC·SDK가 없는 학생 좌석에는 로컬 컴파일 검사가 SKIP으로 표시되고, IDE는
+원격 실습 모드로 시작한다. 로컬 C/C++ 수업용 PC에서는 검사기에 `--require-msvc`를 지정하면
+실제 컴파일·링크·실행까지 필수로 확인한다. 모두 PASS여도 실제 `%LOCALAPPDATA%\AutogradeNative` 폴더나 설치한 패키지의
 파일·경로가 정상이라고 단정할 수 없다. 같은 Windows 계정에서 검사와 IDE를 실행한다.
 
 진단 실행기는 공통 안내 대신 **실패 단계, 진단 코드, 예외 유형, HResult, 확인 가능한
@@ -16,7 +18,7 @@ Windows 오류 번호와 조치**를 표시한다. 최초 오류 뒤 정리에�
 | `package-manifest` | `windows-package.json` |
 | `session-recovery` | 기존 작업 공간의 소유 표시·권한·이전 프로세스·복구 상태 |
 | `session-create` | 새 세션과 고정 작업 경로 생성 |
-| `toolchain` | MSVC와 Windows SDK 환경 |
+| `toolchain` | 로컬 도구 탐색 중 비정상 경로·권한·시간 초과. 일반적인 미설치는 원격 실습 모드로 전환 |
 | `process-create`, `runtime` | 프로세스 관리 준비와 실행 |
 | `process-stop`, `session-cleanup` | 자식 프로세스 종료와 임시 파일 정리 |
 

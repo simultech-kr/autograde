@@ -1,10 +1,6 @@
-# 원격 C/C++/Python 실습과 종합 포털 운영
+# 원격 C/C++/Python 실습 운영
 
-2026-10-28 · Autograde IDE 0.5.18. 원격 실습은 선택 기능이며 기존 서버·SQLite와 공식 채점은 유지한다.
-교수자 포털에서 실행 관리자 상태를 확인하고 학생 IDE에서 Linux C17/C++17·Python 3 실습을 수행한다.
-승인 이미지에는 Python 3.12가 포함된다. Java·디버거·교수자의 환경 패키지 조합/업로드는 아직 제공하지 않는다.
-구현과 로컬 합성 계정 검증을 완료한 상태이며 `ai.cbchoi.info` 등 운영 서버에 적용되었다는 뜻은 아니다.
-아래 절차로 실행 관리자를 준비하고 서버와 IDE를 각각 갱신해야 한다. DB 이전은 필요하지 않다.
+Autograde IDE 0.5.25부터 기존 수업과 새 수업 모두 학생 PC에서 실습하며 공식 제출은 서버에서 채점한다. 수업 시간에 원격 Linux 환경을 함께 제공하려면 아래 워커를 준비하고 교수자 포털에서 해당 수업의 **실습 환경 → 원격 실습 허용 → 실습 설정 저장**을 선택한다. 설정은 SQLite에 수업별로 보관된다. [학생 PC의 기본 실행과 공식 제출](local-practice.md)
 
 ## 제공 범위
 
@@ -98,6 +94,26 @@ worker 자료 디렉터리는 worker 소유 `0700`으로 유지한다. API에는
 일반 컨테이너의 커널 공유 경계를 가진다. VM 수준의 격리나 학생 PC 전체의 AI 접속 제한을
 제공한다고 표시하지 않는다. 커널·장치·권한 상승 실습에는 별도 검증한 제공자가 필요하다.
 
+## Python 3.12 지정 과제 등록
+
+서버 운영자는 CLI로 과제 릴리스에 `--environment-package python-3.12`를 지정할 수 있다. 학생이 수령하면 IDE는 학생 PC에 포함된 Python 3.12 환경으로 연습을 실행한다. 원격 실습을 허용한 수업에서는 서버 실행 언어도 Python으로 고정된다. 실행 워커는 승인된 불변 이미지에서 일반 학생과 같은 실행기로 Python 3.12를 확인한 후 공간을 준비한다. 확인에 실패하면 교수자가 워커·이미지를 점검한다. 이미 배포한 과제의 환경을 바꾸려면 새 릴리스로 등록한다. 실습 패키지를 지정하지 않은 과제도 수업에서 허용한 경우에만 원격 C/C++/Python 선택을 제공한다.
+
+다음은 저장소 루트에서 합성 예제를 등록·검증·공개하는 절차다. 로컬 시험 설정인 `pilot/course.csv`와 공개 가능한 데이터에 적용한다.
+
+```sh
+.venv/bin/autograde-platform --pilot-config pilot/course.csv assignment bundle-add python-double \
+  --assignment-id python-double-v1 --release-id v1 --title 'Python 입력값 두 배' \
+  --environment-package python-3.12 --starter examples/direct-bundle/starter \
+  --assessment examples/direct-bundle/assessment --data examples/direct-bundle/data --max-score 10
+solution_dir="$(mktemp -d)"
+printf '%s\n' 'print(int(input()) * 2)' > "$solution_dir/main.py"
+.venv/bin/autograde-platform --pilot-config pilot/course.csv assignment bundle-check python-double-v1 \
+  --solution "$solution_dir" --negative-solution examples/direct-bundle/starter --negative-score 2
+.venv/bin/autograde-platform --pilot-config pilot/course.csv assignment bundle-ready python-double-v1
+```
+
+`environment_package`는 실습 환경을 지정한다. 실제 수업의 공식 채점은 승인한 전용 채점기를 준비해 `bundle-add`에 `--grading-runtime docker --runner-image <저장소@sha256:다이제스트>`를 지정하고, 동일한 backend로 정답·오답을 검증해 공개한다. 위 합성 예제의 호스트 채점기는 신뢰된 파일럿 시험용이다. 교수자 웹 작성 마법사의 Python 등록·정오답 검증은 후속 범위다.
+
 ## 학생과 교수자의 절차
 
 1. 학생은 [회원가입·명단 연결](student-membership.md) 후 본인 교과목에서 과제 수령 코드를 발급하고 IDE에 입력한다.
@@ -136,3 +152,31 @@ IDE/브라우저 시험용 API 18180·웹 18181을 열며 만들어진 시험 �
 소스 변경 후 IDE에는 새 확장 또는 재빌드한 앱을 배포해야 한다. 서버의 `git pull`만으로 이미
 설치한 Mac 앱이 바뀌지 않는다. [Mac 앱 제작·정리 안내](autograde-macos-app.md)를 따른다.
 검증 범위·검사 결과·재현 명령은 [원격 실습·역할 포털 검증 기록](../testing/remote-learning-runtime.md)에 정리한다.
+
+
+### 지정 과제를 Mac IDE 확장 클라이언트로 확인
+
+로컬 Docker에서 실습 이미지를 준비한 뒤 저장소 루트의 터미널 A에서 합성 서버를 연다. 이 서버는 루프백에만 바인딩한다.
+
+```sh
+learning_image="$(docker image inspect autograde-learning-cpp:local --format '{{.Id}}')"
+.venv/bin/python scripts/check_learning_runtime.py --image "$learning_image" --serve --environment-package python-3.12
+```
+
+터미널 B에서 배포용 확장과 같은 TypeScript 소스를 컴파일해 시험한다. 개발 PC에 저장소가 지원하는 Node.js와 npm이 필요하다.
+
+```sh
+npm ci --prefix extensions/vscode
+npm run compile --prefix extensions/vscode
+node scripts/check_learning_runtime_client.cjs --environment-package python-3.12 \
+  --report build/python312-package-client-report.json
+```
+
+워커의 프로필·파일 격리만 독립적으로 재시험할 때는 pytest가 설치된 가상환경에서 다음 명령을 사용한다.
+
+```sh
+.venv/bin/python -m pytest -q tests/isolated/test_python_environment_package.py \
+  --learning-runtime-image "$(docker image inspect autograde-learning-cpp:local --format '{{.Id}}')"
+```
+
+IDE 클라이언트 검사 7개가 통과하면 합성 학생 수령, starter 해시 확인·다운로드, 과제 지정 Python 선택, 학생별 공간 준비, 셀프 테스트 출력 `(3, 12) 42`, 저장 후 종료, 실습으로 인한 공식 제출 0건을 확인한 것이다. 결과는 지정한 JSON에 기록된다. Mac IDE 창에서도 확인하려면 새 실습 폴더를 열고 임시 서버 주소를 `http://127.0.0.1:18180`으로 지정한다. 터미널 A에 표시된 합성 학생으로 `http://127.0.0.1:18181/courses/come2201`에서 과제 코드를 발급받아 IDE에 입력한다. **원격 실습 → 환경 준비**에서 Python만 보이는지 확인하고 `main.py`를 선택해 표준입력에 `21`을 넣는다. 제공된 원본 예제 출력은 `Python: 42`다. **저장 후 원격 공간 종료**를 누르면 서버 저장과 삭제 확인 상태가 표시된다. 시험이 끝나면 터미널 A에서 Ctrl+C로 합성 서버를 종료한다.

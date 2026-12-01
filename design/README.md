@@ -1,5 +1,7 @@
 # Design
 
+현재 기관 설치형의 기준 결정은 [ADR 0007 · 실습 실행 위치와 공식 채점](adr/0007-institution-practice-and-grading.md)에 있다. 학생 PC 실행, 수업별 원격 옵션, 서버 채점, 공용 좌석과 데이터 보관 범위를 함께 설명한다.
+
 - [공통 UX 설계·개발 지침](portal-ux-guidelines.md): 앞으로 개발하는 포털·IDE·실행기·플러그인에 적용할 필수/권장 규칙, 정보 구조·접근성·상태·복구·공용 PC·출시 기준.
 - [UX 설계·검토 양식](templates/ux-design-review.md): 기능별로 복사해 사용자 과업·화면 상태·인수 조건·검증 증거·예외를 기록한다.
 
@@ -42,5 +44,6 @@
   신뢰 코드 전용 `pilot-local`을 파일럿으로 사용하고 container를 production 계획에 두는 결정
 - `adr/0005-shared-seat-ephemeral-auth.md`: 공용·순환 좌석에서 URL만 지속하고 token은 메모리
   전용으로 두며 로그인별 새 코드, 4시간 절대 session과 최신 로그인 교체를 적용하는 결정
+- [ADR 0006 · 수락 이력·인증 과제·로컬 작업 폴더](adr/0006-assignment-workspace-lifecycle.md)는 과제 이어하기와 재제출의 기준을 정의한다.
 - `diagrams/`: 후속 상세 diagram
 - `prototypes/`: 폐기 가능한 설계 실험

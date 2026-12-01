@@ -1,12 +1,11 @@
 # Autograde
 
-교수자가 등록한 실습을 학생이 VS Code Extension으로 내려받고, 제출한 결과를 로컬
-서버에서 채점해 다시 보여주는 파일럿 MVP입니다. 기본 흐름에는 GitHub 계정, GitHub OAuth,
-GitHub App, container registry가 필요하지 않습니다. Linux와 macOS는 native workspace,
-Windows에서 Linux 실습을 할 때는 WSL2 workspace를 사용합니다.
+Autograde는 교수자가 과제·자료를 배포하고 학생이 IDE에서 연습한 뒤 공식 제출하면 서버가 채점하는 기관 설치형 수업 도구입니다. 현재 파일럿은 SQLite를 사용합니다. 학생은 수업 포털에서 과제 수령 코드를 발급받아 IDE를 연결합니다.
 
-실습 기본 언어는 **C17·C++17**이며 Java/JDK는 필요하지 않습니다. Windows 시스템 프로그래밍은
-VS2022 Community, Linux 시스템 프로그래밍은 VS Code/Linux·WSL2를 목표로 합니다.
+Autograde IDE 0.5.25는 Python 3.12를 내장하고, C17·C++17은 좌석의 컴파일러로 실행합니다. 교수자는 수업별로 원격 Linux 실습을 추가로 허용할 수 있습니다. Windows 네이티브와 WSL2는 각각 별도의 실습 환경입니다. [학생 PC 실습과 공식 제출](docs/operations/local-practice.md)
+
+[설계 결정 — 설치·실습·채점·데이터 보관](design/adr/0007-institution-practice-and-grading.md) · [제품화 로드맵과 기관 인수 기준](docs/operations/product-roadmap.md)
+
 VS2022/VS2026용 [별도 Visual Studio 확장](extensions/visualstudio/README.md)의 소스와 빌드 절차를
 제공합니다. C# 컴파일·서버 통신은 검증했으며 Windows VSIX 패키징·설치 시험은 남아 있습니다.
 Windows 원격 채점 작업자는 후속 구현입니다.
