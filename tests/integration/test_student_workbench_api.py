@@ -108,8 +108,8 @@ def test_assignment_link_returns_only_its_own_public_receipts_or_an_indistinguis
     assert empty(target) == missing
 
 
-def test_home_link_resolves_its_assignment_before_the_course_overview_cutoff(portal, tmp_path):
-    web, _, services, _, _ = portal
+def test_home_and_course_keep_current_work_and_resolve_links_beyond_overview_cutoff(portal, tmp_path):
+    web, ide, services, _, _ = portal
     state = services[COURSE].state
     target = 'asn_' + COURSE
     published = make_result(portal, tmp_path)
@@ -117,6 +117,12 @@ def test_home_link_resolves_its_assignment_before_the_course_overview_cutoff(por
     fields = {key: getattr(template, key) for key in ('course_key', 'starter_path', 'starter_digest',
         'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score')}
     now = datetime.now(timezone.utc)
+    state.register_bundle_assignment_release(**fields, assignment_id='accepted_lab', assignment_key='accepted_lab',
+        title='Current lab', release_id='v1', result_policy='immediate', ready=True,
+        opens_at=now - timedelta(days=2), due_at=now + timedelta(days=7))
+    credential = state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+    _, code = services[COURSE].create_authenticated_assignment_claim(credential, 'accepted_lab')
+    connect(ide, code)
     for index in range(101):
         key = f'archived_week_{index:03d}'
         state.register_bundle_assignment_release(**fields, assignment_id=key, assignment_key=key,
@@ -126,13 +132,52 @@ def test_home_link_resolves_its_assignment_before_the_course_overview_cutoff(por
     login(browser)
     detail = own(browser)['overview']
     assert detail['assignments_truncated'] and len(detail['assignments']) == 100
-    assert not any(row['assignment_id'] == target for row in detail['assignments'])
     home = read(browser, '/student/api/home')['courses'][0]['overview']
-    assert any(row['assignment_id'] == target for row in home['assignments'])
+    for overview in (home, detail):
+        current, evaluated = overview['assignments'][:2]
+        assert current['assignment_id'] == 'accepted_lab' and current['accepted_at'] and not current['has_submission']
+        assert evaluated['assignment_id'] == target and evaluated['has_submission']
+        assert not any(row['assignment_id'] == 'archived_week_100' for row in overview['assignments'])
     focused = read(browser, f'/student/api/course/{COURSE}/assignments/{target}')['overview']
     item, = focused['assignments']
     assert item['assignment_id'] == target and item['title_context']
     assert [row['submission_id'] for row in focused['history']] == [published]
+    status, _, page = browser.request(f'/courses/{COURSE}/portal')
+    assert status == 200 and b'data-accepted-assignment="accepted_lab"' in page
+    older = read(browser, f'/student/api/course/{COURSE}/assignments/archived_week_100')['overview']
+    assert [row['assignment_id'] for row in older['assignments']] == ['archived_week_100']
+
+
+def test_a_receipt_is_hidden_everywhere_before_the_assignment_opens(portal, tmp_path, monkeypatch):
+    import autograde.student_workbench_api as workbench
+    import autograde.student_portal_data as projection
+    from autograde.platform_state import utc_iso
+
+    sid = make_result(portal, tmp_path)
+    state = portal[2][COURSE].state
+    target = 'asn_' + COURSE
+    open_at = state.get_bundle_assignment(target).opens_at
+    before = utc_iso(datetime.fromisoformat(open_at.replace('Z', '+00:00')) - timedelta(seconds=1))
+    browser = CookieBrowser(portal[0])
+    login(browser)
+    detail_url = f'/student/api/course/{COURSE}/assignments/{target}'
+
+    def check_visible(visible):
+        home = next(item['overview'] for item in read(browser, '/student/api/home')['courses']
+                    if item['course_key'] == COURSE)
+        for view in [home, own(browser)['overview'], read(browser, detail_url)['overview']]:
+            assert any(row['assignment_id'] == target for row in view['assignments']) == visible
+            assert any(row['submission_id'] == sid for row in view['latest']) == visible
+            if 'history' in view:
+                assert any(row['submission_id'] == sid for row in view['history']) == visible
+        assert browser.request(detail_path(sid))[0] == (200 if visible else 404)
+
+    clock = before
+    monkeypatch.setattr(projection, 'utc_iso', lambda: clock)
+    monkeypatch.setattr(workbench, 'utc_iso', lambda: clock)
+    check_visible(False)
+    clock = open_at
+    check_visible(True)
 
 
 def test_home_has_only_proven_courses_and_current_receipts_without_heavy_private_payload(portal, tmp_path):
@@ -222,7 +267,8 @@ def test_home_reserves_room_for_current_unsubmitted_work_before_cutoff(portal, t
     assert all(row['assignment_id'] != 'future' for row in choices)
     assert overview['latest'][0]['submission_id'] == submitted
     detail = own(browser)['overview']
-    assert len(detail['assignments']) == 24 and detail['assignments'][0]['assignment_id'] == 'old_21'
+    assert len(detail['assignments']) == 24
+    assert detail['assignments'][:4] == choices[:4]
 
     # A new submission pushes the first result out of the independent receipt
     # window. The open-ended, untouched lab is still known to be unsubmitted.

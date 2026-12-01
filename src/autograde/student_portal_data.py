@@ -25,7 +25,7 @@ def validate_credential(db, credential):
         raise PlatformAccessDenied('student portal credential is no longer active')
 
 
-def submission_overview(state, credential, *, limit=100, include_history=True, for_home=False, assignment_id=None):
+def submission_overview(state, credential, *, limit=100, include_history=True, assignment_id=None):
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError('invalid student portal history limit')
     with state._connection() as db:
@@ -38,7 +38,7 @@ def submission_overview(state, credential, *, limit=100, include_history=True, f
         # Version numbers and latest selection use formal receipt order, including
         # equal timestamps. A queued resubmission remains latest with a blank score.
         now = utc_iso()
-        target_guard = 'AND a.assignment_id=? AND (a.opens_at IS NULL OR a.opens_at<=?)' if assignment_id is not None else ''
+        target_guard = 'AND a.assignment_id=?' if assignment_id is not None else ''
         base = f'''
           WITH owned AS (
             SELECT r.submission_id, r.assignment_id, r.rowid AS receipt_order,
@@ -60,16 +60,16 @@ def submission_overview(state, credential, *, limit=100, include_history=True, f
               AND g.student_id=r.student_id AND r.state='published' AND g.published_at IS NOT NULL
               AND {VALID_SCORE_SQL}
             WHERE r.student_id=? AND a.course_key=? AND a.active=1 AND a.ready=1
-              {deletion_guard} {target_guard}
+              AND (a.opens_at IS NULL OR a.opens_at<=?) {deletion_guard} {target_guard}
           ), previous_best AS (
             SELECT *, ROW_NUMBER() OVER (PARTITION BY assignment_id
               ORDER BY score DESC, received_at DESC, receipt_order DESC) AS best_order
             FROM owned WHERE newest_order>1 AND published_at IS NOT NULL
           )
         '''
-        scope = (credential.student_id, credential.course_key)
+        scope = (credential.student_id, credential.course_key, now)
         if assignment_id is not None:
-            scope += (assignment_id, now)
+            scope += (assignment_id,)
         history = db.execute(base + '''SELECT submission_id, assignment_id, title, assignment_key,
             received_at, state, code_version, score, max_score, published_at, version
             FROM owned ORDER BY received_at DESC, receipt_order DESC LIMIT ?''', (*scope, limit + 1)).fetchall() if include_history else []
@@ -83,26 +83,23 @@ def submission_overview(state, credential, *, limit=100, include_history=True, f
         # Acceptance means a code was redeemed by an IDE, not merely issued on
         # the website. Keep this projection credential-bound as well: it must
         # never mint a broad IDE token to read a student's course workspace.
-        receipt_column = ''
-        assignment_order = '(a.due_at IS NULL), a.due_at'
-        if for_home:
-            # The latest-receipt list is bounded independently. Check formal receipt
-            # ownership here so an old submission cannot be mistaken for new work.
-            receipt_column = ''', EXISTS (
-                SELECT 1 FROM bundle_submission_requests r
-                JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
-                 AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
-                WHERE r.student_id=:student AND r.assignment_id=a.assignment_id
-                 AND receipt.course_key=a.course_key
-            ) AS has_submission'''
-            assignment_order = '''CASE WHEN a.due_at<=:now THEN 2 WHEN has_submission THEN 1 ELSE 0 END,
-                (a.due_at IS NULL), CASE WHEN a.due_at>:now THEN a.due_at END, a.due_at DESC'''
+        # The latest-receipt list is bounded independently. Check formal receipt
+        # ownership here so an old submission cannot be mistaken for new work.
+        assignment_order = '''CASE WHEN a.due_at<=:now THEN 2 WHEN has_submission THEN 1 ELSE 0 END,
+            (a.due_at IS NULL), CASE WHEN a.due_at>:now THEN a.due_at END, a.due_at DESC'''
         visible = f'''
             SELECT a.assignment_id, a.assignment_key, a.title, a.opens_at, a.due_at,
                    MAX(accepted.accepted_at) AS accepted_at,
                    COUNT(*) OVER (PARTITION BY a.title COLLATE NOCASE) AS same_title,
                    COUNT(*) OVER (PARTITION BY a.title COLLATE NOCASE,
-                                  substr(a.due_at,1,16)) AS same_minute {receipt_column}
+                                  substr(a.due_at,1,16)) AS same_minute,
+                   EXISTS (
+                       SELECT 1 FROM bundle_submission_requests r
+                       JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
+                         AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
+                       WHERE r.student_id=:student AND r.assignment_id=a.assignment_id
+                         AND receipt.course_key=a.course_key
+                   ) AS has_submission
             FROM bundle_assignment_releases a
             LEFT JOIN platform_assignment_acceptances accepted
               ON accepted.assignment_id=a.assignment_id AND accepted.delivery_mode='bundle'
@@ -122,8 +119,7 @@ def submission_overview(state, credential, *, limit=100, include_history=True, f
     visible_assignments = []
     for row in assignments[:limit]:
         item = dict(row)
-        if for_home:
-            item['has_submission'] = bool(item['has_submission'])
+        item['has_submission'] = bool(item['has_submission'])
         context = choice_context(item['due_at'], item['assignment_id'],
             same_title=item.pop('same_title'), same_minute=item.pop('same_minute'))
         if context:

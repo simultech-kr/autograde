@@ -124,6 +124,7 @@ async function checkUnavailableResult(page, fixture) {
     assert.equal(await page.locator('[data-score-assignment], [aria-label="성적 종류"]').count(), 0);
     assert.equal(await page.getByText('공식 제출 이력', {exact:false}).count(), 0);
     assert.equal(await page.getByText('35 / 100점', {exact:true}).count(), 0);
+    assert.equal(await page.getByRole('link', {name:'이 수업 전체 점수 보기'}).isVisible(), true);
   }
   await assertUnavailable();
   await page.getByRole('link', {name:'이 수업 전체 점수 보기'}).click();
@@ -133,6 +134,23 @@ async function checkUnavailableResult(page, fixture) {
   await assertUnavailable();
   await page.reload();
   await assertUnavailable();
+  link.searchParams.set('assignment', fixture.fixture.assignments.complete);
+  link.hash = 'history-' + fixture.fixture.receipts.complete;
+  await page.goto(link.href);
+  await assertUnavailable();
+  await page.waitForFunction(() => document.activeElement?.hasAttribute('data-unavailable-assignment'));
+  assert.equal(await page.getByText('100 / 100점', {exact:true}).count(), 0);
+  link.hash = '';
+  // A copied result link can be missing its course. Choosing a section must
+  // resolve that assignment only, even if that section has other scores.
+  link.searchParams.delete('course_key');
+  await page.goto(link.href);
+  await page.getByRole('heading', {name:'과제 링크의 수업을 확인해 주세요'}).waitFor();
+  assert.equal(await page.locator('[data-score-assignment]').count(), 0);
+  await page.getByRole('combobox', {name:'현재 수업'}).selectOption(fixture.course_key);
+  await assertUnavailable();
+  assert.equal(new URL(page.url()).searchParams.get('assignment'), fixture.fixture.assignments.complete);
+  link.searchParams.set('course_key', fixture.course_key);
   link.searchParams.set('assignment', 'qa_feedback');
   await page.goto(link.href);
   const target = page.locator('[data-score-assignment="qa_feedback"]');
@@ -151,7 +169,7 @@ async function checkUnavailableResult(page, fixture) {
   await unsubmitted.waitFor();
   assert.deepEqual(await unsubmitted.locator('dl dd').allInnerTexts(), ['—', '—']);
   assert.equal(await page.locator('[data-score-assignment]').count(), 1);
-  return '없는 링크에서 전체 점수 미노출 · 뒤로·새로고침 · 채점 대기/이전 최고 80점 · 미제출 점수 없음';
+  return '없는 과제·공개를 취소한 과제 안내 · 뒤로·새로고침 · 채점 대기/이전 최고 80점 · 미제출 점수 없음';
 }
 
 async function checkActivation(page, fixture) {
@@ -190,9 +208,12 @@ async function checkActivation(page, fixture) {
 
 async function checkClaimRecovery(page, fixture) {
   await login(page, fixture);
-  const firstTask = page.getByRole('button', {name:/Iterator.*실습 (시작하기|이어가기)/});
+  const firstTask = page.getByRole('button', {name:/Iterator.*실습 이어가기/});
   await firstTask.waitFor();
   assert.equal(await firstTask.evaluate(button => button.closest('li') === button.closest('ul')?.firstElementChild), true);
+  const home = page.getByRole('region', {name:'지금 확인할 실습'});
+  assert.equal(await home.getByRole('heading', {name:'C Hello World: 실습 완료'}).count(), 0);
+  await home.getByRole('button', {name:/^진행 가능/}).click();
   await firstTask.click();
   const card = page.locator('[data-assignment="qa_urgent"]');
   const path = new URL('/student/api/course/' + fixture.course_key + '/claims', fixture.url).href;
@@ -214,7 +235,7 @@ async function checkClaimRecovery(page, fixture) {
   await card.getByRole('button', {name:/발급 다시 확인$/}).click();
   await page.getByRole('region', {name:'과제 수령 코드'}).waitFor();
   assert(count === 2 && same, 'The retry must return the original grant and expiry');
-  return '서버 발급 후 응답 유실 · 같은 과제에서 원래 코드 복구';
+  return '마감 실습 101개가 있어도 첫 카드에서 이어가기 · 응답 유실 후 원래 코드 복구';
 }
 
 async function checkPasswordCorrection(page, fixture) {

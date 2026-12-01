@@ -145,7 +145,8 @@ def _accepted_assignments(course_path, overview, now):
         for item in accepted:
             closed = bool(item.get('due_at') and item['due_at'] <= now)
             result = latest.get(item['assignment_id'])
-            status = _STATES.get(result['state'], '제출 상태 확인 필요') if result else '공식 제출 전'
+            status = (_STATES.get(result['state'], '제출 상태 확인 필요') if result else
+                      '제출 기록 확인 필요' if item.get('has_submission') else '공식 제출 전')
             body += (f'<article class="portal-card" data-accepted-assignment="{escape(item["assignment_id"], quote=True)}">'
                      f'<h3>{escape(item["title"])}</h3><p><strong>{status}</strong> · {"마감됨" if closed else "실습 진행 가능"}</p>'
                      f'<p>마감: {escape(deadline(item.get("due_at")))}</p>'

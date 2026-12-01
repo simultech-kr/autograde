@@ -29,6 +29,14 @@ STUDENT_KEY = '20260001'
 COURSE_PASSWORD = '000001'
 
 
+def accept_assignment(api, credential, assignment):
+    _, code = api.create_authenticated_assignment_claim(credential, assignment)
+    device = api.create_device_authorization(
+        {'device_name': 'Synthetic portal fixture', 'claim_code': code}, pilot.API_ORIGIN)
+    api.redeem_assignment_claim({'device_code': device['device_code'], 'claim_code': code})
+    return api.exchange_device_authorization({'device_code': device['device_code']})['access_token']
+
+
 def seed(fixture, *, auth_method='member', scenario='basic'):
     for key, name in [('come2201', '소프트웨어 설계'), ('come3105', '시스템 프로그래밍')]:
         fixture.courses.update_course(key, name=name)
@@ -39,7 +47,11 @@ def seed(fixture, *, auth_method='member', scenario='basic'):
     if scenario == 'priorities':
         if auth_method != 'member':
             raise ValueError('Student priorities fixture requires member authentication')
-        data = seed_workbench(fixture, past_assignments=21)
+        data = seed_workbench(fixture, past_assignments=101)
+        accept_assignment(fixture.services[pilot.COURSE], credential, data['assignments']['urgent'])
+        # A saved result link may outlive the instructor's publication.
+        fixture.state.set_bundle_assignment_availability(
+            data['assignments']['complete'], course_key=pilot.COURSE, ready=False)
         members = fixture.portal.members.store
         for key, section in [(pilot.COURSE, '01'), (pilot.OTHER_COURSE, '02')]:
             fixture.courses.update_course(key, name='실습 설계', year=2026, semester='2', section=section)
@@ -63,11 +75,8 @@ def seed(fixture, *, auth_method='member', scenario='basic'):
         return seed_workbench(fixture, same_named=scenario == 'roles')
     assignment = fixture.assignment(0)
     # Formal receipts exercise latest queued versus a previously published 95.
-    _, code = fixture.services[pilot.COURSE].create_authenticated_assignment_claim(credential, assignment)
     api = fixture.services[pilot.COURSE]
-    device = api.create_device_authorization({'device_name': 'Synthetic portal fixture', 'claim_code': code}, pilot.API_ORIGIN)
-    api.redeem_assignment_claim({'device_code': device['device_code'], 'claim_code': code})
-    token = api.exchange_device_authorization({'device_code': device['device_code']})['access_token']
+    token = accept_assignment(api, credential, assignment)
     archive = fixture.source.path.read_bytes()
     for index, score in [(1, 95), (2, None)]:
         receipt = api.submit_bundle(token, f'portal-fixture-{index}', assignment, BytesIO(archive), len(archive))['submission']
@@ -111,10 +120,7 @@ def seed_workbench(fixture, *, same_named=False, past_assignments=0):
     for name, scores in [('feedback', [95, 35]), ('queued', [80, None]),
                          ('complete', [100]), ('score_only', [60])]:
         assignment = assignments[name]
-        _, code = api.create_authenticated_assignment_claim(credential, assignment)
-        device = api.create_device_authorization({'device_name': 'Synthetic workbench QA', 'claim_code': code}, pilot.API_ORIGIN)
-        api.redeem_assignment_claim({'device_code': device['device_code'], 'claim_code': code})
-        token = api.exchange_device_authorization({'device_code': device['device_code']})['access_token']
+        token = accept_assignment(api, credential, assignment)
         for version, score in enumerate(scores, 1):
             sid = api.submit_bundle(token, f'workbench-{name}-{version}', assignment,
                 BytesIO(archive), len(archive))['submission']['submission_id']

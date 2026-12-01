@@ -22,11 +22,11 @@ type View = "home" | "catalog" | "course" | "scores" | "materials" | "account" |
 const studentMenu = [["home", "내 수업"], ["catalog", "수강 선택"], ["account", "내 계정"], ["privacy", "정보 활용 설정"]] as const;
 const courseMenu = [["course", "실습 과제"], ["materials", "학습 자료"], ["scores", "내 점수"]] as const;
 
-function studentAddress(view: View, key = "", assignment = "") {
+function studentAddress(view: View, key = "", assignment: string | null = null) {
   const params = new URLSearchParams();
   if (key) params.set("course_key", key);
   if (view !== "home" && view !== "course") params.set("view", view);
-  if (key && assignment) params.set("assignment", assignment);
+  if (assignment !== null) params.set("assignment", assignment);
   return "/app/student" + (params.size ? "?" + params.toString() : "");
 }
 
@@ -59,7 +59,7 @@ function ActivationForm({busy, activate}: {busy: boolean; activate: (token: stri
 export function StudentPortal() {
   const [boot, setBoot] = useState<Bootstrap | null>(null), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [view, setView] = useState<View>("home"), [auth, setAuth] = useState<Auth>("login"), [selectedCourse, setSelectedCourse] = useState("");
-  const [data, setData] = useState<CourseData | null>(null), [courseLoading, setCourseLoading] = useState(false), [courseError, setCourseError] = useState("");
+  const [data, setData] = useState<CourseData | null>(null), [courseLoading, setCourseLoading] = useState(false), [courseError, setCourseError] = useState<string | {missingAssignment: string; course: string}>("");
   const [issuingAssignment, setIssuingAssignment] = useState<string | null>(null);
   const [claimFailure, setClaimFailure] = useState<{assignmentId: string; requestId?: string; message: string} | null>(null);
   const claimBusy = issuingAssignment !== null;
@@ -89,7 +89,8 @@ export function StudentPortal() {
   const remaining = remainingSeconds(boot?.expires_at || null, serverNow);
   const activeData = data?.course.course_key === selectedCourse && data.student_key === student?.student_key && currentCourse && (data.assignment_scope ?? null) === assignmentTarget ? data : null;
   const isCourseView = view === "course" || view === "scores" || view === "materials";
-  const unavailableTarget = assignmentTarget === "" || Boolean(assignmentTarget && activeData && !activeData.overview.assignments.length);
+  const targetNotFound = typeof courseError !== "string" && courseError.course === selectedCourse && courseError.missingAssignment === assignmentTarget;
+  const unavailableTarget = targetNotFound || assignmentTarget === "" || Boolean(assignmentTarget && activeData && !activeData.overview.assignments.length);
   const claimContext = activeData?.overview.assignments.find(item => item.assignment_id === claim?.assignment_id)?.title_context;
   const assignmentFilterField = useRef<HTMLSelectElement>(null);
   const assignmentRows = activeData && view === "course" ? visibleCourseAssignments(activeData.overview, taskFilter, serverNow) : [];
@@ -114,17 +115,18 @@ export function StudentPortal() {
     actionController.current?.abort(); setBusy(false); discardPrivate();
     if (!keepLocation) { setAssignmentTarget(null); setSelectedCourse(""); setNavigationFocus(null); setView("home"); }
   }
-  function route(next: View, key = "", assignment = "") {
+  function route(next: View, key = "", assignment: string | null = null) {
     setClaimFailure(null);
     setHistoryEntry(entry => entry + 1);
     if (courseLogin && next === "catalog") next = "home";
     claimVersion.current.next(); claimController.current?.abort(); setIssuingAssignment(null); setView(next); setClaim(null); setCopyStatus(""); setNotice(""); setError("");
-    setAssignmentTarget(assignment && (next === "course" || next === "scores") ? assignment : null);
-    setNavigationFocus(assignment ? {assignmentId: assignment} : "heading");
+    const target = next === "course" || next === "scores" ? assignment : null;
+    setAssignmentTarget(target);
+    setNavigationFocus(target !== null ? {assignmentId: target} : "heading");
     if (assignment || key !== selectedCourse) setTaskFilter("all");
     if (next === "course" || next === "scores" || next === "materials") setSelectedCourse(key);
     else { courseController.current?.abort(); courseVersion.current.next(); setData(null); setSelectedCourse(""); }
-    const address = studentAddress(next, key, assignment);
+    const address = studentAddress(next, key, target);
     if (address !== window.location.pathname + window.location.search + window.location.hash) {
       window.history.pushState(null, "", address);
     }
@@ -181,10 +183,11 @@ export function StudentPortal() {
       setHistoryEntry(entry => entry + 1);
       const params = new URLSearchParams(window.location.search), key = params.get("course_key");
       const assignment = params.get("assignment") || "";
-      const hasTarget = Boolean(key && params.has("assignment") && params.get("view") !== "materials");
+      const requestedView = params.get("view");
+      const hasTarget = params.has("assignment") && (requestedView === "scores" || (Boolean(key) && requestedView !== "materials"));
       const validTarget = params.getAll("assignment").length === 1 && /^[A-Za-z0-9_-]{1,256}$/.test(assignment);
       setAssignmentTarget(hasTarget ? validTarget ? assignment : "" : null);
-      setNavigationFocus(hasTarget && !window.location.hash ? {assignmentId: validTarget ? assignment : ""} : null);
+      setNavigationFocus(hasTarget ? {assignmentId: validTarget ? assignment : ""} : null);
       setTaskFilter("all");
       claimController.current?.abort(); claimVersion.current.next(); setIssuingAssignment(null); setClaim(null);
       if (key) {
@@ -228,6 +231,11 @@ export function StudentPortal() {
       if (!disposed.current && courseVersion.current.current(version)) { setData(next); setCourseError(""); setLastRead(new Date().toISOString()); }
     } catch (error) {
       if (!controller.signal.aborted && !disposed.current && courseVersion.current.current(version)) {
+        if (assignmentTarget && error instanceof StudentApiError && error.status === 404) {
+          setData(null); setClaim(null); setClaimFailure(null); setCopyStatus("");
+          setCourseError({course: selectedCourse, missingAssignment: assignmentTarget});
+          return;
+        }
         setCourseError(errorText(error));
         if (error instanceof StudentContractError || error instanceof StudentApiError && [401, 403, 404].includes(error.status)) { discardPrivate(); setBoot(null); currentIdentity.current = null; setError(errorText(error)); setPrivacyMode("blocked"); }
       }
@@ -260,14 +268,24 @@ export function StudentPortal() {
       const cards = privateSurface.current?.querySelectorAll<HTMLElement>(`[${attribute}]`);
       const card = Array.from(cards ?? []).find(node => node.getAttribute(attribute) === navigationFocus.assignmentId);
       if (card) {
+        const entry = activeData.overview.history.find(item => item.assignment_id === navigationFocus.assignmentId &&
+          window.location.hash === `#history-${item.submission_id}`);
+        const history = entry ? document.getElementById(`history-${entry.submission_id}`) as HTMLDetailsElement | null : null;
         // History traversal can restore the browser's scroll position after
         // popstate. Place the requested card once the new DOM is painted.
         let current = true;
         requestAnimationFrame(() => {
           if (!current || privacyRef.current !== "visible" || !card.isConnected) return;
-          card.tabIndex = -1;
-          card.focus({preventScroll: true});
-          card.scrollIntoView?.({block: "start"});
+          const destination = history?.querySelector("summary") ?? card;
+          if (history) {
+            const group = history.parentElement?.closest("details");
+            if (group) group.open = true;
+            history.open = true;
+          } else {
+            card.tabIndex = -1;
+          }
+          destination.focus({preventScroll: true});
+          destination.scrollIntoView?.({block: "start"});
           setNavigationFocus(null);
         });
         return () => { current = false; };
@@ -401,9 +419,28 @@ export function StudentPortal() {
         search={search} onSearch={setSearch} selected={selected} onSelect={setSelected} busy={busy}
         onEnroll={keys => void action("enroll", {course_keys: JSON.stringify(keys)}, () => route("home"))} />}
       {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{courseLogin ? "수업 계정 · 수강 확인 완료" : student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!courseLogin && !student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>{courseLogin ? "현재 수업 비밀번호로 확인된 수업만 이용할 수 있습니다. 별도 가입 없이 과제·자료·점수를 확인하세요." : "활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다."}</p></section><section className={s.panel}><h2>{courseLogin ? "개인 비밀번호 설정" : "회원 비밀번호 변경"}</h2>{courseLogin && <p>원하면 본인만 아는 비밀번호로 바꿀 수 있습니다. 새 비밀번호는 수강 중인 수업에서 함께 사용합니다.</p>}<PasswordChangeForm key={boot.csrf} busy={busy} courseLogin={courseLogin} change={fields => action("password", fields)} /></section></div>}
-      {student && isCourseView && <><div className={s.courseContext}>{enrolledCourses.length > 1 && <label>현재 수업<select aria-label="현재 수업" value={selectedCourse} onChange={event => route(view, event.target.value)}><option value="" disabled>수업 선택</option>{enrolledCourses.map(item => <option key={item.course_key} value={item.course_key}>{courseLabels.get(item.course_key)}</option>)}</select></label>}{activeData && <p className={s.muted}>확인 {timeText(lastRead)} KST · 자동 갱신</p>}<button className={s.quiet} disabled={busy || loading || courseLoading} onClick={() => void refreshCourse()}>상태 새로고침</button></div>{!currentCourse && <div className={s.empty}><h2>이 수업을 아직 이용할 수 없습니다.</h2><p>{courseLogin ? "이 수업의 비밀번호로 다시 로그인하거나 교수자에게 수강 상태를 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p><button className={s.secondary} onClick={() => route(courseLogin ? "home" : "catalog")}>{courseLogin ? "내 수업 확인" : "수강 상태 확인"}</button></div>}{courseLoading && !activeData && !unavailableTarget && <p role="status">수업 정보를 확인하고 있습니다…</p>}{courseError && <div className={s.error} role="alert"><p>{courseError}</p>{activeData && <p>마지막 확인 자료입니다. 최신 상태로 확정하지 마세요.</p>}<button className={s.secondary} onClick={() => void refreshCourse()}>다시 조회</button></div>}
+      {student && isCourseView && <>
+        <div className={s.courseContext}>
+          {(enrolledCourses.length > 1 || !currentCourse && assignmentTarget !== null && enrolledCourses.length > 0) &&
+            <label>현재 수업<select aria-label="현재 수업" value={currentCourse ? selectedCourse : ""}
+              onChange={event => route(view, event.target.value, assignmentTarget)}>
+              <option value="" disabled>수업 선택</option>
+              {enrolledCourses.map(item => <option key={item.course_key} value={item.course_key}>{courseLabels.get(item.course_key)}</option>)}
+            </select></label>}
+          {activeData && <p className={s.muted}>확인 {timeText(lastRead)} KST · 자동 갱신</p>}
+          <button className={s.quiet} disabled={busy || loading || courseLoading} onClick={() => void refreshCourse()}>상태 새로고침</button>
+        </div>
+        {!currentCourse && <div className={s.empty}>
+          <h2>{assignmentTarget !== null && !selectedCourse ? "과제 링크의 수업을 확인해 주세요" : "이 수업을 아직 이용할 수 없습니다."}</h2>
+          <p>{assignmentTarget !== null && enrolledCourses.length ? "위에서 수강 중인 분반을 선택하면 해당 과제를 다시 확인합니다." :
+            courseLogin ? "이 수업의 비밀번호로 다시 로그인하거나 교수자에게 수강 상태를 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p>
+          <button className={s.secondary} onClick={() => route(courseLogin ? "home" : "catalog")}>{courseLogin ? "내 수업 확인" : "수강 상태 확인"}</button>
+        </div>}
+        {courseLoading && !activeData && !unavailableTarget && <p role="status">수업 정보를 확인하고 있습니다…</p>}
+        {typeof courseError === "string" && courseError && <div className={s.error} role="alert"><p>{courseError}</p>{activeData && <p>마지막 확인 자료입니다. 최신 상태로 확정하지 마세요.</p>}<button className={s.secondary} onClick={() => void refreshCourse()}>다시 조회</button></div>}
         {currentCourse && assignmentTarget !== null && <section className={unavailableTarget ? s.empty : undefined}>
-          {unavailableTarget && <><h2 data-unavailable-assignment tabIndex={-1}>이 링크의 과제를 확인할 수 없습니다</h2><p>현재 수업에서 열 수 있는 과제를 다시 선택해 주세요.</p></>}
+          {unavailableTarget && <><h2 data-unavailable-assignment tabIndex={-1}>이 링크의 과제를 확인할 수 없습니다</h2><p>{currentLabel}에서 현재 열 수 있는 과제인지 확인해 주세요.</p>
+            {view === "scores" && <PortalLink className={s.secondary} href={studentAddress("course", selectedCourse)} onFollow={() => route("course", selectedCourse)}>실습 과제 목록으로</PortalLink>}</>}
           <PortalLink className={s.quiet} href={studentAddress(view, selectedCourse)} onFollow={() => route(view, selectedCourse)}>
             {view === "scores" ? "이 수업 전체 점수 보기" : "이 수업 전체 과제 보기"}
           </PortalLink>
@@ -419,7 +456,7 @@ export function StudentPortal() {
         <section><div className={s.sectionHeading}>
           <h2>실습 과제 <span role="status">{activeData.overview.assignments_truncated ? "조회한" : "전체"} {activeData.overview.assignments.length}개{taskFilter !== "all" && ` 중 ${assignmentRows.length}개 표시`}</span></h2>
           <label>표시할 과제<select ref={assignmentFilterField} value={taskFilter} disabled={!activeData.overview.assignments.length} onChange={event => setTaskFilter(event.target.value)}>
-            <option value="all">전체</option><option value="open">공식 제출 전</option><option value="pending">접수·채점 중</option><option value="awaiting_publication">채점 완료 · 공개 대기</option><option value="attention">확인 필요</option><option value="completed">결과 공개</option>
+            <option value="all">전체</option><option value="open">진행 가능 · 공식 제출 전</option><option value="pending">접수·채점 중</option><option value="awaiting_publication">채점 완료 · 공개 대기</option><option value="attention">확인 필요</option><option value="completed">결과 공개</option>
           </select></label>
         </div><div className={s.grid}>{assignmentRows.map(({assignment, receipt, state}) => {
           const issuing = issuingAssignment === assignment.assignment_id;

@@ -49,7 +49,7 @@ def _home(portal, cookies, account):
             continue
         _key, session = portal._session(course, cookies)
         overview = submission_overview(portal.services[course].state, session.credential,
-                                       limit=MAX_HOME_ASSIGNMENTS, include_history=False, for_home=True)
+                                       limit=MAX_HOME_ASSIGNMENTS, include_history=False)
         courses.append({'course_key': course, 'overview': {key: overview[key] for key in
             ('assignments', 'latest', 'assignments_truncated', 'latest_truncated', 'limit')}})
     # Do not return a completed snapshot if its login was revoked during the read.
@@ -72,8 +72,9 @@ def published_feedback(state, credential, submission_id):
               AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
             JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id AND a.course_key=receipt.course_key
             WHERE g.submission_id=? AND g.student_id=? AND a.course_key=?
-              AND r.state='published' AND g.published_at IS NOT NULL AND a.active=1 AND a.ready=1 ''' + guard,
-            (submission_id, credential.student_id, credential.course_key)).fetchone()
+              AND r.state='published' AND g.published_at IS NOT NULL AND a.active=1 AND a.ready=1
+              AND (a.opens_at IS NULL OR a.opens_at<=?) ''' + guard,
+            (submission_id, credential.student_id, credential.course_key, utc_iso())).fetchone()
         if row is None:
             raise PlatformNotFound('published result is not available')
         score_only = row['result_policy'] == 'score_only'

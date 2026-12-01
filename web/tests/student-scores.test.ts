@@ -52,3 +52,16 @@ test("assignment filters distinguish active grading, provisional scores, and pub
       assert.deepEqual(visible(filter), filter === expected ? ["a1"] : []);
   }
 });
+
+test("open assignments stay selectable when the course receipt list is truncated", () => {
+  const data = overview();
+  data.latest_truncated = true;
+  const untouched = {...data.assignments[1], has_submission: false};
+  const now = Date.parse(row.received_at);
+  data.assignments = [untouched,
+    {...untouched, assignment_id: "past", due_at: row.received_at},
+    {...untouched, assignment_id: "older", has_submission: true},
+    {...untouched, assignment_id: "unknown", has_submission: undefined}];
+  assert.deepEqual(visibleCourseAssignments(data, "open", now).map(item => item.assignment.assignment_id), ["a2"]);
+  assert.deepEqual(scoreRows(data).slice(0, 4).map(item => item.missingIsUnknown), [false, false, true, true]);
+});

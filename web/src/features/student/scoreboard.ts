@@ -7,7 +7,7 @@ export function scoreRows(overview: CourseData["overview"]): ScoreRow[] {
   const latest = new Map(overview.latest.map(row => [row.assignment_id, row]));
   const rows: ScoreRow[] = overview.assignments.map(assignment => ({
     title_context: assignment.title_context, assignment_id: assignment.assignment_id, title: assignment.title, assignment_key: assignment.assignment_key, due_at:assignment.due_at,
-    receipt: latest.get(assignment.assignment_id), missingIsUnknown: overview.latest_truncated && !latest.has(assignment.assignment_id),
+    receipt: latest.get(assignment.assignment_id), missingIsUnknown: !latest.has(assignment.assignment_id) && (assignment.has_submission ?? overview.latest_truncated),
   }));
   const seen = new Set(rows.map(row => row.assignment_id));
   for (const receipt of overview.latest) if (!seen.has(receipt.assignment_id)) {
@@ -27,11 +27,12 @@ export function visibleCourseAssignments(overview: CourseData["overview"], filte
   const latest = new Map(overview.latest.map(receipt => [receipt.assignment_id, receipt]));
   return overview.assignments.map(assignment => {
     const receipt = latest.get(assignment.assignment_id);
-    const state = scoreRowState({...assignment, receipt, missingIsUnknown: overview.latest_truncated && !receipt}, now);
-    return {assignment, receipt, state};
-  }).filter(({receipt, state}) => {
+    const missingIsUnknown = !receipt && (assignment.has_submission ?? overview.latest_truncated);
+    const state = scoreRowState({...assignment, receipt, missingIsUnknown}, now);
+    return {assignment, receipt, state, missingIsUnknown};
+  }).filter(({assignment, receipt, state, missingIsUnknown}) => {
     switch (filter) {
-      case "open": return !receipt && !overview.latest_truncated;
+      case "open": return !receipt && !missingIsUnknown && (!assignment.due_at || Date.parse(assignment.due_at) > now);
       case "pending": return state.stage >= 0 && state.stage <= 2;
       case "awaiting_publication": return state.stage === 3;
       case "attention": return state.tone === "warning" || state.tone === "error";
