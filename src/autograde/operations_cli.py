@@ -8,13 +8,13 @@ import http.client
 import json
 import os
 from pathlib import Path
-import shutil
 import sqlite3
 import tempfile
 import tarfile
 
 from .deployment_backup import create_snapshot, verify_snapshot, restore_snapshot, prune_snapshots
 from .operations import OperationsService, SeatRegistry
+from .operations_grading_engine import check_grading_engine
 from .pilot_config import load_pilot_config
 from .settings import AppPaths
 
@@ -40,11 +40,15 @@ def credential_output(path):
 def preflight(config):
     values = config.values
     paths = AppPaths.from_value(values['data_root'])
+    runtime = values['grading_runtime']
+    engine = check_grading_engine(runtime) if runtime in {'docker', 'podman'} else None
     checks = {'https': all(values.get(k, '').startswith('https://') for k in ('public_base_url', 'web_public_base_url')),
               'personal_instructors': values.get('instructor_auth_mode') == 'personal',
-              'isolated_grading': values['grading_runtime'] in {'docker', 'podman'},
-              'runtime_executable': shutil.which(values['grading_runtime']) is not None,
+              'isolated_grading': engine is not None,
+              'runtime_executable': engine is not None and engine['code'] != 'cli_missing',
               'private_storage': paths.root.is_dir() and not paths.root.is_symlink() and not (paths.root.stat().st_mode & 0o077)}
+    if engine is not None:
+        checks['runtime_reachable'] = engine['code'] == 'ok'
     checks['backup_verified'] = False
     if paths.database.is_file():
         report = OperationsService(paths).snapshot(force=True)
@@ -54,12 +58,12 @@ def preflight(config):
         checks['storage_reserve'] = bool(report['storage'] and report['storage']['free_bytes'] >= 1024 ** 3)
     else:
         checks.update(database_readable=False, storage_reserve=False)
-    return {'checks': checks, 'blocking_checks': [key for key, passed in checks.items() if not passed],
+    return {'grading_engine': engine, 'checks': checks, 'blocking_checks': [key for key, passed in checks.items() if not passed],
             'production_ready': False, 'required_external_evidence': ['signed_os_packages', 'restore_drill', 'supported_seat_load', 'institution_acceptance']}
 
 
 def check_running(config, report):
-    """Query only the configured loopback listeners, with no credentials."""
+    """Check loopback listeners and the service account's configured grading engine."""
     import ipaddress
     host = config.values['listen']
     if not ipaddress.ip_address(host).is_loopback:
@@ -81,6 +85,11 @@ def check_running(config, report):
     report['alerts'] = [a for a in report['alerts'] if a != 'workers_unavailable']
     if not all(listeners.values()):
         report['alerts'].append('listeners_unavailable')
+    runtime = config.values.get('grading_runtime')
+    if runtime in {'docker', 'podman'}:
+        report['grading_engine'] = check_grading_engine(runtime)
+        if report['grading_engine']['code'] != 'ok':
+            report['alerts'].append('grading_engine_unavailable')
     report['status'] = 'attention' if report['alerts'] else 'ok'
     return report
 

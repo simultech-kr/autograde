@@ -91,6 +91,36 @@ def test_initial_views_do_not_start_a_probe(clock, healthy):
     assert calls == []
 
 
+@pytest.mark.parametrize('runtime', ['docker', 'podman', 'pilot-local'])
+def test_workers_card_tracks_isolated_engine_and_manual_recovery(clock, healthy, monkeypatch, runtime):
+    calls = []
+    def probe(name):
+        calls.append(name)
+        if len(calls) == 1:
+            return {'runtime': name, 'code': 'unavailable', 'summary': '엔진 연결 실패', 'action': '소켓을 확인하세요.'}
+        return {'runtime': name, 'code': 'ok', 'summary': '엔진 정상', 'action': ''}
+    monkeypatch.setattr('autograde.operations_readiness.check_grading_engine', probe)
+    service = readiness(clock, grading_runtime=runtime)
+    isolated = runtime != 'pilot-local'
+    assert cards(service.snapshot(healthy))['workers']['state'] == ('unknown' if isolated else 'ok')
+    assert not calls
+    assert service.start()
+    first = finish(service, healthy)
+    if isolated:
+        assert first['state'] == 'attention'
+        worker = cards(first)['workers']
+        assert worker['state'] == 'error' and worker['summary'] == '엔진 연결 실패'
+        assert '소켓을 확인하세요.' in worker['actions']
+    else:
+        assert first['state'] == 'ready'
+    clock.advance(31)
+    assert service.start()
+    second = finish(service, healthy)
+    assert second['state'] == 'ready'
+    assert cards(second)['workers']['state'] == 'ok'
+    assert calls == ([runtime, runtime] if isolated else [])
+
+
 def test_concurrent_starts_are_single_flight_and_live_state_is_still_visible(clock, healthy):
     entered, release = threading.Event(), threading.Event()
     calls = []

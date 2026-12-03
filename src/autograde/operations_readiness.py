@@ -13,6 +13,7 @@ import threading
 import time
 
 from .operations_probe import probe_health
+from .operations_grading_engine import check_grading_engine
 
 
 PROBE_TIMEOUT = 3.0
@@ -67,9 +68,12 @@ def _card(key, title, state, summary, *, details=(), actions=(), checked_at=None
 
 class ClassroomReadiness:
     def __init__(self, *, public_api_url=None, public_web_url=None, next_port=18082,
-                 probe=probe_health, clock=time.monotonic, now=_utc_now):
+                 probe=probe_health, clock=time.monotonic, now=_utc_now, grading_runtime=None):
         if type(next_port) is not int or not 1 <= next_port <= 65535:
             raise ValueError('next_web_port must be a valid port')
+        if grading_runtime not in {None, 'pilot-local', 'docker', 'podman'}:
+            raise ValueError('unsupported grading runtime')
+        self.grading_runtime = grading_runtime
         self.next_port = next_port
         self._configured = bool(public_api_url and public_web_url)
         self._targets = (
@@ -111,6 +115,8 @@ class ClassroomReadiness:
             except Exception:
                 # A probe implementation failure must not leak its URL or body.
                 results[name] = _result({'code': 'connection_error'})
+        if self.grading_runtime in {'docker', 'podman'}:
+            results['grading_engine'] = check_grading_engine(self.grading_runtime)
         with self._lock:
             self._results = results
             self._completed = self._clock()
@@ -125,7 +131,7 @@ class ClassroomReadiness:
             stale = self._completed is not None and fresh_for == 0
             retry_after = max(0, math.ceil(COOLDOWN_SECONDS - (self._clock() - self._attempted))) if self._attempted is not None else 0
         checks = self._network_cards(results, checking, checked_at)
-        checks.extend((self._workers(operations), self._backup(operations)))
+        checks.extend((self._workers(operations, results, checking, checked_at), self._backup(operations)))
         state = ('checking' if checking else 'not_checked' if checked_at is None else 'stale' if stale else
                  'ready' if all(card['state'] == 'ok' for card in checks) else 'attention')
         return dict(schema='autograde-classroom-readiness-v1', state=state, checked_at=checked_at,
@@ -182,18 +188,33 @@ class ClassroomReadiness:
                          actions=actions, checked_at=checked_at)
         return [next_card, external]
 
-    @staticmethod
-    def _workers(report):
+    def _workers(self, report, results, checking, checked_at):
         workers = report.get('workers', {})
         registered, healthy = workers.get('registered'), workers.get('healthy')
         known = type(registered) is int and type(healthy) is int and 0 <= healthy <= registered
         good = known and registered > 0 and healthy == registered
         summary = f'등록된 작업자 {registered}개 중 {healthy}개 정상' if known else '작업자 상태를 확인할 수 없습니다.'
-        return _card('workers', '채점 작업자', 'ok' if good else 'error' if known else 'unknown', summary,
-                     details=['실행 중인 작업자의 보고 상태입니다. 실제 컴파일·채점 성공을 검증하는 시험은 별도로 진행하세요.'],
-                     actions=[] if good else ['Python 채점 서비스를 실행하고 현재 서비스 로그의 작업자 시작·중단 오류를 확인하세요.',
-                                               '채점 대기 건수와 가장 오래 기다린 시간을 함께 확인하세요. 학생에게 같은 제출을 반복하도록 안내하지 마세요.'],
-                     checked_at=report.get('observed_at'))
+        state = 'ok' if good else 'error' if known else 'unknown'
+        details = ['실행 중인 작업자의 보고 상태입니다. 실제 컴파일·채점 성공은 기준 답안 제출로 확인하세요.']
+        actions = [] if good else ['Python 채점 서비스를 실행하고 현재 서비스 로그의 작업자 시작·중단 오류를 확인하세요.',
+                                   '채점 대기 건수와 가장 오래 기다린 시간을 함께 확인하세요. 학생에게 같은 제출을 반복하도록 안내하지 마세요.']
+        observed_at = report.get('observed_at')
+        if self.grading_runtime in {'docker', 'podman'}:
+            observed_at = checked_at
+            if checking or results is None:
+                details.append('격리 채점 엔진 연결 확인 중입니다.' if checking else '준비 상태 점검을 눌러 격리 채점 엔진 연결을 확인하세요.')
+                if good:
+                    state = 'checking' if checking else 'unknown'
+            else:
+                engine = results['grading_engine']
+                if engine['code'] == 'ok':
+                    details.append(engine['summary'])
+                else:
+                    state = 'error'
+                    details.insert(0, summary)
+                    summary = engine['summary']
+                    actions.insert(0, engine['action'])
+        return _card('workers', '채점 작업자', state, summary, details=details, actions=actions, checked_at=observed_at)
 
     def _backup(self, report):
         backup = report.get('backup', {})

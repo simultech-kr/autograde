@@ -1,6 +1,7 @@
 """Operator workflows with temporary installations; no external runtime required."""
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 import uuid
 
@@ -56,6 +57,8 @@ def report(seat='lab-01'):
 
 
 def test_configuration_preflight_tracks_missing_database_and_backup_without_claiming_release(configured, capsys, monkeypatch):
+    engine = {'runtime': 'docker', 'code': 'ok', 'summary': '사용 가능', 'action': ''}
+    monkeypatch.setattr(operations_cli, 'check_grading_engine', lambda runtime: dict(engine))
     config = load_pilot_config(configured)
     assert config.values['instructor_auth_mode'] == 'personal'
     assert config.values['grading_runtime'] == 'docker'
@@ -65,7 +68,6 @@ def test_configuration_preflight_tracks_missing_database_and_backup_without_clai
     assert payload['result']['production_ready'] is False
     assert {'database_readable', 'backup_verified', 'private_storage'} <= set(payload['result']['blocking_checks'])
     paths = initialize(configured)
-    monkeypatch.setattr(operations_cli.shutil, 'which', lambda name: '/synthetic/docker' if name == 'docker' else None)
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 2 and payload['result']['checks']['database_readable']
     assert not payload['result']['checks']['backup_verified']
@@ -74,6 +76,16 @@ def test_configuration_preflight_tracks_missing_database_and_backup_without_clai
     status.write_text(json.dumps({'status':'verified', 'last_success_at':None}))
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 2 and not payload['result']['checks']['backup_verified']
+    status.write_text(json.dumps({'status': 'verified', 'last_success_at': datetime.now(timezone.utc).isoformat()}))
+    engine.update(code='unavailable', summary='엔진 연결 실패', action='서비스 연결을 확인하세요.')
+    code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
+    assert code == 2 and payload['result']['checks']['runtime_executable']
+    assert payload['result']['blocking_checks'] == ['runtime_reachable']
+    assert payload['result']['grading_engine'] == engine
+    engine.update(code='ok', summary='사용 가능', action='')
+    code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
+    assert code == 0 and payload['result']['checks']['runtime_reachable']
+    assert payload['result']['production_ready'] is False
 
 
 @pytest.mark.parametrize('values', [

@@ -34,3 +34,27 @@ def test_monitor_observes_both_loopback_listeners_without_redirects(monkeypatch,
 def test_monitor_never_probes_public_address():
     with pytest.raises(ValueError,match='loopback'):
         check_running(SimpleNamespace(values={'listen':'203.0.113.10'}),{'alerts':[]})
+
+
+@pytest.mark.parametrize('runtime,code', [('docker', 'unavailable'), ('podman', 'ok'), ('pilot-local', None)])
+def test_ready_http_listeners_do_not_mask_an_unavailable_engine(monkeypatch, runtime, code):
+    calls = []
+    def probe(name):
+        calls.append(name)
+        return {'runtime': name, 'code': code, 'action': '', 'summary': ''}
+    class Listener:
+        def request(self, *args):
+            pass
+        def getresponse(self):
+            return SimpleNamespace(status=200, read=lambda size: b'{"status":"ready"}')
+        def close(self):
+            pass
+    monkeypatch.setattr('autograde.operations_cli.http.client.HTTPConnection', lambda *args, **kwargs: Listener())
+    monkeypatch.setattr('autograde.operations_cli.check_grading_engine', probe)
+    config = SimpleNamespace(values={'listen':'127.0.0.1', 'port':18080, 'web_port':18081, 'grading_runtime':runtime})
+    result = check_running(config, {'alerts': []})
+    assert result['listeners'] == {'api': True, 'web': True}
+    assert calls == ([runtime] if code else [])
+    assert ('grading_engine' in result) == bool(code)
+    assert result['alerts'] == (['grading_engine_unavailable'] if code == 'unavailable' else [])
+    assert result['status'] == ('attention' if result['alerts'] else 'ok')

@@ -136,7 +136,8 @@ def run(config, *, isolated=False):
         operations = OperationsService(paths, workers=workers,
             runtime_configured=bool(values.get('learning_runtime_socket')),
             readiness=ClassroomReadiness(public_api_url=values['public_base_url'],
-                public_web_url=values['web_public_base_url'], next_port=values.get('next_web_port', 18082)))
+                public_web_url=values['web_public_base_url'], next_port=values.get('next_web_port', 18082),
+                grading_runtime=values['grading_runtime']))
         if identities is not None:
             web_module_checks['instructor_identity'] = identities.check_ready
         if admin_enabled:
