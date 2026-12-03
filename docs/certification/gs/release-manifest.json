@@ -1,0 +1,61 @@
+{
+  "product_ko": "Autograde 기관설치형 v0.1.0",
+  "product_en": "Autograde Institutional Edition v0.1.0",
+  "candidate_date": "2026-12-02",
+  "status": "internal pre-consultation candidate",
+  "baseline_git_commit": "f95cc4f78360cf5b5c458df07958340603e333ca",
+  "local_backend_overrides_sha256": {
+    "src/autograde/operations_cli.py": "5e9005d570c5a76751811f5499d4e66bc7c39a93162655bcee9fc30fc5137abe",
+    "src/autograde/operations_grading_engine.py": "48a4492c52b0a9cc0b9fcaabd17609fb32ff26a281745abba9656e3647f81d56",
+    "src/autograde/operations_readiness.py": "91e9377bddef351a826b2ef859ce01613ccd342d49953e10c20ea2c4fdc27412",
+    "src/autograde/pilot_portal_cli.py": "87cb56a661175751b976c811c26e7c088b044dae17da30f4dd9b384e17972260"
+  },
+  "lockfile_sha256": {
+    "uv.lock": "d7c87f9a5cfed72bafc0313c2ce7b0dfc52ff2cb0636e74c09f7ad5e54e1fbc1",
+    "web/package-lock.json": "3918492571672e7b6b8471cb97b9799499680a4cc28f765736ef8f3f6a861554"
+  },
+  "artifacts": {
+    "backend-wheel": {
+      "path": "dist/gs-institution-0.1.0/school_autograde-0.1.0-py3-none-any.whl",
+      "bytes": 824953,
+      "sha256": "a60e4effc09d32c5c9f246f51f4bb62162f3579d5940f456561605d4b16be6a1",
+      "version": "0.1.0",
+      "verified_package_entries": 163,
+      "dependency_lock": "uv.lock",
+      "source_git_commit": "981d1566f2f81c7bdb5b6e3152b12df2da0a2a37"
+    },
+    "web-source": {
+      "path": "dist/gs-institution-0.1.0/autograde-web-0.1.0-src.tar.gz",
+      "bytes": 188843,
+      "sha256": "d59fbc68ff227e225e02f7b1dd516d4ca70bff3208e7a12276bc732d1a8b8421",
+      "version": "0.1.0",
+      "distribution": "Source archive. Install dependencies and build Next.js on the target.",
+      "verified_source_files": 92,
+      "dependency_lock": "web/package-lock.json"
+    },
+    "grader-image-archive": {
+      "path": "dist/gs-institution-0.1.0/autograde-fixed-stdio-linux-amd64.tar.gz",
+      "bytes": 128881914,
+      "sha256": "0f26661d8a32328ebb693138184f78f22f4b5b76a247df3e27398651f49b7d4c",
+      "platform": "linux/amd64",
+      "tested_local_reference": "docker.io/library/autograde-fixed-stdio@sha256:8330caf0477578ded32dc50bdd3f08c0bb32c9ce7114e94c8982ca048f00778e",
+      "manifest_digest": "sha256:8330caf0477578ded32dc50bdd3f08c0bb32c9ce7114e94c8982ca048f00778e",
+      "config_digest": "sha256:a2e561e26a72f08d1a58c8be3aedf363cc4af3db4a1f56569c138e2b0fb18e7e",
+      "load_tag": "autograde-fixed-stdio:gs-20261202-amd64",
+      "registry_published": false
+    },
+    "linux-student-ide": {
+      "path": "dist/linux-desktop-0.5.26/Autograde-IDE-0.5.26-linux-x64.tar.gz",
+      "bytes": 597861634,
+      "sha256": "ace6274b048ce3d6df24b7ef9da8aa54ad91cef13e397a7f56d46b3b589ce7e5",
+      "version": "0.5.26",
+      "platform": "linux/x64",
+      "code_oss_source_pin": "2d0b7506a36c1d6db9a466440131a8e01eab2289"
+    }
+  },
+  "verification": {
+    "grading_host": "macOS arm64 / Docker Desktop Linux arm64, emulating linux/amd64",
+    "target_acceptance": "Ubuntu 24.04 x86-64 institution server and physical desktop seats pending",
+    "consultation": "Product name, scope and optional features pending applicant / TTA confirmation"
+  }
+}

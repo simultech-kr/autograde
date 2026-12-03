@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Autograde 기관설치형 v0.1.0 | 제품설명서</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:#142b3b;background:#e6eef1;font-size:11pt;line-height:1.48;word-break:keep-all;overflow-wrap:break-word}
+.page{width:210mm;min-height:297mm;background:white;margin:6mm auto;padding:16mm 18mm 17mm;position:relative;break-after:page}.page:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:9pt;color:#456375}header{border-bottom:1px solid #bdcfd3;padding-bottom:3mm}.tag{color:#006e63;font-weight:700}
+h1{font-size:29pt;line-height:1.16;letter-spacing:-1.2px;margin:10mm 0 2mm}h2{font-size:21pt;line-height:1.25;margin:9mm 0 3.5mm;letter-spacing:-.6px}h3{font-size:13pt;margin:6mm 0 2mm}p{margin:2mm 0}.lead{color:#31596a;font-size:13pt;line-height:1.5}.facts{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin:5mm 0}.facts div,.note{background:#eaf4f2;padding:3mm 4mm}.facts strong,.box strong{display:block;color:#145d58;font-size:10pt}.note{border-left:3px solid #168277;margin-top:4mm}
+table{border-collapse:collapse;width:100%;font-size:10.25pt;margin:2.5mm 0}td,th{padding:2.3mm 2mm;text-align:left;vertical-align:top;border-bottom:1px solid #d3dfe1}th{background:#eef3f5;font-weight:700}td:first-child{font-weight:650}ul{margin:2mm 0;padding-left:5mm}li{margin:1.6mm 0}code{font-size:9.3pt;word-break:break-all;font-family:Menlo,Consolas,monospace}.diagram{border:1px solid #bad1d4;border-radius:4px;padding:4mm;margin-top:4mm}.pair{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.box{padding:2.2mm 3mm;background:#f0f5f6;border:1px solid #d0dfe2;border-radius:4px;font-size:9.9pt}.pipe{text-align:center;font-size:9.5pt;color:#406575;padding:1.5mm}.center{text-align:center}.small{font-size:9.5pt;color:#3b5564}.tight{margin:3mm 0 1mm}footer{position:absolute;left:18mm;right:18mm;bottom:9mm;border-top:1px solid #bdcfd3;padding-top:2mm}
+@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{margin:0}}
+</style></head><body>
+<section class="page"><header><b>Autograde 기관설치형</b><span>제품설명서 · AG-GS-PD-01</span></header>
+<h1>Autograde 기관설치형</h1><p class="lead">Autograde Institutional Edition v0.1.0<br>공용 실습실의 과제 배포·코드 제출·격리 채점</p>
+<div class="facts"><div><strong>문서 판</strong>초안 1 · 2026년 12월 2일</div><div><strong>용도</strong>GS 1등급 사전상담용 후보</div><div><strong>신청 제품 범위</strong>한 기관의 서버·웹 포털·Linux IDE</div><div><strong>제품 공급자·기술지원 연락처</strong><span id="supplier">신청기관 확인 후 기입</span></div></div>
+<h3>사용 목적과 대상</h3><p>대학 또는 교육기관이 기관 전용 서버에 프로그래밍 과제와 제출물을 보관하고, 공용 PC에서 학생별 작업 공간을 제공한다. 교수자가 검증해 공개한 과제에 대해 동일한 입력·채점 기준으로 공식 결과를 산출한다.</p>
+<table><thead><tr><th style="width:21%">사용자</th><th>주요 업무와 필요한 권한</th></tr></thead><tbody>
+<tr><td>기관 운영자</td><td>서버와 실습석 설치, 인증서·격리 채점기 설정, 개인 교수자 계정 및 역할 관리, 운영 상태 확인, 백업·복원.</td></tr>
+<tr><td>담당 교수자</td><td>수업·분반과 수강 명단 관리, 학생용 파일·정답·오답·표준입출력 테스트 등록, 검증·공개, 학생별 제출·점수 확인.</td></tr>
+<tr><td>수강 학생</td><td>수강 권한으로 포털 로그인, 수령 코드 발급, IDE에서 과제 다운로드, 로컬 연습·공식 제출, 본인 결과 조회.</td></tr></tbody></table>
+<h3>후보 구성과 기능 범위</h3><p>서버 패키지와 웹 포털 표기 버전은 각각 0.1.0이다. Linux x64용 Autograde IDE 배포본은 0.5.26이다. 기능 범위는 C17·C++17 단일 소스 표준입출력 과제, 기관 전용 SQLite 저장소, Ubuntu 학생 실습석을 기준으로 협의한다.</p>
+<p class="note">화면 공유, 원격 연습, Python 공식 채점, Windows·macOS 좌석은 별도 협의 항목이다. 설치본에서 접근 가능한 부가 메뉴와 기본 활성 상태는 시험 전 기능 목록 및 실제 설정과 대조한다.</p>
+<footer><span>사전상담 후보 · 제품명과 표기 버전은 신청기관 승인 전</span><span>1 / 3</span></footer></section>
+<section class="page"><header><b>Autograde 기관설치형</b><span>제품설명서 · AG-GS-PD-01</span></header>
+<h2>시험 환경과 설치 구성</h2><p>아래는 상담을 위해 제안하는 구성이다. 기관 도메인, 인증서, 실제 장비 사양과 제공 주체는 시험기관과 협의한다.</p>
+<div class="diagram" aria-label="시험 환경 구성도">
+<div class="pair"><div class="box"><strong>교수자 · 학생 브라우저</strong>기관 웹 주소 / 수업·과제·결과</div><div class="box"><strong>Ubuntu x64 학생 IDE</strong>기관 API 주소 / 과제 파일·공식 제출</div></div>
+<div class="pipe">↓ HTTPS · 웹과 API의 공개 주소 구분 ↓</div>
+<div class="box center"><strong>기관 Nginx</strong>인증서 적용 · URL별 내부 서비스 연결</div>
+<div class="pipe">↓ 웹 화면 및 인증 요청 / 제출·결과 요청 ↓</div>
+<div class="pair"><div class="box"><strong>Next.js 웹 + Python 웹·API</strong>로그인·수업·과제·접수·결과 조회</div><div class="box"><strong>채점 작업자 → Docker</strong>승인 이미지로 컴파일·실행, 결과 반영</div></div>
+<div class="pipe">↓ 메타데이터와 파일 저장 · 작업자는 제출 소스와 채점 기준 사용 ↓</div>
+<div class="box center"><strong>SQLite + 기관 데이터 디렉터리</strong>수업·권한·영수증·점수 / 과제·제출 파일 → 운영자 관리 외부 백업</div>
+</div>
+<h3>요구 환경과 확인 방법</h3>
+<table><thead><tr><th style="width:22%">구분</th><th>준비할 항목</th></tr></thead><tbody>
+<tr><td>서버</td><td>Ubuntu 목표 환경, Python 3.10 이상, 프로젝트가 지원하는 Node.js(26.x 또는 24.15 이상 24.x), Nginx, SQLite, Docker 엔진과 사전 적재한 채점 이미지. 제출물 마운트 경로를 채점 엔진에서 읽을 수 있어야 한다.</td></tr>
+<tr><td>실습석</td><td>Ubuntu Desktop 24.04 x86-64 목표, 로컬 X11 또는 Wayland, 일반 사용자 계정, Chromium 샌드박스와 GUI 라이브러리. C/C++ 로컬 실습에는 GCC/G++ 또는 Clang을 준비한다. IDE 설치 후 약 2 GiB와 별도 작업 여유 공간이 필요하다.</td></tr>
+<tr><td>네트워크</td><td>웹과 API의 기관 HTTPS 주소를 각각 등록한다. 예시 포트는 웹 20010, API 20000이다. 브라우저·IDE가 해당 주소의 인증서를 신뢰해야 한다.</td></tr>
+</tbody></table>
+<p class="small">기관 장비의 동시 수강 인원, 디스크 증가량과 응답 목표는 대표 과제로 확인한다. Ubuntu 22.04.5의 가상 그래픽 좌석 시험과 Ubuntu 24.04 실물 인수 기록은 구분한다.</p>
+<footer><span>사전상담 후보 · 설치형 구성</span><span>2 / 3</span></footer></section>
+<section class="page"><header><b>Autograde 기관설치형</b><span>제품설명서 · AG-GS-PD-01</span></header>
+<h2>동작 조건과 결과 해석</h2>
+<table><thead><tr><th style="width:21%">기능</th><th>입력·동작</th><th style="width:32%">확인할 결과</th></tr></thead><tbody>
+<tr><td>과제 공개</td><td>담당 교수가 학생용·정답·오답 ZIP과 하나 이상의 케이스를 등록하고 초안을 검증한다.</td><td>정답 점수와 오답 예상 점수가 맞는 버전을 공개한다.</td></tr>
+<tr><td>수령과 연습</td><td>학생이 발급한 수령 코드를 IDE에 입력해 과제 폴더를 열고 소스를 수정·연습한다.</td><td>현재 실습 폴더와 로컬 실행 결과를 확인한다. 공식 제출은 별도 동작이다.</td></tr>
+<tr><td>공식 제출</td><td>저장한 소스를 제출하면 서버가 영수증을 발급하고 작업자가 격리 공간에서 테스트를 실행한다.</td><td>해당 제출의 처리 상태·점수·이전 최고점. 공개 정책에 따라 조회 시점이 달라진다.</td></tr>
+<tr><td>좌석 교대</td><td>학생이 작업 저장 시각을 확인하고 IDE 종료를 승인한다. 개인 자료는 선택해 외부 저장장치로 내보낼 수 있다.</td><td>좌석의 세션 경로가 삭제되고 다음 사용자는 빈 공간에서 시작한다. 외부 브라우저는 따로 로그아웃한다.</td></tr>
+</tbody></table>
+<h3>사용 한계와 장애 시 대응</h3><ul>
+<li>고정 채점 방식은 단일 <code>main.c</code> 또는 <code>main.cpp</code>와 표준입출력을 사용한다. 다중 파일 링크, 운영체제 전용 API, 임의 채점 스크립트는 이 방식의 지원 범위 밖이다.</li>
+<li>채점 엔진·이미지 준비 실패와 학생 답안 오답을 구분한다. 영수증이 있고 결과 공개가 지연되면 운영자가 작업자·엔진·공개 정책을 확인한다. 문의 시 요청 ID와 제출 영수증을 사용한다.</li>
+<li>실습석 정리 중 다른 프로세스나 소유권을 확인할 수 없으면 운영자가 좌석 상태를 점검한다. 내보낸 ZIP과 서버 보관본에는 각각 저장 위치의 접근 정책이 적용된다.</li>
+<li>계정·점수·소스·백업 접근권한은 기관에서 운영한다. 복원은 별도 경로에서 검증하고 보관 기한, 백업 암호화, 삭제·복구 책임자를 합의한다.</li></ul>
+<h3>제공 형태와 지원</h3><p>서버·웹 소스와 실행 도구, 별도 Linux IDE 압축 파일 및 SHA-256, 사용자취급설명서를 제공하는 구성이다. 기관 운영자는 수업 전 준비 점검, 시험 제출, 백업 복원을 수행한다. 계약 지원 시간·장애 접수 창구와 공급 조건은 신청기관이 확정한다.</p>
+<footer><span>사전상담 후보 · 사용자 절차는 AG-GS 사용자취급설명서 참조</span><span>3 / 3</span></footer></section></body></html>

@@ -1,0 +1,2199 @@
+{
+  "schema_version": 1,
+  "document_type": "internal_verification_snapshot",
+  "run_date": "2026-12-02",
+  "product": "Autograde 기관설치형 v0.1.0",
+  "manifest": "release-manifest.json",
+  "baseline_commit": "f95cc4f78360cf5b5c458df07958340603e333ca",
+  "release_artifacts_sha256": {
+    "backend-wheel": "a60e4effc09d32c5c9f246f51f4bb62162f3579d5940f456561605d4b16be6a1",
+    "web-source": "d59fbc68ff227e225e02f7b1dd516d4ca70bff3208e7a12276bc732d1a8b8421",
+    "grader-image-archive": "0f26661d8a32328ebb693138184f78f22f4b5b76a247df3e27398651f49b7d4c",
+    "linux-student-ide": "ace6274b048ce3d6df24b7ef9da8aa54ad91cef13e397a7f56d46b3b589ce7e5"
+  },
+  "environment": {
+    "host": "macOS arm64",
+    "container_engine": "Docker Desktop Linux arm64",
+    "candidate_grader": "linux/amd64 (emulation)",
+    "candidate_image_manifest": "sha256:8330caf0477578ded32dc50bdd3f08c0bb32c9ce7114e94c8982ca048f00778e",
+    "candidate_os_acceptance": "Ubuntu 24.04 x86-64 server and physical seats pending",
+    "data": "synthetic only; temporary SQLite installations and workspaces"
+  },
+  "coverage_note": "각 실행별 결과이며 재시험 또는 다른 아키텍처에서 반복한 시험을 포함한다. 공식 GS 시험 결과와 현장 성능 보증은 별도이다.",
+  "runs": [
+    {
+      "id": "OCI-X64",
+      "description": "linux/amd64 후보 이미지 · C/C++ 격리 검증·공개, 재제출, 두 리스너, 합성 25명 동시 제출",
+      "runner": "pytest",
+      "source_sha256": {
+        "grading-amd64.log": "95dd1b713543cc836578a28189a3ecb34d776e81ecd05a54c57ab767ad3fef49",
+        "grading-amd64.xml": "c94175156fc3dcacdfff16ad783152f1df392332ebbf70cc417df4373c330f40"
+      },
+      "start_time": "2026-12-02T15:38:32.559528+09:00",
+      "runner_seconds": 57.17,
+      "junit_suite_seconds": 56.947,
+      "counts": {
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 4,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[c]",
+          "status": "passed",
+          "seconds": 11.91
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[cpp]",
+          "status": "passed",
+          "seconds": 13.51
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_isolated_portal_starts_with_instructor_authoring",
+          "status": "passed",
+          "seconds": 1.535
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_capacity.py::test_twenty_five_concurrent_receipts_four_actual_oci_workers",
+          "status": "passed",
+          "seconds": 29.931,
+          "measurements": {
+            "students": 25,
+            "worker_count": 4,
+            "unique_receipts": 25,
+            "grade_calls": 25,
+            "peak_grading_jobs": 4,
+            "peak_registered_containers": 4,
+            "remaining_instance_containers": 0,
+            "concurrent_admission_seconds": 1.491,
+            "concurrent_replay_seconds": 1.319,
+            "admission_to_all_published_seconds": 22.49,
+            "load_and_shutdown_seconds": 24.252,
+            "including_fixture_preparation_seconds": 29.863
+          }
+        }
+      ]
+    },
+    {
+      "id": "WHEEL",
+      "description": "설치한 서버 wheel에서 C/C++ 검증·공개·재제출 시험 반복",
+      "runner": "pytest",
+      "source_sha256": {
+        "wheel.log": "38e56fbcf0db858690ab03e19973753306cadf9267c467385a39dffe4d75fe00",
+        "wheel.xml": "e7cc228f9543736b0534a990915889b2f15b414932a2dc2044b83f40bdc849b1"
+      },
+      "start_time": "2026-12-02T15:43:42.807629+09:00",
+      "runner_seconds": 24.72,
+      "junit_suite_seconds": 24.495,
+      "counts": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 2,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[c]",
+          "status": "passed",
+          "seconds": 10.817
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[cpp]",
+          "status": "passed",
+          "seconds": 13.583
+        }
+      ]
+    },
+    {
+      "id": "RECORDS",
+      "description": "성적 공개 범위·제출 이력·합성 데이터 백업과 복원",
+      "runner": "pytest",
+      "source_sha256": {
+        "records.log": "07e18b8587e12b9e3363200961bea810a7697442c3caa77447a2d35bc0836718",
+        "records.xml": "a22ff4e207db1c90844c8eb7ac4448eb70ae47be110c58ef0d791eff599ebc2a"
+      },
+      "start_time": "2026-12-02T15:34:17.742209+09:00",
+      "runner_seconds": 12.05,
+      "junit_suite_seconds": 11.833,
+      "counts": {
+        "tests": 25,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 25,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_course_api_returns_only_current_students_published_cells",
+          "status": "passed",
+          "seconds": 0.902
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_revision_is_atomic_hidden_and_other_courses_cannot_read_it",
+          "status": "passed",
+          "seconds": 0.868
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_revoked_access_cannot_return_teacher_scores[member]",
+          "status": "passed",
+          "seconds": 0.79
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_revoked_access_cannot_return_teacher_scores[enrollment]",
+          "status": "passed",
+          "seconds": 0.786
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_revoked_access_cannot_return_teacher_scores[course]",
+          "status": "passed",
+          "seconds": 0.796
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_member_revocation_during_projection_is_rechecked",
+          "status": "passed",
+          "seconds": 0.797
+        },
+        {
+          "case": "tests/integration/test_student_gradebook_http.py::test_legacy_scores_page_escapes_cells_and_does_not_expose_other_student",
+          "status": "passed",
+          "seconds": 0.737
+        },
+        {
+          "case": "tests/integration/test_submission_history.py::test_history_source_roundtrip_and_relogin",
+          "status": "passed",
+          "seconds": 1.439
+        },
+        {
+          "case": "tests/integration/test_submission_history.py::test_history_and_source_deny_other_student_course_and_inactive",
+          "status": "passed",
+          "seconds": 1.439
+        },
+        {
+          "case": "tests/integration/test_submission_history.py::test_source_storage_failure_is_explicit_and_unknown_is_404",
+          "status": "passed",
+          "seconds": 1.185
+        },
+        {
+          "case": "tests/integration/test_submission_history.py::test_same_student_other_assignment_claim_cannot_read_history_or_source",
+          "status": "passed",
+          "seconds": 1.307
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_full_backup_restore_is_verifiable_and_preserves_all_databases_and_files",
+          "status": "passed",
+          "seconds": 0.091
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_refuse_running_service_and_never_create_usable_partial_archive",
+          "status": "passed",
+          "seconds": 0.031
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_refuse_links_in_snapshot_source[symlink]",
+          "status": "passed",
+          "seconds": 0.032
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_refuse_links_in_snapshot_source[hardlink]",
+          "status": "passed",
+          "seconds": 0.032
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_refuse_recursive_backup_destination",
+          "status": "passed",
+          "seconds": 0.028
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_restore_never_extracts_unsafe_archive_paths[../escape]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_restore_never_extracts_unsafe_archive_paths[/absolute]",
+          "status": "passed",
+          "seconds": 0.002
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_restore_never_extracts_unsafe_archive_paths[data/../../escape]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_restore_never_extracts_unsafe_archive_paths[data\\\\escape]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_corruption_refused_and_original_installation_preserved",
+          "status": "passed",
+          "seconds": 0.079
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_retention_preview_then_apply_keeps_two_known_good_copies",
+          "status": "passed",
+          "seconds": 0.179
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_relative_artifact_references_cannot_claim_complete_backup[relative/grader]",
+          "status": "passed",
+          "seconds": 0.03
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_relative_artifact_references_cannot_claim_complete_backup[../outside]",
+          "status": "passed",
+          "seconds": 0.029
+        },
+        {
+          "case": "tests/unit/test_deployment_backup.py::test_relative_artifact_references_cannot_claim_complete_backup[]",
+          "status": "passed",
+          "seconds": 0.026
+        }
+      ]
+    },
+    {
+      "id": "AUTH",
+      "description": "개인 교수자 범위·학생 가입/인증·수강 명단 매칭·코드 발급",
+      "runner": "pytest",
+      "source_sha256": {
+        "accounts.log": "64b610540a60a7060ddda115f335cb7b4070636ed41fb68df100293e0aa9c7f0",
+        "accounts.xml": "7945f8b03f6e15319878397374a1980749fdc2f55fb7ecd5ce26293a702f05a4"
+      },
+      "start_time": "2026-12-02T15:55:58.403711+09:00",
+      "runner_seconds": 24.18,
+      "junit_suite_seconds": 23.969,
+      "counts": {
+        "tests": 26,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 26,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_lists_switches_direct_paths_and_create_are_scoped",
+          "status": "passed",
+          "seconds": 1.069
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_cookie_cannot_move_between_users_and_grants_revoke_sessions",
+          "status": "passed",
+          "seconds": 1.301
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_personal_rubric_actor_is_server_derived",
+          "status": "passed",
+          "seconds": 0.793
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_course_scoped_service_reader_rejects_other_scope_and_shared_token",
+          "status": "passed",
+          "seconds": 1.12
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_concurrent_requests_do_not_share_scope",
+          "status": "passed",
+          "seconds": 0.788
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_real_http_auth_scope_upload_and_credential_binding",
+          "status": "passed",
+          "seconds": 1.485
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_global_student_profile_is_admin_only_and_audit_identifies_actor",
+          "status": "passed",
+          "seconds": 1.076
+        },
+        {
+          "case": "tests/integration/test_instructor_personal_auth.py::test_scoped_student_mutations_and_csv_cannot_fill_existing_global_name",
+          "status": "passed",
+          "seconds": 0.921
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_new_signup_selects_course_waits_for_roster_then_claims_with_same_session",
+          "status": "passed",
+          "seconds": 0.765
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_roster_uploaded_first_matches_at_signup_and_second_course_at_selection",
+          "status": "passed",
+          "seconds": 0.739
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_duplicate_cannot_change_password_and_concurrent_signup_has_one_winner",
+          "status": "passed",
+          "seconds": 0.765
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_signup_csrf_origin_and_unknown_course_are_rejected",
+          "status": "passed",
+          "seconds": 0.661
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_existing_password_requires_verified_activation_without_rotation",
+          "status": "passed",
+          "seconds": 0.859
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_stale_legacy_password_cannot_activate_account",
+          "status": "passed",
+          "seconds": 0.729
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_late_imported_identity_requires_legacy_proof_to_recover_unbound_signup",
+          "status": "passed",
+          "seconds": 0.814
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_roster_upload_rechecks_permission_after_waiting_for_write_lock",
+          "status": "passed",
+          "seconds": 1.133
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_global_logout_expiry_revocation_and_sqlite_restart",
+          "status": "passed",
+          "seconds": 0.887
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_login_failures_are_limited_and_do_not_return_password_or_hash",
+          "status": "passed",
+          "seconds": 0.887
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_instructor_csv_upload_matches_waiting_student_and_is_scoped",
+          "status": "passed",
+          "seconds": 0.786
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_invalid_roster_is_atomic[password\\n123456\\n]",
+          "status": "passed",
+          "seconds": 1.138
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_invalid_roster_is_atomic[student_key\\n]",
+          "status": "passed",
+          "seconds": 1.154
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_invalid_roster_is_atomic[student_key\\n<script>\\n]",
+          "status": "passed",
+          "seconds": 1.131
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_invalid_roster_is_atomic[student_key\\n20269999,extra\\n]",
+          "status": "passed",
+          "seconds": 1.135
+        },
+        {
+          "case": "tests/integration/test_student_registration.py::test_member_password_policy_preserves_legacy_pin_contract",
+          "status": "passed",
+          "seconds": 0.199
+        },
+        {
+          "case": "tests/integration/test_student_claim_navigation.py::test_common_member_claim_has_truthful_session_notice_and_real_logout",
+          "status": "passed",
+          "seconds": 0.79
+        },
+        {
+          "case": "tests/integration/test_student_claim_navigation.py::test_legacy_claim_is_already_logged_out_and_only_offers_reauthentication",
+          "status": "passed",
+          "seconds": 0.713
+        }
+      ]
+    },
+    {
+      "id": "DRAFT",
+      "description": "학생용 및 비공개 채점 템플릿, 초안 CRUD·revision, 잘못된 자료의 원자적 거부",
+      "runner": "pytest",
+      "source_sha256": {
+        "authoring.log": "9f803e049d22c4304926e9ba07cef74815fb4f4fb64b114eb07479e0523dd5fc",
+        "authoring.xml": "a50095507bbbd4b4fe4d45aa00c3f535d49de0ae92478a897daf44bd8f010370"
+      },
+      "start_time": "2026-12-02T15:56:50.592742+09:00",
+      "runner_seconds": 2.78,
+      "junit_suite_seconds": 2.561,
+      "counts": {
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 4,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/integration/test_assignment_admin.py::test_downloadable_starter_is_reproducible_and_can_be_saved",
+          "status": "passed",
+          "seconds": 0.047
+        },
+        {
+          "case": "tests/integration/test_assignment_admin.py::test_grading_template_download_and_atomic_import",
+          "status": "passed",
+          "seconds": 2.377
+        },
+        {
+          "case": "tests/integration/test_assignment_admin.py::test_grading_template_rejects_extra_file_without_partial_update",
+          "status": "passed",
+          "seconds": 0.044
+        },
+        {
+          "case": "tests/integration/test_assignment_admin.py::test_draft_crud_soft_delete_and_revision_fence",
+          "status": "passed",
+          "seconds": 0.046
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "description": "운영 CLI·엔진 진단·수업 준비 점검·HTTP 및 포털 실행기 회귀",
+      "runner": "pytest",
+      "source_sha256": {
+        "operations.log": "defc8b6ecec72cf6a5339246a52ea33137f41a0852ef8d6df0056881c610a1e2",
+        "operations.xml": "933f1b2da2b617d79eaae7183db63b763f04603b0ff537daf3484248da36a945"
+      },
+      "start_time": "2026-12-02T15:55:58.411850+09:00",
+      "runner_seconds": 25.49,
+      "junit_suite_seconds": 25.267,
+      "counts": {
+        "tests": 107,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 107,
+        "warnings": 0
+      },
+      "cases": [
+        {
+          "case": "tests/unit/test_operations_cli.py::test_cli_sets_persistent_cleanup_policy_without_disclosing_token",
+          "status": "passed",
+          "seconds": 0.037
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_configuration_preflight_tracks_missing_database_and_backup_without_claiming_release",
+          "status": "passed",
+          "seconds": 0.045
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_configure_rejects_unsafe_or_incomplete_profile_without_leaving_partial_installation[values0]",
+          "status": "passed",
+          "seconds": 0.002
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_configure_rejects_unsafe_or_incomplete_profile_without_leaving_partial_installation[values1]",
+          "status": "passed",
+          "seconds": 0.002
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_configure_rejects_unsafe_or_incomplete_profile_without_leaving_partial_installation[values2]",
+          "status": "passed",
+          "seconds": 0.001
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_configure_never_overwrites_existing_installation",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_register_rotate_report_revoke_actual_cli_contract",
+          "status": "passed",
+          "seconds": 0.039
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_failed_file_delivery_can_retry_same_path_without_losing_existing_credential[register-seat]",
+          "status": "passed",
+          "seconds": 0.033
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_failed_file_delivery_can_retry_same_path_without_losing_existing_credential[rotate-seat]",
+          "status": "passed",
+          "seconds": 0.033
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_output_conflict_does_not_delete_or_replace_existing_file",
+          "status": "passed",
+          "seconds": 0.03
+        },
+        {
+          "case": "tests/unit/test_operations_cli.py::test_cli_diagnostics_never_include_device_credentials_or_labels",
+          "status": "passed",
+          "seconds": 0.031
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_probes_only_bounded_read_only_engine_info[docker-{{.OSType}}]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_probes_only_bounded_read_only_engine_info[podman-{{.Host.OS}}]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result0-unavailable]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result1-permission_denied]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result2-timeout]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result3-unexpected_platform]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result4-unexpected_platform]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result5-unexpected_platform]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result6-permission_denied]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result7-cli_missing]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result8-timeout]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_failed_probe_returns_an_action_and_hides_service_account_details[result9-unavailable]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_grading_engine.py::test_missing_cli_and_unapproved_runtime_do_not_launch_processes",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_initial_views_do_not_start_a_probe",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_workers_card_tracks_isolated_engine_and_manual_recovery[docker]",
+          "status": "passed",
+          "seconds": 0.007
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_workers_card_tracks_isolated_engine_and_manual_recovery[podman]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_workers_card_tracks_isolated_engine_and_manual_recovery[pilot-local]",
+          "status": "passed",
+          "seconds": 0.006
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_concurrent_starts_are_single_flight_and_live_state_is_still_visible",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_cooldown_freshness_expiry_and_manual_refresh_use_deterministic_clock",
+          "status": "passed",
+          "seconds": 0.01
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_local_and_public_next_failures_provide_distinct_recovery_steps[False]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_local_and_public_next_failures_provide_distinct_recovery_steps[True]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[None]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response1]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[sensitive payload]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response3]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response4]",
+          "status": "passed",
+          "seconds": 0.004
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response5]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response6]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response7]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response8]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_probe_results_cannot_make_network_healthy_or_leak_payload[response9]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_probe_exceptions_and_extra_fields_are_sanitized_and_other_checks_continue",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers0-error]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers1-error]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers2-unknown]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers3-unknown]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers4-unknown]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers5-unknown]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_absent_failed_and_invalid_workers_are_not_healthy[workers6-unknown]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup0-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup1-error]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup2-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup3-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup4-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup5-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup6-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup7-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_missing_failed_stale_or_invalid_backups_are_not_healthy[backup8-warning]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_unconfigured_service_does_no_io_and_does_not_report_ready[origins0]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_unconfigured_service_does_no_io_and_does_not_report_ready[origins1]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_unconfigured_service_does_no_io_and_does_not_report_ready[origins2]",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[True]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[0]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[-1]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[65536]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[18082]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_invalid_local_ports_are_rejected_before_any_probe[18082.0]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_report_inputs_cannot_override_targets_and_snapshot_mutations_do_not_persist",
+          "status": "passed",
+          "seconds": 0.003
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_operations_views_diagnostics_and_cache_expiry_never_trigger_network",
+          "status": "passed",
+          "seconds": 0.048
+        },
+        {
+          "case": "tests/unit/test_operations_readiness.py::test_real_loopback_next_web_and_api_services_are_checked",
+          "status": "passed",
+          "seconds": 0.037
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[200-{\"status\":\"ready\"}-True]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[503-{\"status\":\"not_ready\"}-False]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[302-{\"status\":\"ready\"}-False]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[200-[]-False]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[200-private error-False]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_observes_both_loopback_listeners_without_redirects[200-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 -False]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_monitor_never_probes_public_address",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_ready_http_listeners_do_not_mask_an_unavailable_engine[docker-unavailable]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_ready_http_listeners_do_not_mask_an_unavailable_engine[podman-ok]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_monitor.py::test_ready_http_listeners_do_not_mask_an_unavailable_engine[pilot-local-None]",
+          "status": "passed",
+          "seconds": 0.0
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[complete]",
+          "status": "passed",
+          "seconds": 0.489
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[auth401]",
+          "status": "passed",
+          "seconds": 0.417
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[auth403]",
+          "status": "passed",
+          "seconds": 0.409
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[malformed]",
+          "status": "passed",
+          "seconds": 0.416
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[pause]",
+          "status": "passed",
+          "seconds": 0.432
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[pagehide]",
+          "status": "passed",
+          "seconds": 0.432
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[failures]",
+          "status": "passed",
+          "seconds": 0.423
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[timeout]",
+          "status": "passed",
+          "seconds": 0.415
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[freshness]",
+          "status": "passed",
+          "seconds": 0.432
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[initial-freshness]",
+          "status": "passed",
+          "seconds": 0.429
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[cooldown-pause]",
+          "status": "passed",
+          "seconds": 0.452
+        },
+        {
+          "case": "tests/unit/test_operations_readiness_browser.py::test_readiness_polling_behavior[idle]",
+          "status": "passed",
+          "seconds": 0.414
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_status_and_page_reads_do_not_start_network_checks",
+          "status": "passed",
+          "seconds": 1.368
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_explicit_post_stays_responsive_and_single_flight_then_uses_cooldown",
+          "status": "passed",
+          "seconds": 1.29
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_csrf_origin_query_and_user_supplied_targets_cannot_start_checks",
+          "status": "passed",
+          "seconds": 1.281
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_readiness_is_admin_only[teacher]",
+          "status": "passed",
+          "seconds": 1.457
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_readiness_is_admin_only[reader]",
+          "status": "passed",
+          "seconds": 1.463
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_status_requires_current_personal_session_without_redirect_or_cookie[missing]",
+          "status": "passed",
+          "seconds": 1.273
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_status_requires_current_personal_session_without_redirect_or_cookie[expired]",
+          "status": "passed",
+          "seconds": 1.293
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_status_requires_current_personal_session_without_redirect_or_cookie[revoked]",
+          "status": "passed",
+          "seconds": 1.267
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_diagnostics_and_status_exclude_probe_addresses_bodies_and_exception_text[False]",
+          "status": "passed",
+          "seconds": 1.286
+        },
+        {
+          "case": "tests/integration/test_operations_readiness_http.py::test_diagnostics_and_status_exclude_probe_addresses_bodies_and_exception_text[True]",
+          "status": "passed",
+          "seconds": 1.284
+        },
+        {
+          "case": "tests/integration/test_pilot_portal_cli.py::test_launcher_lifecycle[False-False]",
+          "status": "passed",
+          "seconds": 1.492
+        },
+        {
+          "case": "tests/integration/test_pilot_portal_cli.py::test_launcher_lifecycle[False-True]",
+          "status": "passed",
+          "seconds": 0.262
+        },
+        {
+          "case": "tests/integration/test_pilot_portal_cli.py::test_launcher_lifecycle[True-False]",
+          "status": "passed",
+          "seconds": 4.184
+        },
+        {
+          "case": "tests/integration/test_pilot_portal_cli.py::test_launcher_lifecycle[True-True]",
+          "status": "passed",
+          "seconds": 0.277
+        }
+      ]
+    },
+    {
+      "id": "WEB",
+      "description": "Next.js 계약·컴포넌트 시험. 로컬 Node 테스트 환경",
+      "runner": "node --test",
+      "source_sha256": {
+        "web.log": "238e3ab278138411e601f7fed624ebd937de026c3ebe018de35078e09c8a99fb"
+      },
+      "counts": {
+        "tests": 166,
+        "pass": 166,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "runner_milliseconds": 4637.302334,
+      "cases": [
+        {
+          "case": "attention filtering separates IDE delay, server grading delay and request failure",
+          "status": "passed",
+          "milliseconds": 1.320625
+        },
+        {
+          "case": "snapshot contract distinguishes IDE report, official submission and previous best",
+          "status": "passed",
+          "milliseconds": 0.190583
+        },
+        {
+          "case": "current zero grade remains separate from previous best and stale pending scores are hidden",
+          "status": "passed",
+          "milliseconds": 0.07675
+        },
+        {
+          "case": "classroom card names the official receipt and its current server-confirmed stage",
+          "status": "passed",
+          "milliseconds": 0.222125
+        },
+        {
+          "case": "unselected assignment is never falsely labeled unsubmitted",
+          "status": "passed",
+          "milliseconds": 0.088834
+        },
+        {
+          "case": "snapshot contract rejects duplicate students, invalid states, counts and marks",
+          "status": "passed",
+          "milliseconds": 0.299041
+        },
+        {
+          "case": "detail contract preserves unverified storage and only allowlisted IDE request actions",
+          "status": "passed",
+          "milliseconds": 0.148875
+        },
+        {
+          "case": "IDE receipt, student acceptance, completion and uncertain expiry remain distinct",
+          "status": "passed",
+          "milliseconds": 0.223875
+        },
+        {
+          "case": "command parsing rejects unknown actions, status and raw environment data",
+          "status": "passed",
+          "milliseconds": 0.251667
+        },
+        {
+          "case": "command create preserves the caller's idempotency key and uses authenticated same-origin POST",
+          "status": "passed",
+          "milliseconds": 32.086208
+        },
+        {
+          "case": "command create never accepts a response for another action",
+          "status": "passed",
+          "milliseconds": 0.292625
+        },
+        {
+          "case": "card order and same-origin endpoints are stable",
+          "status": "passed",
+          "milliseconds": 7.313916
+        },
+        {
+          "case": "entry stays in the instructor authentication routes and never accepts a return URL",
+          "status": "passed",
+          "milliseconds": 0.668
+        },
+        {
+          "case": "results query pins snapshot for paging and omits it only on explicit refresh",
+          "status": "passed",
+          "milliseconds": 0.215542
+        },
+        {
+          "case": "URL filter parsing is bounded and page changes share a scope",
+          "status": "passed",
+          "milliseconds": 0.182417
+        },
+        {
+          "case": "terminal authorization errors stop; transient errors back off without busy retries",
+          "status": "passed",
+          "milliseconds": 0.132083
+        },
+        {
+          "case": "API fetch uses same origin, no-store, abort signal and no Authorization",
+          "status": "passed",
+          "milliseconds": 15.52175
+        },
+        {
+          "case": "invalid JSON failure never falls back to fixture or empty success",
+          "status": "passed",
+          "milliseconds": 0.790208
+        },
+        {
+          "case": "trusted registry exposes only implemented, permitted features",
+          "status": "passed",
+          "milliseconds": 0.131167
+        },
+        {
+          "case": "student and instructor receipt clocks agree across the Korean New Year",
+          "status": "passed",
+          "milliseconds": 5.512667
+        },
+        {
+          "case": "bootstrap accepts only current version and explicit server capabilities",
+          "status": "passed",
+          "milliseconds": 7.007292
+        },
+        {
+          "case": "navigation contract rejects cross-course, remote, duplicate and action destinations",
+          "status": "passed",
+          "milliseconds": 1.468333
+        },
+        {
+          "case": "latest zero is retained independently of previous best 100 and pending null",
+          "status": "passed",
+          "milliseconds": 1.300792
+        },
+        {
+          "case": "new portal navigation accepts only the authenticated course and fixed student entry",
+          "status": "passed",
+          "milliseconds": 0.251
+        },
+        {
+          "case": "malformed score, maximum, timestamp, version, and duplicate rows are rejected",
+          "status": "passed",
+          "milliseconds": 0.425542
+        },
+        {
+          "case": "only scoped existing instructor detail links are accepted",
+          "status": "passed",
+          "milliseconds": 0.5
+        },
+        {
+          "case": "screen sharing is enabled only on explicitly marked courses",
+          "status": "passed",
+          "milliseconds": 0.155458
+        },
+        {
+          "case": "React: a failed manual refresh keeps the confirmed page until the instructor applies a changed result set",
+          "status": "passed",
+          "milliseconds": 331.486084
+        },
+        {
+          "case": "React: a conflict while opening the next page does not present the previous page as confirmed",
+          "status": "passed",
+          "milliseconds": 100.899417
+        },
+        {
+          "case": "React: compact instructor controls retain labels, scoped requests, score semantics and explicit loading",
+          "status": "passed",
+          "milliseconds": 134.00475
+        },
+        {
+          "case": "React: mobile instructor menu identifies the current screen and Escape restores summary focus",
+          "status": "passed",
+          "milliseconds": 102.287459
+        },
+        {
+          "case": "React: clearing result filters resets search, assignment, state, sorting and page within the selected course",
+          "status": "passed",
+          "milliseconds": 76.890792
+        },
+        {
+          "case": "React: reset is absent for defaults and available when any single result criterion is active",
+          "status": "passed",
+          "milliseconds": 341.987375
+        },
+        {
+          "case": "course navigation requires a selected course from the current authenticated list",
+          "status": "passed",
+          "milliseconds": 0.871333
+        },
+        {
+          "case": "invalid course segments cannot construct portal links even if repeated in a response",
+          "status": "passed",
+          "milliseconds": 0.13575
+        },
+        {
+          "case": "every course link keeps the selected scope and current result page is identified once",
+          "status": "passed",
+          "milliseconds": 5.93075
+        },
+        {
+          "case": "classroom keeps an existing Python results fallback when Next results are not enabled",
+          "status": "passed",
+          "milliseconds": 0.2115
+        },
+        {
+          "case": "server navigation retains optional modules, order, labels and capability omissions",
+          "status": "passed",
+          "milliseconds": 0.466125
+        },
+        {
+          "case": "course options identify older courses even without term or section data",
+          "status": "passed",
+          "milliseconds": 2.061208
+        },
+        {
+          "case": "public portal shell exposes audience entries without any course or student context",
+          "status": "passed",
+          "milliseconds": 5.174208
+        },
+        {
+          "case": "portal shell marks the current screen and escapes selected-course labels",
+          "status": "passed",
+          "milliseconds": 1.709292
+        },
+        {
+          "case": "account and portal navigation remain reachable with no selected course",
+          "status": "passed",
+          "milliseconds": 0.528959
+        },
+        {
+          "case": "compact shell keeps an explicit parent, current location and readable course section",
+          "status": "passed",
+          "milliseconds": 1.686333
+        },
+        {
+          "case": "closed overview keeps actionable totals visible and detailed count definitions available",
+          "status": "passed",
+          "milliseconds": 3.151458
+        },
+        {
+          "case": "summary separates student headcount from five latest-state metrics and explains overlapping totals",
+          "status": "passed",
+          "milliseconds": 2.238375
+        },
+        {
+          "case": "zero and partial scores remain current results, not a successful full-score badge or previous best",
+          "status": "passed",
+          "milliseconds": 1.993375
+        },
+        {
+          "case": "full score is successful only for completed grades without another attention flag",
+          "status": "passed",
+          "milliseconds": 1.236959
+        },
+        {
+          "case": "fractional marks retain their precision rather than becoming a rounded zero",
+          "status": "passed",
+          "milliseconds": 0.50225
+        },
+        {
+          "case": "pending stages do not display a current or stale grade, while previous best stays separate",
+          "status": "passed",
+          "milliseconds": 1.62225
+        },
+        {
+          "case": "processing failures are errors rather than a zero score or partial-score warning",
+          "status": "passed",
+          "milliseconds": 1.334167
+        },
+        {
+          "case": "unknown, unsubmitted, and incomplete grades never imply a confirmed score",
+          "status": "passed",
+          "milliseconds": 0.938542
+        },
+        {
+          "case": "row context, time semantics, mobile labels and scoped review link stay available",
+          "status": "passed",
+          "milliseconds": 0.447125
+        },
+        {
+          "case": "submission downloads target the displayed receipt, independently of history, previous best or grade state",
+          "status": "passed",
+          "milliseconds": 2.411792
+        },
+        {
+          "case": "download routes reject cross-course paths, traversal, encoded separators and IDs outside the instructor routes",
+          "status": "passed",
+          "milliseconds": 6.940417
+        },
+        {
+          "case": "a known selected assignment has one scoped navigation link, including before any submission",
+          "status": "passed",
+          "milliseconds": 0.198083
+        },
+        {
+          "case": "untrusted row text remains escaped and empty filtered results remain explicit",
+          "status": "passed",
+          "milliseconds": 0.461833
+        },
+        {
+          "case": "assignment titles replace internal keys and remain available to screen readers",
+          "status": "passed",
+          "milliseconds": 0.866042
+        },
+        {
+          "case": "duplicate titles use distinct human labels stable across result order and pagination",
+          "status": "passed",
+          "milliseconds": 0.543834
+        },
+        {
+          "case": "refresh labels describe polling mode, not an unverified persistent connection",
+          "status": "passed",
+          "milliseconds": 0.0775
+        },
+        {
+          "case": "stale results and failures stay visible even with manual mode or paused polling",
+          "status": "passed",
+          "milliseconds": 0.056708
+        },
+        {
+          "case": "the instructor location keeps the chosen section visible in compact navigation",
+          "status": "passed",
+          "milliseconds": 0.764625
+        },
+        {
+          "case": "shared assignment option labels prefer the course's deadline context, including a filtered page",
+          "status": "passed",
+          "milliseconds": 0.428625
+        },
+        {
+          "case": "viewer can connect only through the institution relay with issued credentials",
+          "status": "passed",
+          "milliseconds": 5.245291
+        },
+        {
+          "case": "the classroom viewer accepts only one directional video stream with relay candidates",
+          "status": "passed",
+          "milliseconds": 0.308834
+        },
+        {
+          "case": "overview only accepts the signed-in student's unique, consistent course choices",
+          "status": "passed",
+          "milliseconds": 1.157291
+        },
+        {
+          "case": "unregistered term or section still identifies legacy offerings unambiguously",
+          "status": "passed",
+          "milliseconds": 0.416667
+        },
+        {
+          "case": "unanswered reminder traps keyboard focus, Escape records no consent, and same-session return does not nag",
+          "status": "passed",
+          "milliseconds": 286.568625
+        },
+        {
+          "case": "opt-in and opt-out are explicit, course-scoped choices with CAS and visible history",
+          "status": "passed",
+          "milliseconds": 72.446208
+        },
+        {
+          "case": "answering one prompt does not imply consent for other courses or open back-to-back prompts",
+          "status": "passed",
+          "milliseconds": 63.986292
+        },
+        {
+          "case": "same-title offerings identify the selected section in the prompt, receipt, settings and history",
+          "status": "passed",
+          "milliseconds": 57.6685
+        },
+        {
+          "case": "a new login can remind unanswered students, but an opt-out is not prompted",
+          "status": "passed",
+          "milliseconds": 52.222084
+        },
+        {
+          "case": "a newly published policy is not suppressed by dismissing an older version",
+          "status": "passed",
+          "milliseconds": 48.216125
+        },
+        {
+          "case": "later dismissal is shared with reload and classic portal without becoming a consent choice",
+          "status": "passed",
+          "milliseconds": 91.26875
+        },
+        {
+          "case": "failed reminder dismissal stays locally closed and is never retried automatically",
+          "status": "passed",
+          "milliseconds": 46.857875
+        },
+        {
+          "case": "failed writes remove stale controls and require a fresh read without retrying consent",
+          "status": "passed",
+          "milliseconds": 88.927667
+        },
+        {
+          "case": "summary failure is nonblocking and never invents an unanswered choice",
+          "status": "passed",
+          "milliseconds": 73.439667
+        },
+        {
+          "case": "backgrounding hides the prompt immediately and resumes only after checking the current choice",
+          "status": "passed",
+          "milliseconds": 44.278959
+        },
+        {
+          "case": "an in-flight choice survives a focus change and is never posted twice",
+          "status": "passed",
+          "milliseconds": 45.215958
+        },
+        {
+          "case": "only the same unexpired identity and active enrollment can resume private context",
+          "status": "passed",
+          "milliseconds": 1.020209
+        },
+        {
+          "case": "focus waits for outstanding mutations exactly once without replay",
+          "status": "passed",
+          "milliseconds": 0.159417
+        },
+        {
+          "case": "copy reports manual fallback when the browser denies clipboard access",
+          "status": "passed",
+          "milliseconds": 0.236875
+        },
+        {
+          "case": "React: IDE switch masks data, preserves the same valid code, and never automatically reissues",
+          "status": "passed",
+          "milliseconds": 412.483333
+        },
+        {
+          "case": "React: my scores separates the current submission from earlier best and refreshes safely",
+          "status": "passed",
+          "milliseconds": 163.941292
+        },
+        {
+          "case": "React: a mistyped activation code keeps the account form available and focuses the correction",
+          "status": "passed",
+          "milliseconds": 125.052166
+        },
+        {
+          "case": "React: an activation request rejected for CSRF still shields the account",
+          "status": "passed",
+          "milliseconds": 108.273167
+        },
+        {
+          "case": "React: incorrect current password stays inline; a rejected session still shields the form",
+          "status": "passed",
+          "milliseconds": 113.380291
+        },
+        {
+          "case": "React: a lost claim response can be recovered from its card without automatic reissue",
+          "status": "passed",
+          "milliseconds": 126.427584
+        },
+        {
+          "case": "React: learning actions retain the selected course across materials and scores",
+          "status": "passed",
+          "milliseconds": 123.542125
+        },
+        {
+          "case": "React: a home task clears an earlier completed filter and focuses the chosen assignment",
+          "status": "passed",
+          "milliseconds": 111.253625
+        },
+        {
+          "case": "React: a late home response cannot cross logout and a different student's login",
+          "status": "passed",
+          "milliseconds": 111.726
+        },
+        {
+          "case": "React: optional consent is explicit, recorded, withdrawable and stale tabs cannot re-grant",
+          "status": "passed",
+          "milliseconds": 107.795
+        },
+        {
+          "case": "React: lost consent response clears stale choice and refresh never repeats the mutation",
+          "status": "passed",
+          "milliseconds": 109.869292
+        },
+        {
+          "case": "React: blur during claim POST does not abort it; focus revalidates after the result",
+          "status": "passed",
+          "milliseconds": 123.032958
+        },
+        {
+          "case": "React: failed revalidation remains masked, then revoked membership clears the code",
+          "status": "passed",
+          "milliseconds": 107.701208
+        },
+        {
+          "case": "React: another account and an expired code never inherit the previous handoff",
+          "status": "passed",
+          "milliseconds": 103.696875
+        },
+        {
+          "case": "React: server revocation and logout discard the previous account's valid code",
+          "status": "passed",
+          "milliseconds": 117.261792
+        },
+        {
+          "case": "React: a failed login keeps the student number and course but clears the password",
+          "status": "passed",
+          "milliseconds": 96.832875
+        },
+        {
+          "case": "React: a valid code from another account is removed on return",
+          "status": "passed",
+          "milliseconds": 107.621958
+        },
+        {
+          "case": "React: a late claim after navigation cannot restore a discarded code",
+          "status": "passed",
+          "milliseconds": 103.233083
+        },
+        {
+          "case": "React: stale enrollment plus denied course does not enter an automatic retry loop",
+          "status": "passed",
+          "milliseconds": 96.37625
+        },
+        {
+          "case": "React: logout clears private data before an unknown result and only explicit retry completes it",
+          "status": "passed",
+          "milliseconds": 103.840333
+        },
+        {
+          "case": "React: logout rejection cannot revive a student and confirmed server logout returns to login",
+          "status": "passed",
+          "milliseconds": 100.30525
+        },
+        {
+          "case": "React: authenticated action authorization and malformed responses fail closed",
+          "status": "passed",
+          "milliseconds": 289.965792
+        },
+        {
+          "case": "React: enrollment refresh during POST waits for completion and never leaves busy stuck",
+          "status": "passed",
+          "milliseconds": 102.676709
+        },
+        {
+          "case": "React: teacher gradebook shows own values, escapes text, and removes withdrawn publication",
+          "status": "passed",
+          "milliseconds": 105.724334
+        },
+        {
+          "case": "course login contract is explicit and cannot include enrollment privileges or an unverified identity",
+          "status": "passed",
+          "milliseconds": 1.186
+        },
+        {
+          "case": "React: six-digit course password logs in without signup and retains claims, materials and own scores",
+          "status": "passed",
+          "milliseconds": 406.698458
+        },
+        {
+          "case": "React: a course-session catalog deep link resolves to usable classes without enrollment controls",
+          "status": "passed",
+          "milliseconds": 125.403667
+        },
+        {
+          "case": "React: browser back to an old catalog entry normalizes a course session to home",
+          "status": "passed",
+          "milliseconds": 121.817166
+        },
+        {
+          "case": "React: same student changing authentication source cannot inherit a prior claim",
+          "status": "passed",
+          "milliseconds": 114.214
+        },
+        {
+          "case": "React: a task deep link focuses its assignment after initial authentication",
+          "status": "passed",
+          "milliseconds": 102.531375
+        },
+        {
+          "case": "assignment response validation rejects broad or mixed results, gradebooks and materials",
+          "status": "passed",
+          "milliseconds": 0.561125
+        },
+        {
+          "case": "React: explicit empty, ambiguous and inaccessible result links show no other academic records",
+          "status": "passed",
+          "milliseconds": 491.300709
+        },
+        {
+          "case": "React: malformed or ambiguous course links stay out of the dashboard before and after login",
+          "status": "passed",
+          "milliseconds": 201.103083
+        },
+        {
+          "case": "React: choosing a missing course resolves only the original result and never opens all scores",
+          "status": "passed",
+          "milliseconds": 381.343167
+        },
+        {
+          "case": "React: switching sections from an assignment result keeps the assignment scope",
+          "status": "passed",
+          "milliseconds": 98.194042
+        },
+        {
+          "case": "React: a removed result clears the last score and offers a route back to assignments",
+          "status": "passed",
+          "milliseconds": 98.821417
+        },
+        {
+          "case": "React: an available result with a history fragment opens and focuses the requested version",
+          "status": "passed",
+          "milliseconds": 87.04775
+        },
+        {
+          "case": "React: opening a published result keeps focus on its score after the next frame",
+          "status": "passed",
+          "milliseconds": 111.388416
+        },
+        {
+          "case": "React: enrollment keeps selected sections across searches and requires review when a selection becomes unavailable",
+          "status": "passed",
+          "milliseconds": 101.054541
+        },
+        {
+          "case": "React: the course selection permits up to the server limit and replacing the last choice",
+          "status": "passed",
+          "milliseconds": 146.36875
+        },
+        {
+          "case": "assignment filter shows the number of matches and restores all assignments with keyboard focus",
+          "status": "passed",
+          "milliseconds": 88.384333
+        },
+        {
+          "case": "an empty course and a partial projection have distinct recovery and counts",
+          "status": "passed",
+          "milliseconds": 175.479041
+        },
+        {
+          "case": "assignment card for a score-only receipt directs the student to the published total",
+          "status": "passed",
+          "milliseconds": 89.897833
+        },
+        {
+          "case": "React: student home and gradebook choices survive Back; an explicit result opens practice",
+          "status": "passed",
+          "milliseconds": 116.191792
+        },
+        {
+          "case": "React: an instructor gradebook link opens the exam tab after login and can switch back to practice",
+          "status": "passed",
+          "milliseconds": 93.925625
+        },
+        {
+          "case": "React: a material filter and sealed search resume only in the same course and session",
+          "status": "passed",
+          "milliseconds": 378.498834
+        },
+        {
+          "case": "student course links preserve section, current page and a direct parent on deep entry",
+          "status": "passed",
+          "milliseconds": 93.027167
+        },
+        {
+          "case": "a same-name assignment keeps its distinguishing label from selection through claim and result",
+          "status": "passed",
+          "milliseconds": 91.601541
+        },
+        {
+          "case": "spreadsheet results retain custom columns, zeros, blanks and text without inventing totals",
+          "status": "passed",
+          "milliseconds": 0.97075
+        },
+        {
+          "case": "malformed or ambiguous gradebook cells cannot become a visible result",
+          "status": "passed",
+          "milliseconds": 0.391708
+        },
+        {
+          "case": "home snapshot rejects other students, unproved courses, duplicate courses and malformed bounds",
+          "status": "passed",
+          "milliseconds": 1.18075
+        },
+        {
+          "case": "task queue prioritizes a near deadline and separates pending, expired and published results",
+          "status": "passed",
+          "milliseconds": 0.385708
+        },
+        {
+          "case": "receipts with hidden or invalid grades never become completed tasks",
+          "status": "passed",
+          "milliseconds": 0.15425
+        },
+        {
+          "case": "withdrawn courses vanish from task feed and server failures remain actionable",
+          "status": "passed",
+          "milliseconds": 0.3315
+        },
+        {
+          "case": "new read endpoints preserve same-origin path boundaries",
+          "status": "passed",
+          "milliseconds": 0.221916
+        },
+        {
+          "case": "truncated latest receipts never turn unknown submissions into missing homework",
+          "status": "passed",
+          "milliseconds": 0.1335
+        },
+        {
+          "case": "even a truncated home leads with verified open work and keeps expired tasks out of the actionable filter",
+          "status": "passed",
+          "milliseconds": 0.9975
+        },
+        {
+          "case": "expired missing homework does not instruct a student to submit, and unknown stays unknown",
+          "status": "passed",
+          "milliseconds": 0.129166
+        },
+        {
+          "case": "missing course metadata is explicit and never creates empty academic labels",
+          "status": "passed",
+          "milliseconds": 0.537541
+        },
+        {
+          "case": "actual course catalog preserves course and section identity and rejects malformed auth",
+          "status": "passed",
+          "milliseconds": 0.62475
+        },
+        {
+          "case": "course API rejects a different student, course and cross-course download link",
+          "status": "passed",
+          "milliseconds": 0.371
+        },
+        {
+          "case": "claim response must belong to the expected current account and assignment",
+          "status": "passed",
+          "milliseconds": 0.132875
+        },
+        {
+          "case": "queued resubmission and processing errors never present the previous grade as current",
+          "status": "passed",
+          "milliseconds": 3.489125
+        },
+        {
+          "case": "request generations reject late previous-account responses and expiry reaches zero",
+          "status": "passed",
+          "milliseconds": 0.126667
+        },
+        {
+          "case": "student routes and download links cannot escape the same origin or expected scope",
+          "status": "passed",
+          "milliseconds": 0.293167
+        },
+        {
+          "case": "student requests send bounded same-origin form data without bearer authorization",
+          "status": "passed",
+          "milliseconds": 15.01025
+        },
+        {
+          "case": "HTML responses never become success or fixtures; errors never expose network exception details",
+          "status": "passed",
+          "milliseconds": 0.586542
+        },
+        {
+          "case": "consent response must belong to the current student and course",
+          "status": "passed",
+          "milliseconds": 1.051
+        },
+        {
+          "case": "unknown or inconsistent consent cannot become permission to use research data",
+          "status": "passed",
+          "milliseconds": 0.28675
+        },
+        {
+          "case": "student score rows distinguish missing, queued, private and public results",
+          "status": "passed",
+          "milliseconds": 0.692084
+        },
+        {
+          "case": "bounded data never labels an unlisted receipt as non submission",
+          "status": "passed",
+          "milliseconds": 0.095959
+        },
+        {
+          "case": "latest receipts outside the bounded assignment page remain visible once",
+          "status": "passed",
+          "milliseconds": 0.354833
+        },
+        {
+          "case": "assignment filters distinguish active grading, provisional scores, and publication",
+          "status": "passed",
+          "milliseconds": 0.242667
+        },
+        {
+          "case": "open assignments stay selectable when the course receipt list is truncated",
+          "status": "passed",
+          "milliseconds": 0.134125
+        },
+        {
+          "case": "material catalog binds file metadata and download endpoint to the current course",
+          "status": "passed",
+          "milliseconds": 1.406458
+        },
+        {
+          "case": "feedback rejects mismatched students, submissions, assignments and unpublished payloads",
+          "status": "passed",
+          "milliseconds": 0.475375
+        },
+        {
+          "case": "criterion status never turns a lower score or blocked evaluation into success",
+          "status": "passed",
+          "milliseconds": 0.450417
+        },
+        {
+          "case": "download posts only CSRF and revisions, verifies type/size, and preserves the page",
+          "status": "passed",
+          "milliseconds": 9.11175
+        },
+        {
+          "case": "React: latest score comes first, teacher grades are explicit, feedback loads on request with failed criteria expanded",
+          "status": "passed",
+          "milliseconds": 225.654375
+        },
+        {
+          "case": "React: queued latest result cannot show previous feedback or provisional score",
+          "status": "passed",
+          "milliseconds": 64.253417
+        },
+        {
+          "case": "React: score-only publication shows its scope without a feedback request",
+          "status": "passed",
+          "milliseconds": 50.655417
+        },
+        {
+          "case": "React: a late feedback response cannot replace a newly queued submission",
+          "status": "passed",
+          "milliseconds": 52.782666
+        },
+        {
+          "case": "React: changed published feedback asks for refresh instead of mixing two result versions",
+          "status": "passed",
+          "milliseconds": 47.149083
+        },
+        {
+          "case": "React: direct material row shows files, download errors stay inline, closed files remain disabled",
+          "status": "passed",
+          "milliseconds": 50.541375
+        },
+        {
+          "case": "React: material pages query the whole course, show matches, and clear the search",
+          "status": "passed",
+          "milliseconds": 153.972958
+        }
+      ]
+    },
+    {
+      "id": "SEAT",
+      "description": "Linux 실행기·패키지·Node 전제조건을 로컬 호스트에서 시험",
+      "runner": "node --test",
+      "source_sha256": {
+        "seat.log": "ac918582dd085d726a4da2e0828f402e4753e5bb5914aff11f4600520d2f4be6"
+      },
+      "counts": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "runner_milliseconds": 972.10125,
+      "cases": [
+        {
+          "case": "preflight accepts local native X11 and Wayland endpoints, and reports shared cleanup contract",
+          "status": "passed",
+          "milliseconds": 6.923166
+        },
+        {
+          "case": "linux_required{\"platform\":\"darwin\"}",
+          "status": "passed",
+          "milliseconds": 0.244625
+        },
+        {
+          "case": "linux_required{\"release\":\"6.6.87.2-microsoft-standard-WSL2\"}",
+          "status": "passed",
+          "milliseconds": 0.069916
+        },
+        {
+          "case": "linux_required{\"release\":\"4.4.0-19041-Microsoft\"}",
+          "status": "passed",
+          "milliseconds": 0.053459
+        },
+        {
+          "case": "root_user{\"uid\":0}",
+          "status": "passed",
+          "milliseconds": 0.052208
+        },
+        {
+          "case": "gui_unavailable{}",
+          "status": "passed",
+          "milliseconds": 0.084083
+        },
+        {
+          "case": "gui_unavailable{\"env\":{\"DISPLAY\":\"192.0.2.1:0\"}}",
+          "status": "passed",
+          "milliseconds": 0.049417
+        },
+        {
+          "case": "gui_unavailable{\"env\":{\"XDG_RUNTIME_DIR\":\"/run/user/1000\",\"WAYLAND_DISPLAY\":\"../foreign\"}}",
+          "status": "passed",
+          "milliseconds": 0.111583
+        },
+        {
+          "case": "other OS, WSL, root and unavailable or external graphics fail with actionable errors",
+          "status": "passed",
+          "milliseconds": 1.169791
+        },
+        {
+          "case": "{\"nodeVersion\":\"0.0.0\"}",
+          "status": "passed",
+          "milliseconds": 3.313333
+        },
+        {
+          "case": "{\"arch\":\"wrong\"}",
+          "status": "passed",
+          "milliseconds": 4.0935
+        },
+        {
+          "case": "{\"lifecycle\":\"persistent\"}",
+          "status": "passed",
+          "milliseconds": 3.934458
+        },
+        {
+          "case": "{\"editorRoot\":\"../outside\"}",
+          "status": "passed",
+          "milliseconds": 4.390958
+        },
+        {
+          "case": "{\"node\":\"/usr/bin/node\"}",
+          "status": "passed",
+          "milliseconds": 3.974792
+        },
+        {
+          "case": "{\"approvedBuiltins\":[\"../outside\"]}",
+          "status": "passed",
+          "milliseconds": 3.891666
+        },
+        {
+          "case": "bundle rejects Windows or unknown filesystems, mismatched runtime and escaped paths",
+          "status": "passed",
+          "milliseconds": 28.839625
+        },
+        {
+          "case": "bundle does not follow executable or runtime links outside its installation",
+          "status": "passed",
+          "milliseconds": 5.627916
+        },
+        {
+          "case": "sandbox prerequisites never fall back to disabling Chromium protection",
+          "status": "passed",
+          "milliseconds": 5.098417
+        },
+        {
+          "case": "spawn uses bundled executable, local GUI and disposable caches without inherited overrides",
+          "status": "passed",
+          "milliseconds": 9.173375
+        },
+        {
+          "case": "actual child exit erases code, materials, IDE state and XDG/temp data but preserves exported ZIP",
+          "status": "passed",
+          "milliseconds": 281.444167
+        },
+        {
+          "case": "second Linux desktop launcher cannot bypass a live Linux session lease",
+          "status": "passed",
+          "milliseconds": 295.715584
+        },
+        {
+          "case": "spawn failure and IDE crash still complete owned-session cleanup",
+          "status": "passed",
+          "milliseconds": 60.533125
+        },
+        {
+          "case": "previous stopped session is cleaned before the next student, without touching exports",
+          "status": "passed",
+          "milliseconds": 142.616542
+        },
+        {
+          "case": "ownership damage and insecure storage never authorize deleting previous student files",
+          "status": "passed",
+          "milliseconds": 8.021834
+        },
+        {
+          "case": "alias invocation uses file identity and launcher errors never forward child logs",
+          "status": "passed",
+          "milliseconds": 3.943208
+        },
+        {
+          "case": "entry rejects unsupported arguments with a structured error instead of silent success",
+          "status": "passed",
+          "milliseconds": 44.63475
+        },
+        {
+          "case": "library preflight rejects missing dependencies without echoing paths or child output",
+          "status": "passed",
+          "milliseconds": 4.018333
+        },
+        {
+          "case": "Wayland requires private runtime ownership and X11 authority survives disposable HOME",
+          "status": "passed",
+          "milliseconds": 3.780125
+        },
+        {
+          "case": "desktop failure dialogs pass text as a literal argument and never use a shell",
+          "status": "passed",
+          "milliseconds": 0.140417
+        },
+        {
+          "case": "native package contains runnable entry points, bundled Node, cleanup modules, licenses and desktop installer",
+          "status": "passed",
+          "milliseconds": 20.80175
+        },
+        {
+          "case": "Linux renderer packages optimized styles and icons, preserves each entry CSP and requires the Autograde bridge",
+          "status": "passed",
+          "milliseconds": 15.525208
+        },
+        {
+          "case": "native metadata cannot masquerade as WSL or persistent student profiles",
+          "status": "passed",
+          "milliseconds": 13.892
+        },
+        {
+          "case": "native dependencies reject foreign architecture and Mach-O before output assembly",
+          "status": "passed",
+          "milliseconds": 5.613959
+        },
+        {
+          "case": "source traversal, linked payload escape and unexpected outputs are rejected",
+          "status": "passed",
+          "milliseconds": 6.282375
+        },
+        {
+          "case": "archive and checksum match actual payload and existing artifacts are preserved",
+          "status": "passed",
+          "milliseconds": 48.917916
+        },
+        {
+          "case": "entry executes bundled Node with literal paths and arguments after dropping interpreter injection",
+          "status": "passed",
+          "milliseconds": 443.897542
+        },
+        {
+          "case": "desktop entries quote spaces and shell metacharacters and reject field code/control injection",
+          "status": "passed",
+          "milliseconds": 0.309458
+        },
+        {
+          "case": "operator installs menu and optional desktop shortcuts using the bundled fixed package",
+          "status": "passed",
+          "milliseconds": 15.777542
+        },
+        {
+          "case": "existing destination, symlink directory and wrong ownership modes never authorize overwrite",
+          "status": "passed",
+          "milliseconds": 14.6595
+        },
+        {
+          "case": "package and registration parsers reject unsupported and repeated options",
+          "status": "passed",
+          "milliseconds": 0.470042
+        },
+        {
+          "case": "known foreign npm prebuilds are omitted while the native build and target prebuild remain validated",
+          "status": "passed",
+          "milliseconds": 7.615291
+        },
+        {
+          "case": "MSAL vendor bundles retain only target DPAPI/runtime directories and always keep the selected active addon",
+          "status": "passed",
+          "milliseconds": 0.145458
+        }
+      ]
+    },
+    {
+      "id": "OCI-ARM",
+      "description": "보조 시험. arm64용 기존 로컬 OCI 이미지로 같은 4개 시나리오 반복",
+      "runner": "pytest",
+      "source_sha256": {
+        "grading.log": "d6d2aa59d1d6b5196a62a29aa04ac629d13ce2589bcfaaee6c3042f6c7baee1f",
+        "grading.xml": "362ee3a14d9ee97fc276fac7b0217feb50059661e9c809fef9a134b86120a537"
+      },
+      "start_time": "2026-12-02T15:34:17.742205+09:00",
+      "runner_seconds": 32.29,
+      "junit_suite_seconds": 32.069,
+      "counts": {
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 4,
+        "warnings": 1
+      },
+      "cases": [
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[c]",
+          "status": "passed",
+          "seconds": 5.707
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_web_validation_publish_and_student_repeated_grading[cpp]",
+          "status": "passed",
+          "seconds": 6.494
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_acceptance.py::test_isolated_portal_starts_with_instructor_authoring",
+          "status": "passed",
+          "seconds": 1.591
+        },
+        {
+          "case": "tests/isolated/test_fixed_stdio_capacity.py::test_twenty_five_concurrent_receipts_four_actual_oci_workers",
+          "status": "passed",
+          "seconds": 18.186,
+          "measurements": {
+            "students": 25,
+            "worker_count": 4,
+            "unique_receipts": 25,
+            "grade_calls": 25,
+            "peak_grading_jobs": 4,
+            "peak_registered_containers": 4,
+            "remaining_instance_containers": 0,
+            "concurrent_admission_seconds": 1.49,
+            "concurrent_replay_seconds": 1.819,
+            "admission_to_all_published_seconds": 13.044,
+            "load_and_shutdown_seconds": 14.871,
+            "including_fixture_preparation_seconds": 18.07
+          }
+        }
+      ]
+    }
+  ],
+  "operator_cli_observations": {
+    "scope": "Temporary institution config, SQLite, archive created and verified by create_snapshot; service account grading probe.",
+    "connected": {
+      "exit_code": 0,
+      "grading_engine": "ok",
+      "blocking_checks": [],
+      "production_ready": false
+    },
+    "unreachable_socket": {
+      "exit_code": 2,
+      "grading_engine": "unavailable",
+      "blocking_checks": [
+        "runtime_reachable"
+      ],
+      "production_ready": false
+    },
+    "podman": "CLI unavailable on this host. Unit tests only.",
+    "first_ops_regression_run": {
+      "passed": 107,
+      "seconds": 25.92,
+      "later_junit_run": "OPS"
+    }
+  },
+  "formal_gs_test_conducted": false,
+  "web_archive_build_verification": {
+    "final_sha256": "d59fbc68ff227e225e02f7b1dd516d4ca70bff3208e7a12276bc732d1a8b8421",
+    "node_version": "26.13.0",
+    "environment": "macOS arm64, loopback, existing installed project dependencies",
+    "initial_result": "Failed. The archive omitted the shared stylesheet src/autograde/web_tokens.css.",
+    "resolution": "Included the stylesheet from the same baseline commit in the archive.",
+    "build": "npm run build / next build --webpack succeeded",
+    "runtime": {
+      "responses": {
+        "/app": {
+          "status": 200,
+          "location": null
+        },
+        "/app/student": {
+          "status": 200,
+          "location": null
+        },
+        "/app/healthz": {
+          "status": 200,
+          "location": null
+        }
+      },
+      "health": {
+        "ok": true,
+        "service": "autograde-instructor-web",
+        "contract_version": "1"
+      }
+    },
+    "target_ubuntu_build": "pending"
+  }
+}

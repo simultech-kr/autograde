@@ -2,6 +2,8 @@
 
 [채택한 설계 결정](../design/adr/0007-institution-practice-and-grading.md) · [기관 제품화 로드맵](operations/product-roadmap.md)
 
+- [GS 1등급 사전상담 준비 자료](certification/gs/README.md). TTA 사전 체크리스트, 제품설명서, 사용자취급설명서와 기관설치형 후보의 시험 결과를 확인할 수 있다.
+
 - [학생 PC에서 연습하고 서버에서 채점하기](operations/local-practice.md). 학생 실행 절차, 수업별 서버 실습 허용 및 공식 채점 검증을 다룬다.
 
 - [실습환경 패키지 관리와 교내 LAN 화면 공유](architecture/lab-runtime-packages-and-screen-sharing.md)에서 과제 지정 Python 환경과 학생 승인형 IDE 창 공유의 범위를 확인할 수 있다. Windows 설치 후 점검은 [네이티브·WSLg 좌석 시험](testing/windows-classroom-acceptance.md)을 따른다.
