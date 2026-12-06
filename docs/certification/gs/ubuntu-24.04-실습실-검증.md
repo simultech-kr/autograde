@@ -25,31 +25,17 @@
 
 ## 2. Ubuntu 실습석 준비
 
-Ubuntu **Desktop 24.04 x86-64**에서 로컬 그래픽 세션과 GCC/G++ 또는 Clang/Clang++을 준비한다. 아래 시험 명령은 GCC/G++ 기준이다. Linux IDE 0.5.26 압축 파일과 같은 이름의 `.sha256` 파일은 운영자의 `dist/linux-desktop-0.5.26/`에서 USB 또는 기관 파일 공유로 실습석에 전달한다. Git에는 시험자료와 소스가 들어 있다.
-
-두 설치 파일이 있는 폴더에서 새 좌석을 다음과 같이 설치한다. 기존 동일 버전 설치가 있으면 설치 경로와 버전을 확인하고 일반 사용자 점검부터 진행한다. [Linux 설치·교체 절차](../../operations/autograde-linux-app.md)
-
-```sh
-archive=Autograde-IDE-0.5.26-linux-x64.tar.gz
-install_dir=/opt/autograde-ide-0.5.26
-sha256sum --strict -c "$archive.sha256" &&
-  sudo mkdir -m 0755 "$install_dir" &&
-  sudo tar --no-same-owner --no-same-permissions -xzf "$archive" --strip-components=1 -C "$install_dir"
-```
-
-실습용 **일반 사용자**로 데스크톱에 로그인해 터미널에서 확인한다.
+Ubuntu **Desktop 24.04 x86-64**에서 실습용 일반 사용자로 로컬 그래픽 데스크톱에 로그인한다. 아래 C/C++ 과제를 위해 운영자가 GCC와 G++을 준비한다. 저장소 루트에서 좌석 환경을 기록하고 설치기를 실행한다.
 
 ```sh
 . /etc/os-release
 printf '%s / %s / %s\n' "$PRETTY_NAME" "$(uname -m)" "$XDG_SESSION_TYPE"
 gcc --version
 g++ --version
-install_dir=/opt/autograde-ide-0.5.26
-"$install_dir/bin/autograde-ide" --check &&
-  "$install_dir/bin/install-autograde-desktop"
+bash scripts/ide/install-ubuntu-ide.sh
 ```
 
-`--check` 결과가 `ready`이고 그래픽 세션이 `wayland` 또는 `x11`이어야 한다. 점검이 실패하면 [시작 오류별 조치](../../operations/autograde-linux-app.md#시작-점검이-실패할-때)를 따른다.
+설치기는 IDE 0.5.26 배포본의 SHA-256을 대조하고, 실제 편집기 창을 열어 표시와 종료 시 세션 삭제를 검사한다. 터미널에 `workbench-ready`, `session-cleaned`, **IDE 설치 완료**가 나오면 앱 메뉴의 **Autograde IDE**를 확인한다. 이어서 학생 포털과 채점 API의 HTTPS 상태 응답, 로컬 C17·C++17 예제의 컴파일·실행이 모두 정상이면 **수업 준비 상태 · 준비 완료 (4/4 정상)**과 종료 코드 0이 표시된다. 실패하면 해당 줄의 코드와 조치 방법을 기록하고 수정 후 `bash scripts/ide/install-ubuntu-ide.sh --check-classroom`으로 네 항목을 다시 확인한다. 실제 과제 수령·제출은 아래 절차에서 검증한다. IDE 버전, 그래픽 세션(`x11` 또는 `wayland`)과 점검 결과를 기록한다. 기관 HTTPS 주소에서 받으려면 [다운로드 주소 지정](../../operations/autograde-linux-app.md#기관-https-다운로드-주소-사용)을, 폐쇄망에서는 [오프라인 설치](../../operations/autograde-linux-app.md#오프라인-또는-관리자-소유-opt-설치)를 따른다. [시작 오류별 조치](../../operations/autograde-linux-app.md#시작-점검이-실패할-때)
 
 ## 3. 학생 A가 C 과제를 받아 두 번 제출
 
@@ -105,6 +91,7 @@ install_dir=/opt/autograde-ide-0.5.26
 
 | 확인 항목 | 실물 관측값 |
 | --- | --- |
+| 실물 좌석의 포털·API·C17·C++17 점검 결과와 실패 코드 | |
 | A 수령 성공, 두 제출의 접수번호·점수·이전 최고점 | |
 | A 종료 후 세션 검사 결과, B의 새 연결 요구, 이전 코드 부재 | |
 | B 수령 성공, 두 제출의 접수번호·점수·이전 최고점 | |
