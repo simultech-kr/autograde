@@ -1,0 +1,199 @@
+"""Course-scoped semester grades and the formal receipts supporting each score."""
+import csv
+import hashlib
+import io
+import json
+from itertools import groupby
+from math import fsum
+
+from .platform_state import PlatformConflict, PlatformNotFound, utc_iso
+from .submission_presentation import instructor_stage, valid_score
+
+
+MAX_STUDENTS = 5000
+MAX_ASSIGNMENTS = 1000
+MAX_CELLS = 100000
+_LIMIT = '수업의 학생·과제 수가 학기말 성적표 생성 한도를 초과합니다.'
+
+# Unpublished validation runs use separate tables. An actual student receipt also
+# keeps a previously offered release in the report after it is hidden or archived.
+_RELEASES = '''
+    WITH historical AS (
+        SELECT r.assignment_id FROM platform_enrollments e
+        JOIN bundle_submission_requests r ON r.student_id=e.student_id
+        JOIN bundle_submission_receipts c ON c.submission_id=r.submission_id AND c.student_id=e.student_id
+          AND c.assignment_id=r.assignment_id AND c.course_key=e.course_key
+        WHERE e.course_key=:course
+        UNION
+        SELECT assignment_id FROM instructor_assignment_events
+        WHERE course_key=:course AND action='published' AND assignment_id IS NOT NULL
+        UNION
+        SELECT published_assignment_id FROM instructor_assignment_drafts
+        WHERE course_key=:course AND published_assignment_id IS NOT NULL
+    ), releases AS (
+        SELECT a.assignment_key,a.title,a.assignment_id,a.release_id,a.max_score,a.rubric_version,
+          ROW_NUMBER() OVER (PARTITION BY a.assignment_key ORDER BY
+            (a.active=1 AND a.ready=1) DESC,a.created_at DESC,a.rowid DESC) AS preferred
+        FROM bundle_assignment_releases a LEFT JOIN historical h ON h.assignment_id=a.assignment_id
+        WHERE a.course_key=:course AND ((a.active=1 AND a.ready=1) OR h.assignment_id IS NOT NULL)
+    )
+    SELECT assignment_key,title,assignment_id,release_id,max_score,rubric_version FROM releases
+    WHERE preferred=1 ORDER BY assignment_key LIMIT :limit
+'''
+_ROSTER = '''
+    SELECT p.id AS student_id,p.student_key,COALESCE(profile.name,'') AS name,
+      (e.active=1 AND p.active=1) AS active
+    FROM platform_enrollments e JOIN platform_students p ON p.id=e.student_id
+    LEFT JOIN admin_student_profiles profile ON profile.student_id=p.id
+    WHERE e.course_key=:course AND ((e.active=1 AND p.active=1) OR EXISTS (
+        SELECT 1 FROM bundle_submission_requests r
+        JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
+        WHERE r.student_id=e.student_id AND a.course_key=e.course_key))
+    ORDER BY p.student_key,p.id LIMIT :limit
+'''
+_ATTEMPTS = '''
+    SELECT r.student_id,a.assignment_key,a.title,a.assignment_id,a.release_id,
+      r.submission_id,r.received_at,r.state,c.receipt_id,c.source_digest,c.source_size_bytes,
+      c.rubric_version,COALESCE(c.max_score,a.max_score) AS max_score,
+      c.opens_at,c.due_at,c.assessment_digest,c.dataset_digest,c.runner_image,
+      g.score,g.max_score AS graded_max,g.published_at,
+      ROW_NUMBER() OVER (PARTITION BY r.student_id,r.assignment_id
+        ORDER BY r.received_at,r.rowid) AS version
+    FROM bundle_assignment_releases a JOIN bundle_submission_requests r ON r.assignment_id=a.assignment_id
+    JOIN platform_enrollments e ON e.student_id=r.student_id AND e.course_key=a.course_key
+    LEFT JOIN bundle_submission_receipts c ON c.submission_id=r.submission_id
+      AND c.student_id=r.student_id AND c.assignment_id=a.assignment_id AND c.course_key=a.course_key
+      AND c.source_digest=r.source_digest AND c.received_at=r.received_at
+    LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
+      AND g.student_id=r.student_id AND g.source_digest=c.source_digest
+    WHERE a.course_key=? ORDER BY r.student_id,a.assignment_key,r.received_at,r.rowid
+'''
+
+
+def _blank(assignment, state='unsubmitted', status='미제출'):
+    return {**assignment, 'state': state, 'status': status, 'submission_id': None, 'version': None,
+            'received_at': None, 'receipt_id': None, 'source_digest': None, 'source_size_bytes': None,
+            'has_receipt': False, 'score': None}
+
+
+def _attempt_cell(row):
+    fields = ('assignment_key', 'title', 'assignment_id', 'release_id', 'submission_id', 'received_at',
+              'state', 'receipt_id', 'source_digest', 'source_size_bytes', 'rubric_version', 'max_score', 'version')
+    cell = {field: row[field] for field in fields}
+    cell.update(has_receipt=row['receipt_id'] is not None, score=None)
+    if not cell['has_receipt']:
+        cell.update(state='missing_receipt', status='접수증 확인 필요')
+    elif (row['opens_at'] and row['received_at'] < row['opens_at']
+          or row['due_at'] and row['received_at'] >= row['due_at']):
+        cell.update(state='outside_window', status='접수 기간 확인 필요')
+    else:
+        valid = (valid_score(row['score'], row['graded_max']) and row['graded_max'] == row['max_score'])
+        state = row['state']
+        if valid and (state == 'graded' or (state == 'published' and row['published_at'])):
+            cell['score'] = row['score']
+        cell['status'] = instructor_stage(state, valid_score=valid, published_at=row['published_at'])
+    return cell
+
+
+def _select_cell(assignment, attempts, policy):
+    best = None
+    grading_basis = None
+    incomparable = False
+    for row in attempts:
+        latest = _attempt_cell(row)
+        if policy == 'best' and latest['state'] == 'published' and latest['score'] is not None:
+            # Web-authored releases can share a rubric identifier while testing
+            # different programs or datasets. These private inputs stay in this query.
+            basis = tuple(row[field] for field in
+                          ('max_score', 'rubric_version', 'assessment_digest', 'dataset_digest', 'runner_image'))
+            if grading_basis is None:
+                grading_basis = basis
+            elif grading_basis != basis:
+                incomparable = True
+            if best is None or latest['score'] >= best['score']:
+                best = latest
+    if policy == 'latest':
+        return latest
+    if incomparable:
+        return _blank(assignment, 'incomparable', '배점·채점 기준이 달라 비교 확인 필요')
+    if best:
+        return best
+    return _blank(assignment, 'no_published_score', '공개 점수 없음 · ' + latest['status'])
+
+
+def select_students(report, student_keys):
+    """Restrict a validated snapshot to a nonempty set of its own students."""
+    if student_keys is None:
+        return report
+    if isinstance(student_keys, (str, bytes)):
+        raise ValueError('선택한 학생 목록을 확인하세요.')
+    keys = list(student_keys)
+    selected = set(keys)
+    if not keys or len(selected) != len(keys) or not selected.issubset(s['student_key'] for s in report['students']):
+        raise ValueError('선택한 학생 목록을 확인하세요.')
+    return {**report, 'students': [s for s in report['students'] if s['student_key'] in selected]}
+
+
+def semester_report(state, course_key, *, policy='latest', student_keys=None):
+    """Read a complete offering in one transaction after the caller authorizes the course."""
+    if policy not in ('latest', 'best'):
+        raise ValueError('성적 반영 기준을 확인하세요.')
+    with state._connection() as db:
+        db.execute('BEGIN')
+        course = db.execute('SELECT course_key,code,name,year,semester,section,status FROM admin_courses WHERE course_key=?',
+                            (course_key,)).fetchone()
+        if course is None:
+            raise PlatformNotFound('수업을 찾을 수 없습니다.')
+        if course['status'] == 'archived':
+            raise PlatformConflict('보관된 수업에서는 개인별 학기말 자료를 내보낼 수 없습니다.')
+        as_of = utc_iso()
+        assignments = [dict(row) for row in db.execute(_RELEASES, {'course': course_key, 'limit': MAX_ASSIGNMENTS + 1})]
+        students = [dict(row) for row in db.execute(_ROSTER, {'course': course_key, 'limit': MAX_STUDENTS + 1})]
+        if len(students) > MAX_STUDENTS or len(assignments) > MAX_ASSIGNMENTS or len(students) * len(assignments) > MAX_CELLS:
+            raise ValueError(_LIMIT)
+        columns = {a['assignment_key']: a for a in assignments}
+        chosen = {}
+        attempts = db.execute(_ATTEMPTS, (course_key,))
+        for (student_id, key), rows in groupby(attempts, key=lambda row: (row['student_id'], row['assignment_key'])):
+            if key in columns:
+                chosen[student_id, key] = _select_cell(columns[key], rows, policy)
+    for student in students:
+        student['active'] = bool(student['active'])
+        cells = [chosen.get((student['student_id'], a['assignment_key'])) or _blank(a) for a in assignments]
+        student['cells'] = cells
+        student['total'] = fsum(c['score'] for c in cells) if cells and all(c['score'] is not None for c in cells) else None
+        student['total_max'] = fsum(c['max_score'] for c in cells)
+    report = dict(course_key=course_key, course=dict(course), policy=policy, assignments=assignments, students=students)
+    digest = hashlib.sha256(b'autograde.semester-results.v1\n')
+    # Stream one roster row at a time, keeping hash memory bounded even for wide courses.
+    for record in (report['course'], policy, assignments, *students):
+        digest.update(json.dumps(record, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8'))
+        digest.update(b'\n')
+    report.update(as_of=as_of, snapshot_id=digest.hexdigest())
+    return select_students(report, student_keys)
+
+
+def _csv_text(value):
+    if isinstance(value, str) and (value.startswith(('\t', '\r', '\n')) or value.lstrip().startswith(('=', '+', '-', '@'))):
+        return "'" + value
+    return value
+
+
+def semester_csv(report):
+    """Export a single row per student. Empty grades stay empty, including totals."""
+    output = io.StringIO(newline='')
+    writer = csv.writer(output)
+    header = ['수업 식별자', '기준 ID', '기준 시각 (UTC)', '반영 기준', '학번', '이름', '수강 상태']
+    for assignment in report['assignments']:
+        label = f"{assignment['title']} [{assignment['assignment_key']}]"
+        header.extend(label + ' ' + suffix for suffix in ('점수', '배점', '상태', '제출 ID'))
+    header.extend(('총점', '총배점'))
+    writer.writerow(map(_csv_text, header))
+    for student in report['students']:
+        row = [report['course_key'], report['snapshot_id'], report['as_of'], {'best': '공개 최고점', 'latest': '최신 제출'}[report['policy']],
+               student['student_key'], student['name'], '수강 중' if student['active'] else '이전 수강생']
+        for cell in student['cells']:
+            row.extend(cell[field] for field in ('score', 'max_score', 'status', 'submission_id'))
+        row.extend((student['total'], student['total_max']))
+        writer.writerow(map(_csv_text, row))
+    return output.getvalue().encode('utf-8-sig')

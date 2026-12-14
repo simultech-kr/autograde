@@ -29,6 +29,7 @@ flowchart TD
   COURSE --> SETTINGS[설정]
   ASSESS --> ASSIGN[과제 관리 · 작성/검증/공개]
   ASSESS --> RESULTS[제출·채점 현황 · 이력/코드 비교]
+  ASSESS --> SEMESTER[학기 과제 정산 · 전체 성적과 학생별 제출물]
   ASSESS --> GRADES[성적표 관리 · 검토/공개]
   ASSESS --> RUBRICS[평가 기준·루브릭]
   MATERIALS --> CONTENT[강의자료 · IDE 동기화]
@@ -59,6 +60,7 @@ flowchart TD
 | 수업 | 수업 개요 / 실습 교실 | B / B/classroom | 담당 수업 |
 | 과제·평가 | 과제 관리 | B/assignments | 과제 편집 서비스 |
 | 과제·평가 | 제출·채점 현황 | B/submissions | 담당 수업 |
+| 과제·평가 | [학기 과제 정산](semester-assignment-results.md) | B/semester-results | 과제 관리 서비스가 활성화된 보관 전 수업, 담당 교수자·관리자 또는 기존 공유 교수자 인증 |
 | 과제·평가 | 성적표 관리 / 평가 기준·루브릭 | B/gradebook / B/rubrics | 각 서비스 활성 |
 | 학습자료 | 강의자료 / 학생별 자료 배포 / 시험지 배포 | B/content / B/materials / B/exam-papers | 각 서비스 활성 |
 | 수강생 | 수강생 관리 / 명단·본인 확인 | B/students / B/registrations | 담당 수업 |

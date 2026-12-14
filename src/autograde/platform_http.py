@@ -850,6 +850,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                             {'q', 'status', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/students', path) else
                             {'student_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations', path) else
                             {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
+                            {'policy', 'snapshot', 'scope', 'student', 'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip))?', path) else
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else
                             {'q', 'page', 'change', 'view', 'columns', 'cell'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/gradebook/gbook_[A-Za-z0-9_-]+', path) else
                             {'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+(?:/batch-review/mbatch_[0-9a-f]{32})?', path) else
@@ -1498,7 +1499,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             headers = _safe_headers(result.headers)
             binary = isinstance(result, HTTPBinaryResult)
             if binary and (not isinstance(result.body, bytes) or headers.get('Content-Type') not in
-                    {'application/pdf', 'application/zip', 'application/octet-stream'} or
+                    {'application/pdf', 'application/zip', 'application/octet-stream', 'text/csv; charset=utf-8'} or
                     not headers.get('Content-Disposition', '').startswith('attachment;')):
                 raise ValueError('invalid private binary attachment')
             body, default_content_type = _encode_body(result.body, status)

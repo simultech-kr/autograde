@@ -1,9 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { courseNavigation, courseNavigationGroups, selectedCourse } from "../src/features/navigation.ts";
+import { parseBootstrap } from "../src/lib/contracts/instructor.ts";
 import { sampleBootstrap } from "./fixtures.ts";
 
 const course = sampleBootstrap.courses[0];
+
+test("semester results stay in the authorized course and require the advertised menu", () => {
+  const href = `/courses/${course.course_key}/instructor/semester-results`;
+  const item = { id: "semester-results", label: "학기 과제 정산", href };
+  const payload = (target: string) => ({ ...sampleBootstrap, courses: [{...course, navigation: [
+    {label: "과제·평가", items: [{...item, href: target}]}
+  ]}] });
+  const groups = courseNavigationGroups(parseBootstrap(payload(href)).courses[0], "results", true);
+  assert.deepEqual(groups[0].items[0], {...item, current: false});
+  assert.throws(() => parseBootstrap(payload("/courses/other/instructor/semester-results")));
+  assert.equal(courseNavigation(course, "results").some(link => link.id === item.id), false);
+});
 
 test("course navigation requires a selected course from the current authenticated list", () => {
   assert.equal(selectedCourse(undefined, course.course_key), undefined);

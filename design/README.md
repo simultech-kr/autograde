@@ -21,6 +21,7 @@
 - [과제 다운로드 troubleshooting](../docs/architecture/download-troubleshooting.md): 수락/파일 준비/IDE 열기 분리, 클라이언트 진단과 서버 상태 원장·교수자 화면 설계.
 
 - [관리 기능과 SES 기반 사용자 정의](../docs/architecture/management-ses.md): 보관·보고서·학생 지원 모듈과 SES/MB/PES 경계.
+- [학기 과제 정산과 학생별 제출물 다운로드](../docs/architecture/semester-assignment-results.md)에서 분반 전체 성적표와 ZIP, 점수에 대응하는 코드 버전, 수업 종료 전 검증 기준을 확인할 수 있다.
 - [SES 구조 모델](ses/management.ses.json), [구성 예시·실행 방법](../examples/management/README.md): 읽기 전용 검증·pruning 구현, 운영 부작용 없음.
 
 - [수업별 학생 초기화·재등록 설계](../docs/architecture/course-student-reset-mvp.md): 위험 작업 UX, 수업 범위 원자성·인증 폐기·자료 보존·백업 복구.

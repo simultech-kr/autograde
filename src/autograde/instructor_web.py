@@ -589,6 +589,15 @@ class InstructorWeb:
     def _course_request(self, method, course, route, form, session, authorization):
         base = self._base(course)
         key = course['course_key']
+        if route == 'semester-results' or route.startswith('semester-results/'):
+            from .instructor_navigation import can_review_semester
+            from .instructor_semester_web import request
+            def reauthorize_semester():
+                current = self._scoped(authorization)
+                if not can_review_semester(current):
+                    raise PlatformAccessDenied()
+                return current.courses.get_course(key)
+            return request(self, method, course, route, form, reauthorize=reauthorize_semester)
         if route == 'gradebook' or route.startswith('gradebook/'):
             from .instructor_gradebook import request
             return request(self, method, course, route, form, session)

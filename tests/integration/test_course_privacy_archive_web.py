@@ -27,6 +27,7 @@ def test_settings_and_old_status_form_require_review_before_erasure(setup):
     review = browser.get(PATH)
     assert '개인별 기록을 복원할 수 없습니다' in review.body
     assert '별도로 관리할 사본' in review.body
+    assert f'href="{BASE}/semester-results">학기 과제 정산 열기</a>' in review.body
     assert 'synthetic-001' not in review.body and '123456' not in review.body
 
 
@@ -58,6 +59,7 @@ def test_stale_review_does_not_erase_new_student_then_fresh_confirmation_finishe
     report = browser.get(PATH)
     assert report.status == 200 and '관리 대상 학생 자료 파기 완료' in report.body
     assert '별도 사본 확인' in report.body
+    assert '학기 과제 정산 열기' not in report.body
     assert 'synthetic-001' not in report.body
     assert browser.post(BASE + '/status', status='active', confirm='yes').status == 409
     assert browser.post(PATH, retry='yes').status == 303

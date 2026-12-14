@@ -43,6 +43,7 @@ COURSE_GROUPS = (
     ('수업', (('home', '', '수업 개요', None), ('classroom', 'classroom', '실습 교실', None))),
     ('과제·평가', (('assignments', 'assignments', '과제 관리', 'assignments'),
                  ('results', 'submissions', '제출·채점 현황', None),
+                 ('semester-results', 'semester-results', '학기 과제 정산', 'assignments'),
                  ('gradebook', 'gradebook', '성적표 관리', 'gradebook'),
                  ('rubrics', 'rubrics', '평가 기준·루브릭', 'rubrics'))),
     ('학습자료', (('content', 'content', '강의자료', 'content_service'),
@@ -60,12 +61,17 @@ def can_manage_courses(web):
     return not web.principal or web.principal.role == 'admin'
 
 
+def can_review_semester(web):
+    return not web.principal or web.principal.role in {'admin', 'instructor'}
+
+
 def course_groups(web, course):
     base = web._base(course)
     groups = []
     for label, definitions in COURSE_GROUPS:
         items = [dict(id=key, label=title, href=base + ('/' + segment if segment else ''))
                  for key, segment, title, capability in definitions
+                 if key != 'semester-results' or (can_review_semester(web) and course['status'] != 'archived')
                  if capability is None or getattr(web, capability, None) is not None]
         for item in items:
             if item['id'] == 'results':

@@ -1,6 +1,7 @@
 """Review irreversible course privacy closure before any destructive mutation."""
 from html import escape
 
+from .instructor_navigation import can_review_semester
 from .platform_state import PlatformAccessDenied, PlatformNotFound
 
 _PENDING = {
@@ -65,6 +66,9 @@ def request(web, method, course, form, session, *, reauthorize):
     body += (f'</dl><p>연구·수업 개선용 통계는 최소 {int(review["minimum_group_size"])}명 기준으로 집계합니다. '
              '학번·이름·코드 원문·정확한 시각·개인별 해시를 연구 자료로 보관하지 않습니다.</p>'
              '<h3>별도로 관리할 사본</h3><ul>' + ''.join('<li>' + escape(str(task)) + '</li>' for task in review.get('external_copy_tasks', [])) + '</ul>')
+    if web.assignments is not None and course['status'] != 'archived' and can_review_semester(web):
+        body += ('<p>분반 전체 점수와 제출 코드가 필요하면 보관 전에 내려받으세요. '
+                 f'<a class="button secondary" href="{escape(base, quote=True)}/semester-results">학기 과제 정산 열기</a></p>')
     body += web._form(base + '/privacy-archive', session,
         f'<input type="hidden" name="expected_state" value="{escape(review["expected_state"], quote=True)}">'
         '<label><input type="checkbox" name="confirm" value="yes" required> 개인별 기록 파기와 복원 불가를 확인했습니다.</label>'

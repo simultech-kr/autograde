@@ -132,6 +132,96 @@ class InstructorSubmissionDownloads:
         with privacy_file_guard(self.state.database.parent):
             return self._batch_guarded(course_key, assignment_id, mode)
 
+    def semester(self, course_key, report):
+        """Package the exact attempts chosen by a course-scoped semester report."""
+        from .privacy_file_guard import privacy_file_guard
+        if report['course_key'] != course_key:
+            raise PlatformNotFound('report not found in this course')
+        with privacy_file_guard(self.state.database.parent):
+            try:
+                return self._semester_guarded(course_key, report)
+            except (BundleError, OSError, tarfile.TarError, EOFError, KeyError, zipfile.BadZipFile):
+                raise InstructorDownloadUnavailable(_UNAVAILABLE) from None
+
+    def _semester_guarded(self, course_key, report):
+        from .semester_results import semester_csv
+        sources, directories, students = {}, [], []
+        for student in report['students']:
+            directory = 'students/' + _component(student['student_key'])
+            directories.append(directory)
+            entry = {key: student[key] for key in ('student_key', 'name', 'active', 'total', 'total_max')}
+            entry.update(directory=directory, cells=[])
+            students.append(entry)
+            for cell in student['cells']:
+                fields = ('assignment_key', 'title', 'assignment_id', 'release_id', 'submission_id',
+                          'receipt_id', 'version', 'received_at', 'source_digest', 'score', 'max_score',
+                          'state', 'status', 'has_receipt')
+                item = {key: cell.get(key) for key in fields}
+                item['directory'] = None
+                entry['cells'].append(item)
+                if cell['state'] == 'missing_receipt':
+                    raise BundleStorageError('selected receipt is unavailable')
+                if not cell['has_receipt']:
+                    continue
+                submission = cell['submission_id']
+                if not submission or submission in sources:
+                    raise BundleStorageError('invalid selected submission')
+                item['directory'] = directory + '/' + _component(cell['assignment_key']) + f"-v{cell['version']:d}"
+                directories.append(item['directory'])
+                sources[submission] = (student['student_id'], item)
+                if len(sources) > self.MAX_BATCH_SUBMISSIONS:
+                    raise InstructorDownloadLimitError(_LIMIT)
+        receipts = self._semester_receipts(course_key, report['students'], sources)
+        manifest = {key: report[key] for key in ('course_key', 'snapshot_id', 'as_of', 'policy', 'assignments')}
+        manifest.update(schema='autograde.semester-submissions.v1', students=students)
+        content = (json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
+        grades = semester_csv(report)
+        expanded, members = len(content) + len(grades), len(directories) + 2
+        compressed = sum(row['source_size_bytes'] for row in receipts.values())
+        self._check_limits(expanded, members, compressed)
+        with self._cache_build('.zip') as temporary:
+            with zipfile.ZipFile(temporary, 'w') as target:
+                target.writestr(self._zip_info('manifest.json'), content)
+                target.writestr(self._zip_info('grades.csv'), grades)
+                for directory in directories:
+                    target.writestr(self._zip_info(directory + '/', directory=True), b'')
+                for submission, (_, item) in sources.items():
+                    artifact = self._artifact(item['source_digest'])
+                    if artifact.compressed_bytes != receipts[submission]['source_size_bytes']:
+                        raise BundleStorageError('source size differs from receipt')
+                    expanded += artifact.metadata.expanded_bytes
+                    members += artifact.metadata.member_count
+                    self._check_limits(expanded, members, compressed)
+                    self._write_bundle(target, artifact, item['directory'] + '/')
+            return self._publish(temporary, _component(course_key) + '-semester.zip', 'application/zip')
+
+    def _semester_receipts(self, course_key, students, sources):
+        # Recheck the roster even for an entirely unsubmitted class. A report
+        # created before privacy cleanup must never repopulate the export cache.
+        with self.state._connection() as db:
+            db.execute('BEGIN')
+            roster = dict(db.execute('''SELECT e.student_id,p.student_key FROM platform_enrollments e
+                JOIN platform_students p ON p.id=e.student_id WHERE e.course_key=?''', (course_key,)))
+            if any(roster.get(student['student_id']) != student['student_key'] for student in students):
+                raise PlatformNotFound('enrollment not found in this course')
+            if not sources:
+                return {}
+            parameters = ','.join('?' for _ in sources)
+            rows = db.execute(f'''SELECT c.submission_id,c.student_id,c.assignment_id,c.receipt_id,
+                    c.source_digest,c.source_size_bytes
+                FROM bundle_submission_receipts c
+                JOIN bundle_submission_requests r ON r.submission_id=c.submission_id
+                    AND r.student_id=c.student_id AND r.assignment_id=c.assignment_id
+                JOIN bundle_assignment_releases a ON a.assignment_id=c.assignment_id AND a.course_key=c.course_key
+                WHERE c.course_key=? AND c.submission_id IN ({parameters})''', (course_key, *sources))
+            receipts = {row['submission_id']: row for row in rows}
+        for submission, (student_id, item) in sources.items():
+            row = receipts.get(submission)
+            if (row is None or row['student_id'] != student_id
+                    or any(row[key] != item[key] for key in ('assignment_id', 'receipt_id', 'source_digest'))):
+                raise BundleStorageError('selected source differs from course receipt')
+        return receipts
+
     def _batch_guarded(self, course_key, assignment_id, mode='latest'):
         if mode not in {'latest', 'all'}:
             raise ValueError('다운로드 범위가 올바르지 않습니다.')
