@@ -13,6 +13,7 @@ from .submission_presentation import instructor_stage, valid_score
 MAX_STUDENTS = 5000
 MAX_ASSIGNMENTS = 1000
 MAX_CELLS = 100000
+SEMESTER_POLICIES = {'latest': '최신 제출', 'best': '공개 최고점'}
 _LIMIT = '수업의 학생·과제 수가 학기말 성적표 생성 한도를 초과합니다.'
 
 # Unpublished validation runs use separate tables. An actual student receipt also
@@ -73,7 +74,7 @@ _ATTEMPTS = '''
 def _blank(assignment, state='unsubmitted', status='미제출'):
     return {**assignment, 'state': state, 'status': status, 'submission_id': None, 'version': None,
             'received_at': None, 'receipt_id': None, 'source_digest': None, 'source_size_bytes': None,
-            'has_receipt': False, 'score': None}
+            'has_receipt': False, 'score': None, 'latest': None, 'needs_review': False}
 
 
 def _attempt_cell(row):
@@ -113,12 +114,55 @@ def _select_cell(assignment, attempts, policy):
             if best is None or latest['score'] >= best['score']:
                 best = latest
     if policy == 'latest':
-        return latest
-    if incomparable:
-        return _blank(assignment, 'incomparable', '배점·채점 기준이 달라 비교 확인 필요')
-    if best:
-        return best
-    return _blank(assignment, 'no_published_score', '공개 점수 없음 · ' + latest['status'])
+        selected = latest
+    elif incomparable:
+        selected = _blank(assignment, 'incomparable', '배점·채점 기준이 달라 비교 확인 필요')
+    else:
+        selected = best or _blank(assignment, 'no_published_score', '공개 점수 없음 · ' + latest['status'])
+    # Keep the grade and source tied to the chosen receipt. A later, unresolved
+    # attempt still changes the preview and invalidates its former download URL.
+    current = {key: latest[key] for key in
+               ('submission_id', 'received_at', 'state', 'status', 'has_receipt')}
+    return dict(selected, latest=current,
+                needs_review=incomparable or latest['state'] != 'published' or latest['score'] is None)
+
+
+def _summarize(report):
+    students = report['students']
+    return dict(report, review_count=sum(s['review_count'] for s in students),
+                review_students=sum(bool(s['review_count']) for s in students))
+
+
+def _student_row(student, cells):
+    total = fsum(c['score'] for c in cells) if cells and all(c['score'] is not None for c in cells) else None
+    return dict(student, active=bool(student['active']), cells=cells, total=total,
+                total_max=fsum(c['max_score'] for c in cells),
+                review_count=sum(c['needs_review'] for c in cells))
+
+
+def _snapshot(report):
+    digest = hashlib.sha256(b'autograde.semester-results.v2\n')
+    # Stream one roster row at a time, keeping hash memory bounded even for wide courses.
+    for record in (report['course'], report['policy'], report['assignments'], *report['students']):
+        digest.update(json.dumps(record, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8'))
+        digest.update(b'\n')
+    return _summarize(dict(report, snapshot_id=digest.hexdigest()))
+
+
+def select_assignments(report, assignment_keys):
+    """Recompute every student's totals before applying any student/page filter."""
+    if isinstance(assignment_keys, (str, bytes)):
+        raise ValueError('정산할 과제를 다시 선택하세요.')
+    keys = list(assignment_keys)
+    chosen = set(keys)
+    columns = report['assignments']
+    indexes = [i for i, a in enumerate(columns) if a['assignment_key'] in chosen]
+    if not indexes or len(indexes) != len(keys) or len(keys) != len(chosen):
+        raise ValueError('정산할 과제를 다시 선택하세요.')
+    if len(indexes) == len(columns):
+        return report
+    students = [_student_row(s, [s['cells'][i] for i in indexes]) for s in report['students']]
+    return _snapshot(dict(report, assignments=[columns[i] for i in indexes], students=students))
 
 
 def select_students(report, student_keys):
@@ -131,12 +175,12 @@ def select_students(report, student_keys):
     selected = set(keys)
     if not keys or len(selected) != len(keys) or not selected.issubset(s['student_key'] for s in report['students']):
         raise ValueError('선택한 학생 목록을 확인하세요.')
-    return {**report, 'students': [s for s in report['students'] if s['student_key'] in selected]}
+    return _summarize({**report, 'students': [s for s in report['students'] if s['student_key'] in selected]})
 
 
 def semester_report(state, course_key, *, policy='latest', student_keys=None):
     """Read a complete offering in one transaction after the caller authorizes the course."""
-    if policy not in ('latest', 'best'):
+    if policy not in SEMESTER_POLICIES:
         raise ValueError('성적 반영 기준을 확인하세요.')
     with state._connection() as db:
         db.execute('BEGIN')
@@ -157,20 +201,12 @@ def semester_report(state, course_key, *, policy='latest', student_keys=None):
         for (student_id, key), rows in groupby(attempts, key=lambda row: (row['student_id'], row['assignment_key'])):
             if key in columns:
                 chosen[student_id, key] = _select_cell(columns[key], rows, policy)
-    for student in students:
-        student['active'] = bool(student['active'])
+    for i, student in enumerate(students):
         cells = [chosen.get((student['student_id'], a['assignment_key'])) or _blank(a) for a in assignments]
-        student['cells'] = cells
-        student['total'] = fsum(c['score'] for c in cells) if cells and all(c['score'] is not None for c in cells) else None
-        student['total_max'] = fsum(c['max_score'] for c in cells)
-    report = dict(course_key=course_key, course=dict(course), policy=policy, assignments=assignments, students=students)
-    digest = hashlib.sha256(b'autograde.semester-results.v1\n')
-    # Stream one roster row at a time, keeping hash memory bounded even for wide courses.
-    for record in (report['course'], policy, assignments, *students):
-        digest.update(json.dumps(record, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8'))
-        digest.update(b'\n')
-    report.update(as_of=as_of, snapshot_id=digest.hexdigest())
-    return select_students(report, student_keys)
+        students[i] = _student_row(student, cells)
+    report = dict(course_key=course_key, course=dict(course), policy=policy, assignments=assignments,
+                  students=students, as_of=as_of)
+    return select_students(_snapshot(report), student_keys)
 
 
 def _csv_text(value):
@@ -186,14 +222,17 @@ def semester_csv(report):
     header = ['수업 식별자', '기준 ID', '기준 시각 (UTC)', '반영 기준', '학번', '이름', '수강 상태']
     for assignment in report['assignments']:
         label = f"{assignment['title']} [{assignment['assignment_key']}]"
-        header.extend(label + ' ' + suffix for suffix in ('점수', '배점', '상태', '제출 ID'))
-    header.extend(('총점', '총배점'))
+        header.extend(label + ' ' + suffix for suffix in
+                      ('점수', '배점', '상태', '제출 ID', '최신 접수 상태', '최신 접수 ID', '점검 필요'))
+    header.extend(('점검 건수', '총점', '총배점'))
     writer.writerow(map(_csv_text, header))
     for student in report['students']:
-        row = [report['course_key'], report['snapshot_id'], report['as_of'], {'best': '공개 최고점', 'latest': '최신 제출'}[report['policy']],
+        row = [report['course_key'], report['snapshot_id'], report['as_of'], SEMESTER_POLICIES[report['policy']],
                student['student_key'], student['name'], '수강 중' if student['active'] else '이전 수강생']
         for cell in student['cells']:
             row.extend(cell[field] for field in ('score', 'max_score', 'status', 'submission_id'))
-        row.extend((student['total'], student['total_max']))
+            latest = cell['latest'] or cell
+            row.extend((latest['status'], latest['submission_id'], '예' if cell['needs_review'] else ''))
+        row.extend((student['review_count'], student['total'], student['total_max']))
         writer.writerow(map(_csv_text, row))
     return output.getvalue().encode('utf-8-sig')

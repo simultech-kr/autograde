@@ -850,7 +850,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                             {'q', 'status', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/students', path) else
                             {'student_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations', path) else
                             {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
-                            {'policy', 'snapshot', 'scope', 'student', 'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip))?', path) else
+                            {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip))?', path) else
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else
                             {'q', 'page', 'change', 'view', 'columns', 'cell'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/gradebook/gbook_[A-Za-z0-9_-]+', path) else
                             {'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+(?:/batch-review/mbatch_[0-9a-f]{32})?', path) else

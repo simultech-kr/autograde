@@ -39,6 +39,9 @@ def test_zip_tracks_selected_attempt_and_preserves_unsubmitted_students(semester
     students = {student['student_key']: student for student in manifest['students']}
     submitted, empty = students[first.student_key], students[second.student_key]
     cell, = submitted['cells']
+    assert manifest['review_count'] == manifest['review_students'] == submitted['review_count'] == 1
+    assert cell['needs_review'] and cell['latest']['submission_id'] == latest
+    assert empty['review_count'] == 0 and empty['cells'][0]['latest'] is None
     assert cell['submission_id'] == (latest if policy == 'latest' else old)
     assert cell['directory'].startswith(submitted['directory'] + '/')
     assert files[cell['directory'] + '/main.cpp'] == expected

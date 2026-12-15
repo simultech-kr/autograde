@@ -149,13 +149,13 @@ class InstructorSubmissionDownloads:
         for student in report['students']:
             directory = 'students/' + _component(student['student_key'])
             directories.append(directory)
-            entry = {key: student[key] for key in ('student_key', 'name', 'active', 'total', 'total_max')}
+            entry = {key: student[key] for key in ('student_key', 'name', 'active', 'total', 'total_max', 'review_count')}
             entry.update(directory=directory, cells=[])
             students.append(entry)
             for cell in student['cells']:
                 fields = ('assignment_key', 'title', 'assignment_id', 'release_id', 'submission_id',
                           'receipt_id', 'version', 'received_at', 'source_digest', 'score', 'max_score',
-                          'state', 'status', 'has_receipt')
+                          'state', 'status', 'has_receipt', 'latest', 'needs_review')
                 item = {key: cell.get(key) for key in fields}
                 item['directory'] = None
                 entry['cells'].append(item)
@@ -172,7 +172,8 @@ class InstructorSubmissionDownloads:
                 if len(sources) > self.MAX_BATCH_SUBMISSIONS:
                     raise InstructorDownloadLimitError(_LIMIT)
         receipts = self._semester_receipts(course_key, report['students'], sources)
-        manifest = {key: report[key] for key in ('course_key', 'snapshot_id', 'as_of', 'policy', 'assignments')}
+        manifest = {key: report[key] for key in ('course_key', 'snapshot_id', 'as_of', 'policy', 'assignments',
+                                                'review_count', 'review_students')}
         manifest.update(schema='autograde.semester-submissions.v1', students=students)
         content = (json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
         grades = semester_csv(report)

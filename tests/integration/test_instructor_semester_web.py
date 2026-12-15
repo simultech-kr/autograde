@@ -3,7 +3,8 @@ import base64
 import csv
 import io
 import json
-from urllib.parse import parse_qs, urlsplit
+from dataclasses import asdict
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.instructor_submission_downloads import InstructorSubmissionDownloads
@@ -33,6 +34,133 @@ def _csv(raw):
     return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
 
 
+def _extra(state, number=2):
+    original = asdict(state.get_bundle_assignment('asn_come3105'))
+    del original['created_at'], original['updated_at']
+    original.update(assignment_id=f'extra{number:02}', assignment_key=f'lab{number:02}', title=f'보충 과제 {number}')
+    state.register_bundle_assignment_release(**original)
+
+
+def _selections(page):
+    return [link['href'].split('#')[0] for link in Elements(page.decode()).all('a')
+            if link.get('href', '').endswith('#semester-selection')]
+
+
+def test_selected_assignments_bound_to_course_and_every_download_scope(portal, tmp_path):
+    ui, admin = attach_admin(portal, tmp_path)
+    ui.students.add_student('come3105', student_key='0007', password='123456')
+    sid, _, _ = submit(portal, tmp_path, {'main.cpp': b'// original\n'})
+    _extra(admin.state)
+    _, _, page = _get(portal, ROOT + '?policy=best&q=2026')
+    exclude_first, only_first, exclude_second, only_second = _selections(page)
+    assert '정산 범위 · 과제 2 / 2개'.encode() in page
+    status, _, selected = _get(portal, exclude_second)
+    assert status == 200 and '정산 범위 · 과제 1 / 2개'.encode() in selected
+    assert '점검 필요 · 학생 1명 · 1건'.encode() in selected
+    assert '검색 결과 1명'.encode() in selected
+    assert '개 · 공개 최고점</p>'.encode() in selected
+    best_csv = _find(selected, ROOT + '/grades.csv', scope='all')
+    assert {row['반영 기준'] for row in _csv(_get(portal, best_csv)[2])} == {'공개 최고점'}
+    fields = parse_qs(urlsplit(exclude_second).query)
+    assert '정산 범위 · 과제 1 / 2개'.encode() in _get(portal, only_first)[2]
+    params = {'policy': 'latest', 'selection': fields['selection'][0], 'q': '2026'}
+    status, _, latest = _get(portal, ROOT + '?' + urlencode(params))
+    assert status == 200
+    assert any(i.get('name') == 'selection' and i['value'] == params['selection']
+               for i in Elements(latest.decode()).all('input'))
+    for scope in ('all', 'page', 'student'):
+        csv_url = _find(latest, ROOT + '/grades.csv', scope=scope) if scope != 'student' else None
+        zip_url = _find(latest, ROOT + '/submissions.zip', scope=scope)
+        if scope == 'student':
+            identifier = parse_qs(urlsplit(zip_url).query)['student'][0]
+            detail_url = _find(latest, ROOT, student=identifier)
+            status, _, detail = _get(portal, detail_url)
+            assert status == 200 and '보충 과제'.encode() not in detail
+            csv_url = _find(detail, ROOT + '/grades.csv', scope=scope)
+        status, _, raw = _get(portal, csv_url)
+        assert status == 200 and '보충 과제'.encode() not in raw
+        status, _, zipped = _get(portal, zip_url)
+        files = read_zip(zipped)
+        manifest = json.loads(files['manifest.json'])
+        assert status == 200 and files['grades.csv'] == raw
+        assert len(manifest['students']) == (2 if scope == 'all' else 1)
+        assert [a['assignment_key'] for a in manifest['assignments']] == ['lab01']
+        assert sid.encode() in files['manifest.json'] and b'// original\n' in files.values()
+    _, _, other = _get(portal, exclude_first.replace('policy=best', 'policy=latest'))
+    assert '점검 필요 ·'.encode() not in other
+    other_files = read_zip(_get(portal, _find(other, ROOT + '/submissions.zip', scope='all'))[2])
+    assert sid.encode() not in other_files['manifest.json'] and not any(k.endswith('main.cpp') for k in other_files)
+    token = params['selection']
+    for altered in (zip_url.replace(token, 'unknown'), zip_url.replace('&selection=' + token, ''),
+                    zip_url.replace(token, parse_qs(urlsplit(only_second).query)['selection'][0]),
+                    zip_url.replace('come3105', 'come2201')):
+        status, headers, _ = _get(portal, altered)
+        assert status == 409 and 'Content-Disposition' not in headers
+    _extra(admin.state, 3)
+    for stale in (zip_url, csv_url, exclude_second):
+        status, headers, _ = _get(portal, stale)
+        assert status == 409 and 'Content-Disposition' not in headers
+
+
+def test_selected_columns_page_navigation_does_not_trim_unseen_assignments(portal, tmp_path):
+    _, admin = attach_admin(portal, tmp_path)
+    for index in range(2, 22):
+        _extra(admin.state, index)
+    _, _, page = _get(portal, ROOT)
+    status, _, second = _get(portal, _selections(page)[-1])
+    assert status == 200 and '보충 과제 21'.encode() in second
+    status, _, selected = _get(portal, _selections(second)[0])
+    assert status == 200 and '과제 20 / 21개'.encode() in selected
+    _, _, csv_file = _get(portal, _find(selected, ROOT + '/grades.csv', scope='all'))
+    keys = _csv(csv_file)[0]
+    assert len([k for k in keys if k.endswith(' 점수')]) == 20
+    assert not any('lab21' in k for k in keys)
+
+
+def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(portal, tmp_path):
+    _, admin = attach_admin(portal, tmp_path)
+    state = admin.state
+    sid, token, _ = submit(portal, tmp_path, {'main.cpp': b'first source'})
+    state.transition_bundle_submission(sid, 'queued')
+    state.transition_bundle_submission(sid, 'running')
+    state.record_bundle_graded_result(sid, result_id='grade-first', score=8, max_score=10)
+    state.publish_bundle_result(sid)
+    _extra(state)
+    _, _, page = _get(portal, ROOT + '?policy=best')
+    selection = _selections(page)[1]
+    _, _, page = _get(portal, selection)
+    assert '점검 필요 ·'.encode() not in page
+    first_zip = _find(page, ROOT + '/submissions.zip', scope='all')
+    first_csv = _find(page, ROOT + '/grades.csv', scope='all')
+    new = tmp_path / 'new'
+    new.mkdir()
+    (new / 'main.cpp').write_bytes(b'second source')
+    artifact = portal[4].create_from_directory(new, kind='submission')
+    response = portal[2]['come3105'].submit_bundle(token, 'second-semester-attempt', 'asn_come3105',
+        io.BytesIO(artifact.path.read_bytes()), artifact.compressed_bytes)
+    latest_id = response['submission']['submission_id']
+    state.transition_bundle_submission(latest_id, 'queued')
+    for link in (first_zip, first_csv):
+        status, headers, stale = _get(portal, link)
+        assert status == 409 and 'Content-Disposition' not in headers
+        assert _find(stale, ROOT, policy='best') == selection
+    status, _, updated = _get(portal, selection)
+    assert status == 200 and '점검 필요 · 학생 1명 · 1건'.encode() in updated
+    selected = _find(updated, ROOT + '/submissions.zip', scope='student')
+    student_id = parse_qs(urlsplit(selected).query)['student'][0]
+    status, _, detail = _get(portal, _find(updated, ROOT, student=student_id))
+    assert status == 200 and '최신 접수 · 채점 대기'.encode() in detail
+    assert _find(detail, BASE + '/submissions/' + latest_id)
+    assert _find(detail, BASE + '/submissions/' + sid + '/download.zip')
+    files = read_zip(_get(portal, selected)[2])
+    row, = _csv(files['grades.csv'])
+    assert row['점검 건수'] == '1' and float(row['총점']) == 8
+    assert b'first source' in files.values() and b'second source' not in files.values()
+    cell, = json.loads(files['manifest.json'])['students'][0]['cells']
+    assert cell['submission_id'] == sid and cell['latest']['submission_id'] == latest_id
+    assert cell['latest']['state'] == 'queued' and cell['needs_review']
+
+
 def test_links_download_same_selected_results_and_actual_receipt(portal, tmp_path):
     ui, admin = attach_admin(portal, tmp_path)
     sid, token, _ = submit(portal, tmp_path, {'main.cpp': b'// original\n'})
@@ -42,6 +170,8 @@ def test_links_download_same_selected_results_and_actual_receipt(portal, tmp_pat
     assert status == 200 and '&lt;경계&gt;'.encode() in page
     csv_url = _find(page, ROOT + '/grades.csv', scope='all')
     zip_url = _find(page, ROOT + '/submissions.zip', scope='all')
+    assert all('download' not in a for a in Elements(page.decode()).all('a')
+               if a.get('href', '').startswith(ROOT + '/'))
     assert _get(portal, csv_url, None)[0] == 401
     assert request(portal[0], zip_url, token=token)[0] == 401
     status, headers, raw = _get(portal, csv_url)
@@ -49,6 +179,8 @@ def test_links_download_same_selected_results_and_actual_receipt(portal, tmp_pat
     assert headers['Cache-Control'] == 'no-store' and headers['Content-Disposition'].startswith('attachment;')
     rows = _csv(raw)
     assert {row['학번'] for row in rows} == {'0007', '20260001'}
+    assert '개 · 최신 제출</p>'.encode() in page
+    assert {row['반영 기준'] for row in rows} == {'최신 제출'}
     assert sid in raw.decode()
     status, headers, zipped = _get(portal, zip_url)
     assert status == 200 and headers['Content-Type'] == 'application/zip'

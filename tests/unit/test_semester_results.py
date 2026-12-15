@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 
 from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore
-from autograde.semester_results import select_students, semester_csv, semester_report
+from autograde.semester_results import select_assignments, select_students, semester_csv, semester_report
 from test_bundle_platform_state import BundleFixture, COURSE, NOW, SOURCE_DIGEST
 
 
@@ -79,6 +79,61 @@ def test_open_unpublished_grades_and_pending_never_replace_missing_with_zero(off
     assert current['total'] is None and current['cells'][0]['submission_id'] == pending
     assert current['cells'][0]['has_receipt'] and current['cells'][0]['score'] is None
     assert semester_report(state, COURSE, policy='best')['students'][0]['total'] == 3
+
+
+def test_later_pending_receipt_invalidates_best_snapshot_without_replacing_selected_source(offering):
+    state, first, second, _ = offering
+    best_id = submit(state, first, 'old-best', score=8)
+    previous = semester_report(state, COURSE, policy='best')
+    assert previous['review_count'] == 0
+    latest_id = submit(state, first, 'new-pending')
+    pending = semester_report(state, COURSE, policy='best')
+    assert pending['snapshot_id'] != previous['snapshot_id']
+    assert pending['review_count'] == pending['review_students'] == 1
+    student, other = pending['students']
+    assert student['review_count'] == 1 and student['total'] == 8
+    assert other['review_count'] == 0 and other['total'] is None
+    assert select_students(pending, ['0002'])['review_count'] == 0
+    cell, = student['cells']
+    assert cell['submission_id'] == best_id and cell['latest']['submission_id'] == latest_id
+    assert cell['needs_review'] and cell['latest']['state'] == 'accepted'
+    state.transition_bundle_submission(latest_id, 'queued')
+    queued = semester_report(state, COURSE, policy='best')
+    assert queued['snapshot_id'] != pending['snapshot_id']
+    csv_row, _ = csv.DictReader(io.StringIO(semester_csv(queued).decode('utf-8-sig')))
+    prefix = cell['title'] + ' [lab01] '
+    assert csv_row[prefix + '최신 접수 상태'] == '채점 대기' and csv_row['점검 건수'] == '1'
+    assert csv_row[prefix + '최신 접수 ID'] == latest_id and csv_row[prefix + '제출 ID'] == best_id
+    state.transition_bundle_submission(latest_id, 'running')
+    state.record_bundle_graded_result(latest_id, result_id='lower', score=6, max_score=10)
+    graded = semester_report(state, COURSE, policy='best')
+    assert graded['review_count'] == 1 and graded['students'][0]['total'] == 8
+    state.publish_bundle_result(latest_id)
+    final = semester_report(state, COURSE, policy='best')
+    assert final['review_count'] == 0 and final['snapshot_id'] != graded['snapshot_id']
+    assert final['students'][0]['cells'][0]['submission_id'] == best_id
+
+
+def test_remove_supplement_before_totals_and_before_student_subset(offering):
+    state, first, second, original = offering
+    for student, tag in [(first, 'first'), (second, 'second')]:
+        submit(state, student, tag, score=10)
+    extra = release(state, original, assignment_id='optional', assignment_key='bonus', title='보충 실습')
+    submit(state, second, 'extra', extra.assignment_id)
+    all_work = semester_report(state, COURSE)
+    assert [s['total'] for s in all_work['students']] == [None, None]
+    assert all_work['review_count'] == 1
+    regular = select_assignments(all_work, ['lab01'])
+    assert [s['total'] for s in regular['students']] == [10, 10]
+    assert [s['total_max'] for s in regular['students']] == [10, 10]
+    assert regular['review_count'] == 0 and regular['snapshot_id'] != all_work['snapshot_id']
+    assert all_work['review_count'] == 1 and len(all_work['assignments']) == 2
+    assert '보충 실습' not in semester_csv(regular).decode()
+    assert select_students(regular, ['0002'])['snapshot_id'] == regular['snapshot_id']
+    assert select_assignments(all_work, ['bonus','lab01'])['snapshot_id'] == all_work['snapshot_id']
+    for unknown in ([], ['invalid'], ['lab01','lab01'], 'lab01'):
+        with pytest.raises(ValueError):
+            select_assignments(all_work, unknown)
 
 
 @pytest.mark.parametrize('changes', [
