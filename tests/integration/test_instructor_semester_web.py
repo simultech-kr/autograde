@@ -4,8 +4,10 @@ import csv
 import io
 import json
 from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from autograde.domain import utc_iso
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.instructor_submission_downloads import InstructorSubmissionDownloads
 from test_course_portal import portal, request
@@ -34,16 +36,62 @@ def _csv(raw):
     return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
 
 
-def _extra(state, number=2):
+def _extra(state, number=2, *, opens_at=None):
     original = asdict(state.get_bundle_assignment('asn_come3105'))
     del original['created_at'], original['updated_at']
     original.update(assignment_id=f'extra{number:02}', assignment_key=f'lab{number:02}', title=f'보충 과제 {number}')
+    if opens_at is not None:
+        original['opens_at'] = opens_at
     state.register_bundle_assignment_release(**original)
 
 
 def _selections(page):
     return [link['href'].split('#')[0] for link in Elements(page.decode()).all('a')
             if link.get('href', '').endswith('#semester-selection')]
+
+
+def test_opening_an_assignment_updates_csv_zip_and_expires_preview_links(portal, tmp_path, monkeypatch):
+    _, admin = attach_admin(portal, tmp_path)
+    state = admin.state
+    sid, _, _ = submit(portal, tmp_path, {'main.cpp': b'// completed\n'})
+    state.transition_bundle_submission(sid, 'queued')
+    state.transition_bundle_submission(sid, 'running')
+    state.record_bundle_graded_result(sid, result_id='finished', score=8, max_score=10)
+    state.publish_bundle_result(sid)
+    opens = datetime.now(timezone.utc) + timedelta(hours=1)
+    _extra(state, opens_at=opens)
+    clock = opens - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+
+    def downloads(policy, expected_keys):
+        status, _, page = _get(portal, ROOT + '?policy=' + policy)
+        assert status == 200
+        links = [_find(page, ROOT + '/' + path, scope='all') for path in ('grades.csv', 'submissions.zip')]
+        data, archive = [_get(portal, link) for link in links]
+        assert data[0] == archive[0] == 200
+        files = read_zip(archive[2])
+        assert files['grades.csv'] == data[2] and b'// completed\n' in files.values()
+        manifest = json.loads(files['manifest.json'])
+        assert [a['assignment_key'] for a in manifest['assignments']] == expected_keys
+        assert manifest['students'][0]['cells'][0]['submission_id'] == sid
+        row, = _csv(data[2])
+        assert ('보충 과제 2' in page.decode()) == ('lab02' in expected_keys)
+        assert ('보충 과제 2 [lab02] 점수' in row) == ('lab02' in expected_keys)
+        return links, row
+
+    stale = []
+    for policy in ('latest', 'best'):
+        links, row = downloads(policy, ['lab01'])
+        assert float(row['총점']) == 8 and float(row['총배점']) == 10
+        stale.extend(links)
+    clock = opens
+    for link in stale:
+        status, headers, _ = _get(portal, link)
+        assert status == 409 and 'Content-Disposition' not in headers
+    for policy in ('latest', 'best'):
+        _, row = downloads(policy, ['lab01', 'lab02'])
+        assert row['보충 과제 2 [lab02] 상태'] == '미제출'
+        assert row['총점'] == '' and float(row['총배점']) == 20
 
 
 def test_selected_assignments_bound_to_course_and_every_download_scope(portal, tmp_path):

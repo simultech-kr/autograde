@@ -16,16 +16,18 @@ MAX_CELLS = 100000
 SEMESTER_POLICIES = {'latest': '최신 제출', 'best': '공개 최고점'}
 _LIMIT = '수업의 학생·과제 수가 학기말 성적표 생성 한도를 초과합니다.'
 
-# Unpublished validation runs use separate tables. An actual student receipt also
-# keeps a previously offered release in the report after it is hidden or archived.
+# Publishing can precede opening. Filter scheduled releases before choosing a
+# version, or a future revision can replace today's title and points. A formal
+# receipt always keeps that release's history, even after hiding or archiving.
 _RELEASES = '''
-    WITH historical AS (
-        SELECT r.assignment_id FROM platform_enrollments e
+    WITH submitted AS (
+        SELECT DISTINCT r.assignment_id FROM platform_enrollments e
         JOIN bundle_submission_requests r ON r.student_id=e.student_id
         JOIN bundle_submission_receipts c ON c.submission_id=r.submission_id AND c.student_id=e.student_id
           AND c.assignment_id=r.assignment_id AND c.course_key=e.course_key
+          AND c.source_digest=r.source_digest AND c.received_at=r.received_at
         WHERE e.course_key=:course
-        UNION
+    ), published AS (
         SELECT assignment_id FROM instructor_assignment_events
         WHERE course_key=:course AND action='published' AND assignment_id IS NOT NULL
         UNION
@@ -35,8 +37,13 @@ _RELEASES = '''
         SELECT a.assignment_key,a.title,a.assignment_id,a.release_id,a.max_score,a.rubric_version,
           ROW_NUMBER() OVER (PARTITION BY a.assignment_key ORDER BY
             (a.active=1 AND a.ready=1) DESC,a.created_at DESC,a.rowid DESC) AS preferred
-        FROM bundle_assignment_releases a LEFT JOIN historical h ON h.assignment_id=a.assignment_id
-        WHERE a.course_key=:course AND ((a.active=1 AND a.ready=1) OR h.assignment_id IS NOT NULL)
+        FROM bundle_assignment_releases a
+        LEFT JOIN submitted s ON s.assignment_id=a.assignment_id
+        LEFT JOIN published p ON p.assignment_id=a.assignment_id
+        WHERE a.course_key=:course AND (s.assignment_id IS NOT NULL OR (
+            (a.opens_at IS NULL OR a.opens_at<=:as_of)
+            AND ((a.active=1 AND a.ready=1) OR p.assignment_id IS NOT NULL)
+        ))
     )
     SELECT assignment_key,title,assignment_id,release_id,max_score,rubric_version FROM releases
     WHERE preferred=1 ORDER BY assignment_key LIMIT :limit
@@ -67,7 +74,8 @@ _ATTEMPTS = '''
       AND c.source_digest=r.source_digest AND c.received_at=r.received_at
     LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
       AND g.student_id=r.student_id AND g.source_digest=c.source_digest
-    WHERE a.course_key=? ORDER BY r.student_id,a.assignment_key,r.received_at,r.rowid
+    WHERE a.course_key=:course AND (a.opens_at IS NULL OR a.opens_at<=:as_of OR c.receipt_id IS NOT NULL)
+    ORDER BY r.student_id,a.assignment_key,r.received_at,r.rowid
 '''
 
 
@@ -191,13 +199,14 @@ def semester_report(state, course_key, *, policy='latest', student_keys=None):
         if course['status'] == 'archived':
             raise PlatformConflict('보관된 수업에서는 개인별 학기말 자료를 내보낼 수 없습니다.')
         as_of = utc_iso()
-        assignments = [dict(row) for row in db.execute(_RELEASES, {'course': course_key, 'limit': MAX_ASSIGNMENTS + 1})]
+        scope = {'course': course_key, 'as_of': as_of}
+        assignments = [dict(row) for row in db.execute(_RELEASES, {**scope, 'limit': MAX_ASSIGNMENTS + 1})]
         students = [dict(row) for row in db.execute(_ROSTER, {'course': course_key, 'limit': MAX_STUDENTS + 1})]
         if len(students) > MAX_STUDENTS or len(assignments) > MAX_ASSIGNMENTS or len(students) * len(assignments) > MAX_CELLS:
             raise ValueError(_LIMIT)
         columns = {a['assignment_key']: a for a in assignments}
         chosen = {}
-        attempts = db.execute(_ATTEMPTS, (course_key,))
+        attempts = db.execute(_ATTEMPTS, scope)
         for (student_id, key), rows in groupby(attempts, key=lambda row: (row['student_id'], row['assignment_key'])):
             if key in columns:
                 chosen[student_id, key] = _select_cell(columns[key], rows, policy)

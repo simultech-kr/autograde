@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore
+from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore, utc_iso
 from autograde.semester_results import select_assignments, select_students, semester_csv, semester_report
 from test_bundle_platform_state import BundleFixture, COURSE, NOW, SOURCE_DIGEST
 
@@ -214,6 +214,71 @@ def test_previously_published_with_no_submissions_counts_but_validation_draft_do
     report = semester_report(state, COURSE)
     assert [col['assignment_id'] for col in report['assignments']] == [original.assignment_id]
     assert all(s['cells'][0]['state'] == 'unsubmitted' for s in report['students'])
+
+
+@pytest.mark.parametrize('policy', ['latest', 'best'])
+def test_scheduled_publication_counts_only_from_opening_inclusive(offering, monkeypatch, policy):
+    state, first, _, original = offering
+    submit(state, first, 'previous', score=8)
+    opens = NOW + timedelta(hours=2, microseconds=123)
+    clock = opens - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+    before = semester_report(state, COURSE, policy=policy)
+    scheduled = release(state, original, assignment_id='later', assignment_key='lab02', title='예정 실습',
+                        opens_at=opens)
+    with state._write() as db:
+        db.execute('''INSERT INTO instructor_assignment_events(course_key,action,created_at,assignment_id)
+                      VALUES(?,'published',?,?)''', (COURSE, utc_iso(NOW), scheduled.assignment_id))
+    pending = semester_report(state, COURSE, policy=policy)
+    assert pending == before
+    assert pending['students'][0]['total'] == 8
+    assert all(s['total_max'] == 10 and len(s['cells']) == 1 for s in pending['students'])
+    assert '예정 실습' not in semester_csv(pending).decode('utf-8-sig')
+    clock = opens
+    opened = semester_report(state, COURSE, policy=policy)
+    assert opened['as_of'] == utc_iso(opens) and opened['snapshot_id'] != before['snapshot_id']
+    assert [a['assignment_key'] for a in opened['assignments']] == ['lab01', 'lab02']
+    assert all(s['cells'][1]['state'] == 'unsubmitted' and s['total'] is None and s['total_max'] == 20
+               for s in opened['students'])
+    assert '예정 실습 [lab02] 점수' in semester_csv(opened).decode('utf-8-sig')
+    clock += timedelta(microseconds=1)
+    assert semester_report(state, COURSE, policy=policy)['snapshot_id'] == opened['snapshot_id']
+
+
+@pytest.mark.parametrize('policy', ['latest', 'best'])
+def test_future_revision_does_not_displace_archived_receipt(offering, monkeypatch, policy):
+    state, first, _, original = offering
+    sid = submit(state, first, 'previous', score=9)
+    with state._write() as db:
+        db.execute('UPDATE bundle_assignment_releases SET active=0,ready=0 WHERE assignment_id=?',
+                   (original.assignment_id,))
+    opens = NOW + timedelta(days=1)
+    clock = opens - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+    before = semester_report(state, COURSE, policy=policy)
+    revision = release(state, original, assignment_id='later', release_id='v2', opens_at=opens,
+                       title='새 버전', max_score=20)
+    assert semester_report(state, COURSE, policy=policy) == before
+    clock = opens
+    opened = semester_report(state, COURSE, policy=policy)
+    assert opened['snapshot_id'] != before['snapshot_id']
+    assert [a['assignment_id'] for a in opened['assignments']] == [revision.assignment_id]
+    old, missing = opened['students']
+    assert (old['total'], old['total_max'], old['cells'][0]['submission_id']) == (9, 10, sid)
+    assert missing['total_max'] == 20 and missing['cells'][0]['state'] == 'unsubmitted'
+    # An accepted receipt is still official history if the report clock moves backward.
+    clock = NOW - timedelta(microseconds=1)
+    assert semester_report(state, COURSE, policy=policy)['snapshot_id'] == before['snapshot_id']
+
+
+def test_no_available_assignments_until_start_or_when_no_schedule(offering, monkeypatch):
+    state, first, _, _ = offering
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(NOW - timedelta(microseconds=1)))
+    report = semester_report(state, COURSE)
+    assert report['assignments'] == []
+    assert all(s['cells'] == [] and s['total'] is None and s['total_max'] == 0 for s in report['students'])
+    first.assignment(assignment_id='open', assignment_key='lab02', opens_at=None, due_at=None)
+    assert [a['assignment_key'] for a in semester_report(state, COURSE)['assignments']] == ['lab02']
 
 
 def test_forty_students_ten_assignments_have_distinct_columns_and_csv_rows(offering):
