@@ -54,11 +54,13 @@ test("canonical manifest hashes include unicode and policy fields; paths and sco
   assert.throws(() => parseContentContext({...context, limits: {...context.limits, max_files: 1001}}), /무결성/);
   assert.throws(() => parseContentCatalog({course_key: context.course_key, subject_scope: context.subject_scope, collections: [good, good]}, context));
   for (const filename of ["../x.txt", "/x.txt", "a\\x.txt", ".git/config", ".vscode/tasks.json", "a/CON.txt", "a./b.txt", "NUL.md",
+    "src/../sample.py", ".hidden.py", "sample.pyc", "sample.pyw",
     "a/../b.txt", "a:b.txt", "a\u0000.txt", "a//b.txt", "a. ", "test.exe", "readme", "e\u0301.txt", "\ud800.txt", `${"a/".repeat(12)}b.txt`, `${"a".repeat(237)}.txt`]) {
     assert.equal(validContentPath(filename), false, filename);
     assert.throws(() => manifest({[filename]: "x"}), /무결성/);
   }
-  for (const filename of ["강의/readme.md", "chapter01/main.cpp", "empty.txt", "handout.PDF"]) assert.equal(validContentPath(filename), true);
+  for (const filename of ["강의/readme.md", "chapter01/main.cpp", "강의/sample.py", "sample.PY", "empty.txt", "handout.PDF"])
+    assert.equal(validContentPath(filename), true);
   assert.throws(() => manifest({"A.txt": "1", "a.txt": "2"}));
   assert.throws(() => manifest({"straße.txt": "1", "STRASSE.txt": "2"}));
   assert.throws(() => manifest({"a.txt": "1", "A.txt/b.txt": "2"}));

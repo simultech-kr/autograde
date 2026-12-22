@@ -93,7 +93,7 @@ export function validContentPath(value: unknown): value is string {
       Buffer.from(value).toString("utf8") !== value ||
       /[\\\u0000-\u001f\u007f<>:"|?*]/.test(value) || value.startsWith("/") || value.endsWith("/")) return false;
   const segments = value.split("/");
-  return /\.(txt|md|csv|json|pdf|zip|c|h|cpp|hpp|cc|cxx|png|jpg|jpeg)$/i.test(value) &&
+  return /\.(txt|md|csv|json|pdf|zip|c|h|cpp|hpp|cc|cxx|py|png|jpg|jpeg)$/i.test(value) &&
     segments.length <= 12 && segments.every(segment => segment.length > 0 &&
     !segment.startsWith(".") && !/[. ]$/.test(segment) &&
     !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(segment));
