@@ -1,7 +1,9 @@
 """Semester ZIP contents must match the students and attempts chosen in the report."""
 from contextlib import contextmanager
 from copy import deepcopy
+import csv
 from hashlib import sha256
+import io
 import json
 
 import pytest
@@ -37,6 +39,16 @@ def test_zip_tracks_selected_attempt_and_preserves_unsubmitted_students(semester
     manifest = json.loads(files['manifest.json'])
     assert files['grades.csv'] == semester_csv(report)
     assert files['grades.csv'].startswith(b'\xef\xbb\xbf')
+    records = list(csv.DictReader(io.StringIO(files['grades.csv'].decode('utf-8-sig'))))
+    title = report['assignments'][0]['title']
+    assert list(records[0]) == ['학번', '이름', title, '총점']
+    assert {r['학번'] for r in records} == {first.student_key, second.student_key}
+    for row in records:
+        if row['학번'] == first.student_key and policy == 'best':
+            assert float(row[title]) == float(row['총점']) == 8
+        else:
+            assert row[title] == row['총점'] == ''
+    assert old.encode() not in files['grades.csv'] and latest.encode() not in files['grades.csv']
     assert manifest['snapshot_id'] == report['snapshot_id']
     students = {student['student_key']: student for student in manifest['students']}
     submitted, empty = students[first.student_key], students[second.student_key]

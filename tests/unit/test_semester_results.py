@@ -7,7 +7,8 @@ from datetime import timedelta
 import pytest
 
 from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore, utc_iso
-from autograde.semester_results import select_assignments, select_students, semester_csv, semester_report
+from autograde.semester_results import (select_assignments, select_students, semester_csv, semester_report,
+                                       semester_score_titles)
 from test_bundle_platform_state import BundleFixture, COURSE, NOW, SOURCE_DIGEST
 
 
@@ -101,9 +102,12 @@ def test_later_pending_receipt_invalidates_best_snapshot_without_replacing_selec
     queued = semester_report(state, COURSE, policy='best')
     assert queued['snapshot_id'] != pending['snapshot_id']
     csv_row, _ = csv.DictReader(io.StringIO(semester_csv(queued).decode('utf-8-sig')))
-    prefix = cell['title'] + ' [lab01] '
-    assert csv_row[prefix + '최신 접수 상태'] == '채점 대기' and csv_row['점검 건수'] == '1'
-    assert csv_row[prefix + '최신 접수 ID'] == latest_id and csv_row[prefix + '제출 ID'] == best_id
+    assert list(csv_row) == ['학번', '이름', cell['title'], '총점']
+    assert float(csv_row[cell['title']]) == float(csv_row['총점']) == 8
+    queued_cell = queued['students'][0]['cells'][0]
+    assert queued_cell['latest']['status'] == '채점 대기' and queued['review_count'] == 1
+    assert queued_cell['latest']['submission_id'] == latest_id and queued_cell['submission_id'] == best_id
+    assert semester_csv(queued) == semester_csv(previous)
     state.transition_bundle_submission(latest_id, 'running')
     state.record_bundle_graded_result(latest_id, result_id='lower', score=6, max_score=10)
     graded = semester_report(state, COURSE, policy='best')
@@ -185,7 +189,8 @@ def test_subset_snapshot_csv_safety_and_limits(offering, monkeypatch):
     data = semester_csv(subset)
     assert data.startswith(b'\xef\xbb\xbf')
     header, student_row = list(csv.reader(io.StringIO(data.decode('utf-8-sig'))))
-    assert student_row[4:6] == ['0001', '\'  =HYPERLINK("fake")']
+    assert header == ['학번', '이름', original.title, '총점']
+    assert student_row[:2] == ['0001', '\'  =HYPERLINK("fake")']
     assert student_row[header.index('총점')] == ''
     submit(state, first, 'new', score=0)
     changed = semester_report(state, COURSE)
@@ -240,7 +245,8 @@ def test_scheduled_publication_counts_only_from_opening_inclusive(offering, monk
     assert [a['assignment_key'] for a in opened['assignments']] == ['lab01', 'lab02']
     assert all(s['cells'][1]['state'] == 'unsubmitted' and s['total'] is None and s['total_max'] == 20
                for s in opened['students'])
-    assert '예정 실습 [lab02] 점수' in semester_csv(opened).decode('utf-8-sig')
+    header = next(csv.reader(io.StringIO(semester_csv(opened).decode('utf-8-sig'))))
+    assert header == ['학번', '이름', original.title, '예정 실습', '총점']
     clock += timedelta(microseconds=1)
     assert semester_report(state, COURSE, policy=policy)['snapshot_id'] == opened['snapshot_id']
 
@@ -277,6 +283,8 @@ def test_no_available_assignments_until_start_or_when_no_schedule(offering, monk
     report = semester_report(state, COURSE)
     assert report['assignments'] == []
     assert all(s['cells'] == [] and s['total'] is None and s['total_max'] == 0 for s in report['students'])
+    assert list(csv.reader(io.StringIO(semester_csv(report).decode('utf-8-sig')))) == [
+        ['학번', '이름', '총점'], ['0001', '', ''], ['0002', '', '']]
     first.assignment(assignment_id='open', assignment_key='lab02', opens_at=None, due_at=None)
     assert [a['assignment_key'] for a in semester_report(state, COURSE)['assignments']] == ['lab02']
 
@@ -296,7 +304,35 @@ def test_forty_students_ten_assignments_have_distinct_columns_and_csv_rows(offer
     rows = list(csv.DictReader(io.StringIO(semester_csv(report).decode('utf-8-sig'))))
     assert len(report['assignments']) == 10
     assert [row['학번'] for row in rows] == [f'{i:04d}' for i in range(1, 41)]
-    assert len({key for key in rows[0] if key.endswith(' 점수')}) == 10
-    assert rows[0][original.title + ' [lab01] 점수'] == '0.0'
+    labels = [original.title] + [f'{original.title} ({i})' for i in range(2, 11)]
+    assert list(rows[0]) == ['학번', '이름', *labels, '총점']
+    assert rows[0][original.title] == '0.0'
+    assert all(row[label] == '' for row in rows for label in labels[1:])
     assert all(row['총점'] == '' for row in rows)
     assert sum(cell['has_receipt'] for student in report['students'] for cell in student['cells']) == 1
+
+
+def test_score_titles_are_unique_after_formula_escape_and_name_collisions():
+    titles = ['학번', '이름', '총점', '총점', 'a', 'a', 'a (2)', 'a', 'A', '=x', "'=x", '  +x', '\ttext']
+    assert semester_score_titles([dict(title=title) for title in titles]) == [
+        '학번 (2)', '이름 (2)', '총점 (2)', '총점 (3)', 'a', 'a (2)', 'a (2) (2)', 'a (3)', 'A',
+        "'=x", "'=x (2)", "'  +x", "'\ttext"]
+
+
+def test_compact_gradebook_uses_only_display_titles_and_selected_scores(offering):
+    state, first, second, original = offering
+    title = 'Week06 Command, Adaptor, Facade'
+    lab = release(state, original, assignment_id='week06', assignment_key='draft_0wxyg4_kVND-Wk6uLnlOUbta',
+                  title=title)
+    submit(state, first, 'week06', lab.assignment_id, score=9)
+    submit(state, first, 'prior', score=7)
+    submit(state, first, 'resubmit', score=0)
+    submit(state, second, 'waiting')
+    for policy, selected in [('latest', 0), ('best', 7)]:
+        raw = semester_csv(semester_report(state, COURSE, policy=policy))
+        assert b'draft_' not in raw and b'sub-' not in raw
+        header, scored, missing = csv.reader(io.StringIO(raw.decode('utf-8-sig')))
+        assert header == ['학번', '이름', title, original.title, '총점']
+        assert scored[:2] == ['0001', '']
+        assert list(map(float, scored[2:])) == [9, selected, 9 + selected]
+        assert missing == ['0002', '', '', '', '']

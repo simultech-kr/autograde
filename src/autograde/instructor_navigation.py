@@ -192,6 +192,10 @@ def _page_targets(web, course, path, query, course_label):
         if item and section == 'semester-results' and query.get('view') == 'students' and 'student' in query:
             feature = (student_results_url(base, query), '학생별 과제 결과')
             return [root, feature], feature
+        if item and section == 'semester-results' and query.get('view') == 'assignment':
+            params = {key: query[key] for key in ('policy', 'selection', 'q') if query.get(key)}
+            feature = (item['href'] + ('?' + urlencode(params) if params else ''), '분반 전체 정산')
+            return [root, feature], feature
         if not item or path == base + '/' + section:
             return [root], root
         target = item['href']

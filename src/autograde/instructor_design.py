@@ -87,6 +87,12 @@ STYLE = """
 .responsive-instructor .student-result-files .ui-action{margin:0;padding:8px 10px;white-space:normal}
 .student-overview .portal-metrics dd{font-size:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .student-overview .portal-section-heading{margin-top:0;align-items:center}
+.responsive-instructor .semester-filter>div:first-of-type{flex:2 1 20rem}
+.semester-receipts dl,.semester-receipts dd{margin:0}
+.semester-receipts dt{margin-top:8px;font-weight:600}
+.semester-receipts dd code{display:block;word-break:break-all;user-select:all}
+.semester-export p,.semester-export .actions{margin-block:10px}
+.semester-export details{margin-bottom:0}
 .responsive-instructor input:not([type=checkbox]):not([type=radio]),.responsive-instructor select,.responsive-instructor textarea{font-size:var(--field-text-size);min-height:var(--control-target);padding:10px 12px}
 .responsive-instructor select{line-height:1.4}
 .responsive-instructor :is(button,input,select,textarea):disabled{color:var(--muted);background:var(--secondary);border-color:var(--control-border);opacity:1;cursor:not-allowed}

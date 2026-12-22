@@ -267,26 +267,32 @@ def _csv_text(value):
     return value
 
 
+def semester_score_titles(assignments) -> list[str]:
+    """Use the visible titles in the export order, unique even after CSV escaping."""
+    used = {'학번', '이름', '총점'}
+    next_suffix = {}
+    titles = []
+    for assignment in assignments:
+        title = _csv_text(assignment['title'])
+        label = title
+        suffix = next_suffix.get(title, 2)
+        while label in used:
+            label = f'{title} ({suffix})'
+            suffix += 1
+        next_suffix[title] = suffix
+        used.add(label)
+        titles.append(label)
+    return titles
+
+
 def semester_csv(report):
-    """Export a single row per student. Empty grades stay empty, including totals."""
+    """One row per student, one score per assignment. Missing scores and totals stay blank."""
     output = io.StringIO(newline='')
     writer = csv.writer(output)
-    header = ['수업 식별자', '기준 ID', '기준 시각 (UTC)', '반영 기준', '학번', '이름', '수강 상태']
-    for assignment in report['assignments']:
-        label = f"{assignment['title']} [{assignment['assignment_key']}]"
-        header.extend(label + ' ' + suffix for suffix in
-                      ('점수', '배점', '상태', '제출 ID', '최신 접수 상태', '최신 접수 ID', '점검 필요'))
-    header.extend(('점검 건수', '총점', '총배점'))
-    writer.writerow(map(_csv_text, header))
+    writer.writerow(['학번', '이름', *semester_score_titles(report['assignments']), '총점'])
     for student in report['students']:
-        row = [report['course_key'], report['snapshot_id'], report['as_of'], SEMESTER_POLICIES[report['policy']],
-               student['student_key'], student['name'], '수강 중' if student['active'] else '이전 수강생']
-        for cell in student['cells']:
-            row.extend(cell[field] for field in ('score', 'max_score', 'status', 'submission_id'))
-            latest = cell['latest'] or cell
-            row.extend((latest['status'], latest['submission_id'], '예' if cell['needs_review'] else ''))
-        row.extend((student['review_count'], student['total'], student['total_max']))
-        writer.writerow(map(_csv_text, row))
+        scores = (cell['score'] for cell in student['cells'])
+        writer.writerow([_csv_text(student['student_key']), _csv_text(student['name']), *scores, student['total']])
     return output.getvalue().encode('utf-8-sig')
 
 

@@ -57,6 +57,27 @@ const SemesterCheck = (() => {
     return JSON.parse(raw);
   }
 
+  function csvText(value) {
+    // Python str.lstrip uses Unicode whitespace plus four ASCII separators.
+    return /^[\t\r\n]|^[\p{White_Space}\x1c-\x1f]*[=+\-@]/u.test(value) ? "'" + value : value;
+  }
+
+  // Match the exporter's title ordering, including collisions after spreadsheet escaping.
+  function scoreHeader(columns) {
+    const used = new Set(["학번", "이름", "총점"]);
+    const nextSuffix = new Map();
+    const header = ["학번", "이름"];
+    for (const column of columns) {
+      const base = csvText(column.title);
+      let title = base, n = nextSuffix.get(base) ?? 2;
+      while (used.has(title)) title = base + " (" + n++ + ")";
+      nextSuffix.set(base, n);
+      used.add(title);
+      header.push(title);
+    }
+    return [...header, "총점"];
+  }
+
   // Compare against the precise CSV dialect emitted by semester_csv. Reading a
   // field from its expected value keeps quoted newlines and commas unambiguous.
   function csvReader(csv) {
@@ -80,8 +101,7 @@ const SemesterCheck = (() => {
       if (value === null) return "";
       if (Number.isFinite(value)) return number(value);
       check(text(value), "grades");
-      // Python str.lstrip uses Unicode whitespace plus four ASCII separators.
-      if (/^[\t\r\n]|^[\p{White_Space}\x1c-\x1f]*[=+\-@]/u.test(value)) value = "'" + value;
+      value = csvText(value);
       return /[",\r\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
     }
     return {
@@ -255,8 +275,11 @@ const SemesterCheck = (() => {
                     review:0, missing:0, unscored:0, earlier:0, unsettled:0, emptySubmissions:0, noPoints:0, verified:false};
     const ids = {roster:new Set(), sources:new Set(), receipts:new Set(), submissions:new Set()};
     const keys = [], seen = new Set();
-    const csv = csvReader(decoder.decode(csvBytes));
-    const header = ["수업 식별자","기준 ID","기준 시각 (UTC)","반영 기준","학번","이름","수강 상태"];
+    const raw = decoder.decode(csvBytes);
+    const csv = csvReader(raw);
+    // Saved archives and bundled examples still use the original detailed header.
+    const legacy = raw.startsWith("\ufeff수업 식별자,");
+    const fullHeader = ["수업 식별자","기준 ID","기준 시각 (UTC)","반영 기준","학번","이름","수강 상태"];
     for (const column of doc.assignments) {
       shape(column, ["assignment_key","title","assignment_id","release_id","max_score","rubric_version"]);
       unique(seen, column.assignment_key);
@@ -265,12 +288,14 @@ const SemesterCheck = (() => {
       if (column.max_score === 0) counts.noPoints++;
       keys.push(await component(column.assignment_key));
       active(signal);
-      const label = column.title + " [" + column.assignment_key + "] ";
-      for (const suffix of ["점수","배점","상태","제출 ID","최신 접수 상태","최신 접수 ID","점검 필요"]) {
-        header.push(label + suffix);
+      if (legacy) {
+        const label = column.title + " [" + column.assignment_key + "] ";
+        for (const suffix of ["점수","배점","상태","제출 ID","최신 접수 상태","최신 접수 ID","점검 필요"]) {
+          fullHeader.push(label + suffix);
+        }
       }
     }
-    csv.row([...header, "점검 건수","총점","총배점"]);
+    csv.row(legacy ? [...fullHeader, "점검 건수","총점","총배점"] : scoreHeader(doc.assignments));
     let reviewStudents = 0;
     for (const student of doc.students) {
       active(signal);
@@ -279,14 +304,19 @@ const SemesterCheck = (() => {
             Array.isArray(student.cells) && student.cells.length === assignments);
       check(student.directory === "students/" + await component(student.student_key), "source");
       unique(ids.roster, student.directory);
-      const row = [doc.course_key, doc.snapshot_id, doc.as_of, policyText[doc.policy], student.student_key,
-                   student.name, student.active ? "수강 중" : "이전 수강생"];
+      const row = legacy
+        ? [doc.course_key, doc.snapshot_id, doc.as_of, policyText[doc.policy], student.student_key,
+           student.name, student.active ? "수강 중" : "이전 수강생"]
+        : [student.student_key, student.name];
       let review = 0;
       for (const [i, cell] of student.cells.entries()) {
         inspectCell(cell, doc.assignments[i], student.directory, keys[i], ids, counts);
-        const last = cell.latest || cell;
-        row.push(cell.score, cell.max_score, cell.status, cell.submission_id,
-                 last.status, last.submission_id, cell.needs_review ? "예" : "");
+        row.push(cell.score);
+        if (legacy) {
+          const last = cell.latest || cell;
+          row.push(cell.max_score, cell.status, cell.submission_id,
+                   last.status, last.submission_id, cell.needs_review ? "예" : "");
+        }
         if (cell.needs_review) review++;
       }
       check(student.review_count === review);
@@ -296,7 +326,7 @@ const SemesterCheck = (() => {
       if (!complete) counts.unsettled++;
       check(student.total_max === total(student.cells.map(cell => cell.max_score)) &&
             student.total === (complete ? total(student.cells.map(cell => cell.score)) : null));
-      csv.row([...row, student.review_count, student.total, student.total_max]);
+      csv.row(legacy ? [...row, student.review_count, student.total, student.total_max] : [...row, student.total]);
     }
     active(signal);
     csv.done();

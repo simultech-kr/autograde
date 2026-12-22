@@ -980,7 +980,8 @@ class PlatformRequest:
                             {'student_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations', path) else
                             {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
                             {'plan', 'checks', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/semester', path) else
-                            {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page', 'view', 'list_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip|check\.html))?', path) else
+                            {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page', 'view', 'list_page',
+                             'assignment_id', 'status'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip|check\.html))?', path) else
                             {'revision'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/python-code/(starter|grading)', path) else
                             {'revision', 'check', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/student-preview', path) else
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else

@@ -1,4 +1,5 @@
 """Opt-in end-to-end loopback rehearsal using production Nginx locations and Next."""
+import csv
 from datetime import datetime, timedelta, timezone
 from html import unescape
 import http.client
@@ -114,8 +115,10 @@ def _export(teacher, base, *, submitted, missing):
         return teacher.request(url)
 
     with zipfile.ZipFile(io.BytesIO(download("submissions.zip"))) as archive:
-        assert archive.read("grades.csv") == download("grades.csv")
-        rows = json.loads(archive.read("manifest.json"))["students"]
+        grades = download("grades.csv")
+        assert archive.read("grades.csv") == grades
+        manifest = json.loads(archive.read("manifest.json"))
+        rows = manifest["students"]
         assert len(rows) == submitted + missing
         attempts = [row["cells"][0] for row in rows if row["cells"][0]["has_receipt"]]
         assert len(attempts) == submitted and len({c["source_digest"] for c in attempts}) == submitted
@@ -125,6 +128,7 @@ def _export(teacher, base, *, submitted, missing):
             assert record["score"] == 100
             assert archive.read(record["directory"] + "/main.py").startswith(solution)
     print("TLS gradebook · CSV, ZIP and source verified", submitted, "submitted,", missing, "missing")
+    return grades, manifest
 
 
 def test_https_python_class_deadline_and_replays(classroom_tls, request):
@@ -136,7 +140,16 @@ def test_https_python_class_deadline_and_replays(classroom_tls, request):
     report = exercise_python_class(session, assignment, connect=demo["connect"],
                                    concurrent_login=request.config.getoption("--classroom-concurrent-login"),
                                    students=request.config.getoption("--classroom-size"))
-    _export(teacher, base, submitted=report["students"], missing=3)
+    grades, manifest = _export(teacher, base, submitted=report["students"], missing=3)
+    column, = manifest["assignments"]
+    sheet = csv.reader(io.StringIO(grades.decode("utf-8-sig"), newline=""), strict=True)
+    assert next(sheet) == ["학번", "이름", column["title"], "총점"]
+    for row, student in zip(sheet, manifest["students"], strict=True):
+        assert row[:2] == [student["student_key"], student["name"]]
+        if student["cells"][0]["score"] is None:
+            assert row[2:] == ["", ""]
+        else:
+            assert list(map(float, row[2:])) == [100, 100]
     report["http_server"] = request.config.getoption("--classroom-http-server")
     print("Python class HTTPS", json.dumps(report, sort_keys=True), flush=True)
 

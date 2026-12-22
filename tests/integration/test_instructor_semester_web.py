@@ -79,13 +79,17 @@ def test_opening_an_assignment_updates_csv_zip_and_expires_preview_links(portal,
         assert manifest['students'][0]['cells'][0]['submission_id'] == sid
         row, = _csv(data[2])
         assert ('보충 과제 2' in page.decode()) == ('lab02' in expected_keys)
-        assert ('보충 과제 2 [lab02] 점수' in row) == ('lab02' in expected_keys)
+        assert list(row) == ['학번', '이름', *(a['title'] for a in manifest['assignments']), '총점']
+        assert manifest['students'][0]['total_max'] == 10 * len(expected_keys)
+        assert float(row['come3105 실습']) == 8
+        if 'lab02' in expected_keys:
+            assert manifest['students'][0]['cells'][1]['status'] == '미제출'
         return links, row
 
     stale = []
     for policy in ('latest', 'best'):
         links, row = downloads(policy, ['lab01'])
-        assert float(row['총점']) == 8 and float(row['총배점']) == 10
+        assert float(row['총점']) == 8
         stale.extend(links)
     clock = opens
     for link in stale:
@@ -93,8 +97,7 @@ def test_opening_an_assignment_updates_csv_zip_and_expires_preview_links(portal,
         assert status == 409 and 'Content-Disposition' not in headers
     for policy in ('latest', 'best'):
         _, row = downloads(policy, ['lab01', 'lab02'])
-        assert row['보충 과제 2 [lab02] 상태'] == '미제출'
-        assert row['총점'] == '' and float(row['총배점']) == 20
+        assert row['보충 과제 2'] == row['총점'] == ''
 
 
 def test_selected_assignments_bound_to_course_and_every_download_scope(portal, tmp_path):
@@ -111,7 +114,12 @@ def test_selected_assignments_bound_to_course_and_every_download_scope(portal, t
     assert '검색 결과 1명'.encode() in selected
     assert '개 · 공개 최고점</p>'.encode() in selected
     best_csv = _find(selected, ROOT + '/grades.csv', scope='all')
-    assert {row['반영 기준'] for row in _csv(_get(portal, best_csv)[2])} == {'공개 최고점'}
+    assert parse_qs(urlsplit(best_csv).query)['policy'] == ['best']
+    # The all-student export ignores the search and keeps only the selected score column.
+    best_rows = _csv(_get(portal, best_csv)[2])
+    assert [row['학번'] for row in best_rows] == ['0007', '20260001']
+    assert list(best_rows[0]) == ['학번', '이름', 'come3105 실습', '총점']
+    assert all(row['come3105 실습'] == row['총점'] == '' for row in best_rows)
     fields = parse_qs(urlsplit(exclude_second).query)
     assert '정산 범위 · 과제 1 / 2개'.encode() in _get(portal, only_first)[2]
     params = {'policy': 'latest', 'selection': fields['selection'][0], 'q': '2026'}
@@ -164,8 +172,7 @@ def test_selected_columns_page_navigation_does_not_trim_unseen_assignments(porta
     assert status == 200 and '과제 20 / 21개'.encode() in selected
     _, _, csv_file = _get(portal, _find(selected, ROOT + '/grades.csv', scope='all'))
     keys = _csv(csv_file)[0]
-    assert len([k for k in keys if k.endswith(' 점수')]) == 20
-    assert not any('lab21' in k for k in keys)
+    assert list(keys) == ['학번', '이름', 'come3105 실습', *(f'보충 과제 {i}' for i in range(2, 21)), '총점']
 
 
 def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(portal, tmp_path):
@@ -206,7 +213,9 @@ def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(p
     assert _find(detail, BASE + '/submissions/' + sid + '/download.zip')
     files = read_zip(_get(portal, selected)[2])
     row, = _csv(files['grades.csv'])
-    assert row['점검 건수'] == '1' and float(row['총점']) == 8
+    assert list(row) == ['학번', '이름', 'come3105 실습', '총점']
+    assert float(row['come3105 실습']) == float(row['총점']) == 8
+    assert json.loads(files['manifest.json'])['review_count'] == 1
     assert b'first source' in files.values() and b'second source' not in files.values()
     cell, = json.loads(files['manifest.json'])['students'][0]['cells']
     assert cell['submission_id'] == sid and cell['latest']['submission_id'] == latest_id
@@ -244,9 +253,12 @@ def test_checker_pins_both_downloads_for_each_policy_and_scope_without_student_d
             assert headers['Content-Type'] == 'application/octet-stream'
             status_csv, _, grades = _get(portal, csv_url)
             status_zip, _, archive = _get(portal, zip_url)
-            assert status_csv == status_zip == 200 and read_zip(archive)['grades.csv'] == grades
+            files = read_zip(archive)
+            assert status_csv == status_zip == 200 and files['grades.csv'] == grades
+            manifest = json.loads(files['manifest.json'])
+            assert manifest['policy'] == policy and sid.encode() in files['manifest.json']
             assert len(_csv(grades)) == {'all': 3, 'page': 2, 'student': 1}[scope]
-            assert b'7.375' in grades and sid.encode() in grades
+            assert b'7.375' in grades and sid.encode() not in grades
             settings, _ = json.JSONDecoder().raw_decode(checker.decode().split('\nconst settings=', 1)[1])
             assert settings == {'expected': {
                 'csv': 'sha256:' + sha256(grades).hexdigest(),
@@ -255,7 +267,7 @@ def test_checker_pins_both_downloads_for_each_policy_and_scope_without_student_d
             assert headers['Content-Disposition'] == (
                 'attachment; filename="Autograde-Check-' + sha256(archive).hexdigest()[:12] + '.html"')
             for private in ('20260001', '20269999', 'private0007', '비공개 테스트 이름', 'come3105',
-                            '비공개 교과목 이름', sid, token, '7.375', 'private-source-sentinel', _csv(grades)[0]['기준 ID']):
+                            '비공개 교과목 이름', sid, token, '7.375', 'private-source-sentinel', manifest['snapshot_id']):
                 assert private.encode() not in checker
             assert _get(portal, check_url.replace('come3105', 'come2201'))[0] == 409
         assert _get(portal, check_url, None)[0] == 401
@@ -323,14 +335,15 @@ def test_links_download_same_selected_results_and_actual_receipt(portal, tmp_pat
     rows = _csv(raw)
     assert {row['학번'] for row in rows} == {'0007', '20260001'}
     assert '개 · 최신 제출</p>'.encode() in page
-    assert {row['반영 기준'] for row in rows} == {'최신 제출'}
-    assert sid in raw.decode()
+    assert list(rows[0]) == ['학번', '이름', 'come3105 실습', '총점']
+    assert sid not in raw.decode()
     status, headers, zipped = _get(portal, zip_url)
     assert status == 200 and headers['Content-Type'] == 'application/zip'
     files = read_zip(zipped)
     assert files['grades.csv'] == raw
     assert b'// original\n' in files.values()
     report = json.loads(files['manifest.json'])
+    assert report['policy'] == 'latest'
     student = next(s for s in report['students'] if s['student_key'] == '20260001')
     assert student['cells'][0]['submission_id'] == sid
     status, _, selected = _get(portal, ROOT + '?policy=best&q=0007')
