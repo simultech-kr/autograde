@@ -15,18 +15,28 @@ def test_published_material_edit_controls_are_primary_and_revision_flow_is_colla
     row = material()
     _, html = instructor.detail(ui_for(row), COURSE, row, SESSION)
     elements = Elements(html)
-    actions = {form['action'] for form in elements.all('form')}
-    assert {BASE + '/' + FIRST + suffix for suffix in ['', '/upload', '/upload-batch', '/remove/1']} <= actions
+    forms = elements.all('form')
+    actions = {form['action'] for form in forms if form['method'] == 'post'}
+    assert {BASE + '/' + FIRST + suffix for suffix in
+            ['', '/upload', '/upload-batch', '/remove/1', '/revise', '/archive']} == actions
     assert '안내·기간 수정 즉시 반영' in html
     assert '개별 파일 교체·즉시 반영' in html
     assert '자료 배포는 성적·과제 채점과 무관합니다.' in html
     assert '저장·파일 교체·배정 제외는 즉시 반영됩니다.' in html
     assert '이미 다운로드한 파일은 회수하거나 자동으로 바꿀 수 없습니다.' in html
-    assert '<details><summary>고급: 검토 후 별도 수정본으로 배포</summary>' in html
+    assert '<summary>고급: 검토 후 별도 수정본으로 배포</summary>' in html
+    assert any(attrs.get('id') == 'material-revision' for attrs in elements.all('details'))
+    assert html.index('개별 파일 교체·즉시 반영') < html.index('id="material-revision"')
     assert all('open' not in attrs for attrs in elements.all('details'))
-    forms = elements.all('form')
-    assert len([x for x in elements.all('input') if x.get('name') == 'csrf']) == len(forms)
-    assert len([x for x in elements.all('input') if x.get('name') == 'revision']) == len(forms)
+    for form in forms:
+        if form['method'] == 'get':
+            assert form['action'] == f'{BASE}/{FIRST}#material-students'
+            assert not any(field.get('name') in {'csrf', 'revision'} for field in form['inputs'])
+            continue
+        assert form['method'] == 'post'
+        for name, value in [('csrf', SESSION['csrf']), ('revision', str(row['revision']))]:
+            field, = [field for field in form['inputs'] if field.get('name') == name]
+            assert field['type'] == 'hidden' and field['value'] == value
 
 
 @pytest.mark.parametrize('changes', [dict(status='archived'), dict(status='archived', superseded_by=SECOND),
@@ -46,7 +56,10 @@ def test_archived_superseded_and_pending_materials_hide_direct_mutations(changes
 def test_archived_course_hides_all_mutation_controls():
     row = material()
     _, html = instructor.detail(ui_for(row), {**COURSE, 'status': 'archived'}, row, SESSION)
-    assert Elements(html).all('form') == []
+    search, = Elements(html).all('form')
+    assert search['method'] == 'get' and search['action'] == f'{BASE}/{FIRST}#material-students'
+    assert search['aria-label'] == '자료 배정·요청 학생 검색'
+    assert 'name="title"' not in html and 'type="file"' not in html
 
 
 def test_file_change_history_shows_old_file_receipts_and_safe_download_link():

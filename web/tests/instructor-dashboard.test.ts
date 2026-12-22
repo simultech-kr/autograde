@@ -176,6 +176,61 @@ test("React: compact instructor controls retain labels, scoped requests, score s
   } finally { await app.dispose(); }
 });
 
+test("React: live counts advance while grades and paging stay pinned, and the pending action resets narrower filters", async () => {
+  const waiting = {assignment_id: "observer", submitted: 3, waiting: 1, running: 0,
+    completed: 1, awaiting_publication: 1, oldest_pending_at: "2026-10-10T04:49:25Z"};
+  const version = "b".repeat(64);
+  let updates = 0;
+  const app = await mount("assignment_id=observer&student=SAMPLE-001&sort=student", url => {
+    if (url.searchParams.has("progress_only")) {
+      assert.equal(url.search, "?progress_only=1&assignment_id=observer");
+      updates++;
+      return Response.json({ ...sampleResults, server_time: "2026-10-10T04:51:30Z", version,
+        grading_progress: { ...waiting, running: 1, waiting: 0 } });
+    }
+    const pending = url.searchParams.get("status") === "pending";
+    return Response.json({ ...sampleResults, summary: {...sampleResults.summary, scope: "assignment"},
+      version: pending ? version : sampleResults.version, grading_progress: waiting,
+      rows: [sampleResults.rows[pending ? 1 : 0]], total: 1 });
+  });
+  try {
+    const displayed = app.get("result-row");
+    assert.match(app.get("grading-progress").textContent!, /접수 후 35초/);
+    assert.match(app.get("grading-progress").textContent!, /공개 대기 1건 포함/);
+    for (let n = 0; n < 2; n++) {
+      await act(async () => { app.dom.window.dispatchEvent(new app.dom.window.Event("online")); });
+    }
+    assert.equal(updates, 2);
+    assert.equal(app.get("result-row"), displayed);
+    assert.equal(app.get<HTMLButtonElement>("next-page").disabled, true);
+    assert.match(app.get("grading-progress").textContent!, /채점 중 1건.*접수 후 2분 5초.*운영자/);
+    assert.equal(app.get("grading-progress").querySelector("a"), null);
+    assert.match(app.get("results-summary").textContent!, /갱신 전 목록/);
+    await act(async () => app.get<HTMLButtonElement>("show-pending").click());
+    const query = app.requests.at(-1)!.searchParams;
+    assert.equal(query.get("status"), "pending");
+    assert.equal(query.get("page"), "1");
+    assert.equal(query.get("assignment_id"), "observer");
+    assert.equal(query.get("sort"), "student");
+    assert.ok(!query.has("student") && !query.has("version"));
+    assert.equal(app.get<HTMLInputElement>("student-search").value, "");
+    assert.match(app.get("result-row").textContent!, /SAMPLE-002/);
+  } finally { await app.dispose(); }
+});
+
+test("React: a revoked instructor cannot retain the frozen list or progress after a watch request", async () => {
+  const app = await mount("", url => url.searchParams.has("progress_only")
+    ? Response.json({error: {code: "access_denied"}}, {status: 403})
+    : Response.json({ ...sampleResults, grading_progress: {assignment_id: "", submitted: 3, waiting: 1,
+      running: 0, completed: 1, awaiting_publication: 0, oldest_pending_at: sampleResults.server_time} }));
+  try {
+    assert.ok(app.get("grading-progress"));
+    await act(async () => { app.dom.window.dispatchEvent(new app.dom.window.Event("online")); });
+    assert.ok(app.get("auth-entry"));
+    assert.equal(app.dom.window.document.querySelector('[data-testid="result-row"],[data-testid="grading-progress"]'), null);
+  } finally { await app.dispose(); }
+});
+
 test("React: mobile instructor menu identifies the current screen and Escape restores summary focus", async () => {
   const app = await mount();
   try {
@@ -228,4 +283,319 @@ test("React: reset is absent for defaults and available when any single result c
       assert.equal(Boolean(app.dom.window.document.querySelector('[data-testid="reset-filters"]')), Boolean(query), query || "defaults");
     } finally { await app.dispose(); }
   }
+});
+
+const caseResults = {
+  ...sampleResults,
+  summary: { ...sampleResults.summary, scope: "assignment", completed: 3 },
+  case_insights: { total: 3, perfect: 0, improved: 0, cases: [
+    { index: 2, evaluation: "올림 계산", passed: 0, failed: 2, blocked: 1 },
+    { index: 1, evaluation: "구간 처리", passed: 1, failed: 1, blocked: 1 },
+  ] },
+};
+function respondToCase(url: URL) {
+  const selected = url.searchParams.get("case_filter");
+  const page = Number(url.searchParams.get("page"));
+  if (!url.searchParams.get("assignment_id")) return Response.json({ ...sampleResults, page });
+  if (!selected) return Response.json({ ...caseResults, page });
+  const rows = sampleResults.rows.slice(0, selected === "failed:2" ? 2 : 1).map(item => ({
+    ...item, state: "published", status_label: "결과 공개", score: 60, max_score: 100,
+  }));
+  return Response.json({ ...caseResults, page, total: rows.length, rows });
+}
+
+test("React: only a numbered case filter deep-links the displayed submission to that test", async () => {
+  const detail = "/courses/come2201/instructor/submissions/bsub_displayed";
+  const submission = { ...sampleResults.rows[0], state: "published", submission_id: "bsub_displayed", detail_url: detail };
+  const app = await mount("assignment_id=observer", () => Response.json({
+    ...caseResults, total: 1, rows: [submission],
+    case_insights: { ...caseResults.case_insights, precheck_failed: 1, precheck_language: "python" },
+  }));
+  const check = (suffix: string) => {
+    assert.equal(app.get("result-row").querySelector("a:not([download])")?.getAttribute("href"), detail + suffix);
+    assert.equal(app.get("submission-download").getAttribute("href"), detail + "/download.zip");
+  };
+  try {
+    check("");
+    await act(async () => app.get<HTMLButtonElement>("case-failed-2").click());
+    check("#review-case-2");
+    await act(async () => app.get<HTMLButtonElement>("case-blocked-1").click());
+    check("#review-case-1");
+    await act(async () => app.get<HTMLButtonElement>("case-precheck").click());
+    check("");
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    check("");
+  } finally { await app.dispose(); }
+});
+
+test("React: lesson tab follows the focused test without carrying search, filters or a referrer", async () => {
+  const app = await mount("assignment_id=observer&student=SAMPLE-001&sort=student&page=2", respondToCase);
+  const link = () => app.get<HTMLAnchorElement>("case-teach");
+  const path = "/courses/come2201/instructor/assignments/observer/teach/";
+  try {
+    assert.equal(link().textContent, "수업 설명 화면 열기");
+    assert.equal(link().target, "_blank");
+    assert.equal(link().rel, "noopener noreferrer");
+    assert.equal(link().getAttribute("href"), path + "2");
+    assert.equal(link().getAttribute("aria-description"), "테스트 2 · 새 탭에서 열기");
+    app.get<HTMLDetailsElement>("case-insights-more").open = true;
+    await act(async () => app.get<HTMLButtonElement>("case-blocked-1").click());
+    assert.equal(link().getAttribute("href"), path + "1");
+    assert.equal(link().getAttribute("aria-description"), "테스트 1 · 새 탭에서 열기");
+    assert.equal(app.dom.window.document.activeElement, app.get("case-blocked-1"));
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    assert.equal(link().getAttribute("href"), path + "2");
+    await app.select("assignment-select", "");
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"]'), null);
+  } finally { await app.dispose(); }
+});
+
+test("React: a lesson starts at the most blocked test or test one if everyone passed", async () => {
+  let perfect = false;
+  const app = await mount("assignment_id=observer", () => Response.json({
+    ...caseResults,
+    case_insights: {
+      total: 3, perfect: perfect ? 3 : 1, improved: 1,
+      cases: [
+        { index: 2, evaluation: "둘째 조건", failed: 0, blocked: perfect ? 0 : 2, passed: perfect ? 3 : 1 },
+        { index: 1, evaluation: "첫째 조건", failed: 0, blocked: 0, passed: 3 },
+      ],
+    },
+  }));
+  try {
+    assert.equal(app.get("case-teach").getAttribute("href"), "/courses/come2201/instructor/assignments/observer/teach/2");
+    perfect = true;
+    await act(async () => app.get<HTMLButtonElement>("refresh-results").click());
+    assert.match(app.get("case-insights").textContent!, /모두 테스트 2개를 통과/);
+    assert.equal(app.get("case-teach").getAttribute("href"), "/courses/come2201/instructor/assignments/observer/teach/1");
+  } finally { await app.dispose(); }
+});
+
+test("React: a missing or inactive assignment cannot open a lesson even with aggregate data", async () => {
+  for (const assignments of [[], [{ ...sampleResults.assignments[0], ready: false }]]) {
+    const app = await mount("assignment_id=observer", () => Response.json({ ...caseResults, assignments,
+      case_insights: { ...caseResults.case_insights, precheck_failed: 1, precheck_language: "python" } }));
+    try {
+      assert.ok(app.get("result-row"));
+      assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"]'), null);
+      assert.equal(app.dom.window.document.querySelector('[data-testid="precheck-teach"]'), null);
+    } finally { await app.dispose(); }
+  }
+});
+
+test("React: precheck failures count learners, not tests, and open the correct cohort without an unrelated lesson", async () => {
+  const app = await mount("assignment_id=observer&student=old&status=completed", url => {
+    const rows = url.searchParams.has("case_filter")
+      ? [{ ...sampleResults.rows[0], state: "published", score: 0, max_score: 100, submission_count: 1 }] : sampleResults.rows;
+    return Response.json({ ...caseResults, rows, total: rows.length,
+      case_insights: { ...caseResults.case_insights, precheck_failed: 1, precheck_language: "python",
+        cases: caseResults.case_insights.cases.map(item => ({ ...item, passed: 2, blocked: 1, failed: 0 })) } });
+  });
+  const doc = app.dom.window.document;
+  try {
+    assert.equal(app.get("case-precheck").textContent, "실행 전 점검 실패 1명 보기");
+    assert.match(app.get("precheck-failed").textContent!, /main.py.*들여쓰기/);
+    assert.match(app.get("case-insights").textContent!, /실행된 테스트는 모두 통과/);
+    assert.equal(doc.querySelector('[data-testid="case-teach"]'), null);
+    const link = app.get<HTMLAnchorElement>("precheck-teach");
+    const path = "/courses/come2201/instructor/assignments/observer/teach/precheck";
+    assert.equal(link.textContent, "문법 점검 예시 열기");
+    assert.equal(link.getAttribute("href"), path);
+    assert.equal(link.target, "_blank");
+    assert.equal(link.rel, "noopener noreferrer");
+    assert.equal(link.getAttribute("aria-description"), "Python 문법 점검 · 새 탭에서 열기");
+    await act(async () => app.get<HTMLButtonElement>("case-precheck").click());
+    assert.equal(app.get("precheck-teach").getAttribute("href"), path);
+    const url = app.requests.at(-1)!;
+    assert.equal(url.searchParams.get("case_filter"), "precheck");
+    assert.equal(url.searchParams.get("status"), "all");
+    assert.equal(url.searchParams.get("student"), null);
+    assert.equal(doc.activeElement, app.get("case-precheck"));
+    assert.equal(doc.querySelectorAll('[data-testid="result-row"]').length, 1);
+    assert.match(app.get("filter-scope").textContent!, /실행 전 점검 실패/);
+    assert.match(app.get("case-insights").textContent!, /실행 전 점검 실패 학생만 표시 중/);
+    assert.equal(new URL(doc.querySelector<HTMLAnchorElement>('footer a[href*="legacy=1"]')!.href).searchParams.get("case_filter"), "precheck");
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    assert.equal(app.requests.at(-1)!.searchParams.has("case_filter"), false);
+  } finally { await app.dispose(); }
+});
+
+test("React: do not suggest a test lesson when no student ran any test", async () => {
+  const app = await mount("assignment_id=observer", () => Response.json({ ...caseResults,
+    case_insights: { ...caseResults.case_insights, precheck_failed: 2, precheck_language: "cpp",
+      cases: caseResults.case_insights.cases.map(item => ({ ...item, passed: 0, blocked: 3, failed: 0 })) } }));
+  try {
+    assert.match(app.get("precheck-failed").textContent!, /main.cpp/);
+    assert.match(app.get("case-insights").textContent!, /실행된 테스트가 없어/);
+    assert.match(app.get("case-insights").textContent!, /앞선 테스트의 실행 시간 초과/);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"]'), null);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="precheck-teach"]'), null);
+  } finally { await app.dispose(); }
+});
+
+test("React: a Python class with no executed tests can project syntax help until the issue is resolved", async () => {
+  let resolved = false;
+  const app = await mount("assignment_id=observer", () => Response.json(resolved ? caseResults : { ...caseResults,
+    case_insights: { ...caseResults.case_insights, precheck_failed: 3, precheck_language: "python",
+      cases: caseResults.case_insights.cases.map(item => ({ ...item, passed: 0, blocked: 3, failed: 0 })) } }));
+  const doc = app.dom.window.document;
+  try {
+    assert.ok(app.get("precheck-teach"));
+    assert.equal(doc.querySelector('[data-testid="case-teach"]'), null);
+    resolved = true;
+    await act(async () => app.get<HTMLButtonElement>("refresh-results").click());
+    assert.equal(doc.querySelector('[data-testid="precheck-teach"]'), null);
+    assert.ok(app.get("case-teach"));
+  } finally { await app.dispose(); }
+});
+
+test("React: a stale case filter cannot offer a different Python lesson", async () => {
+  const app = await mount("assignment_id=observer&case_filter=failed:50", () => Response.json({
+    ...caseResults, rows: [], total: 0,
+    case_insights: { ...caseResults.case_insights, precheck_failed: 1, precheck_language: "python" },
+  }));
+  try {
+    assert.match(app.get("case-insights").textContent!, /현재 과제에 이 번호의 테스트가 없습니다/);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"]'), null);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="precheck-teach"]'), null);
+  } finally { await app.dispose(); }
+});
+
+test("React: each comparison opens a scoped history, labels the filter and preserves the selected lesson", async () => {
+  const item = { index: 1, evaluation: "구간 처리", passed: 1, failed: 2, blocked: 0,
+    compared: 3, resolved: 1, repeated: 1, regressed: 1 };
+  const unpaired = { index: 2, evaluation: "올림 계산", passed: 1, failed: 1, blocked: 1,
+    compared: 0, resolved: 0, repeated: 0, regressed: 0 };
+  let login = false;
+  const app = await mount("assignment_id=observer", url => {
+    if (login) return Response.json({ error: { code: "auth_required" } }, { status: 401 });
+    const rows = url.searchParams.has("case_filter") ? [{ ...sampleResults.rows[0], state: "published" }] : sampleResults.rows;
+    return Response.json({ ...caseResults, rows, total: rows.length,
+      case_insights: { ...caseResults.case_insights, cases: [item, unpaired] } });
+  });
+  const doc = app.dom.window.document;
+  try {
+    assert.match(app.get("case-insights").textContent!, /앞선 테스트의 실행 시간 초과/);
+    assert.match(app.get("case-comparison-1").textContent!, /직전 제출과 비교 3명 · 연속 통과 0명/);
+    assert.equal(doc.querySelector('[data-testid="case-comparison-2"]'), null);
+    for (const [kind, label] of [["resolved", "실패 → 통과"], ["repeated", "연속 실패"], ["regressed", "통과 → 실패"]]) {
+      const button = () => app.get<HTMLButtonElement>(`case-${kind}-1`);
+      assert.equal(button().getAttribute("aria-label"), `테스트 1 ${label} 1명 보기`);
+      await act(async () => button().click());
+      assert.equal(app.requests.at(-1)!.searchParams.get("case_filter"), kind + ":1");
+      assert.equal(button().getAttribute("aria-pressed"), "true");
+      assert.equal(doc.activeElement, button());
+      assert.equal(doc.querySelectorAll('[data-testid="result-row"]').length, 1);
+      assert.ok(app.get("filter-scope").textContent!.includes("테스트 1 " + label));
+      assert.ok(app.get("case-insights").textContent!.includes(label + " 학생만 표시 중"));
+      assert.equal(app.get("case-teach").getAttribute("href"), "/courses/come2201/instructor/assignments/observer/teach/1");
+      const legacy = doc.querySelector<HTMLAnchorElement>('footer a[href*="legacy=1"]')!;
+      assert.equal(new URL(legacy.href).searchParams.get("case_filter"), kind + ":1");
+    }
+    login = true;
+    await act(async () => app.get<HTMLButtonElement>("refresh-results").click());
+    assert.equal(new URL(app.get<HTMLAnchorElement>("auth-entry").href).searchParams.get("case_filter"), "regressed:1");
+    assert.equal(doc.querySelector('[data-testid="case-insights"]'), null);
+  } finally { await app.dispose(); }
+});
+
+test("React: after every test passes the most resolved test and its reachable students stay visible", async () => {
+  const item = { index: 1, evaluation: "기본 처리", failed: 0, passed: 3, blocked: 0,
+    compared: 3, resolved: 0, repeated: 0, regressed: 0 };
+  const app = await mount("assignment_id=observer", () => Response.json({ ...caseResults,
+    case_insights: { total: 3, perfect: 3, improved: 1, cases: [item, { ...item, index: 2, resolved: 1, compared: 2 }] } }));
+  try {
+    assert.match(app.get("case-insights").textContent!, /모두 테스트 2개를 통과/);
+    assert.match(app.get("case-comparison-2").textContent!, /직전 제출과 비교 2명 · 연속 통과 1명/);
+    assert.equal(app.get("case-resolved-2").closest("details"), null);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-repeated-2"]'), null);
+    assert.equal(app.get("case-teach").getAttribute("href"), "/courses/come2201/instructor/assignments/observer/teach/2");
+  } finally { await app.dispose(); }
+});
+
+test("React: a stale test number never substitutes another lesson or any rows", async () => {
+  const app = await mount("assignment_id=observer&case_filter=failed%3A50", url => url.searchParams.has("case_filter")
+    ? Response.json({ ...caseResults, total: 0, rows: [] }) : respondToCase(url));
+  try {
+    assert.match(app.get("case-insights").textContent!, /테스트 50.*이 번호의 테스트가 없습니다/);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"],[data-testid="result-row"]'), null);
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    assert.equal(app.get("case-teach").getAttribute("href"), "/courses/come2201/instructor/assignments/observer/teach/2");
+  } finally { await app.dispose(); }
+});
+
+test("React: opening a test resets conflicting criteria, pins the new scope and restores the prior search via Back", async () => {
+  const app = await mount("assignment_id=observer&status=pending&student=SAMPLE-001&sort=student&page=2", respondToCase);
+  const win = app.dom.window;
+  const table = () => win.document.querySelectorAll('[data-testid="result-row"]');
+  try {
+    const original = win.location.search;
+    const button = app.get<HTMLButtonElement>("case-failed-2");
+    button.focus();
+    await act(async () => button.click());
+    const filtered = app.requests.at(-1)!;
+    assert.deepEqual(Object.fromEntries(filtered.searchParams), {
+      assignment_id: "observer", case_filter: "failed:2", status: "all", page: "1", page_size: "20", sort: "student",
+    });
+    assert.equal(table().length, 2);
+    assert.equal(app.get<HTMLInputElement>("student-search").value, "");
+    assert.equal(app.get("case-failed-2").getAttribute("aria-pressed"), "true");
+    assert.equal(win.document.activeElement, app.get("case-failed-2"));
+    assert.match(app.get("filter-scope").textContent!, /테스트 2 실패/);
+    const selected = win.location.search;
+    await act(async () => app.get<HTMLButtonElement>("refresh-results").click());
+    assert.equal(app.requests.at(-1)!.searchParams.get("version"), sampleResults.version);
+    assert.equal(app.requests.at(-1)!.searchParams.get("case_filter"), "failed:2");
+    assert.equal(win.location.search, selected);
+    for (const direction of ["back", "forward"] as const) {
+      await act(async () => {
+        const restored = new Promise<void>(resolve => win.addEventListener("popstate", () => resolve(), { once: true }));
+        win.history[direction]();
+        await restored;
+      });
+      const back = direction === "back";
+      assert.equal(win.location.search, back ? original : selected);
+      assert.equal(app.requests.at(-2)!.pathname, "/instructor/api/v1/bootstrap");
+      assert.equal(app.requests.at(-1)!.searchParams.has("version"), false);
+      assert.equal(app.requests.at(-1)!.searchParams.get("case_filter"), back ? null : "failed:2");
+      assert.equal(app.get<HTMLInputElement>("student-search").value, back ? "SAMPLE-001" : "");
+    }
+    await act(async () => app.get<HTMLButtonElement>("case-blocked-2").click());
+    assert.equal(app.requests.at(-1)!.searchParams.has("version"), false);
+    assert.equal(table().length, 1);
+    assert.match(app.get("filter-scope").textContent!, /테스트 2 미검사/);
+    await app.select("sort-select", "recent");
+    const input = app.get<HTMLInputElement>("student-search");
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!.call(input, "SAMPLE-001");
+      input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    });
+    await act(async () => app.get("filter-form").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true })));
+    assert.equal(app.requests.at(-1)!.searchParams.get("case_filter"), "blocked:2");
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    assert.equal(app.requests.at(-1)!.searchParams.has("case_filter"), false);
+    assert.equal(app.requests.at(-1)!.searchParams.get("student"), "SAMPLE-001");
+    await act(async () => app.get<HTMLButtonElement>("case-failed-2").click());
+    await app.select("assignment-select", "");
+    assert.equal(win.location.search, "?course_key=come2201");
+    assert.equal(app.requests.at(-1)!.searchParams.has("case_filter"), false);
+    assert.equal(win.document.querySelector('[data-testid="case-insights"]'), null);
+  } finally { await app.dispose(); }
+});
+
+test("React: disappearing public results leave a removable test filter without stale rows", async () => {
+  let vanished = false;
+  const app = await mount("assignment_id=observer&case_filter=failed%3A2", url =>
+    vanished ? Response.json({ ...caseResults, case_insights: undefined, total: 0, rows: [] }) : respondToCase(url));
+  try {
+    assert.equal(app.get("case-failed-2").getAttribute("aria-pressed"), "true");
+    vanished = true;
+    await act(async () => app.get<HTMLButtonElement>("refresh-results").click());
+    assert.equal(app.dom.window.document.querySelector('[data-testid="result-row"]'), null);
+    assert.match(app.get("case-insights").textContent!, /최신 공개 결과가 없습니다/);
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-teach"]'), null);
+    await act(async () => app.get<HTMLButtonElement>("case-filter-clear").click());
+    assert.equal(app.dom.window.location.search, "?course_key=come2201&assignment_id=observer");
+    assert.equal(app.dom.window.document.querySelector('[data-testid="case-insights"]'), null);
+  } finally { await app.dispose(); }
 });

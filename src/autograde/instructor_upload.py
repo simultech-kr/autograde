@@ -5,6 +5,13 @@ authorization, same-origin and signed-cookie checks, before controller CSRF.
 """
 from __future__ import annotations
 
+import re
+
+_TERM_FIELDS = frozenset({'csrf', 'file', 'preview', 'selection', 'review_sha256', 'due_at', 'confirmed',
+                          'creation_key', 'q', 'visibility', 'page', 'schedule'})
+_TERM_SELECTION = re.compile(r'(?:0|[1-9][0-9]*)(?:,(?:0|[1-9][0-9]*))*')
+MAX_TERM_SCHEDULE_BYTES = 3799  # Up to 100 index@start/due pairs, KST wall time to the minute.
+
 _UNAVAILABLE_MESSAGE = (
     "서버 파일 업로드 모듈을 초기화할 수 없습니다. 운영자는 서버 실행에 사용하는 동일 가상환경에서 "
     "python-multipart 설치·버전과 프로젝트 의존성을 확인·갱신한 뒤 서비스를 재시작해 주세요."
@@ -17,7 +24,8 @@ class InstructorUploadUnavailable(RuntimeError):
 
 def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, capture_filename=False,
                             allow_content_path=False, allow_roster_mode=False, allow_gradebook=False,
-                            allow_material_filters=False, allow_assignment_filters=False) -> dict:
+                            allow_material_filters=False, allow_assignment_filters=False,
+                            allow_assignment_import=False, allow_term_import=False) -> dict:
     try:
         from python_multipart import MultipartParser
         from python_multipart.multipart import parse_options_header
@@ -37,11 +45,13 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
     current = {}
     ended = False
     count = 0
+    max_parts = (len(_TERM_FIELDS) if allow_term_import else 9 if allow_assignment_import else
+                 10 if allow_assignment_filters else 9 if allow_material_filters else 7)
 
     def part_begin():
         nonlocal count
         count += 1
-        if count > (10 if allow_assignment_filters else 9 if allow_material_filters else 7):
+        if count > max_parts:
             raise ValueError("업로드 항목이 너무 많습니다.")
         headers.clear()
         data.clear()
@@ -75,13 +85,18 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
             allowed.update({'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'})
         if allow_assignment_filters:
             allowed.update({'q', 'visibility', 'page'})
+        if allow_assignment_import:
+            allowed = {'csrf', 'creation_key', 'due_at', 'no_deadline', 'file', 'q', 'visibility', 'page',
+                       'preview', 'review_sha256'}
+        if allow_term_import:
+            allowed = _TERM_FIELDS
         if disposition != b"form-data" or name not in allowed or name in result:
             raise ValueError("중복되거나 허용되지 않은 업로드 항목입니다.")
         is_file = b"filename" in attrs
         if (name == "file") != is_file:
             raise ValueError("파일과 입력 항목 형식이 올바르지 않습니다.")
         current.update(name=name, is_file=is_file)
-        if is_file and capture_filename:
+        if is_file and capture_filename and not allow_term_import:
             filename = attrs[b"filename"].decode("utf-8", "strict")
             if (not filename or len(filename) > 255 or any(ord(c) < 32 or ord(c) == 127 for c in filename)
                     or "/" in filename or "\\" in filename):
@@ -90,12 +105,18 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
 
     def part_data(chunk, start, end):
         limit = file_limit if current.get("is_file") else 1024
+        if allow_term_import and current["name"] == "selection":
+            limit = 299
+        if allow_term_import and current["name"] == "schedule":
+            limit = MAX_TERM_SCHEDULE_BYTES
         if len(data) + end - start > limit:
             raise ValueError("업로드 파일 또는 입력 항목 크기 제한을 초과했습니다.")
         data.extend(chunk[start:end])
 
     def part_end():
         result[current["name"]] = bytes(data) if current["is_file"] else data.decode("utf-8", "strict")
+        if allow_term_import and current["name"] == "selection" and not _TERM_SELECTION.fullmatch(result["selection"]):
+            raise ValueError("가져올 과제 선택을 확인하세요.")
         if current.get("file_name") is not None:
             result["file_name"] = current["file_name"]
 

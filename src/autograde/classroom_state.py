@@ -82,13 +82,8 @@ class ClassroomState:
             if assignment:
                 if scope and scope['assignment_id'] != assignment:
                     raise PlatformAccessDenied('classroom assignment scope mismatch')
-                permitted = db.execute('''SELECT 1 FROM bundle_assignment_releases
-                    WHERE assignment_id=? AND course_key=? AND active=1
-                    UNION ALL SELECT 1 FROM platform_assignments
-                    WHERE assignment_id=? AND course_key=? AND student_id=? AND active=1''',
-                    (assignment, session.course_key, assignment, session.course_key, session.student_id)).fetchone()
-                if not permitted:
-                    raise PlatformAccessDenied('classroom assignment unavailable')
+                from .classroom_commands import ClassroomCommands
+                ClassroomCommands.require_assignment(db, session.course_key, session.student_id, assignment, now)
             existing = db.execute('SELECT * FROM classroom_clients WHERE client_session_id=?', (identity,)).fetchone()
             if existing:
                 if (existing['session_id'], existing['student_id'], existing['course_key']) != (
@@ -142,9 +137,10 @@ class ClassroomState:
             assignments = [dict(row) for row in db.execute('''
                 SELECT assignment_id,title,assignment_key,release_id,due_at,'bundle' AS delivery_mode
                 FROM bundle_assignment_releases WHERE course_key=? AND active=1
+                  AND ready=1 AND (opens_at IS NULL OR opens_at<=?)
                 UNION ALL SELECT assignment_id,assignment_key AS title,assignment_key,release_id,due_at,'git' AS delivery_mode
                 FROM platform_assignments WHERE course_key=? AND active=1
-                ORDER BY assignment_key,release_id,assignment_id''', (course_key, course_key))]
+                ORDER BY assignment_key,release_id,assignment_id''', (course_key, now, course_key))]
             add_choice_contexts(assignments)
             for row in assignments:
                 row.pop('due_at')

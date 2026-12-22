@@ -25,7 +25,7 @@ from autograde.platform_bundle_worker import BundleSubmissionProcessor
 from autograde.platform_grader import PilotLocalGrader
 from autograde.platform_portal import CourseAPI, CoursePortal
 from autograde.platform_service import StudentPlatformService
-from autograde.platform_state import PlatformStateStore
+from autograde.platform_state import PlatformConflict, PlatformStateStore
 from autograde.settings import AppPaths
 from autograde.workspace import WorkspaceBuilder
 from test_course_portal import API, WEB, SECRET, connect, cookie, csrf, login, request, serving
@@ -122,15 +122,19 @@ def test_new_course_after_pool_started_real_http_acceptance_and_archive(runtime)
     status, headers, body = login(runtime.web, key, '123456', '001')
     old_cookie, old_csrf = cookie(headers), csrf(body)
     runtime.courses.set_status(key, 'archived')
+    # Course archival erases personal records and permanently closes enrollment.
+    assert runtime.courses.archive_status(key)['cleanup_status'] == 'complete'
+    assert runtime.students.list_students(key) == []
+    with pytest.raises(PlatformConflict):
+        runtime.courses.set_status(key, 'active')
+    assert key.encode() not in request(runtime.web, '/student')[2]
     assert request(runtime.web, '/courses/' + key, cookie=old_cookie)[0] == 403
-    assert request(runtime.api, '/v1/me', token=tokens['access_token'])[0] == 401
-    runtime.courses.set_status(key, 'active')
     assert request(runtime.web, f'/courses/{key}/claims', method='POST', origin=WEB, cookie=old_cookie,
                    data={'csrf': old_csrf, 'assignment_id': 'asn_' + key})[0] == 403
     assert request(runtime.api, '/v1/me', token=tokens['access_token'])[0] == 401
     assert request(runtime.api, '/v1/tokens/refresh', method='POST',
                    data={'refresh_token': tokens['refresh_token']})[0] == 401
-    assert login(runtime.web, key, '123456', '001')[0] == 200
+    assert request(runtime.web, f'/courses/{key}/login')[0] == 403
     assert tuple(runtime.worker._threads) == original_threads
     assert request(runtime.web, '/courses/unknown101')[0] == 404
     assert 'unknown101' not in runtime.created
@@ -203,7 +207,8 @@ def test_metadata_edit_does_not_revoke_student_web_login(runtime):
     assert b'AK1-' in body
 
 
-def test_v10_migration_preserves_identifiers_credentials_and_bootstrap(tmp_path, monkeypatch):
+@pytest.mark.parametrize("options", [{}, {"seed_pilot_courses": False}])
+def test_v10_migration_preserves_identifiers_credentials_and_bootstrap(tmp_path, monkeypatch, options):
     with monkeypatch.context() as patch:
         patch.setattr(state_module, '_LATEST_SCHEMA_VERSION', 10)
         state = PlatformStateStore(tmp_path / 'state.sqlite3')
@@ -217,7 +222,7 @@ def test_v10_migration_preserves_identifiers_credentials_and_bootstrap(tmp_path,
         before = {table: [tuple(r) for r in db.execute(f'SELECT * FROM {table}')] for table in
                   ('platform_students', 'platform_enrollments', 'platform_student_passwords', 'platform_roster_bootstrap')}
     assert state.schema_version() == 10
-    assert state.migrate() == PlatformStateStore.LATEST_SCHEMA_VERSION
+    assert state.migrate(**options) == PlatformStateStore.LATEST_SCHEMA_VERSION
     with state._connection() as db:
         after = {table: [tuple(r) for r in db.execute(f'SELECT * FROM {table}')] for table in before}
         assert list(db.execute('PRAGMA foreign_key_check')) == []
@@ -274,20 +279,24 @@ def free_port():
         return sock.getsockname()[1]
 
 
-@pytest.mark.parametrize('rubric_enabled', [False, True])
-@pytest.mark.parametrize('auth_mode', ['shared', 'personal'])
-def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_enabled, auth_mode):
+@pytest.mark.parametrize('auth_mode,rubric_enabled,empty_catalog', [
+    ('shared', False, False), ('shared', True, False),
+    ('personal', False, False), ('personal', True, False),
+    ('personal', False, True),
+])
+def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_enabled, auth_mode, empty_catalog):
     api_port, web_port = free_port(), free_port()
     while web_port == api_port:
         web_port = free_port()
     config = tmp_path / 'pilot.csv'
+    catalog = 'seed_pilot_courses,false\n' if empty_catalog else ''
     config.write_text('key,value\ncourse_key,come2201\ndata_root,data\nlisten,127.0.0.1\n'
         f'port,{api_port}\npublic_base_url,http://127.0.0.1:{api_port}\n'
         f'web_port,{web_port}\nweb_public_base_url,http://127.0.0.1:{web_port}\n'
         'grading_runtime,pilot-local\nbundle_worker_count,4\n'
         'instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n'
         f'instructor_rubric_web_enabled,{str(rubric_enabled).lower()}\n'
-        f'instructor_auth_mode,{auth_mode}\n', encoding='utf-8')
+        f'instructor_auth_mode,{auth_mode}\n{catalog}', encoding='utf-8')
     config.chmod(0o600)
     assert load_pilot_config(config).values['roster_bootstrap_mode'] == 'web'
     if auth_mode == 'personal':
@@ -341,7 +350,7 @@ def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_
         assert request(web, '/courses/come2201/instructor/rubrics', authorization=auth, cookie=auth_cookie)[0] == (200 if rubric_enabled else 404)
         assert (tmp_path / 'data' / 'rubric-catalog.sqlite3').exists() is rubric_enabled
         assert request(api, '/courses/come2201/instructor/rubrics', authorization=auth)[0] == 404
-        assert request(web, '/courses/come2201/instructor/submissions', authorization=auth, cookie=auth_cookie)[0] == 200
+        assert request(web, '/courses/come2201/instructor/submissions', authorization=auth, cookie=auth_cookie)[0] == (404 if empty_catalog else 200)
         status, headers, body = request(web, '/instructor/admin', authorization=auth, cookie=auth_cookie)
         assert status == 200 and b'action="/instructor/courses"' in body
         instructor_cookie, instructor_csrf = cookie(headers) if 'Set-Cookie' in headers else auth_cookie, csrf(body)
@@ -399,6 +408,15 @@ def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_
             pytest.fail('server process did not shut down')
     assert process.returncode == 0, (output, error)
     assert '"workers": 4' in output
+    if empty_catalog:
+        assert json.loads(output)['courses'] == []
+        # Opening an initialized database with the original defaults must
+        # preserve the newly registered class and never inject pilot courses.
+        state = PlatformStateStore(tmp_path / 'data' / 'state.sqlite3')
+        assert [course['course_key'] for course in CourseAdminService(state).list_courses()] == [key]
+        assert state.migrate(seed_pilot_courses=False) == PlatformStateStore.LATEST_SCHEMA_VERSION
+        assert CourseAdminService(state).is_active(key)
+        assert state.get_student_by_key('0001').student_key == '0001'
 
 
 def test_web_bootstrap_requires_explicit_admin_feature(tmp_path):

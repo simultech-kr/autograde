@@ -20,9 +20,13 @@ from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlsplit
 
+from .assignment_languages import authoring_languages
+
 
 MAX_PILOT_CONFIG_BYTES = 64 * 1024
 DEFAULT_GRADING_RUNTIME = "pilot-local"
+DEFAULT_HTTP_SERVER = "builtin-pilot"
+HTTP_SERVERS = frozenset({DEFAULT_HTTP_SERVER, "uvicorn-asgi"})
 DEFAULT_BUNDLE_WORKER_COUNT = 4
 DEFAULT_EXTERNAL_ACCESS_MODE = "disabled"
 
@@ -32,6 +36,7 @@ _REQUIRED_KEYS = frozenset(
 _OPTIONAL_KEYS = frozenset(
     {"grading_runtime", "bundle_worker_count", "external_access_mode", "web_public_base_url", "web_port",
      "instructor_assignment_web_enabled", "instructor_rubric_web_enabled", "instructor_auth_mode", "roster_bootstrap_mode",
+     "seed_pilot_courses", "instructor_assignment_languages", "http_server",
      "instructor_next_results_enabled", "instructor_next_course_keys", "next_web_port", "learning_runtime_socket", "instructor_runner_image", "classroom_screen_share_policy"}
 )
 _ALLOWED_KEYS = _REQUIRED_KEYS | _OPTIONAL_KEYS
@@ -114,6 +119,16 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
     if enabled not in {"true", "false"}:
         raise PilotConfigError("instructor_assignment_web_enabled must be true or false")
     values["instructor_assignment_web_enabled"] = enabled == "true"
+    if "instructor_assignment_languages" in raw_values:
+        selection = raw_values["instructor_assignment_languages"]
+        if not values["instructor_assignment_web_enabled"]:
+            raise PilotConfigError("instructor_assignment_languages requires instructor_assignment_web_enabled=true")
+        try:
+            values["instructor_assignment_languages"] = authoring_languages(
+                values["grading_runtime"], tuple(selection.split("+"))
+            )
+        except ValueError as exc:
+            raise PilotConfigError(str(exc)) from None
     if "instructor_runner_image" in raw_values:
         from .platform_runner_image import normalize_runner_image, RunnerImageAvailabilityError
         if values["grading_runtime"] == "pilot-local":
@@ -163,6 +178,13 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
     if mode == "web" and not values["instructor_assignment_web_enabled"]:
         raise PilotConfigError("web roster bootstrap requires instructor_assignment_web_enabled=true")
     values["roster_bootstrap_mode"] = mode
+    if "seed_pilot_courses" in raw_values:
+        seed = raw_values["seed_pilot_courses"]
+        if seed not in {"true", "false"}:
+            raise PilotConfigError("seed_pilot_courses must be true or false")
+        if seed == "false" and mode != "web":
+            raise PilotConfigError("seed_pilot_courses=false requires roster_bootstrap_mode=web")
+        values["seed_pilot_courses"] = seed == "true"
     if "web_public_base_url" in raw_values or "web_port" in raw_values:
         if not {"web_public_base_url", "web_port"} <= raw_values.keys():
             raise PilotConfigError("web_public_base_url and web_port must be provided together")
@@ -181,6 +203,17 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
             raise PilotConfigError('classroom screen sharing requires a policy file')
         values['classroom_screen_share_policy'] = str(source.parent / policy_file)
     _validate_local_http_binding(values)
+    http_server = raw_values.get("http_server", DEFAULT_HTTP_SERVER)
+    if http_server not in HTTP_SERVERS:
+        raise PilotConfigError("http_server must be builtin-pilot or uvicorn-asgi")
+    if http_server == "uvicorn-asgi":
+        if values["grading_runtime"] not in {"docker", "podman"}:
+            raise PilotConfigError("http_server=uvicorn-asgi requires Docker or Podman grading")
+        if values["external_access_mode"] != "disabled" or any(
+            urlsplit(values.get(key, "")).scheme != "https" for key in ("public_base_url", "web_public_base_url")
+        ):
+            raise PilotConfigError("http_server=uvicorn-asgi requires both web and API over HTTPS behind a loopback proxy")
+    values["http_server"] = http_server
     if 'next_web_port' in raw_values:
         if 'web_port' not in values:
             raise PilotConfigError('next_web_port requires web_port and web_public_base_url')
@@ -202,18 +235,23 @@ class NextResultsPolicy:
         self.source = config.source
         self._identity = {key: config.values.get(key) for key in (
             "data_root", "web_public_base_url", "web_port", "public_base_url",
-            "port", "listen", "instructor_auth_mode", "instructor_assignment_web_enabled",
+            "port", "listen", "http_server", "instructor_auth_mode", "instructor_assignment_web_enabled",
         )}
+
+    def matches(self, config: PilotConfig) -> bool:
+        """Only manage results for the installation this process started with."""
+        return config.source == self.source and all(
+            config.values.get(key) == value for key, value in self._identity.items()
+        )
 
     def __call__(self) -> frozenset[str]:
         try:
-            values = load_pilot_config(self.source).values
+            config = load_pilot_config(self.source)
         except (ValueError, OSError):
             return frozenset()
-        if (not values["instructor_next_results_enabled"]
-                or any(values.get(key) != value for key, value in self._identity.items())):
+        if not config.values["instructor_next_results_enabled"] or not self.matches(config):
             return frozenset()
-        return frozenset(values["instructor_next_course_keys"])
+        return frozenset(config.values["instructor_next_course_keys"])
 
 
 def apply_pilot_config(
@@ -232,6 +270,8 @@ def apply_pilot_config(
 
     if config.values.get('instructor_auth_mode') == 'personal' and getattr(namespace, 'command', None) == 'serve':
         raise PilotConfigError('personal instructor auth requires autograde.pilot_portal_cli, not legacy platform serve')
+    if config.values.get("http_server") == "uvicorn-asgi" and getattr(namespace, "command", None) == "serve":
+        raise PilotConfigError("uvicorn-asgi requires autograde.pilot_portal_cli --isolated, not legacy platform serve")
     for key, value in config.values.items():
         if not hasattr(namespace, key):
             # ``listen`` and other serve-only options are intentionally ignored
@@ -630,6 +670,8 @@ __all__ = [
     "DEFAULT_BUNDLE_WORKER_COUNT",
     "DEFAULT_EXTERNAL_ACCESS_MODE",
     "DEFAULT_GRADING_RUNTIME",
+    "DEFAULT_HTTP_SERVER",
+    "HTTP_SERVERS",
     "MAX_PILOT_CONFIG_BYTES",
     "PilotConfig",
     "PilotConfigError",

@@ -55,6 +55,11 @@ class InstructorInputError(WorkspaceError):
     """An instructor-owned input directory is not safe to copy."""
 
 
+def workspace_staging_name(workspace_key: str) -> str:
+    """Let a course purge locate its own incomplete extraction after a hard kill."""
+    return ".staging-" + hashlib.sha256(workspace_key.encode("utf-8")).hexdigest()
+
+
 @dataclass(frozen=True)
 class InstructorTreeDigest:
     path: Path
@@ -138,6 +143,19 @@ class WorkspaceBuilder:
         self.max_files = max_files
         self.max_unpacked_bytes = max_unpacked_bytes
 
+    def _ensure_root(self) -> None:
+        if self.root.is_symlink():
+            raise WorkspaceError(f"workspace root must not be a symlink: {self.root}")
+        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            info = os.fstat(fd)
+            if info.st_uid != os.geteuid() or os.path.samestat(info, os.stat(self.root.anchor)):
+                raise WorkspaceError("workspace root must be a dedicated service-owned directory")
+            os.fchmod(fd, 0o700)
+        finally:
+            os.close(fd)
+
     def digest_instructor_tree(
         self,
         source_dir: Union[str, Path],
@@ -157,11 +175,7 @@ class WorkspaceBuilder:
             raise InstructorInputError(
                 f"{label} directory must not contain or be contained by workspace root"
             )
-        if os.path.lexists(self.root) and self.root.is_symlink():
-            raise WorkspaceError(f"workspace root must not be a symlink: {self.root}")
-        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.root.chmod(0o700)
-
+        self._ensure_root()
         staging_path = Path(tempfile.mkdtemp(prefix=".digest-", dir=self.root))
         staging_path.chmod(0o700)
         try:
@@ -229,10 +243,7 @@ class WorkspaceBuilder:
                     f"{label} directory must not contain or be contained by workspace root"
                 )
 
-        if os.path.lexists(self.root) and self.root.is_symlink():
-            raise WorkspaceError(f"workspace root must not be a symlink: {self.root}")
-        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.root.chmod(0o700)
+        self._ensure_root()
         final_path = self.root / key
         if os.path.lexists(final_path):
             raise WorkspaceExistsError(f"workspace already exists: {key!r}")
@@ -248,6 +259,9 @@ class WorkspaceBuilder:
             flags |= getattr(os, "O_NOFOLLOW", 0)
             try:
                 lock_fd = os.open(lock_path, flags, 0o600)
+                info = os.fstat(lock_fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid():
+                    raise WorkspaceError("unsafe workspace preparation lock")
                 fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 os.fchmod(lock_fd, 0o600)
             except BlockingIOError as exc:
@@ -264,7 +278,14 @@ class WorkspaceBuilder:
             if os.path.lexists(final_path):
                 raise WorkspaceExistsError(f"workspace already exists: {key!r}")
 
-            staging_path = Path(tempfile.mkdtemp(prefix=".staging-", dir=self.root))
+            # Never adopt or remove a previous attempt's staging tree. Only a
+            # directory created by this invocation belongs to our finally block.
+            candidate = self.root / workspace_staging_name(key)
+            try:
+                candidate.mkdir(mode=0o700)
+            except FileExistsError as exc:
+                raise WorkspaceExistsError(f"staging workspace already exists: {key!r}") from exc
+            staging_path = candidate
             staging_path.chmod(0o700)
             submission_path = staging_path / "submission"
             submission_path.mkdir(mode=0o700)
@@ -659,6 +680,7 @@ class WorkspaceBuilder:
         if (
             not key
             or key in (".", "..")
+            or key.casefold().startswith((".staging-", ".prepare-"))
             or WorkspaceBuilder._contains_ascii_control(key)
             or "/" in key
             or "\\" in key
@@ -903,4 +925,5 @@ __all__ = [
     "WorkspaceExistsError",
     "WorkspaceLimitError",
     "validate_source_archive",
+    "workspace_staging_name",
 ]

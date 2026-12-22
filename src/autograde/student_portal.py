@@ -3,15 +3,19 @@ from html import escape
 import re
 
 from .platform_auth import InvalidSignedValue
+from .platform_grader import GradingError
 from .platform_service import PlatformAPIError, PlatformResponse
-from .platform_state import PlatformAccessDenied, utc_iso
-from .student_portal_data import submission_overview
+from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
+from .student_attempt_view import actions as attempt_actions, render as render_attempt
+from .student_portal_data import published_attempt, submission_overview
 from .submission_presentation import SUBMISSION_LABELS as _STATES, score_pair, valid_score
 from .student_portal_view import deadline
 from .student_scores_view import render as score_summary
 from .portal_runtime_view import STATES as RUNTIME_STATES, overview as runtime_overview, time_label
 
-_PATH = re.compile(r'/courses/([A-Za-z0-9][A-Za-z0-9._~-]{0,127})/(portal|results)(/login)?')
+_COURSE = r'/courses/([A-Za-z0-9][A-Za-z0-9._~-]{0,127})/'
+_PATH = re.compile(_COURSE + r'(portal|results)(/login)?')
+_ATTEMPT = re.compile(_COURSE + r'results/(bsub_[A-Za-z0-9_-]{1,128})')
 
 
 
@@ -38,8 +42,10 @@ def _password_link(course, session):
     return guidance + f'<p><a class="portal-action" href="{href}">비밀번호 설정·변경</a></p>'
 
 
-def _result_card(row, *, current):
+def _result_card(course, row, *, current, versions=None):
     state = _STATES.get(row['state'], '처리 상태 확인 필요')
+    if row.get('grading_interrupted'):
+        state = '채점 중단 · 접수 유지'
     # A published state without a public result is not evidence of a score.
     if row['state'] == 'published' and row['score'] is None:
         state = '결과 확인 대기'
@@ -55,15 +61,20 @@ def _result_card(row, *, current):
              f'<p class="progress-hint">접수번호: <code>{escape(row["submission_id"])}</code></p>')
     if current and row['previous_best_id']:
         body += f'<p class="progress-hint">이전 최고점 제출: {escape(deadline(row["previous_best_at"]))}</p>'
-    if row['state'] in {'infra_failed', 'assessment_failed', 'rejected'}:
+    if row.get('grading_interrupted'):
+        body += ('<p class="portal-help">답안은 접수됐으며 0점으로 처리되지 않았습니다. 채점은 자동으로 재개되지 않습니다. '
+                 '교수자에게 접수번호를 알려 같은 답안의 채점을 다시 시작할 수 있는지 문의하세요. '
+                 '이후 내 점수를 새로고침해 확인하세요.</p>')
+    elif row['state'] in {'infra_failed', 'assessment_failed', 'rejected'}:
         body += '<p class="portal-help">접수번호와 함께 교수자에게 처리 상태 확인을 요청하세요. 상세 피드백은 IDE에서 확인할 수 있습니다.</p>'
-    return body + '</article>'
+    prior = versions.get((row['assignment_id'], row['version'] - 1)) if versions else None
+    return body + attempt_actions(course, row, prior) + '</article>'
 
 
 def _results(portal, course, session, overview, gradebook=None):
     body = (f'<p>{escape(portal._course_label(course))} · 학번 {escape(session.credential.student_key)}</p>'
             '<p class="portal-intro">서버가 공식 접수한 본인의 제출만 표시합니다. 작업 자동 저장은 공식 제출에 포함되지 않습니다. '
-            '공개·운영 중인 과제의 기록만 표시하며, 상세 채점 피드백과 코드 복원은 IDE에서 확인하세요.</p>'
+            '공개된 버전의 채점 상세 보기에서 평가 항목과 수정 힌트를 확인하세요. 코드 복원은 IDE에서 할 수 있습니다.</p>'
             '<p class="portal-help">이번 제출 점수와 이전 최고점은 서로 다른 값입니다. 새 제출의 채점이 끝나지 않았으면 이전 점수를 이번 점수로 표시하지 않습니다.</p>'
             f'<p><a class="portal-action" href="/courses/{escape(course, quote=True)}/results">내 점수 새로고침</a></p>')
     body += _password_link(course, session)
@@ -73,13 +84,14 @@ def _results(portal, course, session, overview, gradebook=None):
     body += '<section class="portal-section"><h2>과제별 최신 제출</h2>'
     if not overview['latest']:
         body += '<p class="portal-empty" role="status">표시할 공식 제출이 없습니다. 과제를 수령하고 IDE에서 제출한 뒤 이 화면을 새로고침하세요.</p>'
-    body += ''.join(_result_card(row, current=True) for row in overview['latest']) + '</section>'
+    versions = {(r['assignment_id'], r['version']): r for r in overview['history']}
+    body += ''.join(_result_card(course, row, current=True, versions=versions) for row in overview['latest']) + '</section>'
     if overview['latest_truncated']:
         body += f'<p class="progress-hint">최근 제출한 과제 {overview["limit"]}개를 표시합니다.</p>'
     if overview['history']:
         body += ('<section class="portal-section"><h2>제출 이력</h2><p class="progress-hint">최신 접수순입니다. '
                  f'최근 {overview["limit"]}건까지 표시합니다. 모든 시각은 한국 시간입니다.</p>')
-        body += ''.join(_result_card(row, current=False) for row in overview['history']) + '</section>'
+        body += ''.join(_result_card(course, row, current=False, versions=versions) for row in overview['history']) + '</section>'
         if overview['history_truncated']:
             body += '<p class="progress-hint">이전 이력이 더 있습니다. 과제별 상세 이력은 IDE에서 확인하세요.</p>'
     return body + _logout(course, session)
@@ -112,7 +124,7 @@ def _home(portal, course, session, overview):
     if overview['latest']:
         body += ('<section class="portal-section"><h2>최근 제출 확인</h2>'
                  '<p class="progress-hint">최신 제출이 채점 대기 중이면 이전 점수를 이번 점수로 표시하지 않습니다.</p>')
-        body += ''.join(_result_card(row, current=True) for row in overview['latest'][:3])
+        body += ''.join(_result_card(course, row, current=True) for row in overview['latest'][:3])
         body += f'<a class="portal-action" href="{course_path}/results">모든 제출 현황과 이력 보기</a></section>'
     body += '<section class="portal-section"><h2>다가오는 마감</h2>'
     if available:
@@ -145,15 +157,21 @@ def _accepted_assignments(course_path, overview, now):
         for item in accepted:
             closed = bool(item.get('due_at') and item['due_at'] <= now)
             result = latest.get(item['assignment_id'])
+            interrupted = result and result.get('grading_interrupted')
             status = (_STATES.get(result['state'], '제출 상태 확인 필요') if result else
                       '제출 기록 확인 필요' if item.get('has_submission') else '공식 제출 전')
+            if interrupted:
+                status = '채점 중단 · 접수 유지'
             body += (f'<article class="portal-card" data-accepted-assignment="{escape(item["assignment_id"], quote=True)}">'
                      f'<h3>{escape(item["title"])}</h3><p><strong>{status}</strong> · {"마감됨" if closed else "실습 진행 가능"}</p>'
                      f'<p>마감: {escape(deadline(item.get("due_at")))}</p>'
                      f'<p class="progress-hint">수락: {escape(deadline(item["accepted_at"]))}</p>')
-            if closed:
+            if interrupted:
+                body += (f'<p><a href="{course_path}/results#current-{escape(result["submission_id"], quote=True)}">'
+                         '접수번호와 채점 중단 안내 확인</a></p>')
+            if closed and not interrupted:
                 body += '<p class="progress-hint">기존 작업과 제출 이력을 확인하세요. 추가 제출 가능 여부는 교수자에게 문의하세요.</p>'
-            else:
+            elif not closed:
                 body += f'<a href="{course_path}/assignments">수령 코드 다시 발급</a> · <a href="#ide-guide">IDE에서 이어하기 안내</a>'
             body += '</article>'
         body += '</div>'
@@ -195,11 +213,29 @@ def _learning_space(service, session, overview):
     return body
 
 
+def _attempt_page(portal, course, cookies, key, session, sid):
+    back = f'<p><a class="portal-action" href="/courses/{course}/results">내 점수로 돌아가기</a></p>'
+    try:
+        row, payload = published_attempt(portal.services[course].state, session.credential, sid)
+        body = render_attempt(course, row, payload)
+        title, status = '채점 상세', 200
+    except PlatformNotFound:
+        title, status = '결과를 확인할 수 없습니다', 404
+        body = '<p>아직 공개되지 않았거나 현재 볼 수 없는 제출입니다. 내 점수에서 공개 상태를 확인하세요.</p>' + back
+    except GradingError:
+        title, status = '채점 상세를 불러오지 못했습니다', 503
+        body = ('<p>잠시 후 다시 시도하세요. 같은 문제가 반복되면 접수번호를 교수자에게 알려 주세요.</p>'
+                f'<p>접수번호: <code>{escape(sid)}</code></p>' + back)
+    portal._confirm_student_session(course, cookies, key, session)
+    return portal._page(title, body + _logout(course, session), wide=True, status=status,
+                        navigation=portal._student_nav(course, 'attempt'))
+
+
 def request(portal, method, path, form, cookies, origin):
-    match = _PATH.fullmatch(path)
-    if not match:
+    match, attempt = _PATH.fullmatch(path), _ATTEMPT.fullmatch(path)
+    if not (match or attempt):
         return None
-    course, section, login_action = match.groups()
+    course, section, login_action = match.groups() if match else (attempt[1], 'results', None)
     if course not in portal.services:
         return portal._page('페이지 없음', '<p><a href="/student">교과목 선택으로 돌아가기</a></p>', status=404)
     if portal.courses is not None and not portal.courses.is_active(course):
@@ -214,9 +250,11 @@ def request(portal, method, path, form, cookies, origin):
             return PlatformResponse(303, None, {'Location': f'/courses/{course}/{section}', **portal._login_headers(course, raw)})
         with portal.lock:
             try:
-                _, session = portal._session(course, cookies)
+                key, session = portal._session(course, cookies)
             except PlatformAPIError:
                 return portal._entry(course, destination=section)
+        if attempt:
+            return _attempt_page(portal, course, cookies, key, session, attempt[2])
         # Reading a worker status must not hold the shared login/session lock.
         # Each projection authenticates its credential and we check again after
         # the potentially slower worker read so logout/revocation still wins.
@@ -230,8 +268,7 @@ def request(portal, method, path, form, cookies, origin):
             gradebook = portal.gradebook.student_view(course, session.credential, member_verifier=member_verifier)
         body = (_home(portal, course, session, overview) if section == 'portal'
                 else _results(portal, course, session, overview, gradebook))
-        with portal.lock:
-            portal._session(course, cookies)
+        portal._confirm_student_session(course, cookies, key, session)
         from .student_privacy_web import prompt_html
         body += prompt_html(course, session, portal._course_label(course))
         return portal._page('내 수업' if section == 'portal' else '내 점수 · 제출 현황', body, wide=True, enhanced=True,

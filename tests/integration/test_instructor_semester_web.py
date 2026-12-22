@@ -5,6 +5,7 @@ import io
 import json
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from autograde.domain import utc_iso
@@ -66,6 +67,8 @@ def test_opening_an_assignment_updates_csv_zip_and_expires_preview_links(portal,
     def downloads(policy, expected_keys):
         status, _, page = _get(portal, ROOT + '?policy=' + policy)
         assert status == 200
+        assert 'IDE와 학생 포털에서 접수한 공식 제출' in page.decode()
+        assert '예제 실행, 직접 입력 연습과 자동 저장은 제외' in page.decode()
         links = [_find(page, ROOT + '/' + path, scope='all') for path in ('grades.csv', 'submissions.zip')]
         data, archive = [_get(portal, link) for link in links]
         assert data[0] == archive[0] == 200
@@ -180,6 +183,7 @@ def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(p
     assert '점검 필요 ·'.encode() not in page
     first_zip = _find(page, ROOT + '/submissions.zip', scope='all')
     first_csv = _find(page, ROOT + '/grades.csv', scope='all')
+    first_check = _find(page, ROOT + '/check.html', scope='all')
     new = tmp_path / 'new'
     new.mkdir()
     (new / 'main.cpp').write_bytes(b'second source')
@@ -188,7 +192,7 @@ def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(p
         io.BytesIO(artifact.path.read_bytes()), artifact.compressed_bytes)
     latest_id = response['submission']['submission_id']
     state.transition_bundle_submission(latest_id, 'queued')
-    for link in (first_zip, first_csv):
+    for link in (first_zip, first_csv, first_check):
         status, headers, stale = _get(portal, link)
         assert status == 409 and 'Content-Disposition' not in headers
         assert _find(stale, ROOT, policy='best') == selection
@@ -207,6 +211,97 @@ def test_best_grade_keeps_its_source_and_invalidates_pre_pending_receipt_links(p
     cell, = json.loads(files['manifest.json'])['students'][0]['cells']
     assert cell['submission_id'] == sid and cell['latest']['submission_id'] == latest_id
     assert cell['latest']['state'] == 'queued' and cell['needs_review']
+
+
+def test_checker_pins_both_downloads_for_each_policy_and_scope_without_student_data(portal, tmp_path):
+    ui, admin = attach_admin(portal, tmp_path)
+    ui.courses.update_course('come3105', name='비공개 교과목 이름')
+    ui.students.add_student('come3105', student_key='private0007', password='123456', name='비공개 테스트 이름')
+    ui.students.add_student('come3105', student_key='20269999', password='654321')
+    sid, token, _ = submit(portal, tmp_path, {'main.cpp': b'// private-source-sentinel\n'})
+    state = admin.state
+    state.transition_bundle_submission(sid, 'queued')
+    state.transition_bundle_submission(sid, 'running')
+    state.record_bundle_graded_result(sid, result_id='grade-check', score=7.375, max_score=10)
+    state.publish_bundle_result(sid)
+    _extra(state)
+    for policy in ('latest', 'best'):
+        _, _, page = _get(portal, ROOT + '?policy=' + policy + '&q=2026')
+        status, _, preview = _get(portal, _selections(page)[1])
+        assert status == 200
+        student_link = _find(preview, ROOT + '/submissions.zip', scope='student')
+        identifier = parse_qs(urlsplit(student_link).query)['student'][0]
+        status, _, detail = _get(portal, _find(preview, ROOT, student=identifier))
+        assert status == 200
+        for scope in ('all', 'page', 'student'):
+            screen = detail if scope == 'student' else preview
+            csv_url, zip_url, check_url = [_find(screen, ROOT + '/' + name, scope=scope)
+                                            for name in ('grades.csv', 'submissions.zip', 'check.html')]
+            assert urlsplit(csv_url).query == urlsplit(zip_url).query == urlsplit(check_url).query
+            status, headers, checker = _get(portal, check_url)
+            assert status == 200
+            assert headers['Cache-Control'] == 'no-store' and headers['X-Content-Type-Options'] == 'nosniff'
+            assert headers['Content-Type'] == 'application/octet-stream'
+            status_csv, _, grades = _get(portal, csv_url)
+            status_zip, _, archive = _get(portal, zip_url)
+            assert status_csv == status_zip == 200 and read_zip(archive)['grades.csv'] == grades
+            assert len(_csv(grades)) == {'all': 3, 'page': 2, 'student': 1}[scope]
+            assert b'7.375' in grades and sid.encode() in grades
+            settings, _ = json.JSONDecoder().raw_decode(checker.decode().split('\nconst settings=', 1)[1])
+            assert settings == {'expected': {
+                'csv': 'sha256:' + sha256(grades).hexdigest(),
+                'archive': 'sha256:' + sha256(archive).hexdigest(),
+                'scope': scope, 'policy': policy}}
+            assert headers['Content-Disposition'] == (
+                'attachment; filename="Autograde-Check-' + sha256(archive).hexdigest()[:12] + '.html"')
+            for private in ('20260001', '20269999', 'private0007', '비공개 테스트 이름', 'come3105',
+                            '비공개 교과목 이름', sid, token, '7.375', 'private-source-sentinel', _csv(grades)[0]['기준 ID']):
+                assert private.encode() not in checker
+            assert _get(portal, check_url.replace('come3105', 'come2201'))[0] == 409
+        assert _get(portal, check_url, None)[0] == 401
+        assert request(portal[0], check_url, token=token)[0] == 401
+        assert _get(portal, check_url.replace('scope=student', 'scope=all'))[0] == 400
+        other = 'latest' if policy == 'best' else 'best'
+        assert _get(portal, check_url.replace('policy=' + policy, 'policy=' + other))[0] == 409
+
+
+def test_missing_checker_asset_or_original_never_returns_a_partial_download(portal, tmp_path, monkeypatch):
+    from autograde import semester_check
+    ui, _ = attach_admin(portal, tmp_path)
+    submit(portal, tmp_path)
+    _, _, page = _get(portal, ROOT)
+    check_url = _find(page, ROOT + '/check.html', scope='all')
+    def unavailable(_):
+        raise FileNotFoundError('private-checker-path')
+    with monkeypatch.context() as patch:
+        patch.setattr(semester_check, '_asset', unavailable)
+        status, headers, body = _get(portal, check_url)
+        assert status == 503 and 'Content-Disposition' not in headers
+        assert b'private-checker-path' not in body and b'checker_unavailable' in body
+    # The service factory now uses a different, empty bundle store.
+    monkeypatch.setattr(ui, 'bundle_store', None)
+    status, headers, body = _get(portal, check_url)
+    assert status == 503 and 'Content-Disposition' not in headers
+    assert '제출 원본 확인 필요'.encode() in body and str(tmp_path).encode() not in body
+
+
+def test_checker_and_zip_fail_closed_when_bundle_service_cannot_start(portal, tmp_path, monkeypatch):
+    from autograde import instructor_semester_web as web
+    from autograde.platform_bundle import BundleStorageError
+
+    attach_admin(portal, tmp_path)
+    submit(portal, tmp_path)
+    _, _, page = _get(portal, ROOT)
+    for error in (PermissionError, BundleStorageError):
+        def unavailable(_, failure=error):
+            raise failure('private-bundle-root')
+
+        monkeypatch.setattr(web, '_services', unavailable)
+        for route in ('check.html', 'submissions.zip'):
+            status, headers, body = _get(portal, _find(page, ROOT + '/' + route, scope='all'))
+            assert status == 503 and 'Content-Disposition' not in headers
+            assert b'private-bundle-root' not in body
+        assert _get(portal, _find(page, ROOT + '/grades.csv', scope='all'))[0] == 200
 
 
 def test_links_download_same_selected_results_and_actual_receipt(portal, tmp_path):
@@ -267,6 +362,8 @@ def test_oversized_zip_recovers_through_same_review_and_specific_receipt(portal,
     monkeypatch.setattr(InstructorSubmissionDownloads, 'MAX_BATCH_SUBMISSIONS', 0)
     status, headers, error = _get(portal, url)
     assert status == 413 and 'Content-Disposition' not in headers
+    status, headers, _ = _get(portal, url.replace('submissions.zip', 'check.html'))
+    assert status == 413 and 'Content-Disposition' not in headers
     fields = parse_qs(urlsplit(url).query)
     detail_url = _find(error, ROOT, snapshot=fields['snapshot'][0], student=fields['student'][0])
     status, _, detail = _get(portal, detail_url)
@@ -293,14 +390,19 @@ def test_scope_roles_archive_and_mid_download_revocation(portal, tmp_path, monke
     assert status == 200
     csv_url = _find(page, ROOT + '/grades.csv', scope='all')
     zip_url = _find(page, ROOT + '/submissions.zip', scope='all')
+    check_url = _find(page, ROOT + '/check.html', scope='all')
+    assert _get(portal, check_url, assistant)[0] == 403
     original = InstructorSubmissionDownloads.semester
     def revoked(*args):
         result = original(*args)
         identities.set_grant('teacher', 'come3105', allowed=False)
         return result
     monkeypatch.setattr(InstructorSubmissionDownloads, 'semester', revoked)
-    assert _get(portal, zip_url, teacher)[0] == 404
-    identities.set_grant('teacher', 'come3105', allowed=True)
+    for url in (zip_url, check_url):
+        status, headers, _ = _get(portal, url, teacher)
+        assert status == 404 and 'Content-Disposition' not in headers
+        identities.set_grant('teacher', 'come3105', allowed=True)
+    monkeypatch.setattr(InstructorSubmissionDownloads, 'semester', original)
     from autograde import instructor_semester_web as web
     encode = web.semester_csv
     def archived(report):
@@ -310,6 +412,8 @@ def test_scope_roles_archive_and_mid_download_revocation(portal, tmp_path, monke
         return result
     monkeypatch.setattr(web, 'semester_csv', archived)
     status, headers, _ = _get(portal, csv_url, teacher)
+    assert status == 409 and 'Content-Disposition' not in headers
+    status, headers, _ = _get(portal, check_url, teacher)
     assert status == 409 and 'Content-Disposition' not in headers
     assert _get(portal, ROOT, teacher)[0] == 409
     assert ROOT.encode() not in _get(portal, BASE, teacher)[2]
@@ -334,4 +438,6 @@ def test_second_page_batch_has_exact_members_and_large_csv_uses_attachment_limit
     assert status == 200 and headers['Content-Type'] == 'text/csv; charset=utf-8' and raw == data
     monkeypatch.setattr(web, '_CSV_LIMIT', len(data) - 1)
     status, headers, raw = _get(portal, csv_url)
+    assert status == 413 and 'Content-Disposition' not in headers
+    status, headers, _ = _get(portal, _find(page, ROOT + '/check.html', scope='all'))
     assert status == 413 and 'Content-Disposition' not in headers

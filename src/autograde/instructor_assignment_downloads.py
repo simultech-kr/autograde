@@ -14,10 +14,13 @@ from pathlib import Path, PurePosixPath
 import re
 import stat
 import tarfile
+import zipfile
+import zlib
 
 from .assignment_admin import (
-    DOCUMENT_FIELDS, MAX_DRAFT_BYTES, MAX_ZIP_BYTES, _archive_files, _document,
-    _grading_bundle, _zip_files,
+    DOCUMENT_FIELDS, MAX_ASSIGNMENT_ARCHIVE_BYTES, MAX_DRAFT_BYTES, MAX_ZIP_BYTES,
+    _archive_files, _document, _export_members, _grading_bundle, _read_assignment_archive,
+    _source_filename, _zip_files,
 )
 from .platform_bundle import BundleError, BundleFile, BundleStore
 from .platform_state import PlatformNotFound
@@ -32,6 +35,14 @@ _LABELS = {
 _MISSING = '등록된 원본 파일이 없습니다.'
 _DAMAGED = '등록 파일이 없거나 손상되어 다운로드할 수 없습니다.'
 _TOO_LARGE = '다운로드 가능한 파일 용량을 초과했습니다.'
+_ARCHIVE_ERRORS = (ValueError, TypeError, KeyError, OverflowError, zipfile.BadZipFile,
+                   RuntimeError, EOFError, OSError, zlib.error)
+try:
+    from lzma import LZMAError
+except ImportError:
+    pass  # zipfile raises RuntimeError when an optional codec is missing.
+else:
+    _ARCHIVE_ERRORS += (LZMAError,)
 
 
 class AssignmentDownloadUnavailable(RuntimeError):
@@ -51,6 +62,41 @@ def _zip(files):
     return content
 
 
+def _prepare_transfer(contents, members, source_files):
+    """Keep the original download intact. Offer only bytes accepted by the importer."""
+    original = contents['all']
+    if len(original) > MAX_ASSIGNMENT_ARCHIVE_BYTES:
+        return None
+    try:
+        _read_assignment_archive(original)
+        return 'all'
+    except ValueError:
+        pass
+
+    # Some older uploads use compression supported by the authoring form but
+    # not by the import format. Never normalize arbitrary invalid ZIP entries.
+    replacements = {}
+    try:
+        for role, files in source_files.items():
+            data = contents[role]
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                if not any(e.compress_type in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA)
+                           for e in archive.infolist()):
+                    continue
+            # _zip_files already checked every file, its name and its size.
+            # Also check the importer's directory and entry metadata rules.
+            _export_members(data, {}, role=True, allow_repack=True)
+            replacements[f'{role}.zip'] = _archive_files(files)
+        if not replacements:
+            return None
+        transfer = _zip(members | replacements)
+        _read_assignment_archive(transfer)
+    except _ARCHIVE_ERRORS:
+        return None
+    contents['transfer'] = transfer
+    return 'transfer'
+
+
 class InstructorAssignmentDownloads:
     """Read-only downloads; caller must already authorize the course's teacher."""
 
@@ -60,31 +106,89 @@ class InstructorAssignmentDownloads:
 
     def catalog(self, course_key, *, assignment_id=None, draft_id=None):
         snapshot = self._snapshot(course_key, assignment_id=assignment_id, draft_id=draft_id)
-        _, reasons = self._contents(snapshot)
+        _, reasons, transfer_kind = self._contents(snapshot, check_transfer=True)
+        release = snapshot['release']
+        delivery = None
+        if release and release['active'] and release['ready']:
+            available = reasons['starter'][0]
+            if snapshot['origin'] == 'web' and snapshot['document']['mode'] == 'direct':
+                # Uploaded archives and the generated student tree are distinct.
+                # A missing upload cannot stand in for a missing published bundle.
+                try:
+                    self._starter(release)
+                    available = True
+                except AssignmentDownloadUnavailable:
+                    available = False
+            delivery = dict(available=available, revision=snapshot['document_revision'])
         return {
             'title': snapshot['document']['title'],
             'assignment_id': snapshot['assignment_id'], 'draft_id': snapshot['draft_id'],
-            'origin': snapshot['origin'],
+            'origin': snapshot['origin'], 'delivery': delivery, 'transfer_kind': transfer_kind,
+            'mode': snapshot['document'].get('mode'), 'document_intact': snapshot['document_intact'],
             'items': [dict(kind=kind, label=label, available=available, reason=reason)
                       for kind, label in _LABELS.items()
                       for available, reason in [reasons[kind]]],
         }
 
     def download(self, course_key, kind, *, assignment_id=None, draft_id=None):
-        if kind not in _LABELS:
+        if kind == 'delivery':
+            if not assignment_id or draft_id is not None:
+                raise PlatformNotFound()
+            # This route must never read private uploads or call the student API,
+            # which records a real download event and requires a student session.
+            with self.admin.state._connection() as connection:
+                release = self.admin._release(connection, course_key, assignment_id, allow_deleted=True)
+            if not release['active'] or not release['ready']:
+                raise PlatformNotFound()
+            files, metadata = self._starter(release)
+            return self._cache(assignment_id, kind, self._delivery_zip(files, metadata))
+        if kind not in _LABELS and kind != 'transfer':
             raise ValueError('다운로드할 자료 종류를 확인하세요.')
         snapshot = self._snapshot(course_key, assignment_id=assignment_id, draft_id=draft_id)
-        contents, reasons = self._contents(snapshot)
+        contents, reasons, _ = self._contents(snapshot, check_transfer=kind == 'transfer')
         if kind not in contents:
+            if kind == 'transfer':
+                raise PlatformNotFound('이 과제에는 별도의 가져오기용 ZIP이 없습니다.')
             raise PlatformNotFound(reasons[kind][1])
+        return self._cache(snapshot['assignment_id'] or snapshot['draft_id'], kind, contents[kind])
+
+    def _cache(self, identity, kind, content):
         try:
-            result = self.admin._cached_archive(contents[kind], 'assignment-downloads')
+            result = self.admin._cached_archive(content, 'assignment-downloads')
         except OSError:
             raise AssignmentDownloadUnavailable('다운로드 파일을 준비할 수 없습니다. 관리자에게 문의하세요.') from None
         # Stored titles/identifiers never become paths or HTTP header syntax.
-        identity = snapshot['assignment_id'] or snapshot['draft_id']
         safe_id = re.sub(r'[^A-Za-z0-9_-]', '_', identity)[:100] or 'assignment'
         return {**result, 'filename': f'{safe_id}-{kind}.zip'}
+
+    def _starter(self, release):
+        try:
+            archive, files, metadata = self._bundle(release['starter_digest'], 'starter')
+            if not files or len(archive) != release['starter_size_bytes']:
+                raise ValueError()
+            return files, metadata
+        except (ValueError, OSError, BundleError, tarfile.TarError) as exc:
+            raise AssignmentDownloadUnavailable('학생 배포본을 확인할 수 없습니다.') from exc
+
+    @staticmethod
+    def _delivery_zip(files, metadata):
+        # Preserve empty directories and executable flags as well as file bytes.
+        # The bundle manifest is a transport detail, not a student workspace file.
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, 'w') as archive:
+            for name in sorted(metadata.directories):
+                entry = zipfile.ZipInfo(name.rstrip('/') + '/')
+                entry.create_system = 3
+                entry.external_attr = ((stat.S_IFDIR | 0o700) << 16) | 0x10
+                archive.writestr(entry, b'')
+            for item in metadata.files:
+                entry = zipfile.ZipInfo(item.path)
+                entry.create_system = 3
+                entry.external_attr = (stat.S_IFREG | (0o700 if item.executable else 0o600)) << 16
+                archive.writestr(entry, files[item.path], compress_type=zipfile.ZIP_DEFLATED)
+        if output.tell() > MAX_DOWNLOAD_BYTES:
+            raise AssignmentDownloadUnavailable(_TOO_LARGE)
+        return output.getvalue()
 
     def _snapshot(self, course, *, assignment_id, draft_id):
         if bool(assignment_id) == bool(draft_id):
@@ -133,16 +237,21 @@ class InstructorAssignmentDownloads:
                     'title', 'assignment_key', 'release_id', 'rubric_version',
                     'max_score', 'result_policy', 'opens_at', 'due_at',
                 )}
+            revision, document_intact = 0, True
             if release:
-                from .assignment_documents import current
+                from .assignment_documents import current, digest
                 instructions = current(connection, course, assignment_id, with_history=False)
                 if instructions is not None:
-                    document['description'] = instructions['content']
+                    document_intact = digest(instructions['content']) == instructions['sha256']
+                    if document_intact:
+                        document['description'] = instructions['content']
+                    revision = instructions['revision']
                 document['opens_at'], document['due_at'] = release['opens_at'], release['due_at']
-            return dict(document=document, uploads=uploads, release=release,
+            return dict(document=document, document_revision=revision, document_intact=document_intact,
+                        uploads=uploads, release=release,
                         assignment_id=assignment_id, draft_id=draft_id, origin=origin)
 
-    def _contents(self, snapshot):
+    def _contents(self, snapshot, *, check_transfer=False):
         contents, source_files = {}, {}
         reasons = {kind: (False, _MISSING) for kind in _LABELS}
         document, release = snapshot['document'], snapshot['release']
@@ -155,7 +264,7 @@ class InstructorAssignmentDownloads:
                 if metadata['role'] != role or hashlib.sha256(content).hexdigest() != metadata['sha256']:
                     raise ValueError()
                 files = _zip_files(content, document['language'])
-                main = 'main.c' if document['language'] == 'c' else 'main.cpp'
+                main = _source_filename(document['language'])
                 size = sum(map(len, files.values()))
                 if (sorted(files) != metadata['files'] or size != metadata['size_bytes']
                         or hashlib.sha256(files[main]).hexdigest() != metadata['source_sha256']
@@ -164,25 +273,23 @@ class InstructorAssignmentDownloads:
                 total += size
                 contents[role], source_files[role] = content, files
                 reasons[role] = (True, '')
-            except (ValueError, TypeError, KeyError, OSError):
+            except _ARCHIVE_ERRORS:
                 reasons[role] = (False, _DAMAGED)
 
         # Template-mode releases contain real generated delivery artifacts,
         # but a template preview is never a substitute for an uploaded original.
         if release and (snapshot['origin'] == 'cli' or document.get('mode') == 'template'):
             try:
-                _, files, _ = self._bundle(release['starter_digest'], 'starter')
-                if not files:
-                    raise ValueError()
+                files, _ = self._starter(release)
                 contents['starter'] = _zip(files)
                 reasons['starter'] = (True, '공개본에 등록된 학생용 파일입니다.')
-            except (ValueError, OSError, BundleError, tarfile.TarError):
+            except (ValueError, AssignmentDownloadUnavailable):
                 reasons['starter'] = (False, _DAMAGED)
 
         if snapshot['origin'] == 'web':
             if 'solution' in source_files and 'negative' in source_files and document.get('tests'):
                 try:
-                    main = 'main.c' if document['language'] == 'c' else 'main.cpp'
+                    main = _source_filename(document['language'])
                     files = {f'{role}/{main}': source_files[role][main] for role in ('solution', 'negative')}
                     files['tests.json'] = _json_bytes({key: document[key] for key in ('tests', 'negative_score')})
                     grading = _zip(files)
@@ -206,18 +313,27 @@ class InstructorAssignmentDownloads:
                 reasons['grading'] = (False, '등록된 채점 번들을 안전하게 확인할 수 없거나 원본이 없습니다.')
 
         omitted = {kind: reason for kind, (available, reason) in reasons.items() if kind != 'all' and not available}
+        if not snapshot['document_intact']:
+            # Mark even the all.zip backup incomplete so a second installation
+            # cannot silently publish stale or damaged instructions.
+            omitted['description'] = '최신 문제 설명이 저장한 내용과 일치하지 않아 제외했습니다.'
         try:
-            contents['all'] = _zip({f'{kind}.zip': data for kind, data in contents.items()} | {
+            members = {f'{kind}.zip': data for kind, data in contents.items()} | {
                 'document.json': _json_bytes(document),
                 'download-info.json': _json_bytes(dict(
                     assignment_id=snapshot['assignment_id'], draft_id=snapshot['draft_id'],
                     origin=snapshot['origin'], unavailable=omitted,
                 )),
-            })
+            }
+            contents['all'] = _zip(members)
             reasons['all'] = (True, '받을 수 있는 등록 파일과 과제 설정을 포함합니다. 미등록·누락 항목은 download-info.json에서 확인하세요.' if omitted else '')
         except ValueError:
             reasons['all'] = (False, _TOO_LARGE)
-        return contents, reasons
+        transfer_kind = None
+        if (check_transfer and 'all' in contents and not omitted and snapshot['origin'] == 'web'
+                and document.get('mode') == 'direct' and snapshot['document_intact']):
+            transfer_kind = _prepare_transfer(contents, members, source_files)
+        return contents, reasons, transfer_kind
 
     def _bundle(self, digest, kind):
         if self.bundle_store is None:

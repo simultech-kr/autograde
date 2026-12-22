@@ -26,9 +26,26 @@ export type Summary = {
   submitted: number; unsubmitted: number; pending: number; completed: number;
   attention: number; submission_attempts: number;
 };
+export type CaseInsightsData = {
+  total: number; perfect: number; improved: number;
+  precheck_failed?: number; precheck_language?: "python" | "c" | "cpp";
+  cases: {
+    index: number; evaluation: string; failed: number; passed: number; blocked: number;
+    compared?: number; resolved?: number; repeated?: number; regressed?: number;
+  }[];
+};
+export type GradingProgress = {
+  assignment_id: string; submitted: number; waiting: number; running: number;
+  completed: number; awaiting_publication: number; oldest_pending_at: string | null;
+};
+export type ProgressSnapshot = Metadata & {
+  course_key: string; version: string; grading_progress: GradingProgress;
+};
 export type Results = Metadata & {
   course_key: string; version: string; page: number; page_size: number; total: number;
   summary: Summary; assignments: Assignment[]; rows: ResultRow[];
+  case_insights?: CaseInsightsData;
+  grading_progress?: GradingProgress;
 };
 
 export class ContractError extends Error {
@@ -129,6 +146,60 @@ function assignment(value: unknown): Assignment {
   return { assignment_id: str(a.assignment_id), assignment_key: str(a.assignment_key), release_id: str(a.release_id),
     title: str(a.title), title_context: a.title_context === undefined ? undefined : str(a.title_context), ready: bool(a.ready), students: count(a.students), submitted: count(a.submitted), unsubmitted: nullable(a.unsubmitted, count) };
 }
+function caseInsights(value: unknown, scope: string, enrolled: number): CaseInsightsData {
+  const summary = object(value);
+  const total = count(summary.total), perfect = count(summary.perfect), improved = count(summary.improved);
+  if (scope !== "assignment" || total < 1 || total > enrolled || perfect > total || improved > perfect) throw new ContractError();
+  if (!Array.isArray(summary.cases) || summary.cases.length < 1 || summary.cases.length > 50) throw new ContractError();
+  const size = summary.cases.length;
+  const indices = new Set<number>();
+  // Older servers omit the entire comparison. A partial set would present
+  // missing evidence as zero and hide learners from the comparison filters.
+  const entries = summary.cases.map(object);
+  const comparisons = entries.some(entry =>
+    ["compared", "resolved", "repeated", "regressed"].some(key => Object.hasOwn(entry, key)));
+  const cases = entries.map(entry => {
+    const index = count(entry.index), evaluation = str(entry.evaluation);
+    const failed = count(entry.failed), passed = count(entry.passed), blocked = count(entry.blocked);
+    if (index < 1 || index > size || indices.has(index) || failed + passed + blocked !== total) throw new ContractError();
+    indices.add(index);
+    const base = { index, evaluation, failed, passed, blocked };
+    if (!comparisons) return base;
+    const compared = count(entry.compared), resolved = count(entry.resolved);
+    const repeated = count(entry.repeated), regressed = count(entry.regressed);
+    // The fourth transition is pass → pass. Both attempts must have run.
+    const stillOrNowFailed = repeated + regressed;
+    const nowPassed = compared - stillOrNowFailed;
+    if (compared > passed + failed || stillOrNowFailed > failed || nowPassed < resolved || nowPassed > passed) {
+      throw new ContractError();
+    }
+    return { ...base, compared, resolved, repeated, regressed };
+  });
+  const result: CaseInsightsData = { total, perfect, improved, cases };
+  if (summary.precheck_failed !== undefined || summary.precheck_language !== undefined) {
+    const failed = count(summary.precheck_failed), language = summary.precheck_language;
+    // This is a subset of every blocked count, never another set of test failures.
+    if (!failed || failed > total - perfect || cases.some(item => failed > item.blocked)
+      || (language !== "python" && language !== "c" && language !== "cpp")) throw new ContractError();
+    result.precheck_failed = failed;
+    result.precheck_language = language;
+  }
+  return result;
+}
+function gradingProgress(input: unknown): GradingProgress {
+  const p = object(input);
+  const submitted = count(p.submitted), waiting = count(p.waiting), running = count(p.running);
+  const completed = count(p.completed), awaiting_publication = count(p.awaiting_publication);
+  const oldest_pending_at = nullable(p.oldest_pending_at, timestamp);
+  if (waiting + running + completed > submitted || awaiting_publication > completed ||
+      Boolean(waiting + running) !== Boolean(oldest_pending_at)) throw new ContractError();
+  return { assignment_id: str(p.assignment_id), submitted, waiting, running, completed, awaiting_publication, oldest_pending_at };
+}
+export function parseProgress(value: unknown): ProgressSnapshot {
+  const v = object(value), version = str(v.version);
+  if (!/^[a-f0-9]{64}$/.test(version)) throw new ContractError();
+  return { ...metadata(v), version, course_key: courseKey(v.course_key), grading_progress: gradingProgress(v.grading_progress) };
+}
 export function parseResults(value: unknown): Results {
   const v = object(value); const key = courseKey(v.course_key); const s = object(v.summary);
   if (s.scope !== "course" && s.scope !== "assignment") throw new ContractError();
@@ -137,8 +208,15 @@ export function parseResults(value: unknown): Results {
   if (page < 1 || pageSize < 1 || pageSize > 100) throw new ContractError();
   const rows = array(v.rows, r => row(r, key));
   if (rows.length > pageSize || new Set(rows.map(r => r.row_key)).size !== rows.length) throw new ContractError();
+  const enrolled = count(s.active_students);
+  const progress = v.grading_progress === undefined ? undefined : gradingProgress(v.grading_progress);
+  if (progress && (Boolean(progress.assignment_id) !== (s.scope === "assignment") ||
+      progress.submitted !== s.submitted || progress.completed !== s.completed ||
+      progress.waiting + progress.running !== s.pending)) throw new ContractError();
   return { ...metadata(v), course_key: key, version, page, page_size: pageSize, total: count(v.total),
-    summary: { scope: s.scope, active_students: count(s.active_students), submitted_students: count(s.submitted_students),
+    ...(progress && { grading_progress: progress }),
+    ...(v.case_insights === undefined ? {} : { case_insights: caseInsights(v.case_insights, s.scope, enrolled) }),
+    summary: { scope: s.scope, active_students: enrolled, submitted_students: count(s.submitted_students),
       submitted: count(s.submitted), unsubmitted: count(s.unsubmitted), pending: count(s.pending), completed: count(s.completed),
       attention: count(s.attention), submission_attempts: count(s.submission_attempts) },
     assignments: array(v.assignments, assignment), rows };

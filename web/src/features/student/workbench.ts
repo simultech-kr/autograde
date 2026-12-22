@@ -13,7 +13,7 @@ export type FeedbackCriterion = {
   status?: "passed" | "partial" | "failed" | "blocked"; feedback: string; hint: string; location?: string;
 };
 export type SubmissionFeedback = {
-  submission_id: string; assignment_id: string; published_at: string; feedback_available: boolean;
+  submission_id: string; assignment_id: string; published_at: string; feedback_available: boolean; source_sha256?: string;
   score: number | null; max_score: number | null; criteria: FeedbackCriterion[]; diagnostics: {message: string; location?: string}[];
 };
 const record = (value: unknown): Record<string, unknown> => {
@@ -93,10 +93,15 @@ export function parseSubmissionFeedback(value: unknown, course: string, student:
   if (Object.keys(rubric).length > 1000 || !Array.isArray(diagnostics) || diagnostics.length > 1000 || !available && (Object.keys(rubric).length || diagnostics.length)) throw new StudentContractError();
   const titles: Record<string, string> = {compile:"컴파일", execution:"프로그램 실행", output:"출력 결과", correctness:"정확성"};
   return {submission_id: identifier(submission), assignment_id: identifier(assignment), published_at: date(result.published_at), feedback_available: available,
-    score: score(result.score), max_score: score(result.max_score), criteria: Object.entries(rubric).map(([key, raw]) => {
+    source_sha256: result.source_sha256 == null ? undefined : text(result.source_sha256, 128),
+    score: score(result.score), max_score: score(result.max_score), criteria: Object.entries(rubric).map(([key, raw], index) => {
       const item = record(raw), status = item.status;
       if (status !== undefined && !["passed", "partial", "failed", "blocked"].includes(String(status))) throw new StudentContractError();
-      return {key: text(key, 256), title: optionalText(item.title, 1000) || titles[key] || key, score: score(item.score), max_score: score(item.max_score),
+      const supplied = optionalText(item.title, 1000).trim();
+      const name = /^(?:case|test)[_-](\d+)$/i.exec(supplied || key);
+      const title = name ? `평가 항목 ${name[1]}` : supplied && supplied !== key ? supplied :
+        Object.hasOwn(titles, key) ? titles[key] : /^[A-Za-z0-9_-]+$/.test(key) ? `평가 항목 ${index + 1}` : key;
+      return {key: text(key, 256), title, score: score(item.score), max_score: score(item.max_score),
         status: status as FeedbackCriterion["status"], feedback: optionalText(item.feedback), hint: optionalText(item.hint), location: location(item)};
     }), diagnostics: diagnostics.map(raw => {const item = record(raw); return {message: text(item.message), location: location(item)};})};
 }
@@ -127,11 +132,44 @@ export async function fetchMaterial(item: MaterialItem, course: string, csrf: st
     const messages: Record<number,string> = {401:"로그인이 만료되었습니다. 다시 로그인한 뒤 다운로드하세요.",403:"배포 기간이나 수강 상태가 변경되었습니다. 목록을 새로고침해 주세요.",404:"이 자료를 더 이상 받을 수 없습니다. 교수자에게 배정 여부를 확인하세요.",409:"자료가 수정되었습니다. 목록을 새로고침한 뒤 최신 파일을 받으세요."};
     throw new StudentApiError(response.status,"download_failed",messages[response.status] || "자료를 내려받지 못했습니다. 잠시 후 다시 시도하세요.");
   }
-  const mime = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
-  if (mime !== (item.format === "pdf" ? "application/pdf" : "application/zip")) throw new StudentContractError();
   const cap = (item.kind === "exam" ? 10 : 25) * 1024 * 1024;
+  return readDownload(response, signal, item.format === "pdf" ? "application/pdf" : "application/zip", cap, item.size_bytes);
+}
+
+// The browser builds the path from the current assignment. Never accept a
+// download URL, filename or executable HTML from an assignment field.
+export async function fetchPracticeZip(course: string, assignmentId: string, csrf: string, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<Blob> {
+  signal.throwIfAborted();
+  const path = `/student/api/course/${courseKey(course)}/assignments/${identifier(assignmentId)}/practice.zip`;
+  const response = await fetcher(path, {method:"POST", mode:"same-origin", credentials:"same-origin", cache:"no-store", redirect:"error", signal,
+    headers:{Accept:"application/zip, application/json", "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+    body:new URLSearchParams({csrf}).toString()});
+  if (response.status !== 200) {
+    const busy = "연습 ZIP을 준비하는 요청이 많습니다. 잠시 후 다시 시도하세요.";
+    const messages: Record<number,string> = {
+      401:"로그인이 만료되었습니다. 다시 로그인한 뒤 연습 ZIP을 받으세요.",
+      403:"수강 권한이나 로그인 상태가 바뀌었습니다. 상태를 새로고침해 주세요.",
+      404:"이 과제의 연습 ZIP을 더 이상 받을 수 없습니다. 공개 여부와 마감 시간을 확인하세요.",
+      409:"과제 내용이 바뀌었습니다. 상태를 새로고침한 뒤 최신 연습 ZIP을 받으세요.",
+      429:busy, 503:busy,
+    };
+    throw new StudentApiError(response.status,"practice_download_failed",messages[response.status] || "연습 ZIP을 받지 못했습니다. 잠시 후 다시 시도하세요.");
+  }
+  const blob = await readDownload(response, signal, "application/zip", 16 * 1024 * 1024 - 1);
+  // Our single-file archive starts with a file header and has no ZIP comment.
+  if (await blob.slice(0,4).text() !== "PK\x03\x04" || await blob.slice(-22,-18).text() !== "PK\x05\x06") throw new StudentContractError();
+  signal.throwIfAborted();
+  return blob;
+}
+
+async function readDownload(response: Response, signal: AbortSignal, mime: string, cap: number, expected?: number) {
+  if (response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== mime) throw new StudentContractError();
   const advertised = response.headers.get("Content-Length");
-  if (advertised !== null && Number(advertised) !== item.size_bytes) throw new StudentContractError();
+  if (advertised !== null) {
+    if (!/^[1-9]\d*$/.test(advertised) || Number(advertised) > cap ||
+        expected !== undefined && Number(advertised) !== expected) throw new StudentContractError();
+    expected = Number(advertised);
+  }
   const reader = response.body?.getReader();
   if (!reader) throw new StudentContractError();
   const chunks: Uint8Array<ArrayBuffer>[] = []; let received = 0;
@@ -139,10 +177,10 @@ export async function fetchMaterial(item: MaterialItem, course: string, csrf: st
     while (true) {
       const {value, done} = await reader.read(); if (done) break;
       received += value.length;
-      if (received > cap || received > item.size_bytes) throw new StudentContractError();
+      if (signal.aborted || received > cap || expected !== undefined && received > expected) throw new StudentContractError();
       chunks.push(new Uint8Array(value));
     }
   } catch (error) {await reader.cancel().catch(()=>{}); throw error;} finally {reader.releaseLock();}
-  if (received !== item.size_bytes || signal.aborted) throw new StudentContractError();
+  if (!received || signal.aborted || expected !== undefined && received !== expected) throw new StudentContractError();
   return new Blob(chunks, {type:mime});
 }

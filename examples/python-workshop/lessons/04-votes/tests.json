@@ -1,0 +1,52 @@
+{
+  "negative_score": 40,
+  "tests": [
+    {
+      "title": "득점 순위",
+      "input": "3\nB 4\nM 9\nD 2\n",
+      "output": "M 9\n",
+      "weight": 20,
+      "public": true,
+      "practice": true,
+      "evaluation": "가장 큰 점수를 받은 작품과 그 점수를 함께 출력합니다.",
+      "hint": "작품 코드의 순서와 점수의 순서는 다릅니다. 현재 작품의 점수가 기존 최고점보다 클 때 코드와 점수를 함께 바꾸세요."
+    },
+    {
+      "title": "동점인 두 작품",
+      "input": "2\nZ 6\nK 6\n",
+      "output": "K 6\n",
+      "weight": 20,
+      "public": true,
+      "practice": true,
+      "evaluation": "점수가 같으면 표를 읽은 순서와 관계없이 알파벳 순서로 결정합니다.",
+      "hint": "작품 코드를 정렬한 뒤 현재 최고점보다 클 때만 교체하세요. 동점일 때도 교체하면 뒤의 코드가 선택됩니다."
+    },
+    {
+      "title": "한 작품에 몰린 표",
+      "input": "3\nR 2\nR 5\nR 1\n",
+      "output": "R 8\n",
+      "weight": 20,
+      "public": false,
+      "evaluation": "한 작품이 받은 모든 점수를 합산합니다.",
+      "hint": "같은 코드가 다시 나오면 이전 합계를 읽어서 새 점수를 더하세요. 마지막 표의 점수만 남아 있는지 확인하세요."
+    },
+    {
+      "title": "떨어져 들어온 표",
+      "input": "4\nL 5\nW 8\nA 3\nL 7\n",
+      "output": "L 12\n",
+      "weight": 20,
+      "public": false,
+      "evaluation": "다른 작품을 사이에 둔 기록까지 합쳐 최다 득점 작품을 찾습니다.",
+      "hint": "직전 표의 작품만 기억하면 이전 득점을 놓칠 수 있습니다. 모든 표를 읽는 동안 한 딕셔너리에 작품별 총점을 유지하세요."
+    },
+    {
+      "title": "합산 후 공동 최고점",
+      "input": "5\nN 7\nC 6\nN 3\nC 4\nA 9\n",
+      "output": "C 10\n",
+      "weight": 20,
+      "public": false,
+      "evaluation": "합산 점수로 공동 1위를 찾은 뒤 그 안에서 코드 순서를 비교합니다.",
+      "hint": "먼저 모든 득표를 합산했나요? 전체에서 가장 앞선 코드가 아니라 최고점인 작품 중에서만 순서를 비교하세요."
+    }
+  ]
+}

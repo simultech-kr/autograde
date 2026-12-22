@@ -18,6 +18,7 @@ import stat
 from contextlib import contextmanager
 
 from .platform_state import PlatformConflict
+from .workspace import workspace_staging_name
 
 HEX = re.compile(r"[0-9a-f]{64}")
 ID = re.compile(r"[A-Za-z0-9_-]{1,200}")
@@ -53,6 +54,8 @@ def _allowed(relative, database_name='state.sqlite3'):
         return bool(re.fullmatch(r'\.(incoming|create)-[A-Za-z0-9_-]{1,100}', parts[1]))
     if len(parts) == 3 and parts[0] == 'instructor-inputs':
         return parts[1] in {'assessment', 'data'} and bool(HEX.fullmatch(parts[2]))
+    if len(parts) == 2 and parts[0] == 'workspaces' and re.fullmatch(r'\.staging-[0-9a-f]{64}', parts[1]):
+        return True
     if len(parts) == 2 and parts[0] in {'workspaces', 'snapshots', 'reports'}:
         return bool(re.fullmatch(r'[A-Za-z0-9_-]+(?:\.json)?', parts[1]))
     if len(parts) == 2 and parts[0] == 'student-materials':
@@ -325,11 +328,13 @@ def plan_course_files(paths, db, course_key, rows):
             ids = {item.get('assignment_id') for item in ledger.get('checkpoints', ()) if isinstance(item, dict)}
             if ids and ids <= assignments:
                 candidates.add(str(folder.relative_to(paths.root)))
-    for table in ('bundle_submission_requests', 'submission_requests'):
+    for table, column in (('bundle_submission_requests', 'submission_id'),
+                          ('submission_requests', 'submission_id'), ('bundle_grading_retries', 'retry_id')):
         for row in rows.get(table, ()):
-            identifier = row.get('submission_id', '')
+            identifier = row.get(column, '')
             if ID.fullmatch(identifier):
-                candidates.update((f'workspaces/{identifier}', f'reports/{identifier}.json'))
+                candidates.update((f'workspaces/{identifier}', f'reports/{identifier}.json',
+                                   f'workspaces/{workspace_staging_name(identifier)}'))
     candidates -= shared
     plan = CourseFilePlan(paths, course_key, candidates, shared=len(shared), external=len(external))
     plan._refresh = lambda: plan_course_files(paths, db, course_key, rows)

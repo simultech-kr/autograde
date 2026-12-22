@@ -11,6 +11,7 @@ from .instructor_responsive import result_table
 from .instructor_submission_downloads import InstructorDownloadLimitError, InstructorDownloadUnavailable
 from .instructor_web import _e, _select, _timestamp
 from .platform_auth import InvalidSignedValue, sign_browser_value, verify_browser_value
+from .platform_bundle import BundleStorageError
 from .platform_service import PlatformAPIError, PlatformBinaryResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
 from .privacy_file_guard import privacy_file_guard
@@ -81,7 +82,10 @@ def _actions(base, common, scope, label, **selector):
     query = {**common, 'scope': scope, **selector}
     return ('<div class="actions">' +
             _link(_url(base + '/grades.csv', **query), label + ' 점수 CSV', download=True) +
-            _link(_url(base + '/submissions.zip', **query), label + ' 제출물 ZIP', download=True) + '</div>')
+            _link(_url(base + '/submissions.zip', **query), label + ' 제출물 ZIP', download=True) +
+            _link(_url(base + '/check.html', **query), label + ' 대조 도구', download=True) + '</div>' +
+            '<p class="hint">같은 줄에서 세 파일을 받으세요. 개인 PC에서 대조 도구를 Chrome으로 열고 CSV와 ZIP을 선택하면 '
+            '이 화면에서 선택한 정산 자료와 일치하는지 확인할 수 있습니다. 파일은 전송되지 않습니다.</p>')
 
 
 def _score(value, maximum, *, missing='미확정'):
@@ -204,7 +208,8 @@ def _preview(ui, base, report, query, selection):
         common['selection'] = query['selection']
     body = ('<p>기준 시각 ' + _e(_timestamp(report['as_of'])) + ' (KST) · 학생 ' + str(len(report['students'])) +
             '명 · 과제 ' + str(len(report['assignments'])) + '개 · ' + SEMESTER_POLICIES[policy] + '</p>')
-    body += ('<p>기관용 IDE의 공식 제출을 집계합니다. 미제출·채점 대기 등 점수가 없는 항목이 있으면 과제 합계는 미확정입니다. '
+    body += ('<p>IDE와 학생 포털에서 접수한 공식 제출을 집계합니다. 예제 실행, 직접 입력 연습과 자동 저장은 제외합니다. '
+             '미제출·채점 대기 등 점수가 없는 항목이 있으면 과제 합계는 미확정입니다. '
              '개인별 면제와 시험·출석을 반영한 학기 최종 성적은 별도로 관리합니다. '
              'ZIP에는 학생별 제출 원본, 점수 CSV, 선택한 접수본을 기록한 manifest.json이 들어 있습니다.</p>')
     if 'student' in query:
@@ -294,14 +299,32 @@ def _download(ui, base, course, route, report, query):
     scoped = _download_scope(report, query)
     filename = _filename_stem(scoped, query)
     try:
-        if route.endswith('.csv'):
+        check = route.endswith('/check.html')
+        if check or route.endswith('.csv'):
             data = semester_csv(scoped)
             if len(data) > _CSV_LIMIT:
                 raise InstructorDownloadLimitError('점수 CSV가 다운로드 한도를 초과했습니다.')
+        if route.endswith('.csv'):
             return PlatformBinaryResponse(200, data, {'Content-Type': 'text/csv; charset=utf-8',
                 'Content-Disposition': f'attachment; filename="{filename}.csv"'})
-        _, submissions = _services(ui)
+        try:
+            _, submissions = _services(ui)
+        except (OSError, BundleStorageError):
+            raise InstructorDownloadUnavailable(
+                '제출 원본 저장소를 열 수 없습니다. 운영자에게 저장소 권한과 상태 확인을 요청하세요.') from None
         artifact = submissions.semester(course['course_key'], scoped)
+        if check:
+            # Rebuild under the same authorized snapshot. The deterministic ZIP
+            # digest also covers changes to the manifest, not just to the CSV.
+            from . import semester_check
+            try:
+                page = semester_check.render(csv_digest='sha256:' + hashlib.sha256(data).hexdigest(),
+                    archive_digest=artifact['sha256'], scope=query['scope'], policy=scoped['policy'])
+            except (OSError, ValueError, KeyError):
+                raise PlatformAPIError(503, 'checker_unavailable',
+                                       '정산 대조 도구를 불러올 수 없습니다. 운영자에게 설치 확인을 요청하세요.') from None
+            return PlatformBinaryResponse(200, page, {'Content-Type': 'application/octet-stream',
+                'Content-Disposition': f'attachment; filename="Autograde-Check-{artifact["sha256"][7:19]}.html"'})
         return file_response({**artifact, 'filename': filename + '.zip'})
     except (InstructorDownloadLimitError, InstructorDownloadUnavailable) as exc:
         limit = isinstance(exc, InstructorDownloadLimitError)
@@ -316,7 +339,8 @@ def _download(ui, base, course, route, report, query):
 
 
 def request(ui, method, course, route, query, *, reauthorize):
-    if route not in {'semester-results', 'semester-results/grades.csv', 'semester-results/submissions.zip'} or ui.assignments is None:
+    if route not in {'semester-results', 'semester-results/grades.csv', 'semester-results/submissions.zip',
+                     'semester-results/check.html'} or ui.assignments is None:
         raise PlatformNotFound()
     if method != 'GET':
         raise PlatformAPIError(405, 'method_not_allowed', '학기 과제 정산은 조회 요청만 허용합니다.')

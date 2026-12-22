@@ -631,3 +631,73 @@ test("a same-name assignment keeps its distinguishing label from selection throu
     assert.ok(score.textContent?.includes(tokenLabel));
   } finally { await app.dispose(); }
 });
+
+test("React: guest course login opens only the linked Python lab and never issues a code on a read", async () => {
+  const query = `?course_key=${courseKey}&assignment=assignment_01`;
+  const label = "마감 2035-04-03 13:50 KST · 과제 구분 assignment_01";
+  let closed = false;
+  function pythonLabs() {
+    const data = courseResult();
+    const first = {...data.result.overview.assignments[0], title_context:label,
+      environment_package:"python-3.12", due_at:stamp(closed ? -10000 : 600000)};
+    const second = {...first, assignment_id:"assignment_02", title_context:"다른 과제"};
+    return {...data, result:{...data.result, overview:{...data.result.overview, assignments:[second,first]}}};
+  }
+  const app = await mount(false, query, undefined, pythonLabs);
+  try {
+    const browser = app.document.defaultView!;
+    assert.match(app.document.body.textContent!, /로그인 후 링크의 과제가 열립니다/);
+    assert.doesNotMatch(app.document.body.textContent!, /Hello 실습|Python 3.12/);
+    const form = app.document.querySelector("form")!;
+    form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value = key;
+    form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "123456";
+    await act(async () => form.requestSubmit());
+    assert.equal(browser.location.search, query);
+    assert.equal(app.document.activeElement?.getAttribute("data-assignment"), "assignment_01");
+    assert.equal(app.document.querySelectorAll("[data-assignment]").length, 1);
+    assert.match(app.document.body.textContent!, /선택한 실습 과제/);
+    assert.match(app.document.body.textContent!, /Python 3.12/);
+    assert.doesNotMatch(app.document.body.textContent!, /다른 과제/);
+    await app.click("상태 새로고침");
+    await app.changeAuthentication("course");
+    assert.ok(app.requests.filter(row => row.url.endsWith("/assignments/assignment_01")).length >= 3);
+    assert.equal(app.requests.some(row => row.url === "/student/api/home" || row.url === `/student/api/course/${courseKey}` || row.url.endsWith("/claims")), false);
+    await app.click("수령 코드 발급");
+    assert.equal(app.requests.find(row => row.url.endsWith("/claims"))?.fields.get("assignment_id"), "assignment_01");
+    assert.ok(app.document.querySelector('[aria-label="과제 수령 코드"]')?.textContent?.includes(label));
+    closed = true;
+    await app.click("상태 새로고침");
+    assert.equal(app.document.querySelector('[aria-label="발급한 수령 코드"]'), null);
+    assert.equal(app.document.querySelector<HTMLButtonElement>('button[aria-label$="수령 기간 마감"]')?.disabled, true);
+    await app.click("평가 결과 보기");
+    assert.match(app.document.querySelector("[data-score-assignment]")!.textContent!, /5 \/ 10점/);
+    assert.equal(app.requests.filter(row => row.url.endsWith("/claims")).length, 1);
+  } finally { await app.dispose(); }
+});
+
+test("React: missing, ambiguous, malformed and unauthorized assignment links cannot select a default course", async () => {
+  for (const prefix of ["", "course_key=&", `course_key=&course_key=${courseKey}&`, "course_key=unavailable&",
+      "course_key=%2F&", `course_key=${courseKey}&course_key=${courseKey}&`]) {
+    const app = await mount(true, `?${prefix}assignment=assignment_01`);
+    try {
+      assert.equal(app.document.querySelector<HTMLSelectElement>('select[aria-label="현재 수업"]')?.value, "");
+      assert.equal(app.document.querySelector("[data-assignment], [data-score-assignment]"), null);
+      await app.click("상태 새로고침");
+      assert.equal(app.requests.filter(row => row.url === "/student/api/bootstrap").length, 2);
+      assert.equal(app.requests.some(row => row.url === "/student/api/home" || row.url.includes("/student/api/course/")), false);
+    } finally { await app.dispose(); }
+  }
+});
+
+test("React: an invalid, conflicting or hidden assignment never broadens the course projection", async () => {
+  for (const target of ["", "missing", "wrong%2Fid", "assignment_01&assignment=assignment_01",
+      "assignment_01&view=materials", "assignment_01&view=scores&view=course"]) {
+    const app = await mount(true, `?course_key=${courseKey}&assignment=${target}`);
+    try {
+      assert.ok(app.document.querySelector("[data-unavailable-assignment]"));
+      assert.doesNotMatch(app.document.body.textContent!, /Hello 실습|수령 코드 발급|공식 제출 이력/);
+      assert.deepEqual(app.requests.filter(row => row.url.includes("/student/api/course/")).map(row => row.url),
+        target === "missing" ? [`/student/api/course/${courseKey}/assignments/missing`] : []);
+    } finally { await app.dispose(); }
+  }
+});

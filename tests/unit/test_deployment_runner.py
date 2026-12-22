@@ -3,11 +3,17 @@
 No OS packages, services, containers, cloud machines or live data are changed.
 """
 from contextlib import contextmanager
+import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 import os
 from pathlib import Path
+import plistlib
+import shlex
+import shutil
+import socket
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -21,6 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / 'scripts/deploy'
+LESSON = 'src/autograde/workshops/python_bicycle/'
 sys.path.insert(0, str(SCRIPTS))
 import deploy as deployment
 from deployment_config import validate_profile
@@ -55,9 +62,10 @@ def source(short_root):
     source.mkdir()
     files = {
         'pyproject.toml': '[project]\nname="synthetic-deployment"\nversion="0.0.0"\n',
-        'src/autograde/pilot_portal_cli.py': '# synthetic source\n',
+        'README.md': 'Synthetic deployment\n',
         'web/package-lock.json': '{}\n',
         'web/package.json': '{}\n',
+        'scripts/configure_portal_ui.py': '# synthetic source\n',
         'scripts/deploy/deploy.py': '# synthetic source\n',
         'scripts/deploy/deployment_config.py': '# synthetic source\n',
         'scripts/deploy/supervisor.py': '# synthetic source\n',
@@ -65,6 +73,9 @@ def source(short_root):
         'config/nginx-autograde-portal.conf.example': '# synthetic proxy\n',
         'config/nginx-autograde-next.locations.conf.example': '# synthetic proxy\n',
     }
+    for name in deployment.REQUIRED_RELEASE_FILES:
+        if name.startswith(('src/', 'web/')):
+            files.setdefault(name, '# synthetic source\n')
     for name, text in files.items():
         target = source / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -83,30 +94,116 @@ def _mock_install(monkeypatch):
     def fake_execute(argv, **kwargs):
         if str(argv[0]) == 'git':
             return real_execute(argv, **kwargs)
+        if argv[1:3] == ['-m', 'venv']:
+            venv = Path(argv[3])
+            python = venv / 'bin/python'
+            python.parent.mkdir(parents=True)
+            python.write_text('synthetic interpreter')
+            python.chmod(0o700)
+            shutil.copytree(venv.parent / 'source/src/autograde', venv / 'lib/python3.12/site-packages/autograde')
+        if argv[1:] == ['run', 'build']:
+            for name in ('node_modules/next/dist/bin/next', '.next/BUILD_ID',
+                         '.next/server/app/page.js', '.next/server/app/student/page.js',
+                         '.next/server/app/healthz/route.js', '.next/static/chunks/student.js',
+                         '.next/static/css/main.css'):
+                file = kwargs['cwd'] / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text('generated')
         calls.append([str(v) for v in argv])
     monkeypatch.setattr(deployment, 'execute', fake_execute)
     return calls
 
 
-def _mock_prerequisite_commands(monkeypatch, profile, node_version):
+def _mock_prerequisite_commands(monkeypatch, profile, node_version, *, engine='linux/x86_64', image_arch='amd64'):
     calls = []
+    real_execute = deployment.execute
     binaries = {name: '/synthetic/bin/' + name for name in ('node', 'npm', 'git', 'docker', 'nginx')}
     monkeypatch.setattr(deployment, 'check_platform', lambda _: None)
     monkeypatch.setattr(deployment.shutil, 'which', binaries.get)
 
     def execute(argv, **kwargs):
+        if argv[0] == 'git':
+            return real_execute(argv, **kwargs)
         calls.append(argv)
         assert kwargs.get('capture') is True
         if argv == [binaries['node'], '--version']:
             return node_version
         if argv[:2] == [binaries['docker'], 'info']:
-            return 'linux'
+            assert argv[2:] == ['--format', '{{.OSType}}/{{.Architecture}}']
+            return engine
         if argv[:3] == [binaries['docker'], 'image', 'inspect']:
-            return json.dumps({'os': 'linux', 'digests': [profile['runner_image']]})
+            assert '.Architecture' in argv[-2] and argv[-1] == profile['runner_image']
+            return json.dumps({'os': 'linux', 'arch': image_arch, 'digests': [profile['runner_image']]})
         pytest.fail(f'unexpected prerequisite command: {argv}')
 
     monkeypatch.setattr(deployment, 'execute', execute)
     return binaries, calls
+
+
+def test_missing_node_atomic_runtime_includes_ubuntu_fix(monkeypatch):
+    def loader(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 127, stderr='node: error while loading shared libraries: libatomic.so.1')
+    monkeypatch.setattr(deployment.subprocess, 'run', loader)
+    with pytest.raises(RuntimeError, match='libatomic1'):
+        deployment.execute(['/usr/local/bin/node', '--version'], capture=True)
+
+
+def test_untagged_image_guidance_before_install(profile, monkeypatch):
+    binaries, _ = _mock_prerequisite_commands(monkeypatch, profile, 'v26.13.0')
+    execute = deployment.execute
+    def no_image(command, **kwargs):
+        if command[:3] == [binaries['docker'], 'image', 'inspect']:
+            raise RuntimeError('docker failed')
+        return execute(command, **kwargs)
+    monkeypatch.setattr(deployment, 'execute', no_image)
+    with pytest.raises(RuntimeError, match='docker image ls --digests'):
+        deployment.prerequisites(profile)
+    assert not Path(profile['install_dir']).exists()
+
+
+@pytest.mark.parametrize('cpu,arch', [('x86_64', 'amd64'), ('amd64', 'amd64'),
+                                      ('aarch64', 'arm64'), ('arm64', 'arm64')])
+def test_preflight_uses_docker_architecture_without_writing_or_starting(profile, monkeypatch, capsys, tmp_path, cpu, arch):
+    _, calls = _mock_prerequisite_commands(monkeypatch, profile, 'v26.13.0', engine='linux/'+cpu, image_arch=arch)
+    path = tmp_path / 'trial.json'
+    path.write_text(json.dumps(profile))
+    assert deployment.main(['preflight', '--profile', str(path)]) == 0
+    response = json.loads(capsys.readouterr().out)
+    assert response == {'ok': True, 'result': {
+        'node_version': 'v26.13.0', 'runner_platform': 'linux/' + arch, 'target_platform': 'macos',
+        'digest_verified': True, 'will_change': False, 'grader_executed': False, 'production_ready': False}}
+    assert [args[1] for args in calls] == ['--version', 'info', 'image']
+    assert not Path(profile['install_dir']).exists()
+
+
+@pytest.mark.parametrize('engine,arch,expected', [
+    ('windows/x86_64', 'amd64', 'Linux'),
+    ('linux/invalid-private-engine', 'amd64', 'docker info'),
+    ('linux/x86_64', 'arm64', 'linux/amd64'),
+    ('linux/aarch64', 'amd64', 'linux/arm64'),
+    ('linux/aarch64', 'invalid-private-arch', 'linux/arm64'),
+    ('linux/x86_64', None, '확인 불가'), ('linux/amd64', [], '확인 불가'),
+])
+def test_incompatible_engine_fails_before_installation(profile, source, monkeypatch, engine, arch, expected):
+    _mock_prerequisite_commands(monkeypatch, profile, 'v26.13.0', engine=engine, image_arch=arch)
+    with pytest.raises(ValueError, match=expected) as exc:
+        deployment.install(profile, source)
+    assert 'invalid-private' not in str(exc.value)
+    assert not Path(profile['install_dir']).exists()
+
+
+@pytest.mark.parametrize('details', [
+    'not-json', '[]', 'null', '{}',
+    '{"os":"linux","arch":"amd64","digests":"private"}',
+    '{"os":"linux","arch":"amd64","digests":[null,123]}',
+    '{"os":"linux","arch":"amd64","digests":["old@sha256:bad"]}',
+])
+def test_unexpected_image_info_never_qualifies_or_leaks_raw_metadata(profile, monkeypatch, details):
+    calls = iter(('linux/x86_64', details))
+    monkeypatch.setattr(deployment, 'execute', lambda *args, **kwargs: next(calls))
+    with pytest.raises(ValueError) as exc:
+        deployment._runner_platform('docker', profile['runner_image'])
+    assert 'private' not in str(exc.value)
 
 
 @pytest.mark.parametrize('version', ['v24.15.0', 'v24.19.0', 'v26.0.0', 'v26.13.1'])
@@ -149,6 +246,8 @@ def test_installed_release_is_idempotent_and_profile_changes_are_refused(profile
     root = Path(profile['install_dir'])
     assert deployment.install(profile, source)['status'] == 'installed'
     assert any('from cryptography.fernet import Fernet; import autograde.instructor_account_web' in c for c in calls)
+    assert [str(root / '.venv/bin/python'), '-I', '-c', deployment.WORKSHOP_CHECK] in calls
+    assert [str(root / '.venv/bin/python'), '-I', '-c', deployment.PORTAL_CHECK, str(root / 'pilot.csv'), 'builtin-pilot'] in calls
     private = root / 'data' / 'student-private.txt'
     private.write_text('preserve')
     monkeypatch.setattr(deployment, 'prerequisites', lambda _: pytest.fail('must not reinstall dependencies'))
@@ -158,6 +257,384 @@ def test_installed_release_is_idempotent_and_profile_changes_are_refused(profile
         deployment.install(changed, source)
     assert private.read_text() == 'preserve'
     assert json.loads((root / 'deployment.json').read_text()) == profile
+
+
+def test_omit_dev_dependency_settings_do_not_break_next_build(profile, source, monkeypatch):
+    monkeypatch.setenv('NODE_ENV', 'production')
+    monkeypatch.setenv('npm_config_omit', 'dev')
+    calls = _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    assert [c[1:] for c in calls if Path(c[0]).name == 'npm'] == [['ci', '--include=dev'], ['run', 'build']]
+    assert os.environ['NODE_ENV'] == 'production' and os.environ['npm_config_omit'] == 'dev'
+
+
+@pytest.mark.parametrize('damage', [
+    'source/README.md', 'source/.autograde-source-manifest.json', '.venv/bin/python',
+    '.venv/lib/python3.12/site-packages/autograde/pilot_portal_cli.py',
+    'source/web/node_modules/next/dist/bin/next', 'source/web/.next/BUILD_ID',
+    'source/web/.next/server/app/student/page.js', 'source/web/.next/static/chunks/student.js',
+    'source/web/.next/static/css/main.css',
+])
+def test_repeat_install_never_claims_a_damaged_copy_is_healthy(profile, source, monkeypatch, damage):
+    calls = _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    record = (root / 'installation.json').read_bytes()
+    stored = root / 'data/student.txt'
+    stored.write_bytes(b'preserve this work')
+    broken = root / damage
+    if broken.suffix in {'.css', '.js', '.py'}:
+        broken.write_text('changed')
+    else:
+        broken.unlink()
+    calls.clear()
+    with pytest.raises(ValueError, match='무결성'):
+        deployment.install(profile, source)
+    assert not calls and (root / 'installation.json').read_bytes() == record
+    assert stored.read_bytes() == b'preserve this work'
+    assert not broken.exists() or broken.read_text() == 'changed'
+
+
+def test_legacy_repeat_has_no_asset_hash_but_requires_build_and_preserves_cache(profile, source, monkeypatch):
+    _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    record = root / 'installation.json'
+    state = json.loads(record.read_bytes())
+    assert len(state.pop('web_runtime_sha256')) == 64
+    cache = root / 'source/web/.next/cache'
+    cache.mkdir()
+    (cache / 'transient.js').write_bytes(b'changed while open')
+    assert deployment.install(profile, source)['status'] == 'already-installed'
+    deployment.write_json(record, state)
+    assert deployment.install(profile, source)['status'] == 'already-installed'
+    assert json.loads(record.read_bytes()) == state
+    (root / 'source/web/.next/BUILD_ID').write_text('  ')
+    with pytest.raises(ValueError, match='Next.js'):
+        deployment.install(profile, source)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Native Windows launches the installer inside Ubuntu')
+@pytest.mark.parametrize('relative', ['.next/static', '.next/server/app', 'node_modules/next/dist/bin/next'])
+def test_repeat_install_rejects_linked_assets_even_when_the_bytes_match(profile, source, monkeypatch, relative):
+    calls = _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    path = root / 'source/web' / relative
+    outside = root.parent / 'other-site'
+    path.rename(outside)
+    path.symlink_to(outside, target_is_directory=outside.is_dir())
+    calls.clear()
+    with pytest.raises(ValueError, match='Next.js'):
+        deployment.install(profile, source)
+    assert not calls and outside.exists() and path.is_symlink()
+
+
+@pytest.mark.parametrize('server,extras', [(None, ''), ('builtin-pilot', ''), ('uvicorn-asgi', '[server]')])
+def test_only_asgi_installs_server_extra_before_validating_portal(profile, source, monkeypatch, server, extras):
+    if server is not None:
+        profile['http_server'] = server
+    calls = _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    assert deployment.install(profile, source)['status'] == 'installed'
+    py = str(root / '.venv/bin/python')
+    install = [py, '-m', 'pip', 'install', str(root / 'source') + extras]
+    check = [py, '-I', '-c', deployment.PORTAL_CHECK, str(root / 'pilot.csv'), server or 'builtin-pilot']
+    assert calls.index(install) < calls.index([py, '-m', 'pip', 'check']) < calls.index(check)
+    unit = (root / 'services/autograde.service').read_text()
+    launch = plistlib.loads((root / 'services/autograde.plist').read_bytes())
+    if server == 'uvicorn-asgi':
+        assert 'KillMode=mixed\n' in unit and 'TimeoutStopSec=95\n' in unit
+        assert launch['ExitTimeOut'] == 95
+    else:
+        assert 'KillMode=control-group\n' in unit and 'TimeoutStopSec=45\n' in unit
+        assert 'ExitTimeOut' not in launch
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX supervisor')
+@pytest.mark.parametrize('selected,changed', [('uvicorn-asgi', 'builtin-pilot'), ('builtin-pilot', 'uvicorn-asgi')])
+def test_installed_supervisor_and_start_preflight_refuse_changed_transport(profile, selected, changed):
+    from supervisor import installed_http_server
+    profile['http_server'] = selected
+    root = Path(profile['install_dir'])
+    root.mkdir()
+    (root / 'deployment.json').write_text(json.dumps(profile))
+    path = root / 'pilot.csv'
+    csv = deployment.render_installation(profile, ROOT, root)['pilot.csv']
+    path.write_text(csv)
+    assert installed_http_server(root) == selected
+    path.write_text(csv.replace('http_server,' + selected, 'http_server,' + changed))
+    with pytest.raises(ValueError, match='http_server mismatch'):
+        installed_http_server(root)
+    result = subprocess.run([sys.executable, '-c', deployment.PORTAL_CHECK, str(path), selected],
+                            env={**os.environ, 'PYTHONPATH': str(ROOT / 'src')},
+                            capture_output=True, text=True, timeout=10)
+    assert result.returncode != 0 and 'http_server mismatch' in result.stderr
+    assert not (root / 'data').exists()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX supervisor')
+def test_draining_workers_keep_start_and_backup_blocked_when_control_socket_closes(profile, monkeypatch, capsys):
+    import fcntl
+    root = Path(profile['install_dir'])
+    (root / 'run').mkdir(parents=True, mode=0o700)
+    path = root / 'deployment.json'
+    path.write_text(json.dumps(profile))
+    (root / 'installation.json').write_text(json.dumps({'status': 'installed'}))
+    monkeypatch.setattr(deployment, 'check_platform', lambda _: None)
+    monkeypatch.setattr(deployment, 'execute', lambda *_: pytest.fail('no backup process before drain completes'))
+    with open(root / 'run/supervisor.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert deployment.status(root) == {'running': True, 'control_unavailable': True}
+        with pytest.raises(RuntimeError, match='supervisor lock'):
+            deployment.start(profile, root, {})
+        assert deployment.main(['backup', '--profile', str(path), '--destination', str(root.parent / 'backup')]) == 1
+        assert 'stop the application' in capsys.readouterr().err
+    assert deployment.status(root) == {'running': False}
+
+
+@pytest.fixture
+def stopped_installation(profile, monkeypatch):
+    root = Path(profile['install_dir'])
+    (root / 'data').mkdir(parents=True)
+    (root / 'deployment.json').write_text(json.dumps(profile))
+    (root / 'installation.json').write_text(json.dumps({'status': 'installed', 'release_id': 'trial'}))
+    monkeypatch.setattr(deployment, 'status', lambda _: {'running': False})
+    return root
+
+
+@pytest.fixture
+def replacement(profile, stopped_installation, monkeypatch):
+    """Offline source backup and a never-started installation at the same address on disk."""
+    from autograde.closure_history import issue_history
+    from autograde.course_admin import CourseAdminService
+    from autograde.deployment_backup import create_snapshot
+    from autograde.platform_state import PlatformStateStore
+    from autograde.settings import AppPaths
+    root = stopped_installation
+    (root / 'run').mkdir(mode=0o700)
+    (root / 'source/config').mkdir(parents=True)
+    for template in ('nginx-autograde-next.locations.conf.example', 'nginx-autograde-portal.conf.example'):
+        shutil.copyfile(ROOT / 'config' / template, root / 'source/config' / template)
+    paths = AppPaths(root / 'data').ensure()
+    CourseAdminService(PlatformStateStore(paths.database))
+    paths.platform_auth_secret.write_bytes(b'h' * 32)
+    source = dict(profile, course_keys=['come2201', 'not-present'], web_url='https://previous.example.edu',
+                  worker_count=2)
+    (root / 'pilot.csv').write_text(deployment.render_installation(source, ROOT, root)['pilot.csv'])
+    directory = root.parent / 'backup'
+    directory.mkdir(mode=0o700)
+    history, proof = issue_history(paths)
+    (directory / 'closures.json').write_bytes(history)
+    receipt = create_snapshot(paths, directory, config=root / 'pilot.csv', release_id='trial')
+    paths.root.rename(root.parent / 'previous')
+    paths.root.mkdir(mode=0o700)
+    csv = deployment.render_installation(profile, ROOT, root)['pilot.csv']
+    (root / 'pilot.csv').write_text(csv)
+    monkeypatch.setattr(deployment, 'check_platform', lambda _: None)
+    # Run the installer's exact isolated child code with this test package.
+    real = deployment.execute
+    def run(command, **options):
+        assert command[:4] == [root / '.venv/bin/python', '-I', '-c', deployment.RESTORE_INSTALLATION]
+        code = f'import sys; sys.path.insert(0, {str(ROOT / "src")!r})\n' + command[3]
+        return real([sys.executable, '-I', '-c', code, command[4]], **options)
+    monkeypatch.setattr(deployment, 'execute', run)
+    return SimpleNamespace(root=root, fresh=csv, receipt=receipt,
+        args=['restore', '--profile', str(root / 'deployment.json'), '--archive', receipt['archive'],
+              '--sha256', receipt['sha256']],
+        previous=['--compare-data-root', str(root.parent / 'previous')],
+        closure=['--closure-history', str(directory / 'closures.json'), '--closure-sha256', proof['sha256']])
+
+
+@pytest.mark.parametrize('comparison', ['previous', 'closure'])
+def test_restore_reuses_only_active_scoped_courses_and_keeps_new_server(replacement, capsys, comparison):
+    from autograde.pilot_config import load_pilot_config
+    r = replacement
+    args = r.args + getattr(r, comparison)
+    if comparison == 'closure':
+        args += ['--confirm-access-review', r.receipt['snapshot_id']]
+    assert deployment.main(args) == 0
+    result = json.loads(capsys.readouterr().out)['result']
+    assert result['restored'] and not result['started'] and result['restored_course_count'] == 1
+    assert result['access_review_required'] is (comparison == 'closure')
+    assert result['access_review_confirmed'] is (comparison == 'closure')
+    assert result['checks']['identity_history_compared'] is (comparison == 'previous')
+    assert ('warning' in result) is (comparison == 'closure')
+    assert result['release_id'] == 'trial' and result['snapshot_id'] == r.receipt['snapshot_id']
+    current = load_pilot_config(r.root / 'pilot.csv').values
+    assert current['instructor_next_course_keys'] == ('come2201',) and current['instructor_next_results_enabled']
+    assert current['web_public_base_url'] == 'https://classroom.example.edu'
+    assert current['bundle_worker_count'] == 4
+    assert 'previous.example.edu' in Path(result['configuration'], 'pilot.csv').read_text()
+    assert (r.root / 'data/state.sqlite3').exists()
+    assert deployment.main(args) == 1
+    assert '새 서버' in capsys.readouterr().err
+
+
+def test_replacement_requires_review_only_after_digest_and_history_checks(replacement, capsys):
+    r = replacement
+    for args, code in [
+        (r.args[:-1] + ['0' * 64] + r.closure, 'backup_digest_mismatch'),
+        (r.args + r.closure[:-1] + ['0' * 64], 'closure_digest_mismatch'),
+        (r.args + r.closure, 'access_review_required'),
+        (r.args + r.closure + ['--confirm-access-review', 'private-value'], 'access_review_mismatch'),
+        (r.args + r.previous + ['--confirm-access-review', r.receipt['snapshot_id']], 'access_review_arguments'),
+    ]:
+        assert deployment.main(args) == 1
+        message = json.loads(capsys.readouterr().err)['message']
+        assert code in message and 'private-value' not in message
+        assert not any((r.root / 'data').iterdir())
+        assert (r.root / 'pilot.csv').read_text() == r.fresh
+        assert not (r.root / 'run/supervisor.lock').exists()
+        assert not list(r.root.glob('data.restored-config-*'))
+
+
+def test_restore_does_not_enlarge_explicit_replacement_portal_scope(replacement, profile, capsys):
+    from autograde.pilot_config import load_pilot_config
+    r = replacement
+    profile['course_keys'] = ['come3105']
+    deployment.write_json(r.root / 'deployment.json', profile)
+    (r.root / 'pilot.csv').write_text(deployment.render_installation(profile, ROOT, r.root)['pilot.csv'])
+    assert deployment.main(r.args + r.previous) == 0
+    assert json.loads(capsys.readouterr().out)['result']['restored_course_count'] == 0
+    current = load_pilot_config(r.root / 'pilot.csv').values
+    assert not current['instructor_next_course_keys'] and not current['instructor_next_results_enabled']
+
+
+def test_restore_prevents_concurrent_administrator_setup_and_start(replacement, monkeypatch, capsys):
+    from supervisor import supervisor_busy
+    r = replacement
+    def in_progress(*args, **kwargs):
+        assert supervisor_busy(r.root)
+        assert deployment.main(['init-admin', '--profile', str(r.root / 'deployment.json'),
+                                '--username', 'owner', '--name', 'Owner']) == 1
+        assert '진행 중' in capsys.readouterr().err
+        return json.dumps({'ok': False, 'code': 'restore_failed', 'message': 'test'})
+    monkeypatch.setattr(deployment, 'execute', in_progress)
+    assert deployment.main(r.args + r.previous) == 1
+    assert not supervisor_busy(r.root) and not (r.root / 'run/supervisor.lock').exists()
+
+
+@pytest.mark.parametrize('case', ['no-comparison', 'missing-proof', 'two-comparisons', 'bad-release', 'bad-digest',
+                                  'booted', 'account', 'changed-csv', 'linked-data', 'linked-archive', 'linked-run'])
+def test_restore_refuses_used_or_unverified_replacement_without_writing_data(replacement, monkeypatch, capsys, case):
+    r = replacement
+    target = r.root / 'data'
+    pilot = r.root / 'pilot.csv'
+    comparison = r.previous
+    if case == 'no-comparison':
+        comparison = []
+    elif case == 'missing-proof':
+        comparison = r.closure[:2]
+    elif case == 'two-comparisons':
+        comparison = r.previous + r.closure
+    elif case == 'bad-release':
+        deployment.write_json(r.root / 'installation.json', dict(status='installed', release_id='other'))
+    elif case == 'bad-digest':
+        r.args[-1] = 'a' * 64
+    elif case == 'booted':
+        (r.root / 'run/supervisor.lock').touch()
+    elif case == 'account':
+        (target / 'instructor-identities.sqlite3').write_bytes(b'preserve')
+    elif case == 'changed-csv':
+        pilot.write_text(r.fresh + '\n')
+    elif case == 'linked-archive':
+        link = r.root.parent / 'alias'
+        link.symlink_to(r.receipt['archive'])
+        r.args[4] = str(link)
+    else:
+        path = target if case == 'linked-data' else r.root / 'run'
+        path.rename(r.root.parent / 'unrelated')
+        path.symlink_to(r.root.parent / 'unrelated', target_is_directory=True)
+    saved = pilot.read_bytes()
+    if case not in {'bad-release', 'bad-digest'}:
+        monkeypatch.setattr(deployment, 'execute', lambda *a, **kw: pytest.fail('must refuse before launch'))
+    assert deployment.main(r.args + comparison) == 1
+    message = json.loads(capsys.readouterr().err)['message']
+    if case == 'bad-release':
+        assert 'restore_release_mismatch' in message
+    if case == 'bad-digest':
+        assert 'backup_digest_mismatch' in message
+    assert pilot.read_bytes() == saved
+    assert not list(r.root.glob('data.restored-config-*'))
+    if case == 'account':
+        assert (target / 'instructor-identities.sqlite3').read_bytes() == b'preserve'
+    else:
+        assert not list(target.iterdir())
+
+
+def test_restore_scope_write_failure_rolls_back_and_preserves_new_install(replacement, monkeypatch):
+    from autograde.deployment_backup import restore_snapshot
+    r = replacement
+    def fail(source, destination):
+        assert destination == r.root / 'pilot.csv'
+        raise OSError('synthetic failure')
+    replace = os.replace
+    monkeypatch.setattr(os, 'replace', lambda a, b: fail(a, b) if b == r.root / 'pilot.csv' else replace(a, b))
+    with pytest.raises(OSError, match='synthetic failure'):
+        restore_snapshot(r.receipt['archive'], r.root / 'data', installation_release='trial',
+                         compare_data_root=r.previous[-1], sha256=r.receipt['sha256'])
+    assert (r.root / 'pilot.csv').read_text() == r.fresh
+    assert not list((r.root / 'data').iterdir())
+    assert not list(r.root.glob('data.restored-config-*'))
+
+
+@pytest.mark.parametrize('case', [
+    'missing', 'file', 'data', 'inside-data',
+    pytest.param('link', marks=pytest.mark.skipif(os.name == 'nt', reason='POSIX links')),
+    pytest.param('linked-parent', marks=pytest.mark.skipif(os.name == 'nt', reason='POSIX links')),
+])
+def test_backup_invalid_destination_explains_fix_before_launch(stopped_installation, monkeypatch, capsys, case):
+    root = stopped_installation
+    dest = root.parent / 'backup'
+    if case == 'file':
+        dest.write_text('keep')
+    elif case in {'data', 'inside-data'}:
+        dest = root / 'data'
+        if case == 'inside-data':
+            dest /= 'archive'
+            dest.mkdir()
+    elif case in {'link', 'linked-parent'}:
+        real = root.parent / 'external'
+        real.mkdir()
+        dest.symlink_to(real, target_is_directory=True)
+        if case == 'linked-parent':
+            (real / 'archive').mkdir()
+            dest /= 'archive'
+    monkeypatch.setattr(deployment, 'execute', lambda *a, **kw: pytest.fail('backup must not start'))
+    assert deployment.main(['backup', '--profile', str(root / 'deployment.json'), '--destination', str(dest)]) == 1
+    output = capsys.readouterr()
+    error = json.loads(output.err)
+    assert not output.out and error['ok'] is False and error['error'] == 'ValueError'
+    assert '--destination' in error['message'] and '데이터 폴더 밖' in error['message']
+    if case == 'missing':
+        assert not dest.exists()
+    elif case == 'file':
+        assert dest.read_text() == 'keep'
+    else:
+        assert not list(dest.iterdir())
+
+
+def test_backup_emits_one_receipt_with_restore_digest(stopped_installation, monkeypatch, capsys):
+    root = stopped_installation
+    dest = root.parent / '학기 백업'
+    dest.mkdir()
+    receipt = {'archive': str(dest / 'trial.tar.gz'), 'sha256': 'a' * 64,
+               'snapshot_id': 'trial-snapshot', 'files': 5, 'databases': 2, 'size_bytes': 1024}
+    calls = []
+
+    def execute(argv, *, capture):
+        assert capture is True
+        calls.append(argv)
+        return json.dumps({'ok': True, 'result': receipt})
+
+    monkeypatch.setattr(deployment, 'execute', execute)
+    assert deployment.main(['backup', '--profile', str(root / 'deployment.json'), '--destination', str(dest)]) == 0
+    assert calls == [[root / '.venv/bin/python', '-I', '-m', 'autograde.operations_cli', 'backup',
+                      '--config', root / 'pilot.csv', '--destination', dest, '--release-id', 'trial']]
+    output = capsys.readouterr()
+    assert not output.err
+    assert json.loads(output.out) == {'ok': True, 'result': {**receipt, 'backup': 'completed'}}
 
 
 def test_missing_new_instructor_dependency_fails_install_before_web_build(profile, source, monkeypatch):
@@ -176,6 +653,85 @@ def test_missing_new_instructor_dependency_fails_install_before_web_build(profil
     assert json.loads((root / 'installation.json').read_text())['status'] == 'failed'
     assert not any(c[-2:] == ['run', 'build'] for c in calls)
     assert not (root / 'data/instructor-identities.sqlite3').exists()
+
+
+@pytest.mark.parametrize('missing', [
+    None, 'instructor_case_insights.py', 'instructor_teaching.py', 'instructor_assignment_handoff.py', 'python_workshop.py',
+    'workshops/python_bicycle/starter/main.py', 'workshops/python_bicycle/instructor/tests.json',
+    'workshops/python_bicycle/instructor/solution.py', 'workshops/python_lessons.json',
+])
+def test_workshop_check_reads_packaged_assets_without_running_sources(tmp_path, missing):
+    # Simulate the installed package in isolation. A missing file cannot be
+    # supplied by the developer checkout through the current working directory.
+    package = tmp_path / 'autograde'
+    shutil.copytree(ROOT / 'src/autograde', package, ignore=shutil.ignore_patterns('__pycache__'))
+    starter = package / 'workshops/python_bicycle/starter/main.py'
+    starter.write_text("raise AssertionError('do not execute lesson sources during install')\n")
+    if missing:
+        (package / missing).unlink()
+    script = 'import sys\nsys.path.insert(0, sys.argv[1])\n' + deployment.WORKSHOP_CHECK
+    result = subprocess.run([sys.executable, '-I', '-c', script, str(tmp_path)],
+                            capture_output=True, text=True, timeout=15)
+    if missing:
+        assert result.returncode != 0
+        assert Path(missing).stem in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert not result.stdout
+
+
+def test_missing_workshop_fails_install_before_web_build(profile, source, monkeypatch):
+    calls = _mock_install(monkeypatch)
+    default_execute = deployment.execute
+
+    def fail_workshop(argv, **kwargs):
+        if argv[1:] == ['-I', '-c', deployment.WORKSHOP_CHECK]:
+            raise RuntimeError('missing workshop assets')
+        return default_execute(argv, **kwargs)
+
+    monkeypatch.setattr(deployment, 'execute', fail_workshop)
+    with pytest.raises(RuntimeError, match='missing workshop assets'):
+        deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    assert json.loads((root / 'installation.json').read_text())['status'] == 'failed'
+    assert not any(Path(c[0]).name == 'npm' for c in calls)
+    assert not (root / 'data/instructor-identities.sqlite3').exists()
+
+
+@pytest.mark.parametrize('missing', [
+    'web/src/app/healthz/route.ts', 'web/src/app/student/page.tsx', 'web/src/proxy.ts',
+    'web/tests/fixtures.ts', 'src/autograde/web_tokens.css',
+    'src/autograde/instructor_case_insights.py', 'src/autograde/instructor_teaching.py', 'src/autograde/python_workshop.py',
+    'src/autograde/instructor_assignment_handoff.py',
+    'src/autograde/fixed_stdio_grader.py', 'src/autograde/fixed_stdio_container_driver.py',
+    'src/autograde/platform_asgi.py', 'src/autograde/asgi_server.py',
+    LESSON + 'starter/README.md', LESSON + 'starter/main.py', LESSON + 'instructor/tests.json',
+    LESSON + 'instructor/solution.py', LESSON + 'instructor/negative.py', LESSON + 'instructor/partial.py',
+])
+def test_untracked_classroom_file_stops_install_before_creating_snapshot(profile, source, monkeypatch, missing):
+    # Model a new local file missing from the index without modifying the index.
+    tracked = deployment.execute(['git', '-C', source, 'ls-files', '--cached', '-z'], capture=True).split('\0')
+    assert (source / missing).is_file()
+    tracked.remove(missing)
+    monkeypatch.setattr(deployment, 'execute', lambda *args, **kwargs: '\0'.join(tracked))
+    monkeypatch.setattr(deployment, 'prerequisites', lambda _: pytest.fail('must reject before probing Docker'))
+    with pytest.raises(ValueError, match='release source is incomplete') as exc:
+        deployment.install(profile, source)
+    assert missing in str(exc.value)
+    assert not Path(profile['install_dir']).exists()
+
+
+def test_incomplete_manifest_stops_cloud_deployment_before_ssh(profile, source, short_root, monkeypatch):
+    cloud = validate_profile({**profile, 'deployment': 'cloud', 'platform': 'ubuntu',
+                              'ssh_target': 'operator@cloud.example.edu'})
+    exported = short_root / 'export'
+    manifest = deployment.copy_source(source, exported)
+    del manifest[LESSON + 'instructor/tests.json']
+    deployment.write_json(exported / deployment.EXPORT_MANIFEST, manifest)
+    monkeypatch.setattr(deployment.shutil, 'which', lambda _: '/synthetic/ssh')
+    monkeypatch.setattr(deployment.subprocess, 'run', lambda *a, **kw: pytest.fail('must refuse before SSH'))
+    with pytest.raises(ValueError, match='instructor/tests.json'):
+        deployment.cloud_deploy(cloud, exported)
 
 
 def test_source_snapshot_excludes_credentials_databases_and_untracked_inputs(source, short_root):
@@ -206,6 +762,137 @@ def test_export_tampering_and_source_symlinks_are_rejected(source, short_root):
     target.symlink_to(source / 'web/package.json')
     with pytest.raises(ValueError, match='symbolic'):
         deployment.source_files(source)
+
+
+def _package(source, short_root, monkeypatch):
+    from hashlib import sha256
+    monkeypatch.setattr(deployment, 'PYTHON_LAB_SHA256', sha256(b'synthetic').hexdigest())
+    release = short_root / 'packaged'
+    manifest = deployment.copy_source(source, release)
+    for name in ('uv.lock', deployment.SERVER_REQUIREMENTS, deployment.PYTHON_LAB,
+                 'release/school_autograde-1.2.3-py3-none-any.whl'):
+        path = release / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b'synthetic')
+        manifest[name] = sha256(path.read_bytes()).hexdigest()
+    deployment.write_json(release / deployment.EXPORT_MANIFEST, manifest)
+    return release, manifest
+
+
+def test_python_kit_installs_hashed_dependencies_and_exact_wheel_from_snapshot(profile, source, short_root, monkeypatch):
+    release, manifest = _package(source, short_root, monkeypatch)
+    calls = _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    with pytest.raises(ValueError, match='requires uvicorn-asgi'):
+        deployment.install(profile, release)
+    assert not root.exists() and not calls
+    profile.update(instructor_assignment_languages='python', http_server='uvicorn-asgi')
+    assert deployment.install(profile, release)['status'] == 'installed'
+    commands = [cmd[4:] for cmd in calls if cmd[1:4] == ['-m', 'pip', 'install']]
+    assert commands == [
+        ['--require-hashes', '--only-binary=:all:', '-r', str(root / 'source' / deployment.SERVER_REQUIREMENTS)],
+        ['--no-index', '--no-deps', '--force-reinstall', str(root / 'source' / deployment._server_wheel(manifest))]]
+    record = json.loads((root / 'installation.json').read_text())
+    record['status'] = 'failed'
+    record['source_manifest'].pop(deployment.SERVER_REQUIREMENTS)
+    deployment.write_json(root / 'installation.json', record)
+    with pytest.raises(ValueError, match='recorded release'):
+        deployment.install(profile, release)
+
+
+@pytest.mark.parametrize('missing', ['uv.lock', deployment.SERVER_REQUIREMENTS,
+                                    'release/school_autograde-1.2.3-py3-none-any.whl'])
+def test_installation_manifest_requires_both_hashed_inputs(source, short_root, missing, monkeypatch):
+    release, manifest = _package(source, short_root, monkeypatch)
+    manifest.pop(missing)
+    deployment.write_json(release / deployment.EXPORT_MANIFEST, manifest)
+    with pytest.raises(ValueError, match='incomplete packaged release'):
+        deployment.source_files(release)
+
+
+def test_kit_rejects_manifest_aliases_duplicate_entries_and_unverified_binaries(source, short_root, monkeypatch):
+    release, manifest = _package(source, short_root, monkeypatch)
+    listing = release / deployment.EXPORT_MANIFEST
+    for name in ('web//package.json', 'web/./package.json', 'release/not-autograde.whl', 'release/../uv.lock'):
+        deployment.write_json(listing, {**manifest, name: 'x'})
+        with pytest.raises(ValueError, match='invalid source export manifest'):
+            deployment.source_files(release)
+    listing.write_text('{"web/package.json":"1","web/package.json":"2"}')
+    with pytest.raises(ValueError, match='duplicate path'):
+        deployment.source_files(release)
+    deployment.write_json(listing, manifest)
+    (release / deployment._server_wheel(manifest)).write_bytes(b'changed')
+    with pytest.raises(ValueError, match='checksum'):
+        deployment.source_files(release)
+
+
+@pytest.mark.parametrize('missing', sorted(deployment.PRACTICE_FILES | {deployment.PYTHON_LAB}))
+def test_packaged_portal_requires_all_lesson_files(source, short_root, monkeypatch, missing):
+    release, manifest = _package(source, short_root, monkeypatch)
+    manifest.pop(missing)
+    deployment.write_json(release / deployment.EXPORT_MANIFEST, manifest)
+    for installed in (True, False):
+        with pytest.raises(ValueError, match='incomplete'):
+            deployment.source_files(release, installed_snapshot=installed)
+
+
+def test_only_pinned_installed_faculty_snapshot_can_omit_draft_module(source, short_root, monkeypatch):
+    from hashlib import sha256
+    from zipfile import ZipFile
+
+    release, manifest = _package(source, short_root, monkeypatch)
+    listing = release / deployment.EXPORT_MANIFEST
+    wheel = deployment._server_wheel(manifest)
+    old_assets = deployment.FACULTY_FILES - {deployment.FACULTY_DRAFT}
+    assets = old_assets | deployment.TERM_FILES | {
+        'src/autograde/instructor_web.py', 'src/autograde/workshops/python_lessons.json',
+    }
+    with ZipFile(release / wheel, 'w') as archive:
+        for name in sorted(assets):
+            path = release / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'original')
+            manifest[name] = sha256(path.read_bytes()).hexdigest()
+            archive.writestr(name.removeprefix('src/'), path.read_bytes())
+    manifest[wheel] = sha256((release / wheel).read_bytes()).hexdigest()
+    deployment.write_json(listing, manifest)
+    with pytest.raises(ValueError, match='author_draft'):
+        deployment.source_files(release, installed_snapshot=True)
+
+    def pin_snapshot():
+        monkeypatch.setattr(deployment, '_R1035_INSTALLED_MANIFEST',
+                            sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest())
+
+    pin_snapshot()
+    assert deployment.source_files(release, installed_snapshot=True) == manifest
+    with pytest.raises(ValueError, match='author_draft'):
+        deployment.source_files(release)
+
+    # Even a pinned manifest cannot mask a disagreement between two copies.
+    editor = 'src/autograde/workshops/faculty/editor.html'
+    (release / editor).write_bytes(b'modified')
+    manifest[editor] = sha256(b'modified').hexdigest()
+    deployment.write_json(listing, manifest)
+    with pytest.raises(ValueError, match='author_draft'):
+        deployment.source_files(release, installed_snapshot=True)
+    pin_snapshot()
+    with pytest.raises(ValueError, match='wheel differs.*editor.html'):
+        deployment.source_files(release, installed_snapshot=True)
+    manifest.pop(editor)
+    deployment.write_json(listing, manifest)
+    pin_snapshot()
+    with pytest.raises(ValueError, match='incomplete'):
+        deployment.source_files(release, installed_snapshot=True)
+
+
+def test_institution_rejects_rehashed_nonstandard_lab(source, short_root, monkeypatch):
+    from hashlib import sha256
+    release, manifest = _package(source, short_root, monkeypatch)
+    (release / deployment.PYTHON_LAB).write_bytes(b'not the reviewed runtime')
+    manifest[deployment.PYTHON_LAB] = sha256(b'not the reviewed runtime').hexdigest()
+    deployment.write_json(release / deployment.EXPORT_MANIFEST, manifest)
+    with pytest.raises(ValueError, match='unverified Python lab'):
+        deployment.source_files(release)
 
 
 def test_source_mutation_during_snapshot_is_detected(source, short_root, monkeypatch):
@@ -240,6 +927,8 @@ def test_cloud_transport_uses_verified_ssh_and_only_release_payload(profile, sou
     assert 'operator@cloud.example.edu' in observed['argv']
     assert 'deployment.json' in observed['files']
     assert 'source/' + deployment.EXPORT_MANIFEST in observed['files']
+    assert 'source/' + LESSON + 'starter/main.py' in observed['files']
+    assert 'source/' + LESSON + 'instructor/tests.json' in observed['files']
     assert all(name == 'deployment.json' or name.startswith('source/') for name in observed['files'])
     assert result['started'] is False
     assert len(result['remote_commands']) == 4
@@ -253,16 +942,75 @@ def test_application_install_refuses_root(profile, monkeypatch):
         deployment.check_platform(profile)
 
 
+SHARED_JS = '/app/_next/static/chunks/main-app-f8ad.js'
+SHARED_CSS = '/app/_next/static/css/2a8f.css'
+STUDENT_JS = '/app/_next/static/chunks/app/student/page-6a9.js'
+
+
+def _portal_shell(student=False):
+    role = '학생' if student else '교수자'
+    page_chunk = f'<script src="{STUDENT_JS}" async=""></script>' if student else ''
+    return (f'<title>{role} 포털 | Autograde</title>'
+            f'<link rel="preload" as="script" href="{SHARED_JS}"/>'
+            f'<link nonce="trial" href="{SHARED_CSS}" rel="stylesheet" data-precedence="next"/>'
+            f'<script src="{SHARED_JS}" async=""></script>{page_chunk}').encode()
+
+
 @contextmanager
-def _http_login():
+def _http_login(*, override=None, cookie_transform=lambda cookie: cookie, requests=None):
     from autograde.instructor_account_web import login_page
-    body = login_page(SimpleNamespace(secret=b's' * 32, web_url='https://web.example.edu')).body.encode()
+    from autograde.platform_state import PlatformAccessDenied
+    from autograde.student_membership_api import bootstrap
+    from autograde.student_registration_web import StudentMembership
+    portal = SimpleNamespace(secret=b's' * 32, web_url='https://web.example.edu')
+    login = login_page(portal)
+    body = login.body.encode()
     assert body.find(b'name="password"') > 8192  # Covers the former truncation failure.
+
+    class Anonymous(StudentMembership):
+        def __init__(self):
+            self.portal = portal
+
+        def session(self, cookies):
+            raise PlatformAccessDenied()
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            raw = body if self.path == '/instructor/login' else b'{"status":"ready"}'
-            self.send_response(200)
+            assert not self.headers.get('Cookie') and not self.headers.get('Authorization')
+            if requests is not None:
+                requests.append(self.path)
+            cookie, media = None, 'application/json'
+            status = 200
+            if self.path == '/instructor/login':
+                raw, media, cookie = body, 'text/html', login.headers['Set-Cookie']
+            elif self.path == '/student/api/bootstrap':
+                result = bootstrap(Anonymous(), {})
+                raw = json.dumps(result.body).encode()
+                cookie = result.headers['Set-Cookie'][0]
+            elif self.path == '/app/healthz':
+                raw = b'{"ok":true,"service":"autograde-instructor-web","contract_version":"1"}'
+            elif self.path == '/v1/healthz':
+                raw = b'{"status":"ok","service":"autograde-ide-api","contract_version":"1"}'
+            elif self.path in ('/app', '/app/student'):
+                raw = _portal_shell(self.path == '/app/student')
+                media = 'text/html'
+            elif self.path in (SHARED_JS, STUDENT_JS):
+                raw, media = b'console.log("test");', 'application/javascript; charset=UTF-8'
+            elif self.path == SHARED_CSS:
+                raw, media = b'body {color: black}', 'text/css'
+            else:
+                raw = b'{"status":"ready"}'
+            if override and self.path in override:
+                raw = override[self.path]
+                if isinstance(raw, tuple):
+                    status, media, raw = raw
+            self.send_response(status)
+            if status == 302:
+                self.send_header('Location', '/instructor/login')
+            self.send_header('Content-Type', media)
+            self.send_header('Cache-Control', 'no-store')
+            if cookie:
+                self.send_header('Set-Cookie', cookie_transform(cookie))
             self.send_header('Content-Length', str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
@@ -271,10 +1019,11 @@ def _http_login():
             pass
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    portal.api_url = 'http://127.0.0.1:' + str(server.server_port)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield 'http://127.0.0.1:' + str(server.server_port)
+        yield portal.api_url
     finally:
         server.shutdown()
         server.server_close()
@@ -282,9 +1031,209 @@ def _http_login():
 
 
 def test_readiness_reads_actual_long_instructor_login_document():
-    with _http_login() as url:
+    requested = []
+    with _http_login(requests=requested) as url:
         checked = deployment.readiness({'api_url': url, 'web_url': url}, external=True)
-    assert checked == {'api': True, 'web': True, 'next': True, 'instructor_login': True}
+    assert checked == {'api': True, 'api_route': True, 'web': True, 'next': True, 'instructor_login': True,
+                       'instructor_portal': True, 'student_portal': True, 'student_bootstrap': True}
+    assert requested.count('/v1/healthz') == 1
+    assert [path for path in requested if path.startswith('/app/_next/')] == [SHARED_JS, SHARED_CSS, STUDENT_JS]
+
+
+def test_readiness_rejects_broken_assets_by_role_without_following_redirects():
+    requested, override = [], {}
+    with _http_login(override=override, requests=requested) as url:
+        for chunk, response, reason in [
+            (STUDENT_JS, (404, 'text/plain', b'not found'), 'js_http_404'),
+            (STUDENT_JS, (302, 'text/html', b'redirect'), 'js_http_302'),
+            (STUDENT_JS, (200, 'text/plain', b'console.log("test")'), 'js_content_type'),
+            (STUDENT_JS, b'\xef\xbb\xbf  <!doctype html>', 'js_html'),
+            (STUDENT_JS, b'  \t', 'js_empty'),
+            (STUDENT_JS, b'x' * (2 * 1024 * 1024 + 1), 'js_size'),
+            (SHARED_CSS, (200, 'text/html', b'<html>maintenance</html>'), 'css_content_type'),
+            (SHARED_CSS, b'', 'css_empty'),
+        ]:
+            override.clear()
+            override[chunk] = response
+            requested.clear()
+            errors = {}
+            checks = deployment.portal_readiness(url, url, url, asset_errors=errors)
+            failed = {'student_portal'} if chunk == STUDENT_JS else {'student_portal', 'instructor_portal'}
+            assert errors == {name: reason for name in failed}
+            assert {name for name, ok in checks.items() if not ok} == failed
+            assert requested.count(chunk) == 1 and '/instructor/login' not in requested
+        override.clear()
+        override[SHARED_JS] = (200, 'text/javascript', b'/* ' + b'x' * 256000 + b' */')
+        assert all(deployment.portal_readiness(url, url, url).values())
+
+
+@pytest.mark.parametrize('replacement', [
+    'https://untrusted.invalid/app/_next/static/foreign.js', '//untrusted.invalid/main.js',
+    '/app/_next/static/../other.js', '/app/_next/static/%2e%2e/other.js', '/unrelated.js',
+    '/app/_next/static/chunk.js?key=private', '/app/_next/static/chunk.js#hash',
+    '/app/_next/static/dir\\main.js', '/app/_next/static/style.css',
+])
+def test_malformed_asset_urls_never_trigger_network_access(monkeypatch, replacement):
+    body = _portal_shell(True).replace(STUDENT_JS.encode(), replacement.encode())
+    monkeypatch.setattr(deployment, 'probe', lambda *a, **kw: pytest.fail('unexpected asset request'))
+    assert deployment._portal_asset_error('https://test.invalid/app', body, None, {}) == 'js_invalid_path'
+
+
+def test_portal_requires_stylesheet_and_script_and_bounds_requests(monkeypatch):
+    monkeypatch.setattr(deployment, 'probe', lambda *a, **kw: pytest.fail('unexpected asset request'))
+    for document, failure in [
+        (f'<script src="{SHARED_JS}"></script>', 'css_missing'),
+        (f'<link rel="stylesheet" href="{SHARED_CSS}"/><link rel="preload" href="{SHARED_JS}" as="script"/>',
+         'js_missing'),
+        ('<base href="https://untrusted.invalid/">' + _portal_shell().decode(), 'unexpected_base'),
+        (_portal_shell().decode() + ''.join(f'<script src="/app/_next/static/{i}.js"></script>'
+                                            for i in range(deployment._ASSET_LIMIT)), 'too_many_assets'),
+    ]:
+        assert deployment._portal_asset_error('https://test.invalid/app', document.encode(), None, {}) == failure
+
+
+def test_check_separates_internal_and_public_asset_failures_without_logging_content(monkeypatch, profile, tmp_path, capsys):
+    path = tmp_path / 'profile.json'
+    path.write_text(json.dumps(profile))
+    monkeypatch.setattr(deployment, 'installed', lambda _: (tmp_path, {}))
+    original = deployment.readiness
+    with _http_login(override={STUDENT_JS: (503, 'text/plain', b'PRIVATE')}) as url:
+        def check(profile, *, external=False, asset_errors=None):
+            if not external:
+                return {'student_portal': True}
+            return original({'api_url': url, 'web_url': url}, external=True, asset_errors=asset_errors)
+
+        monkeypatch.setattr(deployment, 'readiness', check)
+        assert deployment.main(['check', '--profile', str(path)]) == 2
+    output = capsys.readouterr()
+    assert not output.err and 'PRIVATE' not in output.out
+    assert json.loads(output.out)['result']['portal_asset_errors'] == {'https': {'student_portal': 'js_http_503'}}
+
+
+def test_readiness_rejects_200_fallback_wrong_service_mixed_up_roles_and_unexpected_json():
+    with _http_login(override={
+        '/readyz': b'[]', '/app/healthz': b'{"ok":true,"service":"other","contract_version":"1"}',
+        '/v1/healthz': b'{"status":"ok","service":"other","contract_version":"1"}',
+        '/app': b'<html>upstream maintenance</html>',
+        '/app/student': '<title>교수자 포털 | Autograde</title>/app/_next/static/'.encode(),
+        '/instructor/login': b'<input name="password">',
+        '/student/api/bootstrap': b'{"ok":true,"result":{"authenticated":true}}',
+    }) as url:
+        checked = deployment.readiness({'api_url': url, 'web_url': url}, external=True)
+    assert not any(checked.values())
+
+
+def test_ide_route_distinguishes_the_api_from_portal_and_checks_contract():
+    override, requested = {}, []
+    valid = b'{"status":"ok","service":"autograde-ide-api","contract_version":"1"}'
+    with _http_login(override=override, requests=requested) as url:
+        for response in [
+            (404, 'application/json', b'{"error":{"code":"not_found"}}'),
+            (302, 'text/plain', b'redirect'),
+            (200, 'text/html', valid),
+            b'{"status":"ok"}',
+            valid.replace(b'"1"', b'1'),
+            valid.replace(b'"ok"', b'"not_ready"'),
+            valid.replace(b'ide-api', b'web'),
+        ]:
+            override['/v1/healthz'] = response
+            assert deployment._check_endpoint('api', url + '/readyz')
+            assert not deployment._check_endpoint('api_route', url + '/v1/healthz')
+        override.clear()
+        assert deployment._check_endpoint('api_route', url + '/v1/healthz')
+    assert set(requested) == {'/readyz', '/v1/healthz'}
+
+
+@pytest.mark.parametrize('internal,port', [(True, 'Nginx'), (False, '내부')])
+def test_check_diagnoses_ide_route_by_side(monkeypatch, profile, tmp_path, capsys, internal, port):
+    path = tmp_path / 'profile.json'
+    path.write_text(json.dumps(profile))
+    monkeypatch.setattr(deployment, 'installed', lambda _: (tmp_path, {}))
+
+    def readiness(_, *, external=False, asset_errors=None):
+        return {'api': True, 'api_route': internal and not external}
+
+    monkeypatch.setattr(deployment, 'readiness', readiness)
+    assert deployment.main(['check', '--profile', str(path)]) == 2
+    reply = json.loads(capsys.readouterr().out)
+    assert not reply['ok']
+    guidance = reply['result']['api_route_guidance']
+    assert port in guidance and '18080' in guidance
+
+
+def test_readiness_rejects_unusable_login_cookies_without_reporting_their_contents():
+    with _http_login(cookie_transform=lambda cookie: cookie.replace('; Secure', '')) as url:
+        checked = deployment.readiness({'api_url': url, 'web_url': url}, external=True)
+    assert {k for k, v in checked.items() if not v} == {'instructor_login', 'student_bootstrap'}
+    assert all(type(v) is bool for v in checked.values())
+
+
+def test_readiness_detects_wrong_ide_endpoint_and_refuses_unverified_tls():
+    with _http_login() as url:
+        checked = deployment.portal_readiness(url, url, 'https://api.other.example')
+    assert {k for k, v in checked.items() if not v} == {'student_bootstrap'}
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    with pytest.raises(ValueError, match='hostname verification'):
+        deployment.probe('https://127.0.0.1/readyz', tls_context=ctx)
+
+
+def test_start_does_not_report_a_broken_running_service_as_ready(monkeypatch, profile, tmp_path, capsys):
+    path = tmp_path / 'profile.json'
+    path.write_text(json.dumps(profile))
+    monkeypatch.setattr(deployment, 'installed', lambda _: (tmp_path, {}))
+    monkeypatch.setattr(deployment, 'check_platform', lambda _: None)
+    monkeypatch.setattr(deployment, 'status', lambda _: {'running': True})
+    monkeypatch.setattr(deployment, 'readiness', lambda _: {'next': True, 'student_bootstrap': False})
+    assert deployment.main(['start', '--profile', str(path)]) == 2
+    result = json.loads(capsys.readouterr().out)
+    assert result['ok'] is False and result['result']['status'] == 'already-running'
+    assert not result['result']['checks']['student_bootstrap']
+
+
+def test_start_detects_another_running_transport_and_does_not_stop_it(monkeypatch, profile, tmp_path):
+    monkeypatch.setattr(deployment, 'check_platform', lambda _: None)
+    monkeypatch.setattr(deployment, 'status', lambda _: {'running': True, 'http_server': 'uvicorn-asgi'})
+    monkeypatch.setattr(deployment, 'stop', lambda *_: pytest.fail('must not change an existing service'))
+    with pytest.raises(RuntimeError, match='different http_server'):
+        deployment.start(profile, tmp_path, {})
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='POSIX service restart')
+def test_restart_rejects_live_listener_then_accepts_closed_connection_in_time_wait():
+    with socket.create_server(('127.0.0.1', 0)) as listener:
+        address = listener.getsockname()
+        with pytest.raises(OSError, match=f'127.0.0.1:{address[1]} 포트') as caught:
+            deployment._check_listener_ports([address[1]])
+        assert caught.value.errno == errno.EADDRINUSE
+        with socket.create_connection(address, timeout=2) as client:
+            accepted, _ = listener.accept()
+            accepted.close()
+            assert client.recv(1) == b''
+    deployment._check_listener_ports([address[1]])
+
+
+@pytest.mark.parametrize('port,role', [(18080, 'IDE API'), (18081, '웹 서버'), (18082, 'Next.js')])
+def test_busy_port_identifies_target_and_releases_all_reservations(monkeypatch, port, role):
+    closed = []
+
+    class Reservation:
+        def setsockopt(self, *args):
+            pass
+
+        def bind(self, address):
+            self.port = address[1]
+            if self.port == port:
+                raise OSError(errno.EADDRINUSE, 'Address already in use')
+
+        def close(self):
+            closed.append(self.port)
+
+    monkeypatch.setattr(deployment.socket, 'socket', Reservation)
+    with pytest.raises(OSError) as error:
+        deployment._check_listener_ports((18080, 18081, 18082))
+    assert f'{role}에 필요한 127.0.0.1:{port}' in str(error.value)
+    assert closed == list(range(18080, port + 1))
 
 
 @pytest.mark.parametrize('name', ['../outside.txt', '/absolute.txt', 'source/../../outside.txt'])
@@ -321,7 +1270,7 @@ def test_supervisor_stops_only_its_children_and_removes_socket(short_root):
     root = short_root / 'owned'
     (root / 'run').mkdir(parents=True, mode=0o700)
     (root / 'logs').mkdir(mode=0o700)
-    (root / 'installation.json').write_text(json.dumps({'binaries': {'node': sys.executable}}))
+    (root / 'installation.json').write_text(json.dumps({'status': 'installed', 'binaries': {'node': sys.executable}}))
     commands = {name: [sys.executable, '-c', 'import time; time.sleep(120)'] for name in ('first', 'second')}
     code = 'import json,sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from supervisor import serve; raise SystemExit(serve(Path(sys.argv[2]),json.loads(sys.argv[3])))'
     unrelated = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'], start_new_session=True)
@@ -384,3 +1333,87 @@ def test_process_guard_cleans_worker_after_main_process_exits(short_root):
             import signal
             os.killpg(owned.pid, signal.SIGKILL)
             owned.wait(timeout=5)
+
+
+@pytest.mark.skipif(os.name == 'nt' or (hasattr(os, 'getuid') and os.getuid() == 0), reason='Non-root POSIX ownership')
+@pytest.mark.parametrize('outcome', ['clean', 'timeout', 'failed'])
+def test_asgi_supervisor_allows_active_grading_helper_to_finish_past_legacy_timeout(profile, outcome):
+    """Exercise deployment, guard and process ownership without opening public ports."""
+    root = Path(profile['install_dir'])
+    profile['http_server'] = 'uvicorn-asgi'
+    for directory in ('run', 'logs', 'source/web', '.venv/bin'):
+        (root / directory).mkdir(mode=0o700, parents=True)
+    (root / 'deployment.json').write_text(json.dumps(profile))
+    (root / 'pilot.csv').write_text(deployment.render_installation(profile, ROOT, root)['pilot.csv'])
+    portal = root / 'portal.py'
+    portal.write_text("""
+from pathlib import Path
+import signal, subprocess, sys, threading, time
+stop = threading.Event()
+signal.signal(signal.SIGTERM, lambda *_: stop.set())
+helper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(25)'])
+try:
+    Path('ready').touch()
+    if stop.wait(20):
+        Path('draining').touch()
+        time.sleep(10.5)
+        if helper.poll() is None:
+            Path('completed').touch()
+finally:
+    helper.terminate()
+    helper.wait(timeout=2)
+""")
+    runner = SCRIPTS / 'supervisor.py'
+    if outcome == 'timeout':
+        # Only shorten the synthetic guard's deadline, not the outer observer.
+        runner = root / 'supervisor.py'
+        shutil.copyfile(SCRIPTS / 'supervisor.py', runner)
+        (root / 'deployment_config.py').write_text(
+            (SCRIPTS / 'deployment_config.py').read_text() + '\nASGI_PORTAL_GRACE = 0.5\n')
+    if outcome == 'failed':
+        portal.write_text(portal.read_text().replace("time.sleep(10.5)", "sys.exit(3)"))
+    node = root / 'node'
+    for path, cmd in ((root / '.venv/bin/python', [sys.executable, str(portal)]),
+                      (node, [sys.executable, '-c', 'import time; time.sleep(30)'])):
+        path.write_text('#!/bin/sh\nexec ' + shlex.join(cmd) + '\n')
+        path.chmod(0o700)
+    (root / 'installation.json').write_text(json.dumps({'status': 'installed', 'binaries': {'node': str(node)}}))
+    proc = subprocess.Popen(
+        [sys.executable, str(runner), '--root', str(root)],
+        env={**os.environ, 'PYTHONPATH': str(ROOT / 'src')}, start_new_session=True,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    try:
+        deadline = time.monotonic() + 10
+        while not (root / 'ready').exists() and proc.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert (root / 'ready').exists(), proc.communicate(timeout=2) if proc.poll() is not None else ''
+        assert deployment.status(root)['supports_stop_report'] is True
+        if outcome == 'clean':
+            assert deployment.stop(root, asgi=True) == {'running': False, 'proxy': 'unchanged', 'portal_shutdown': 'clean'}
+        else:
+            message = '유예 시간' if outcome == 'timeout' else '비정상 종료'
+            with pytest.raises(RuntimeError, match=message):
+                deployment.stop(root, asgi=True)
+        report = json.loads((root / 'logs/portal.log').read_text().splitlines()[-1])
+        assert set(report) == {'event', 'outcome', 'elapsed_ms'}
+        assert report['outcome'] == outcome and report['elapsed_ms'] >= 0
+        assert proc.wait(timeout=5) == 0
+        assert (root / 'draining').exists()
+        assert (root / 'completed').exists() == (outcome == 'clean')
+        assert deployment.status(root) == {'running': False}
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=40)
+        proc.communicate()
+
+
+@pytest.mark.parametrize('response', [{}, None, {'portal_shutdown': 'unknown'}, {'portal_shutdown': []}])
+def test_released_supervisor_lock_does_not_substitute_for_asgi_drain_receipt(tmp_path, monkeypatch, response):
+    import supervisor
+    monkeypatch.setattr(deployment, 'status', lambda root: {'running': True, 'supports_stop_report': True})
+    monkeypatch.setattr(supervisor, 'control', lambda root, command, timeout: response)
+    monkeypatch.setattr(supervisor, 'supervisor_busy', lambda root: False)
+    with pytest.raises(RuntimeError, match='정상 종료를 확인'):
+        deployment.stop(tmp_path, asgi=True)

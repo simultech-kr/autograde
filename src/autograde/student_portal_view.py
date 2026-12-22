@@ -52,6 +52,16 @@ main.portal-wide{max-width:1080px}
 .portal-result h3{margin:0;font-size:1.05rem}.portal-result dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .portal-result dt{font-size:.85rem;color:var(--muted)}.portal-result dd{margin:4px 0 0;font-weight:600}
 .portal-result code{font-size:.85rem}.portal-result .portal-score{font-size:1.25rem}
+.portal-result:target{outline:2px solid var(--accent);outline-offset:2px;scroll-margin:12px}
+.attempt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.attempt-overview{background:var(--soft);padding:16px 20px;border-inline-start:3px solid var(--accent)}
+.attempt-overview h2,.attempt-overview p{margin:0 0 8px}.attempt-total{font-size:1.65rem}
+.attempt-overview .attempt-change{margin:4px 0 0}
+.attempt-feedback details{border-top:1px solid var(--border);padding:4px 0}
+.attempt-feedback details:last-child{border-bottom:1px solid var(--border)}
+.attempt-feedback summary{cursor:pointer}.attempt-feedback p{white-space:pre-wrap;margin:8px 0 14px}
+.attempt-feedback details p{padding-inline-start:16px;border-inline-start:2px solid var(--border)}
+.attempt-feedback details p strong{display:block;color:var(--link);margin-bottom:4px}
 .student-score-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-block:12px;border-block:1px solid var(--border)}
 .student-score-values dt{color:var(--muted);font-size:.85rem}.student-score-values dd{margin:5px 0;font-size:1.2rem;font-weight:700}
 .portal-help{padding:16px;border-left:3px solid var(--accent);background:var(--soft)}
@@ -96,8 +106,10 @@ def navigation(course, current, *, materials=False, exams=False):
     if exams:
         links.append(('exam-papers', '시험지', base + '/exam-papers'))
     links.append(('courses', '교과목 선택', '/student'))
-    parent, label = ('/student', '내 수업 목록') if current == 'portal' else (base + '/portal', '내 수업')
-    back = f'<a class="student-back" data-parent-link href="{parent}"><span aria-hidden="true">←</span> {label}으로 돌아가기</a>'
+    parent, label = ('/student', '내 수업 목록으로') if current == 'portal' else (base + '/portal', '내 수업으로')
+    if current == 'attempt':
+        current, parent, label = 'results', base + '/results', '내 점수로'
+    back = f'<a class="student-back" data-parent-link href="{parent}"><span aria-hidden="true">←</span> {label} 돌아가기</a>'
     return back + '<nav class="student-nav" aria-label="학생 메뉴">' + ''.join(
         f'<a href="{href}"' + (' aria-current="page"' if key == current else '') + f'>{label}</a>'
         for key, label, href in links) + '</nav>'
@@ -115,11 +127,11 @@ def role_landing(*, instructors=True):
     return body + '</div><p class="portal-help">실습 코드는 Autograde IDE에서 작성하고 제출합니다. 웹에서 발급한 수령 코드로 IDE를 연결하세요.</p>'
 
 
-def course_chooser(courses):
-    body = ('<section class="portal-card"><h2>내 수업에서 시작하세요</h2>'
+def course_chooser(courses, *, link_to_app=True):
+    body = (('<section class="portal-card"><h2>내 수업에서 시작하세요</h2>'
             '<p>수업 비밀번호와 개인 비밀번호 모두 학생 포털에서 로그인할 수 있습니다.</p>'
-            '<a href="/app/student">학생 포털 열기</a></section>'
-            '<div class="portal-grid"><section class="portal-card"><h2>기존 회원 화면</h2>'
+            '<a href="/app/student">학생 포털 열기</a></section>') if link_to_app else '')
+    body += ('<div class="portal-grid"><section class="portal-card"><h2>기존 회원 화면</h2>'
             '<p>학번·비밀번호로 가입하고 수업을 선택하세요. 교수자의 명단과 학번이 일치하면 이용할 수 있습니다.</p>'
             '<nav class="assignment-links"><a href="/student/register">회원가입</a><a href="/student/login">로그인</a>'
             '<a href="/student/account">내 수강 교과목</a></nav></section></div>'

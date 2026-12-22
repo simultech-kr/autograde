@@ -12,6 +12,7 @@ import pytest
 from autograde.extension_distribution import ExtensionDistribution, ExtensionStorageError
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.platform_service import PlatformAPIError
+from test_instructor_portal import Elements
 from test_instructor_web import AUTH, BASE, WEB, Forms, setup
 
 
@@ -56,7 +57,9 @@ def test_upload_review_publish_update_and_withdraw(extensions):
     first = upload(env)
     assert first['status'] == 'draft'
     page = env.browser.get(ROOT)
-    assert 'aria-current=page>IDE 확장 배포</a>' in page.body
+    links = Elements(page.body).all('a')
+    assert [link['href'] for link in links if link.get('aria-current') == 'page'] == [ROOT]
+    assert 'IDE 확장 배포' in page.body
     assert 'synthetic.lab-tools' in page.body and first['sha256'] in page.body
     assert 'IDE 호환: ^1.90.0' in page.body
     assert 'multipart/form-data' in page.body

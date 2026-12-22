@@ -3,6 +3,7 @@ from html import escape
 import re
 from urllib.parse import quote
 
+from .instructor_assignment_catalog import has_results_view
 from .platform_state import PlatformNotFound
 
 
@@ -35,11 +36,27 @@ def _services(ui):
 
 def _page(ui, course, catalog, path):
     esc = lambda value: escape(str(value), quote=True)
-    body = ('<p>서버에 저장된 등록 파일과 제출 당시 학생 코드를 받습니다. '
-            '작성용 기본 템플릿 다운로드와 별개입니다.</p>'
-            '<div class="notice warning">정답·오답·비공개 테스트와 학생 제출물은 교수자용입니다. '
-            '학생에게 배포할 때에는 학생용 ZIP만 사용하세요.</div>'
-            '<section><h3>교수자가 등록한 파일</h3><div class="download-list">')
+    assignment_id = catalog.get('assignment_id')
+    delivery = catalog['delivery']
+    body = '<section><h3>학생 배포본</h3>'
+    if delivery:
+        release = ui._base(course) + '/assignments/' + quote(assignment_id, safe='')
+        body += ('<p>학생이 IDE에서 수령하는 시작 파일을 ZIP으로 받습니다. '
+                 '교수자가 내려받아도 학생의 수령·다운로드 횟수는 바뀌지 않습니다.</p>')
+        if delivery['revision']:
+            body += (f'<div class="notice warning">공개 후 문제 설명이 수정되었습니다 (수정 {int(delivery["revision"])}회). '
+                     'ZIP의 README.md는 최초 배포 시점의 설명입니다. IDE에서 따로 제공하는 최신 설명과 수정 공지도 함께 안내하세요. '
+                     f'<a href="{release}/document">최신 설명·수정 이력 확인</a></div>')
+        if delivery['available']:
+            body += f'<div class="actions"><a class="button" download href="{release}/downloads/delivery.zip">학생 배포본 ZIP 받기</a></div>'
+        else:
+            body += '<p class="notice warning">학생 배포본을 확인할 수 없습니다. 관리자에게 공개본 저장 상태 확인을 요청하세요.</p>'
+    else:
+        body += '<p>현재 공개 중인 과제에서만 학생 배포본을 받을 수 있습니다.</p>'
+    body += ('</section><section><h3>교수자가 등록한 파일</h3>'
+             '<div class="notice warning">교수자 보관용입니다. 등록한 원본과 학생 배포본의 README.md는 다를 수 있습니다. '
+             '정답·오답·비공개 테스트, 등록 자료 전체 ZIP과 학생 제출물은 학생에게 전달하지 마세요.</div>'
+             '<div class="download-list">')
     for item in catalog['items']:
         body += f'<div class="download-item"><div><strong>{esc(item["label"])}</strong>'
         if item.get('reason'):
@@ -51,8 +68,34 @@ def _page(ui, course, catalog, path):
         else:
             body += '<span class="hint">다운로드 불가</span>'
         body += '</div>'
-    body += '</div></section>'
-    assignment_id = catalog.get('assignment_id')
+    body += '</div>'
+    if catalog['transfer_kind'] == 'all':
+        body += ('<p><strong>다른 수업으로 가져오기 가능</strong></p>'
+                 '<p class="hint">이 과제를 다른 수업에서도 쓰려면 ‘등록 자료 전체’ ZIP을 보관하세요. '
+                 '새 수업의 과제 관리에서 ‘이전 과제 가져오기’를 선택하면 비공개 초안으로 시작합니다.</p>')
+    elif catalog['transfer_kind'] == 'transfer':
+        body += ('<div class="download-item"><div><strong>다른 수업으로 가져오기 가능</strong>'
+                 '<p>원본의 압축 방식 때문에 ‘등록 자료 전체’ ZIP은 보관 전용입니다. '
+                 '가져오기용 ZIP은 파일 내용을 그대로 두고 압축 방식만 바꿨습니다.</p>'
+                 '<p class="hint">새 수업의 과제 관리에서 ‘이전 과제 가져오기’를 선택하고 이 ZIP을 올리세요. '
+                 '비공개 초안으로 시작합니다. 정답과 비공개 테스트가 포함되어 학생에게 전달하면 안 됩니다.</p></div>'
+                 f'<a class="button" download href="{path}/transfer.zip">가져오기용 ZIP 받기</a></div>')
+    else:
+        if catalog['origin'] == 'cli':
+            hint = 'CLI 등록본은 정답·오답 원본이 따로 없어 가져올 수 없습니다. 새 수업에서 직접 작성해 주세요.'
+        elif catalog['mode'] == 'template':
+            hint = '예제 과제는 새 수업의 과제 등록 화면에서 같은 예제를 선택해 주세요.'
+        elif not catalog['document_intact']:
+            hint = '최신 문제 설명을 확인할 수 없습니다. 관리자에게 저장 상태 확인을 요청하세요.'
+        elif not all(item['available'] for item in catalog['items']):
+            hint = '위 목록에서 다운로드할 수 없는 항목을 확인하세요. 학생용·정답·오답 원본과 채점 자료가 모두 필요합니다.'
+        else:
+            hint = ('가져오기 검사를 통과하지 못했습니다. ZIP 형식과 용량을 확인하세요. '
+                    'Python은 시작 코드와 오답에 정답이 포함됐는지도 확인하세요.')
+        body += f'<p><strong>보관 전용</strong></p><p class="hint">{hint}</p>'
+    if catalog['transfer_kind'] and delivery and delivery['revision']:
+        body += '<p class="hint">가져올 때는 원본 README.md 대신 최신 문제 설명을 적용합니다.</p>'
+    body += '</section>'
     if assignment_id:
         item = ui.catalog.get_release(course['course_key'], assignment_id)
         body += '<section><h3>학생 제출물</h3>'
@@ -67,7 +110,11 @@ def _page(ui, course, catalog, path):
             body += '<p role="status">아직 제출한 학생이 없습니다.</p>'
         body += ('<p class="hint">일괄 다운로드 한도를 초과하거나 보관 원본을 읽을 수 없으면 사유를 안내합니다. '
                  '일부 파일을 빠뜨린 ZIP을 제공하지 않습니다. 개별 제출은 제출·채점 현황에서 이력·코드 확인을 열어 받으세요.</p>')
-        body += f'<p><a href="{ui._base(course)}/submissions?assignment_id={quote(assignment_id, safe="")}">이 과제의 제출·채점 현황</a></p></section>'
+        if has_results_view(item):
+            body += f'<p><a href="{ui._base(course)}/submissions?assignment_id={quote(assignment_id, safe="")}">이 과제의 제출·채점 현황</a></p>'
+        elif item['visibility'] == 'scheduled':
+            body += '<p class="hint">수령 시작 후에 제출·채점 현황을 확인할 수 있습니다.</p>'
+        body += '</section>'
     else:
         body += '<section><h3>학생 제출물</h3><p>미공개 초안입니다. 공개 후 접수된 제출물이 여기에 표시됩니다.</p></section>'
     body += f'<p><a href="{path.rsplit("/downloads", 1)[0]}">과제 상세로 돌아가기</a> · <a href="{ui._base(course)}/assignments">과제 목록</a></p>'
@@ -75,7 +122,7 @@ def _page(ui, course, catalog, path):
 
 
 def request(ui, method, course, route, *, reauthorize):
-    assignment = re.fullmatch(r'(assignments|drafts)/([A-Za-z0-9_-]+)/downloads(?:/(starter|solution|negative|grading|all|submissions-latest|submissions-all)\.zip)?', route)
+    assignment = re.fullmatch(r'(assignments|drafts)/([A-Za-z0-9_-]+)/downloads(?:/(delivery|practice|starter|solution|negative|grading|all|transfer|submissions-latest|submissions-all)\.zip)?', route)
     submission = re.fullmatch(r'submissions/(bsub_[A-Za-z0-9_-]+)/(?:download\.zip|files/([0-9]{1,5})/download)', route)
     if not assignment and not submission:
         return None
@@ -92,9 +139,21 @@ def request(ui, method, course, route, *, reauthorize):
         else:
             group, identifier, kind = assignment.groups()
             target = {'assignment_id' if group == 'assignments' else 'draft_id': identifier}
-            catalog = registered.catalog(key, **target)
             if kind is None:
+                catalog = registered.catalog(key, **target)
                 return _page(ui, course, catalog, ui._base(course) + '/' + route)
+            if kind == 'practice':
+                if group != 'assignments':
+                    raise PlatformNotFound()
+                from .python_lab_browser import LabUnavailable, attachment
+                try:
+                    return attachment(ui.assignments, registered.bundle_store, key, identifier, reauthorize)
+                except (LabUnavailable, AssignmentDownloadUnavailable):
+                    return ui._page('학생용 연습 ZIP을 준비할 수 없습니다',
+                        '<p role="alert">시작 코드가 main.py 한 파일인지, 공개 예제와 실습실 설치 파일이 '
+                        '올바른지 확인하세요. 기존 과제 수령과 제출은 계속 이용할 수 있습니다.</p>'
+                        f'<p><a href="{ui._base(course)}/assignments/{identifier}">과제 상세로 돌아가기</a></p>',
+                        course=course, status=503, current_path=ui._base(course) + '/assignments')
             if kind.startswith('submissions-'):
                 if group != 'assignments':
                     raise PlatformNotFound()

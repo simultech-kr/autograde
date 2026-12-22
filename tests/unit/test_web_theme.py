@@ -47,10 +47,14 @@ def test_explicit_light_theme_outranks_os_dark_preference():
     # Both rules match <html data-theme="light"> on a dark OS. The explicit
     # theme must have greater specificity than the later media-query :root.
     tokens = files('autograde').joinpath('web_tokens.css').read_text(encoding='utf-8')
-    light_selectors = tokens.split('{', 1)[0]
+    # Control sizing and pointer rules may precede the shared light palette.
+    base, media = tokens.split('@media (prefers-color-scheme: dark)', 1)
+    light = re.search(r'([^{}]+)\{[^{}]*color-scheme:\s*light\s*;', base)
+    assert light
+    light_selectors = {selector.strip() for selector in light.group(1).split(',')}
     assert ':root[data-theme="light"]' in light_selectors
-    media = tokens.split('@media (prefers-color-scheme: dark)', 1)[1]
-    assert re.match(r'\s*\{\s*:root\s*\{', media)
+    assert ':root' in light_selectors
+    assert re.match(r'\s*\{\s*:root\s*\{[^{}]*color-scheme:\s*dark\s*;', media)
 
 
 def test_student_html_uses_shared_theme_after_legacy_colours():

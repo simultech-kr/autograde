@@ -75,8 +75,8 @@ def _preflight(connection, course):
     version = connection.execute("SELECT MAX(version) FROM platform_schema_migrations").fetchone()[0]
     # v24 adds course material review drafts (retained with distributions).
     # v25 and v26 add retained assignment and course practice settings.
-    if version not in range(10, 27):
-        raise ValueError("reset supports schema versions 10 through 26 only; do not modify the database manually")
+    if version not in range(10, 28):
+        raise ValueError("reset supports schema versions 10 through 27 only; do not modify the database manually")
     if version >= 11:
         if not connection.execute("SELECT 1 FROM admin_courses WHERE course_key=?", (course,)).fetchone():
             raise ValueError("course must already be registered")
@@ -128,7 +128,8 @@ def _preflight(connection, course):
         classroom = (("classroom_command_events", "course_key = ?"), ("classroom_commands", "course_key = ?")) + classroom
     if version >= 23:
         classroom = (("ide_extension_client_status", "client_session_id IN (SELECT client_session_id FROM classroom_clients WHERE course_key=?)"),) + classroom
-    definitions = classroom + diagnostics + documents + TARGETS + ((('admin_roster_previews', 'course_key = ?'),) if version >= 11 else ())
+    retries = (("bundle_grading_retries", f"submission_id IN ({SUBMISSIONS})"),) if version >= 27 else ()
+    definitions = classroom + diagnostics + documents + retries + TARGETS + ((('admin_roster_previews', 'course_key = ?'),) if version >= 11 else ())
     targets = {table: {row[0] for row in connection.execute(
         f"SELECT rowid FROM {_quote(table)} WHERE {where}", (course,)
     )} for table, where in definitions}

@@ -65,9 +65,12 @@ class _CourseProcessor:
         return datetime.now(timezone.utc)
 
     def process(self, submission_id):
-        submission = self.state.get_bundle_submission(submission_id)
-        assignment = self.state.get_bundle_assignment(submission.assignment_id)
-        return self.registry.processor(assignment.course_key).process(submission_id)
+        # Scope the SQLite handle to this job. Each state transition commits
+        # independently, so preparation and grading hold no transaction.
+        with self.state.request_connections():
+            submission = self.state.get_bundle_submission(submission_id)
+            assignment = self.state.get_bundle_assignment(submission.assignment_id)
+            return self.registry.processor(assignment.course_key).process(submission_id)
 
 
 class SharedCourseWorker(BundleSubmissionWorker):
@@ -87,11 +90,13 @@ class SharedCourseWorker(BundleSubmissionWorker):
 
     def submission_available(self, submission_id):
         # Receipt is already durable. Keep HTTP intake free of recovery queries.
+        self._request_recovery()
         return True
 
     def recover(self):
-        with self._recovery_lock:
-            courses = list(self.registry)
+        with self._recovery_lock, self.processor.state.request_connections():
+            # list(registry) calls __len__ too, issuing a second course query.
+            courses = list(iter(self.registry))
             if not courses:
                 return 0
             offset = self._course_offset % len(courses)
@@ -107,5 +112,10 @@ class SharedCourseWorker(BundleSubmissionWorker):
             for row in itertools.zip_longest(*queues):
                 for request in row:
                     if request is not None:
-                        count += self.notify(request.submission_id)
+                        if not self.notify(request.submission_id):
+                            # The durable backlog exceeds the queue. Refill
+                            # when it drains, without waiting for an idle poll.
+                            self._request_recovery()
+                            return count
+                        count += 1
             return count

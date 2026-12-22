@@ -160,7 +160,8 @@ def detail(ui, course, collection, session):
                                     extra='placeholder="week04/README.md" maxlength="240"') +
                   '<label for="content-file">추가·교체할 파일</label><input id="content-file" name="file" type="file" required>'
                   '<p class="hint">파일당 최대 25 MiB, 자료 모음 최대 100 MiB·1,000개입니다. 같은 경로는 초안에서 교체됩니다. '
-                  'PDF·ZIP·TXT·MD·CSV·JSON·C/C++·PNG·JPEG 자료를 지원합니다. '
+                  'PDF·ZIP·TXT·MD·CSV·JSON·PNG·JPEG와 C/C++·Python(.py) 참고 소스를 지원합니다. '
+                  '참고 소스는 UTF-8 텍스트로 배포하며 자동 실행하지 않습니다. '
                   'ZIP은 압축을 자동 해제하지 않고 파일 하나로 배포합니다. 절대 경로와 상위 폴더 이동은 허용하지 않습니다.</p>' +
                   _button('파일을 초안에 저장'))
         body += ui._form(path + '/upload', session, fields, multipart=True)

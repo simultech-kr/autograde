@@ -27,6 +27,8 @@ def _report(web, course, report, session):
             '<input type="hidden" name="retry" value="yes"><button type="submit">남은 관리 대상 정리 다시 시도</button>')
     body += '<h3>별도 사본 확인</h3><ul>'
     body += ''.join('<li>' + escape(str(task)) + '</li>' for task in report.get('external_copy_tasks', [])) + '</ul>'
+    if not pending and web.principal and web.principal.role == 'admin' and web.operations is not None:
+        body += '<a class="ui-action secondary" href="/instructor/operations#operations-closure-history">파기 이력 보관하기</a>'
     body += ('<p>다른 수업에서 필요한 계정·자료는 해당 수업 기준으로 유지합니다. 수업 보관을 취소하여 원래 학생 기록을 되살릴 수 없습니다.</p>'
              f'<a class="button" href="{base}/settings">수업 설정으로</a>')
     return '수업 보관·개인정보 처리 결과', body

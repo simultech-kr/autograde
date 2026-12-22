@@ -84,7 +84,7 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
         if method != 'GET':
             raise PlatformAPIError(405, 'method_not_allowed', '조회만 가능한 경로입니다.', headers={'Allow': 'GET'})
         if path == PREFIX + '/entry':
-            if set(query) - {'screen', 'course_key', 'assignment_id'} or query.get('screen', 'results') not in {'results', 'classroom'}:
+            if set(query) - {'screen', 'course_key', 'assignment_id', 'case_filter'} or query.get('screen', 'results') not in {'results', 'classroom'}:
                 raise PlatformAPIError(400, 'invalid_return_target', '이동할 화면을 확인해 주세요.')
             course_key = query.get('course_key', '')
             if not isinstance(course_key, str) or (course_key and not _COURSE.fullmatch(course_key)):
@@ -100,6 +100,11 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
                         or not re.fullmatch(r'[a-zA-Z0-9_.~-]{1,128}', assignment)):
                     raise PlatformAPIError(400, 'invalid_return_target', '이동할 과제를 확인해 주세요.')
                 target['assignment_id'] = assignment
+            if 'case_filter' in query:
+                from .instructor_case_insights import parse_case_filter
+                if 'assignment_id' not in target or not parse_case_filter(query['case_filter']):
+                    raise PlatformAPIError(400, 'invalid_return_target', '이동할 과제와 테스트를 확인해 주세요.')
+                target['case_filter'] = query['case_filter']
             _, signed = scoped._session(cookies, required=False)
             headers['Location'] = ('/app/classroom' if classroom_entry else '/app') + ('?' + urlencode(target) if target else '')
             if signed:

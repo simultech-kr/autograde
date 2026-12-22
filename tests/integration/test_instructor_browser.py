@@ -79,6 +79,15 @@ def test_emit_actual_browser_fixtures(http_setup, tmp_path):
         status, headers, body = request(server, url, authorization=AUTH)
         assert status == 200
         fixtures[name] = dict(url=WEB+url, html=body.decode(), csp=headers['Content-Security-Policy'])
+        if name == 'integrated':
+            from autograde import instructor_case_batch
+            assert instructor_case_batch.SCRIPT_CSP in headers['Content-Security-Policy']
+            assert headers['Content-Security-Policy'].count('script-src') == 1
+            embedded, = re.findall(rb'<script data-instructor-case-table>(.*?)</script>', body, re.S)
+            assert embedded == instructor_case_batch.SCRIPT.encode()
+            assert base64.b64encode(hashlib.sha256(embedded).digest()).decode() == instructor_case_batch.SCRIPT_HASH
+        else:
+            assert b'data-instructor-case-table' not in body
     _, job = queued(assignments)
     url = BASE+'/checks/'+job['job_id']
     status, headers, body = request(server, url, authorization=AUTH)
@@ -88,5 +97,5 @@ def test_emit_actual_browser_fixtures(http_setup, tmp_path):
     recovered = browser.post(path, revision='1', tests_present='yes', test_0_title='edited',
         test_0_input='', test_0_output='new', test_0_weight='4', negative_score='bad')
     assert recovered.status == 400
-    fixtures['recovered'] = dict(url=WEB+path, html=recovered.body, csp=headers['Content-Security-Policy'])
+    fixtures['recovered'] = dict(url=WEB+path, html=recovered.body, csp=fixtures['integrated']['csp'])
     (tmp_path/'browser-fixtures.json').write_text(json.dumps(fixtures), encoding='utf-8')

@@ -1,12 +1,31 @@
 # OPTIONAL: include inside the existing 20010 server {}, never the 20000 API.
 # Keep legacy /courses/* and /instructor handlers untouched.
-# Requires portal_web limit_req zone from nginx-autograde-portal.conf.example.
+# Requires portal_web, portal_pages, portal_assets and portal_asset_connections
+# zones in http {} from nginx-autograde-portal.conf.example.
 # Default closed API policy is controlled by the pilot CSV, not these links.
 # Nginx upstream error messages can include student search terms in request URIs.
 # Suppress raw per-request error logs here; use health checks and sanitized
 # application request IDs for diagnostics, or deploy a reviewed redacting sink.
+# Public Next build chunks only. Do not forward session cookies, authorization
+# or request bodies. A cold browser currently needs eleven files at once.
+location ^~ /app/_next/static/ {
+    if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+    limit_req zone=portal_assets burst=800 nodelay;
+    limit_conn portal_asset_connections 360;
+    proxy_pass http://127.0.0.1:18082;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Authorization "";
+    proxy_set_header Cookie "";
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_hide_header Set-Cookie;
+    proxy_read_timeout 15s;
+    access_log off;
+    error_log /dev/null crit;
+}
 location = /app {
-    limit_req zone=portal_web burst=100 nodelay;
+    limit_req zone=portal_pages burst=160 nodelay;
     proxy_pass http://127.0.0.1:18082;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -21,7 +40,7 @@ location = /app {
     error_log /dev/null crit;
 }
 location ^~ /app/ {
-    limit_req zone=portal_web burst=100 nodelay;
+    limit_req zone=portal_pages burst=160 nodelay;
     proxy_pass http://127.0.0.1:18082;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -54,10 +73,38 @@ location ^~ /instructor/api/v1/ {
     access_log off;
     error_log /dev/null crit;
 }
+location = /student/api/bootstrap {
+    # A bootstrap read must not consume the student's login allowance.
+    limit_req zone=portal_pages burst=160 nodelay;
+    proxy_pass http://127.0.0.1:18081;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_intercept_errors off;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 30s;
+    access_log off;
+    error_log /dev/null crit;
+}
+location = /student/api/home {
+    # The read-only dashboard refreshes separately from password and consent
+    # writes. Keep Python's session cookie and its no-store policy intact.
+    limit_req zone=portal_pages burst=160 nodelay;
+    proxy_pass http://127.0.0.1:18081;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_intercept_errors off;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 30s;
+    access_log off;
+    error_log /dev/null crit;
+}
 location ^~ /student/api/ {
     # The student shell uses Python's HttpOnly cookies and same-origin CSRF.
     # Never rewrite Origin or forward these credentials to the Node shell.
     client_max_body_size 64k;
+    client_body_buffer_size 64k;
     limit_req zone=portal_web burst=100 nodelay;
     proxy_pass http://127.0.0.1:18081;
     proxy_set_header Host $http_host;

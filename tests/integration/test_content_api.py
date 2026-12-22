@@ -312,6 +312,20 @@ def test_real_ide_sync_changed_files_only_and_answer_preservation(content_api, t
     assert second["generation"] == 2 and second["downloaded"] == 1 and second["reused"] == 1
     assert second["objectRequests"] == 1 and second["repeated"] == 0
     assert (Path(second["exported"]) / "README.md").read_text() == "# 새 자료\n"
+
+    example = "# 참고 자료\nprint('반갑습니다')\n".encode()
+    row = env.content.get(COURSE, row["collection_id"])
+    row = env.content.upload(COURSE, row["collection_id"], revision=row["revision"], path="examples/reference.py",
+                             data=example, actor="synthetic instructor")
+    release = env.content.publish(COURSE, row["collection_id"], revision=row["revision"],
+                                  idempotency_key="synthetic-e2e-python", actor="synthetic instructor")
+    files = manifest(env, release)["files"]
+    assert next(item for item in files if item["path"] == "examples/reference.py")["media_type"] == "text/plain"
+    third = run()
+    assert third["generation"] == 3 and third["downloaded"] == 1 and third["reused"] == 2
+    assert third["objectRequests"] == 1 and third["repeated"] == 0
+    assert (Path(third["exported"]) / "examples/reference.py").read_bytes() == example
+    assert not (Path(second["exported"]) / "examples/reference.py").exists()
     assert old_export.read_text() == "student notes in own exported copy\n"
     assert answer.read_text() == "student answer -- must be preserved\n"
 

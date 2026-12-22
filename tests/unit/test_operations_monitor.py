@@ -6,6 +6,14 @@ import pytest
 from autograde.operations_cli import check_running
 
 
+@pytest.fixture(autouse=True)
+def api_route(monkeypatch):
+    def healthy(url, expected, *, timeout):
+        assert url == 'http://127.0.0.1:18080/v1/healthz' and expected == 'ide_api' and timeout == 3
+        return {'state': 'ok', 'code': 'ok', 'http_status': 200}
+    monkeypatch.setattr('autograde.operations_probe.probe_health', healthy)
+
+
 @pytest.mark.parametrize('status,payload,ready', [
     (200, b'{"status":"ready"}', True),
     (503, b'{"status":"not_ready"}', False),
@@ -29,6 +37,11 @@ def test_monitor_observes_both_loopback_listeners_without_redirects(monkeypatch,
     assert result['listeners'] == {'api':ready,'web':ready}
     assert (result['status']=='ok') == ready
     assert calls == [('127.0.0.1',18080,3),('127.0.0.1',18081,3)]
+    if ready:
+        monkeypatch.setattr('autograde.operations_probe.probe_health',
+                            lambda *_a, **_k: dict(state='error', code='not_found', http_status=404))
+        result = check_running(config, {'alerts': []})
+        assert result['status'] == 'attention' and result['alerts'] == ['ide_api_route_unavailable']
 
 
 def test_monitor_never_probes_public_address():
@@ -58,3 +71,14 @@ def test_ready_http_listeners_do_not_mask_an_unavailable_engine(monkeypatch, run
     assert ('grading_engine' in result) == bool(code)
     assert result['alerts'] == (['grading_engine_unavailable'] if code == 'unavailable' else [])
     assert result['status'] == ('attention' if result['alerts'] else 'ok')
+    inspections = []
+    def inspect(runtime, pin):
+        inspections.append((runtime, pin))
+        return {'code': 'runner_image_missing', 'summary': '이미지 없음', 'action': '이미지 준비'}
+    monkeypatch.setattr('autograde.operations_cli.check_instructor_image', inspect)
+    config.values.update(instructor_assignment_web_enabled=True, instructor_runner_image='configured-pin')
+    result = check_running(config, {'alerts': []})
+    assert inspections == ([(runtime, 'configured-pin')] if code == 'ok' else [])
+    if code == 'ok':
+        assert result['status'] == 'attention' and result['alerts'] == ['instructor_image_unavailable']
+        assert result['instructor_image']['code'] == 'runner_image_missing'

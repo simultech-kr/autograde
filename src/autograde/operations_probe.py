@@ -3,7 +3,8 @@
 Only the readiness service supplies URLs; this is not a general HTTP client.
 The small daemon pool bounds even system DNS calls which cannot be cancelled.
 An expired caller closes its socket, and queued expired work never connects.
-No response content, address, certificate detail or exception text is returned.
+Only the verified leaf expiry time is kept. No names, keys, response content,
+addresses or exception text are returned.
 """
 from __future__ import annotations
 
@@ -11,17 +12,19 @@ from dataclasses import dataclass, field
 import http.client
 import ipaddress
 import json
+import os
 import queue
 import re
 import socket
 import ssl
+import sys
 import threading
 import time
 from urllib.parse import urlsplit
 
 
 _MAX_BODY = 8192
-_PATHS = {'next': '/app/healthz', 'ready': '/readyz'}
+_PATHS = {'next': '/app/healthz', 'ready': '/readyz', 'ide_api': '/v1/healthz'}
 
 
 def _result(code, status=None):
@@ -87,6 +90,7 @@ class _Job:
     cancelled: bool = False
     sock: socket.socket | None = None
     result: dict | None = None
+    tls_not_after: int | None = None
 
     def remaining(self):
         remaining = self.deadline - time.monotonic()
@@ -113,6 +117,19 @@ class _Job:
             sock.close()
 
 
+def _tls_context():
+    context = ssl.create_default_context()
+    # A framework Python on macOS can ship without any default CA paths.
+    # Use the OS CA file only in that case, never after a verification error
+    # or in addition to a local administrator's explicitly chosen trust roots.
+    if sys.platform == 'darwin' and not context.cert_store_stats()['x509_ca']:
+        paths = ssl.get_default_verify_paths()
+        if (not paths.cafile and not paths.capath and paths.openssl_cafile_env not in os.environ
+                and paths.openssl_capath_env not in os.environ and os.path.isfile('/etc/ssl/cert.pem')):
+            context.load_verify_locations(cafile='/etc/ssl/cert.pem')
+    return context
+
+
 def _connect(job):
     target = job.target
     job.remaining()
@@ -130,12 +147,18 @@ def _connect(job):
             sock.settimeout(job.remaining())
             sock.connect(address)
             if target.scheme == 'https':
-                context = ssl.create_default_context()
+                context = _tls_context()
                 # Publish the SSL socket before its handshake so expiry can close it.
                 sock = context.wrap_socket(sock, server_hostname=target.host, do_handshake_on_connect=False)
                 job.track(sock)
                 sock.settimeout(job.remaining())
                 sock.do_handshake()
+                # Observe the certificate actually served on this connection.
+                # A renewed file on disk does not prove that Nginx reloaded it.
+                expiry = sock.getpeercert().get('notAfter')
+                if not expiry:
+                    raise ssl.SSLError('Missing expiry')
+                job.tls_not_after = int(ssl.cert_time_to_seconds(expiry))
             return sock
         except ssl.SSLError:
             sock.close()
@@ -204,13 +227,22 @@ def _perform(job):
                                  parse_constant=_reject_constant)
         except (UnicodeError, ValueError, RecursionError):
             return _result('invalid_response', status)
-        valid = isinstance(payload, dict) and (
-            payload.get('status') == 'ready' if job.expected == 'ready' else
-            payload.get('ok') is True and payload.get('service') == 'autograde-instructor-web'
-            and payload.get('contract_version') == '1')
+        if job.expected == 'ide_api':
+            valid = payload == {'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': '1'}
+        elif job.expected == 'ready':
+            valid = isinstance(payload, dict) and payload.get('status') == 'ready'
+        else:
+            valid = (isinstance(payload, dict) and payload.get('ok') is True
+                     and payload.get('service') == 'autograde-instructor-web'
+                     and payload.get('contract_version') == '1')
         return _result('ok' if valid else 'invalid_response', status)
     except _InvalidTarget:
         return _result('invalid_target')
+    except ssl.SSLCertVerificationError as exc:
+        # Do not retry with a permissive context to obtain details of an
+        # untrusted peer. OpenSSL uses distinct codes for DNS and IP mismatch.
+        return _result({9: 'tls_not_yet_valid', 10: 'tls_expired', 62: 'tls_name_mismatch',
+                        64: 'tls_name_mismatch'}.get(getattr(exc, 'verify_code', None), 'tls_error'))
     except ssl.SSLError:
         return _result('tls_error')
     except socket.gaierror:
@@ -240,6 +272,8 @@ class _ProbePool:
                     job.result = _result('timeout')
                 else:
                     job.result = _perform(job)
+                    if job.tls_not_after is not None:
+                        job.result['tls_not_after'] = job.tls_not_after
             except Exception:
                 # Unexpected transport failures must not expose host information.
                 job.result = _result('connection_error')

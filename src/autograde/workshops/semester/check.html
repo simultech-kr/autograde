@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>학기 정산 파일 대조 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="bar"><b lang="en">Autograde</b><span>교수자</span><strong>오프라인</strong></div></header>
+<main>
+  <h1>학기 정산 파일 대조</h1>
+  <p id="intro">이 안내가 사라지지 않으면 내려받은 원본 HTML 파일을 최신 Chrome에서 열어 주세요.</p>
+  <div id="workspace" hidden>
+    <section id="demo" hidden>
+      <div><h2>모의 분반으로 먼저 해 보기</h2>
+      <p>한 학생이 60점 → 100점 → 60점을 받았습니다. 반영 기준에 따라 어떤 코드가 담겼는지 비교해 보세요.</p></div>
+      <div class="row">
+        <button data-example="latest">최신 제출</button>
+        <button data-example="best">공개 최고점</button>
+        <button data-example="mixed">두 기준 섞기</button>
+      </div>
+    </section>
+    <section id="pick">
+      <div class="row split">
+        <h2>정산 파일 선택</h2>
+        <button id="reset">선택과 결과 지우기</button>
+      </div>
+      <p>학기 과제 정산에서 같은 줄의 두 파일을 선택하세요. CSV는 다시 저장하지 말고 ZIP은 압축된 상태로 두세요.</p>
+      <div class="choices">
+        <button class="file" id="choose-csv"><b>1　점수 CSV</b><span id="csv-state">파일 선택</span></button>
+        <input type="file" id="csv" accept=".csv" hidden>
+        <button class="file" id="choose-zip"><b>2　제출물 ZIP</b><span id="zip-state">파일 선택</span></button>
+        <input type="file" id="zip" accept=".zip" hidden>
+      </div>
+      <div class="row split">
+        <small id="tip">두 파일을 이 영역에 함께 놓아도 됩니다.</small>
+        <button id="start" class="primary" disabled>대조 시작</button>
+        <button id="stop" hidden>중지</button>
+      </div>
+    </section>
+    <div id="progress" hidden><progress id="meter" aria-label="검사 진행률"></progress></div>
+    <section id="feedback" aria-live="polite" aria-atomic="true" hidden>
+      <small id="origin"></small><h2 id="outcome" tabindex="-1"></h2>
+      <p id="message"></p>
+      <div id="proof" hidden>
+        <p id="explanation"></p>
+        <dl>
+          <div><dt>학생</dt><dd id="students"></dd></div>
+          <div><dt>과제</dt><dd id="assignments"></dd></div>
+          <div><dt>선택된 제출</dt><dd id="submissions"></dd></div>
+          <div><dt>제출 파일</dt><dd id="files"></dd></div>
+        </dl>
+        <h3 id="follow"></h3>
+        <p id="attention"></p>
+        <p id="review"></p><p id="version"></p>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p>선택한 파일은 이 PC에서만 읽습니다. 파일 속 이름, 학번, 개인별 점수와 코드를 화면에 표시하거나 전송하지 않습니다.</p>
+    <p>공용 PC에서는 파일을 전달한 뒤 다운로드 폴더와 휴지통을 확인하세요. 창을 닫아도 원본 파일은 남습니다.</p>
+    <details><summary>대조 범위와 주의사항</summary>
+      <ul>
+        <li>같은 시점의 점수표와 ZIP에 포함된 점수표, 제출 기록, 과제별 버전 폴더와 파일을 확인합니다. 제출 코드를 실행하지 않습니다.</li>
+        <li>포털에서 따로 받은 대조 도구는 해당 정산 기준의 CSV와 ZIP 전체에 대해서도 SHA-256을 대조합니다. 신뢰할 수 있는 수업 포털에서 직접 내려받으세요.</li>
+        <li>파일이 일치해도 미제출, 채점 대기, 비공개 결과, 비교할 수 없는 배점은 따로 확인하세요. 이 도구에서 점수를 변경하거나 공개할 수 없습니다.</li>
+        <li>점수 CSV는 최대 25 MiB, 제출물 ZIP은 최대 100 MiB입니다. 압축을 푼 크기는 128 MiB, 구성 항목은 10,000개까지 지원합니다.</li>
+      </ul>
+    </details>
+  </footer>
+</main>
+<script>@@PROGRAM@@</script>
+</body>
+</html>

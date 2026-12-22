@@ -8,7 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import type { ResultRow } from "../src/lib/contracts/instructor.ts";
-import { assignmentDownloadsURL, submissionDownloadURL } from "../src/features/results/downloads.ts";
+import { assignmentDownloadsURL, caseTeachingURL, precheckTeachingURL, submissionDownloadURL } from "../src/features/results/downloads.ts";
 import { assignmentLabels, assignmentTitle } from "../src/features/results/assignmentLabels.ts";
 import { sampleBootstrap, sampleResults } from "./fixtures.ts";
 
@@ -203,6 +203,22 @@ test("row context, time semantics, mobile labels and scoped review link stay ava
   assert.match(html, /누적 제출 2회/);
 });
 
+test("a case anchor targets only the displayed receipt detail and leaves the ZIP path unchanged", () => {
+  const detail = "/courses/come2201/instructor/submissions/bsub_displayed-2";
+  const value = row({ submission_id: "bsub_displayed-2", detail_url: detail });
+  const renderCase = (caseIndex: number | null, entry = value) =>
+    renderToStaticMarkup(createElement(ResultsTable, { rows: [entry], courseKey: "come2201", caseIndex }));
+  for (const index of [1, 50]) {
+    const html = renderCase(index);
+    assert.ok(html.includes(`href="${detail}#review-case-${index}"`));
+    assert.ok(html.includes(`href="${detail}/download.zip" download=""`));
+  }
+  for (const index of [null, -1, 0, 2.5, 51, Number.NaN]) {
+    assert.ok(renderCase(index).includes(`href="${detail}"`));
+  }
+  assert.doesNotMatch(renderCase(3, row({ detail_url: null })), /#review-case-/);
+});
+
 test("submission downloads target the displayed receipt, independently of history, previous best or grade state", () => {
   for (const state of ["received", "queued", "failed", "published"]) {
     const value = row({ state, submission_id: "bsub_displayed-2", detail_url: "/courses/come2201/instructor/students/SAMPLE-001/submissions?assignment_id=observer" });
@@ -222,15 +238,29 @@ test("download routes reject cross-course paths, traversal, encoded separators a
   for (const course of ["", "../other", "come2201/instructor/other", "//example.test", "come2201%2fother", "come2201\n", "c".repeat(97)]) {
     assert.equal(submissionDownloadURL(course, "bsub_2"), null);
     assert.equal(assignmentDownloadsURL(course, "basn_1"), null);
+    assert.equal(caseTeachingURL(course, "basn_1", 1), null);
+    assert.equal(precheckTeachingURL(course, "basn_1"), null);
     assert.doesNotMatch(renderCourse(row(), course), /data-testid="submission-download"/);
   }
   for (const id of ["", ".", "..", "../other", "x/y", "x\\y", "x%2fother", "x%252fother", "x?next=other", "x#other", "https://example.test", "x\n", "x\r", "x\0", "bsub_A2._~-"]) {
     assert.equal(submissionDownloadURL("come2201", id), null);
     assert.equal(assignmentDownloadsURL("come2201", id), null);
+    assert.equal(caseTeachingURL("come2201", id, 1), null);
+    assert.equal(precheckTeachingURL("come2201", id), null);
     assert.doesNotMatch(renderCourse(row({ submission_id: id })), /data-testid="submission-download"/);
   }
   for (const id of ["sample-submission-2", "bsub_"]) assert.equal(submissionDownloadURL("come2201", id), null);
   assert.equal(submissionDownloadURL("course_01-a", "bsub_A2_-"), "/courses/course_01-a/instructor/submissions/bsub_A2_-/download.zip");
+});
+
+test("teaching routes allow only the selected course, assignment and a bounded test index", () => {
+  for (const index of [-1, 0, 1.1, 51, Infinity, NaN]) {
+    assert.equal(caseTeachingURL("come2201", "basn_1", index), null);
+  }
+  assert.equal(caseTeachingURL("course_01-a", "basn_C2_-", 50),
+    "/courses/course_01-a/instructor/assignments/basn_C2_-/teach/50");
+  assert.equal(precheckTeachingURL("course_01-a", "basn_C2_-"),
+    "/courses/course_01-a/instructor/assignments/basn_C2_-/teach/precheck");
 });
 
 test("a known selected assignment has one scoped navigation link, including before any submission", () => {

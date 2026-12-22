@@ -8,6 +8,18 @@ const row = { assignment_id: "assignment_01", submission_id: "submission_04", as
 const bootstrap = { ok: true, result: { authenticated: true, csrf: "synthetic_csrf", expires_at: "2026-10-29T01:10:00Z", student: { student_key: key, verified: true }, api_base_url: "https://example.test:20000", courses: [{ course_key: course, code: "COME2201", name: "소프트웨어 설계", year: 2026, semester: "2", section: "01", term: "2026학년도 2학기", status: "matched", request_status: "matched", enrolled: true, eligible: true, can_withdraw: false }] } };
 const courseResponse = { ok: true, result: { student_key: key, course: { course_key: course, code: "COME2201", name: "소프트웨어 설계", section: "01" }, csrf: "synthetic_csrf", server_time: "2026-10-29T01:01:00Z", api_base_url: "https://example.test:20000", links: { assignments: "/courses/come2201/assignments", materials: "/courses/come2201/materials" }, overview: { assignments: [{ assignment_id: "assignment_01", assignment_key: "week09", title: "실습", opens_at: null, due_at: "2026-11-01T01:00:00Z", accepted_at: "2026-10-29T01:00:00Z" }], latest: [row], history: [row], history_truncated: false, latest_truncated: false, assignments_truncated: false, limit: 100 } } };
 
+test("history cannot point two anchors at one submission or assign the same version twice", () => {
+  const {result} = courseResponse;
+  for (const duplicate of [{...row,version:3}, {...row,submission_id:"submission_05"}]) {
+    const overview = {...result.overview,history:[row,duplicate]};
+    assert.throws(()=>parseCourse({ok:true,result:{...result,overview}},course,key),StudentContractError);
+  }
+  const other = {...row,assignment_id:"assignment_02",submission_id:"submission_05",feedback_policy:"score_only"};
+  const overview = {...result.overview,history:[row,other]};
+  const parsed = parseCourse({ok:true,result:{...result,overview}},course,key);
+  assert.equal(parsed.overview.history[1].feedback_policy,"score_only");
+});
+
 test("missing course metadata is explicit and never creates empty academic labels", () => {
   assert.equal(courseMeta({ term: "", section: "" }), "학기·분반 정보 미등록");
   assert.equal(courseMeta({ year: 2026, section: "" }), "2026학년도");
@@ -34,6 +46,29 @@ test("claim response must belong to the expected current account and assignment"
   assert.equal(parseClaim(response, "assignment_01", key).assignment_id, "assignment_01");
   assert.throws(() => parseClaim(response, "assignment_02", key), StudentContractError);
   assert.throws(() => parseClaim(response, "assignment_01", "20260002"), StudentContractError);
+});
+test("a conflicting latest receipt cannot replace an in-flight submission by list order", () => {
+  const older = {...row, state:"published", published_at:row.received_at, score:95, max_score:100, submission_id:"previous", version:3};
+  for (const latest of [[row, older], [older,row], [row,{...row, assignment_id:"assignment_02"}]]) {
+    const overview = {...courseResponse.result.overview, latest};
+    assert.throws(() => parseCourse({...courseResponse, result:{...courseResponse.result, overview}}, course, key), StudentContractError);
+  }
+});
+test("interrupted grading gives receipt-specific instructions without promoting a previous score", () => {
+  const failed = {...row, state:"infra_failed", grading_interrupted:true, failure_message:"PRIVATE_DIAGNOSTIC"};
+  const overview = {...courseResponse.result.overview, latest:[failed], history:[failed]};
+  const parsed = parseCourse({...courseResponse, result:{...courseResponse.result, overview}}, course, key);
+  for (const attempt of [...parsed.overview.latest, ...parsed.overview.history]) {
+    const state = submissionState(attempt);
+    assert.equal(state.label, "채점 중단 · 접수 유지");
+    assert.equal(state.scored, false);
+    assert.equal(state.tone, "error");
+    assert.equal(attempt.previous_best_score, 95);
+    assert.match(state.hint, /0점으로 처리되지.*자동으로 재개되지.*교수자에게 접수번호.*같은 답안.*새로고침/);
+    assert.doesNotMatch(JSON.stringify(attempt), /PRIVATE_DIAGNOSTIC/);
+  }
+  assert.equal(submissionState({...failed, grading_interrupted:false}).label, "서버 처리 오류");
+  assert.equal(submissionState({...failed, state:"queued"}).label, "채점 대기");
 });
 test("queued resubmission and processing errors never present the previous grade as current", () => {
   for (const state of ["received", "accepted", "queued", "running", "graded", "rejected", "infra_failed", "assessment_failed", "unexpected"] ) {

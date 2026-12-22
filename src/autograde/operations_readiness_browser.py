@@ -8,6 +8,7 @@ SCRIPT = r"""(() => {
   const submit = panel.querySelector('[data-readiness-submit]');
   const retry = panel.querySelector('[data-readiness-retry]');
   const ids = ['next', 'external', 'workers', 'backup'];
+  if (panel.querySelector('[data-readiness-card="validation"]')) ids.push('validation');
   const cards = new Map(ids.map(id => [id, panel.querySelector(`[data-readiness-card="${id}"]`)]));
   if (!overall || !observed || !retry || [...cards.values()].some(card => !card)) return;
   const states = {
@@ -18,7 +19,7 @@ SCRIPT = r"""(() => {
     not_checked: '아직 연결 점검을 실행하지 않았습니다.',
     checking: '연결을 점검하고 있습니다. 완료되면 결과가 갱신됩니다.',
     attention: '확인이 필요한 항목이 있습니다.',
-    ready: '점검한 연결·작업자·백업 항목이 정상입니다.',
+    ready: '점검한 항목이 모두 정상입니다.',
     stale: '이전 점검 결과입니다. 수업 시작 전에 다시 확인하세요.',
   };
   const text = (value, limit) => typeof value === 'string' && value.length <= limit;

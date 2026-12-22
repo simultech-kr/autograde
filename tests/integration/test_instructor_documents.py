@@ -39,7 +39,10 @@ class Courses:
 class AssignmentDocuments:
     """The service seam is replaced; persistent snapshot invariants are service tests."""
     state = None
+    languages = ('c', 'cpp')
+    python_enabled = False
     missing_materials = staticmethod(AssignmentAdminService.missing_materials)
+    starter_requirement = staticmethod(AssignmentAdminService.starter_requirement)
 
     def __init__(self):
         self.reads, self.writes = [], []
@@ -79,7 +82,7 @@ class Catalog:
         if course != 'come2201' or assignment_id not in {'basn_one', 'basn_cli'}:
             raise PlatformNotFound()
         return dict(assignment_id=assignment_id, title='Synthetic lab', visibility='open', active=True, ready=True,
-                    origin='cli' if assignment_id == 'basn_cli' else 'web', due_at=None,
+                    origin='cli' if assignment_id == 'basn_cli' else 'web', due_at=None, language='cpp',
                     accepted_students=5, submitted_students=4, submission_count=7,
                     draft_id=None if assignment_id == 'basn_cli' else 'draft_one')
 
@@ -249,7 +252,7 @@ def test_course_and_assignment_scopes_are_not_interchangeable(editor):
 def test_personal_instructor_cannot_read_or_edit_unassigned_course(editor):
     browser, _, assignments = editor
     principal = InstructorPrincipal('teacher', 'teacher', 'Teacher', 'instructor', 1, frozenset({'come2201'}))
-    browser.web.identities = SimpleNamespace(authenticate=lambda authorization: principal)
+    browser.web.identities = SimpleNamespace(browser_auth=False, authenticate=lambda authorization: principal)
     browser.get()  # Rebind the signed cookie to the individual instructor identity.
     count = len(assignments.reads)
     foreign = '/courses/come3105/instructor/assignments/basn_one/document'

@@ -109,3 +109,28 @@ def test_vsix_upload_limit_does_not_enlarge_general_or_student_api_bodies():
     assert 'proxy_request_buffering off;' in location
     assert 'proxy_pass http://autograde_loopback;' in location
     assert 'alias ' not in portal + pilot
+
+
+def test_course_read_budget_is_scoped_away_from_credentials_uploads_and_claims():
+    import re
+    root = Path(__file__).resolve().parents[2] / "config"
+    config = (root / "nginx-autograde-portal.conf.example").read_text()
+    shell = (root / "nginx-autograde-next.locations.conf.example").read_text()
+    assert "limit_req_zone $binary_remote_addr zone=portal_course_reads:2m rate=24r/s;" in config
+    assert config.count("limit_req zone=portal_course_reads ") == 1
+    course = config.split("location ^~ /student/api/course/ {", 1)[1].split("\n    }", 1)[0]
+    parent, nested = course.split("location ~ ")
+    assert "limit_req zone=portal_course burst=160 nodelay;" in parent
+    for upload in (parent, shell.split("location ^~ /student/api/ {")[1].split("}", 1)[0]):
+        assert "client_max_body_size 64k;" in upload and "client_body_buffer_size 64k;" in upload
+        assert "proxy_buffering off;" in upload and "proxy_cache off;" in upload
+    pattern, block = nested.split(" {", 1)
+    assert "limit_except GET { deny all; }" in block
+    assert "limit_req zone=portal_course_reads burst=160 nodelay;" in block
+    assert "proxy_pass http://127.0.0.1:18081;" in block
+    path = "/student/api/course/py101-02"
+    for suffix in ("", "/assignments/basn_Ab-2", "/submissions/bsub_Ab-2"):
+        assert re.fullmatch(pattern, path + suffix)
+    for suffix in ("/claims", "/privacy", "/assignments/a/practice.zip", "/assignments/a/submissions",
+                   "/materials/search", "/exam-papers/ep_abc/download", "/assignments/a/other"):
+        assert not re.fullmatch(pattern, path + suffix)

@@ -17,6 +17,25 @@ from autograde import operations_probe as probes
 NEXT = {'ok': True, 'service': 'autograde-instructor-web', 'contract_version': '1'}
 
 
+@pytest.mark.parametrize('store, expected', [
+    ('missing', True), ('root', False), ('dir', False), ('file', False),
+    ('SSL_CERT_FILE', False), ('SSL_CERT_DIR', False), ('linux', False),
+])
+def test_mac_factory_uses_the_system_file_only_for_absent_defaults(monkeypatch, store, expected):
+    from types import SimpleNamespace
+    calls = []
+    context = SimpleNamespace(cert_store_stats=lambda: {'x509_ca': int(store == 'root')},
+                              load_verify_locations=lambda *, cafile: calls.append(cafile))
+    paths = SimpleNamespace(cafile=store == 'file', capath=store == 'dir',
+                            openssl_cafile_env='SSL_CERT_FILE', openssl_capath_env='SSL_CERT_DIR')
+    monkeypatch.setattr(probes, 'sys', SimpleNamespace(platform='linux' if store == 'linux' else 'darwin'))
+    monkeypatch.setattr(probes, 'os', SimpleNamespace(environ={store: ''}, path=SimpleNamespace(isfile=lambda _: True)))
+    monkeypatch.setattr(ssl, 'create_default_context', lambda: context)
+    monkeypatch.setattr(ssl, 'get_default_verify_paths', lambda: paths)
+    assert probes._tls_context() is context
+    assert calls == (['/etc/ssl/cert.pem'] if expected else [])
+
+
 @contextmanager
 def endpoint(*, body=None, status=200, headers=None, before_headers=None, stream=None, tls=None):
     requests = []
@@ -71,6 +90,10 @@ def test_real_health_probe_ignores_proxy_environment_and_sends_no_credentials(mo
 
 
 @pytest.mark.parametrize('body,expected,state', [
+    ({'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': '1'}, 'ide_api', 'ok'),
+    ({'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': 1}, 'ide_api', 'invalid_response'),
+    ({'status': 'ready'}, 'ide_api', 'invalid_response'),
+    (NEXT, 'ide_api', 'invalid_response'),
     ({'status': 'ready'}, 'ready', 'ok'),
     ({'status': 'unavailable'}, 'ready', 'invalid_response'),
     ({'status': True}, 'ready', 'invalid_response'),
@@ -86,7 +109,8 @@ def test_real_health_probe_ignores_proxy_environment_and_sends_no_credentials(mo
 ])
 def test_body_must_match_the_expected_service_contract(body, expected, state):
     with endpoint(body=body) as (origin, _):
-        result = probes.probe_health(origin + ('/readyz' if expected == 'ready' else '/app/healthz'), expected)
+        path = {'ready': '/readyz', 'next': '/app/healthz', 'ide_api': '/v1/healthz'}[expected]
+        result = probes.probe_health(origin + path, expected)
         assert result['code'] == state
         assert result['http_status'] == 200
         assert set(result) == {'state', 'code', 'http_status'}

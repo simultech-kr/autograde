@@ -15,7 +15,8 @@ import stat
 from typing import Any, Sequence
 from urllib.parse import urlsplit
 
-from .pilot_config import load_pilot_config
+from .assignment_languages import authoring_languages
+from .pilot_config import HTTP_SERVERS, load_pilot_config
 
 
 SCHEMA = "autograde.institution-product.v1"
@@ -63,7 +64,7 @@ def _text(value: Any, location: str, maximum: int = 160) -> str:
     return value
 
 
-def _choice(value: Any, choices: set[str], location: str) -> str:
+def _choice(value: Any, choices: set[str] | frozenset[str], location: str) -> str:
     if not isinstance(value, str) or value not in choices:
         _fail("choice", location, "Value is not supported by this schema.")
     return value
@@ -136,19 +137,33 @@ def validate_definition(value: Any) -> dict[str, Any]:
     runtime = _object(profile["runtime"], {"mode", "grading", "instructor_web", "http_server"}, "runtime")
     _choice(runtime["mode"], {"trusted-pilot", "isolated-staging"}, "runtime.mode")
     _choice(runtime["grading"], {"pilot-local", "docker", "podman"}, "runtime.grading")
-    _choice(runtime["http_server"], {"builtin-pilot"}, "runtime.http_server")
+    _choice(runtime["http_server"], HTTP_SERVERS, "runtime.http_server")
     if type(runtime["instructor_web"]) is not bool:
         _fail("type", "runtime.instructor_web", "Expected a boolean.")
     if (runtime["mode"] == "trusted-pilot") != (runtime["grading"] == "pilot-local"):
         _fail("runtime_mode", "runtime", "Trusted pilot requires pilot-local; isolated staging requires Docker or Podman.")
-    # Runtime startup separately requires a locally available immutable
-    # instructor_runner_image for fixed C/C++ web authoring. An offline product
-    # manifest does not establish that deployment acceptance gate by itself.
-    scope = _object(profile["teaching_scope"], {"languages", "c_standard", "cpp_standard"}, "teaching_scope")
-    if scope["languages"] != ["c", "cpp"]:
-        _fail("scope", "teaching_scope.languages", "Version 1 defines C and C++ in that order.")
-    _choice(scope["c_standard"], {"c17"}, "teaching_scope.c_standard")
-    _choice(scope["cpp_standard"], {"c++17"}, "teaching_scope.cpp_standard")
+    if runtime["http_server"] == "uvicorn-asgi" and runtime["mode"] != "isolated-staging":
+        _fail("runtime_mode", "runtime.http_server", "Uvicorn ASGI requires isolated staging with Docker or Podman.")
+    # Existing C/C++ profiles keep their exact field set. A Python-only
+    # institution uses the bundled interpreter on every student seat.
+    scope = profile["teaching_scope"]
+    languages = scope.get("languages") if isinstance(scope, dict) else None
+    if languages not in (["c", "cpp"], ["python"], ["c", "cpp", "python"]):
+        _fail("scope", "teaching_scope.languages", "Choose C and C++, Python, or C and C++ with Python.")
+    python_only = languages == ["python"]
+    fields = {"languages"}
+    if not python_only:
+        fields.update({"c_standard", "cpp_standard"})
+    if "python" in languages:
+        if runtime["mode"] != "isolated-staging" or not runtime["instructor_web"]:
+            _fail("scope", "teaching_scope.languages", "Python requires isolated grading and instructor web authoring.")
+        fields.add("python_package")
+    _object(scope, fields, "teaching_scope")
+    if not python_only:
+        _choice(scope["c_standard"], {"c17"}, "teaching_scope.c_standard")
+        _choice(scope["cpp_standard"], {"c++17"}, "teaching_scope.cpp_standard")
+    if "python" in languages:
+        _choice(scope["python_package"], {"python-3.12"}, "teaching_scope.python_package")
     windows = _object(profile["windows_environment"], {"default", "optional", "native_requirements"}, "windows_environment")
     _choice(windows["default"], {"windows-native"}, "windows_environment.default")
     if windows["optional"] not in ([], ["windows-wsl2"]):
@@ -157,7 +172,7 @@ def validate_definition(value: Any) -> dict[str, Any]:
         "toolchain_provisioning", "node_provisioning", "lab_sessions", "isolation"
     }, "windows_environment.native_requirements")
     for field, expected in (
-        ("toolchain_provisioning", "operator-msvc-windows-sdk"),
+        ("toolchain_provisioning", "bundled-python" if python_only else "operator-msvc-windows-sdk"),
         ("node_provisioning", "bundled"),
         ("lab_sessions", "ephemeral-with-verified-cleanup"),
         ("isolation", "operator-managed-os"),
@@ -195,6 +210,11 @@ def validate_definition(value: Any) -> dict[str, Any]:
             _fail("server_release", loc + ".compatibility.server_release", "Client compatibility must name this exact server release.")
         if not _VERSION.fullmatch(_text(compatibility["extension_version"], loc + ".compatibility.extension_version", 64)):
             _fail("version", loc + ".compatibility.extension_version", "Declare an exact extension version.")
+        if "python" in languages:
+            parts = compatibility["extension_version"].split("-", 1)
+            if tuple(map(int, parts[0].split("."))) < (0, 5, 25) or len(parts) != 1:
+                _fail("python_client", loc + ".compatibility.extension_version",
+                      "Bundled Python practice requires a stable IDE extension at least 0.5.25.")
         _text(compatibility["os_requirement"], loc + ".compatibility.os_requirement")
         _text(compatibility["toolchain_requirement"], loc + ".compatibility.toolchain_requirement")
         test = _choice(client["test_status"], {"not-tested", "launch-tested", "workflow-tested"}, loc + ".test_status")
@@ -305,11 +325,17 @@ def _check_pilot(profile: dict[str, Any], path: str | Path) -> None:
         ("public_base_url", profile["origins"]["api"]),
         ("web_public_base_url", profile["origins"]["web"]),
         ("grading_runtime", profile["runtime"]["grading"]),
+        ("http_server", profile["runtime"]["http_server"]),
         ("instructor_assignment_web_enabled", profile["runtime"]["instructor_web"]),
         ("external_access_mode", "disabled"),
     ):
         if values.get(key) != expected:
             _fail("pilot_mismatch", "pilot_config." + key, "Pilot CSV differs from the declared institution release.")
+    if values["instructor_assignment_web_enabled"]:
+        actual = authoring_languages(values["grading_runtime"], values.get("instructor_assignment_languages"))
+        if actual != tuple(profile["teaching_scope"]["languages"]):
+            _fail("pilot_mismatch", "pilot_config.instructor_assignment_languages",
+                  "Instructor assignment languages differ from the institution teaching scope.")
 
 
 def validate_profile(path: str | Path, *, check_artifacts: bool = False,
@@ -328,6 +354,8 @@ def validate_profile(path: str | Path, *, check_artifacts: bool = False,
         report["checks"]["definition"] = "passed"
         report["deployment_id"] = profile["deployment"]["id"]
         report["release_id"] = profile["release"]["id"]
+        report["http_server"] = profile["runtime"]["http_server"]
+        report["teaching_scope"] = profile["teaching_scope"]
         report["windows_environment"] = profile["windows_environment"]
         report["blocking_gates"] = list(GATES) + ["independent_release_acceptance"]
         report["recorded_gates"] = [name for name, gate in profile["release_gates"].items()

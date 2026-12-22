@@ -47,6 +47,8 @@ def test_operations_http_page_uses_one_accessible_responsive_table_and_local_tim
     assert '/instructor/operations/seats/status' in page
     assert '서버 설정' in page and '이번 실행 보고값' in page
     assert '최근 백업 시도' in page and '마지막 백업 검증 성공' in page
+    assert 'id="grading-latency"' in page and '접수부터 채점 완료까지' in page
+    assert '채점이 끝난 건이 없습니다' in page and '현재 완료 상태까지 평균' not in page
     assert '<script>private seat label</script>' not in page
     assert '&lt;script&gt;private seat label&lt;/script&gt;' in page
     assert secret not in page and str(web.operations.paths.root) not in page
@@ -65,6 +67,37 @@ def test_diagnostic_attachment_requires_admin_and_omits_credentials_and_identifi
     assert request(server, endpoint, cookie=f'{COOKIE}={teacher}')[0] == 403
     assert request(server, '/instructor/operations', cookie=f'{COOKIE}={teacher}')[0] == 403
     assert request(server, endpoint)[0] == 303
+
+
+def test_admin_sees_transport_counters_and_only_existing_diagnostics_exports_them(operations_http):
+    server, web, identities, session, secret = operations_http
+    totals = dict(active=7, limit=32, waiting=0, wait_limit=32, rejected=1, slow=3,
+                  completed=1234, timeouts=2)
+    web.operations.http_overview = lambda: {
+        'transport': 'uvicorn-asgi', 'web': {**totals, 'token': secret},
+        'api': {**totals, 'active': 32, 'waiting': 5, 'student': 'private-sentinel'},
+    }
+    path = '/instructor/operations'
+    status, headers, html = request(server, path, cookie=session)
+    assert status == 200 and headers['Cache-Control'] == 'no-store'
+    text = html.decode()
+    assert '웹·IDE 요청 처리' in text and 'Uvicorn · ASGI' in text
+    assert '처리 중 7 / 32 · 대기 0 / 32' in text and '처리 중 32 / 32 · 대기 5 / 32' in text
+    assert '처리 완료 1,234건 · 2초 이상 3건' in text and '접수 거절 1건 · 읽기 시간 초과 2건' in text
+    assert '서버 시작 후 누적' in text and '실시간 연결을 제외' in text
+    assert secret not in text and 'private-sentinel' not in text
+    status, headers, raw = request(server, path + '/diagnostics.json', cookie=session)
+    assert status == 200 and headers['Cache-Control'] == 'no-store'
+    assert json.loads(raw)['http'] == {'transport': 'uvicorn-asgi', 'web': totals,
+                                      'api': {**totals, 'active': 32, 'waiting': 5}}
+    assert secret.encode() not in raw and b'private-sentinel' not in raw
+    for suffix in ('/readiness/status', '/seats/status'):
+        assert 'http' not in json.loads(request(server, path + suffix, cookie=session)[2])
+    for role in ('teacher', 'reader'):
+        user, _ = identities.browser.login(role, PASSWORD)
+        for suffix in ('', '/diagnostics.json'):
+            status, _, body = request(server, path + suffix, cookie=f'{COOKIE}={user}')
+            assert status == 403 and b'uvicorn-asgi' not in body
 
 
 def test_registry_failure_preserves_operational_visibility_and_diagnostic_download(operations_http):
@@ -141,3 +174,38 @@ def test_policy_change_denies_non_admin_accounts(operations_http, username):
                             method='POST', cookie=f'{COOKIE}={token}', origin=WEB, data=fields)
     assert status == 403
     assert web.operations.seats.policy(secret, 'private-seat-01')['cleanup_mode'] == 'on_exit'
+
+
+def test_personal_admin_can_export_recovery_history_with_an_independent_digest(operations_http, tmp_path):
+    from hashlib import sha256
+    from autograde.deployment_backup import create_snapshot, rehearse_restore
+    from autograde.platform_auth import create_or_load_auth_secret
+
+    server, web, identities, session, secret = operations_http
+    paths = web.operations.paths
+    key = create_or_load_auth_secret(paths.platform_auth_secret)
+    endpoint = '/instructor/operations/closure-history.json'
+    status, _, page = request(server, '/instructor/operations', cookie=session)
+    assert status == 200 and endpoint.encode() in page
+    teacher, _ = identities.browser.login('teacher', PASSWORD)
+    assert request(server, endpoint, cookie=f'{COOKIE}={teacher}')[0] == 403
+    assert request(server, endpoint)[0] == 303
+    web.courses.set_status('come2201', 'archived')
+    status, headers, body = request(server, endpoint, cookie=session)
+    digest = sha256(body).hexdigest()
+    assert status == 200
+    assert headers['Cache-Control'] == 'no-store'
+    assert headers['Content-Disposition'] == f'attachment; filename="autograde-closures-{digest}.json"'
+    assert len(json.loads(body)['events']) == 1
+    for value in (secret, key.hex(), 'come2201', 'come3105', str(paths.root), 'private-seat-01'):
+        assert value.encode() not in body
+    history = tmp_path / 'closures.json'
+    history.write_bytes(body)
+    snapshot = create_snapshot(paths, tmp_path)
+    checks = rehearse_restore(snapshot['archive'], sha256=snapshot['sha256'],
+                               closure_history=history, closure_sha256=digest)['checks']
+    assert checks['closure_history_compared'] and checks['reference_closures'] == 1
+    with web.courses.state._write() as db:
+        db.execute("UPDATE admin_course_privacy_archives SET cleanup_status='pending'")
+    status, headers, _ = request(server, endpoint, cookie=session)
+    assert status == 409 and 'Content-Disposition' not in headers

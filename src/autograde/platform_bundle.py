@@ -265,6 +265,7 @@ class BundleStore:
         *,
         expected_sha256: Optional[str] = None,
         expected_kind: Optional[BundleKind] = None,
+        wait_for_digest: bool = True,
     ) -> BundleArtifact:
         """Stream, bound, validate, and content-address one uploaded archive."""
 
@@ -314,7 +315,7 @@ class BundleStore:
             final_path = self._artifact_directory(digest)
             final_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             self._validate_store_directory(final_path.parent)
-            with self._digest_lock(digest):
+            with self._digest_lock(digest, wait=wait_for_digest):
                 if os.path.lexists(final_path):
                     artifact = self._load_artifact(digest)
                     if artifact.compressed_bytes != compressed_bytes:
@@ -1222,8 +1223,8 @@ class BundleStore:
     def _artifact_directory(self, digest: str) -> Path:
         return self.root / "sha256" / digest[:2] / digest
 
-    def _digest_lock(self, digest: str):
-        return _DigestLock(self.root / ".locks" / f"{digest}.lock")
+    def _digest_lock(self, digest: str, *, wait: bool = True):
+        return _DigestLock(self.root / ".locks" / f"{digest}.lock", wait=wait)
 
     @staticmethod
     def _open_input_path(source: Union[str, Path]) -> BinaryIO:
@@ -1508,8 +1509,9 @@ class BundleStore:
 class _DigestLock:
     """Cross-process cooperative lock for one content address."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, wait: bool = True) -> None:
         self.path = path
+        self.wait = wait
         self.descriptor: Optional[int] = None
 
     def __enter__(self) -> None:
@@ -1521,7 +1523,7 @@ class _DigestLock:
             if not stat.S_ISREG(lock_stat.st_mode):
                 raise BundleStorageError("bundle digest lock must be a regular file")
             os.fchmod(descriptor, 0o600)
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            fcntl.flock(descriptor, fcntl.LOCK_EX | (0 if self.wait else fcntl.LOCK_NB))
             self.descriptor = descriptor
         except Exception:
             if "descriptor" in locals():

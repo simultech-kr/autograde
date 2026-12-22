@@ -6,7 +6,7 @@ The SQL never selects private grader diagnostics, source paths or provisional gr
 import hmac
 
 from .assignment_choice import choice_context
-from .platform_state import PlatformAccessDenied, utc_iso
+from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
 from .submission_presentation import VALID_SCORE_SQL
 
 
@@ -25,56 +25,118 @@ def validate_credential(db, credential):
         raise PlatformAccessDenied('student portal credential is no longer active')
 
 
+def _receipt(row):
+    # Share a single, public status. Internal failure descriptions are never
+    # returned to the portal or copied into the student's submission history.
+    item = dict(row)
+    if item.pop('interrupted'):
+        item['grading_interrupted'] = True
+    return item
+
+
+def _owned_query(db, credential, now, assignment_id):
+    has_deletions = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_assignment_deletions'").fetchone()
+    deletion_guard = ('AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions d '
+                      'WHERE d.assignment_id=a.assignment_id)') if has_deletions else ''
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_assignment_drafts'").fetchone():
+        deletion_guard += (' AND a.assignment_id NOT IN (SELECT published_assignment_id FROM instructor_assignment_drafts '
+                           'WHERE published_assignment_id IS NOT NULL AND deleted_at IS NOT NULL)')
+    # Filter published results in the JOIN, before any score enters this view.
+    # Version numbers and latest selection use formal receipt order, including
+    # equal timestamps. A queued resubmission remains latest with a blank score.
+    target_guard = 'AND a.assignment_id=?' if assignment_id is not None else ''
+    base = f'''
+      WITH owned AS (
+        SELECT r.submission_id, r.assignment_id, r.rowid AS receipt_order,
+               r.received_at, r.state, g.result_id, receipt.source_digest AS code_version,
+               (r.state='infra_failed' AND r.failure_code IN ('worker_interrupted','sandbox_execution_failed')) AS interrupted,
+               a.title, a.assignment_key, g.score, g.max_score, g.published_at,
+               CASE WHEN g.published_at IS NULL THEN NULL
+                    WHEN receipt.result_policy='score_only' THEN 'score_only'
+                    ELSE 'details_allowed' END AS feedback_policy,
+               ROW_NUMBER() OVER (PARTITION BY r.assignment_id
+                 ORDER BY r.received_at DESC, r.rowid DESC) AS newest_order,
+               ROW_NUMBER() OVER (PARTITION BY r.assignment_id
+                 ORDER BY r.received_at, r.rowid) AS version
+        FROM bundle_submission_requests r
+        JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
+          AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
+        JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
+          AND a.course_key=receipt.course_key
+        LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
+          AND g.student_id=r.student_id AND r.state='published' AND g.published_at IS NOT NULL
+          AND g.published_at<=? AND length(g.published_at)=27
+          AND g.created_at<=g.published_at AND receipt.accepted_at<=g.created_at
+          AND r.updated_at=g.published_at
+          AND r.source_digest=receipt.source_digest AND r.source_size_bytes=receipt.source_size_bytes
+          AND g.source_digest=receipt.source_digest AND g.max_score=receipt.max_score
+          AND a.max_score=receipt.max_score AND a.release_id=receipt.release_id
+          AND a.assignment_key=receipt.assignment_key AND a.result_policy=receipt.result_policy
+          AND (receipt.result_policy IN ('immediate','manual','score_only') OR
+               (receipt.result_policy='after_deadline' AND receipt.due_at<=a.due_at AND a.due_at<=g.published_at))
+          AND {VALID_SCORE_SQL}
+        WHERE r.student_id=? AND a.course_key=? AND a.active=1 AND a.ready=1
+          AND (a.opens_at IS NULL OR a.opens_at<=?) {deletion_guard} {target_guard}
+      ), previous_best AS (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY assignment_id
+          ORDER BY score DESC, received_at DESC, receipt_order DESC) AS best_order
+        FROM owned WHERE newest_order>1 AND published_at IS NOT NULL
+      )
+    '''
+    scope = (now, credential.student_id, credential.course_key, now)
+    if assignment_id is not None:
+        scope += (assignment_id,)
+    return base, scope, deletion_guard
+
+
+def published_attempt(state, credential, submission_id, *, now=None):
+    """Read a single published version and adjacent public scores in one snapshot."""
+    from .published_grade import read_public_grade
+
+    with state._connection() as db:
+        db.execute('BEGIN')
+        validate_credential(db, credential)
+        target = db.execute('''SELECT assignment_id FROM bundle_submission_receipts
+            WHERE submission_id=? AND student_id=? AND course_key=?''',
+            (submission_id, credential.student_id, credential.course_key)).fetchone()
+        if not target:
+            raise PlatformNotFound('published result is not available')
+        base, scope, _ = _owned_query(db, credential, now or utc_iso(), target['assignment_id'])
+        row = db.execute(base + '''
+            SELECT o.*, p.score AS prior_score, p.max_score AS prior_max_score,
+                   p.submission_id AS prior_id, n.submission_id AS following_id
+            FROM owned o
+            LEFT JOIN owned p ON p.version=o.version-1 AND p.score IS NOT NULL
+            LEFT JOIN owned n ON n.version=o.version+1 AND n.score IS NOT NULL
+            WHERE o.submission_id=? AND o.score IS NOT NULL''', (*scope, submission_id)).fetchone()
+        if row is None:
+            raise PlatformNotFound('published result is not available')
+        details = row['feedback_policy'] == 'details_allowed'
+        result = {'result_id': row['result_id'], 'submission_id': submission_id, 'delivery_mode': 'bundle',
+                  'state': 'published', 'source_sha256': row['code_version'], 'score': row['score'],
+                  'max_score': row['max_score'], 'published_at': row['published_at'], 'rubric': {}, 'diagnostics': []}
+        if details:
+            public = read_public_grade(db, row)
+            result.update(rubric=dict(public.rubric), diagnostics=list(public.diagnostics))
+        payload = {'schema_version': 1, 'student_key': credential.student_key, 'course_key': credential.course_key,
+                   'assignment_id': row['assignment_id'], 'submission_id': submission_id,
+                   'feedback_available': details, 'result': result}
+        return dict(row), payload
+
+
 def submission_overview(state, credential, *, limit=100, include_history=True, assignment_id=None):
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError('invalid student portal history limit')
     with state._connection() as db:
         db.execute('BEGIN')
         validate_credential(db, credential)
-        has_deletions = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_assignment_deletions'").fetchone()
-        deletion_guard = ('AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions d '
-                          'WHERE d.assignment_id=a.assignment_id)') if has_deletions else ''
-        # Filter published results in the JOIN, before any score enters this view.
-        # Version numbers and latest selection use formal receipt order, including
-        # equal timestamps. A queued resubmission remains latest with a blank score.
         now = utc_iso()
-        target_guard = 'AND a.assignment_id=?' if assignment_id is not None else ''
-        base = f'''
-          WITH owned AS (
-            SELECT r.submission_id, r.assignment_id, r.rowid AS receipt_order,
-                   r.received_at, r.state, receipt.source_digest AS code_version,
-                   a.title, a.assignment_key, g.score, g.max_score, g.published_at,
-                   CASE WHEN g.published_at IS NULL THEN NULL
-                        WHEN receipt.result_policy='score_only' THEN 'score_only'
-                        ELSE 'details_allowed' END AS feedback_policy,
-                   ROW_NUMBER() OVER (PARTITION BY r.assignment_id
-                     ORDER BY r.received_at DESC, r.rowid DESC) AS newest_order,
-                   ROW_NUMBER() OVER (PARTITION BY r.assignment_id
-                     ORDER BY r.received_at, r.rowid) AS version
-            FROM bundle_submission_requests r
-            JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
-              AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
-            JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
-              AND a.course_key=receipt.course_key
-            LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
-              AND g.student_id=r.student_id AND r.state='published' AND g.published_at IS NOT NULL
-              AND {VALID_SCORE_SQL}
-            WHERE r.student_id=? AND a.course_key=? AND a.active=1 AND a.ready=1
-              AND (a.opens_at IS NULL OR a.opens_at<=?) {deletion_guard} {target_guard}
-          ), previous_best AS (
-            SELECT *, ROW_NUMBER() OVER (PARTITION BY assignment_id
-              ORDER BY score DESC, received_at DESC, receipt_order DESC) AS best_order
-            FROM owned WHERE newest_order>1 AND published_at IS NOT NULL
-          )
-        '''
-        scope = (credential.student_id, credential.course_key, now)
-        if assignment_id is not None:
-            scope += (assignment_id,)
+        base, scope, deletion_guard = _owned_query(db, credential, now, assignment_id)
         history = db.execute(base + '''SELECT submission_id, assignment_id, title, assignment_key,
-            received_at, state, code_version, score, max_score, published_at, version
+            received_at, state, interrupted, code_version, score, max_score, published_at, version, feedback_policy
             FROM owned ORDER BY received_at DESC, receipt_order DESC LIMIT ?''', (*scope, limit + 1)).fetchall() if include_history else []
         latest = db.execute(base + '''SELECT o.submission_id, o.assignment_id, o.title, o.assignment_key,
-            o.received_at, o.state, o.code_version, o.score, o.max_score, o.published_at, o.version, o.feedback_policy,
+            o.received_at, o.state, o.interrupted, o.code_version, o.score, o.max_score, o.published_at, o.version, o.feedback_policy,
             b.submission_id AS previous_best_id, b.score AS previous_best_score,
             b.max_score AS previous_best_max_score, b.received_at AS previous_best_at
             FROM owned o LEFT JOIN previous_best b ON b.assignment_id=o.assignment_id AND b.best_order=1
@@ -129,8 +191,8 @@ def submission_overview(state, credential, *, limit=100, include_history=True, a
             item['title_context'] = context
         visible_assignments.append(item)
     return {
-        'latest': [dict(row) for row in latest[:limit]],
-        'history': [dict(row) for row in history[:limit]],
+        'latest': [_receipt(row) for row in latest[:limit]],
+        'history': [_receipt(row) for row in history[:limit]],
         'history_truncated': len(history) > limit,
         'latest_truncated': len(latest) > limit,
         'assignments': visible_assignments,

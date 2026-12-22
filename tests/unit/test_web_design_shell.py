@@ -11,7 +11,7 @@ from autograde.student_browser import SCRIPT_TAG as STUDENT_SCRIPT
 
 COURSE = {
     'course_key': 'come2201', 'code': 'COME2201', 'name': '<수업 이름>',
-    'year': 2026, 'semester': '2', 'section': '01',
+    'year': 2026, 'semester': '2', 'section': '01', 'status': 'active',
 }
 BASE = '/courses/come2201/instructor'
 
@@ -45,6 +45,7 @@ def instructor():
     (BASE + '/checks/check-123', BASE + '/assignments'),
     (BASE + '/students', BASE + '/students'),
     (BASE + '/submissions/bsub_example', BASE + '/submissions'),
+    (BASE + '/semester-results', BASE + '/semester-results'),
     (BASE + '/settings', BASE + '/settings'),
 ])
 def test_instructor_shell_keeps_one_selected_menu_and_course_switch(path, active):
@@ -57,6 +58,7 @@ def test_instructor_shell_keeps_one_selected_menu_and_course_switch(path, active
     assert any(link.get('href') == '#main-content' and link.get('class') == 'skip-link' for link in elements.all('a'))
     assert any(form.get('action') == '/instructor/switch' and form.get('method') == 'get' for form in elements.all('form'))
     assert any(control.get('name') == 'course_key' and 'required' in control for control in elements.all('select'))
+    assert [option['value'] for option in elements.all('option') if 'selected' in option] == [COURSE['course_key']]
     assert '&lt;수업 이름&gt;' in response.body
     assert '과제 &lt;관리&gt;' in response.body
     assert '<수업 이름>' not in response.body

@@ -10,7 +10,7 @@ const labels = {granted: "동의함", declined: "동의하지 않음", unanswere
 const reminderKey = (row: PrivacyCourse) => `${row.course_key}:${row.policy.version}`;
 type Props = {
   studentKey: string; sessionKey: string; visible: boolean; settings: boolean;
-  preferredCourse?: string; onOpenSettings: () => void;
+  preferredCourse?: string; onOpenSettings: () => void; renewed?: boolean;
   onMutationStart?: () => void; onMutationEnd?: () => void;
 };
 
@@ -50,7 +50,7 @@ function ConsentDialog({children, onClose}: {children: ReactNode; onClose: () =>
   return <div className={p.backdrop}><div ref={element} className={p.dialog} role="dialog" aria-modal="true" aria-labelledby="research-dialog-heading" aria-describedby="research-dialog-description" tabIndex={-1}>{children}</div></div>;
 }
 
-export function StudentPrivacy({studentKey, sessionKey, visible, settings, preferredCourse = "", onOpenSettings, onMutationStart, onMutationEnd}: Props) {
+export function StudentPrivacy({studentKey, sessionKey, visible, settings, preferredCourse = "", renewed = false, onOpenSettings, onMutationStart, onMutationEnd}: Props) {
   const [data, setData] = useState<PrivacyOverview | null>(null), [selected, setSelected] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false), [validated, setValidated] = useState(false), [, setReminderRevision] = useState(0);
   const mounted = useRef(false), generation = useRef(0), request = useRef<{controller: AbortController; mutation: boolean} | null>(null);
@@ -64,6 +64,7 @@ export function StudentPrivacy({studentKey, sessionKey, visible, settings, prefe
       const next = parsePrivacyOverview(await studentRequest("/student/api/privacy", undefined, controller.signal), studentKey);
       if (next.csrf !== sessionKey) throw new StudentContractError();
       if (mounted.current && current === generation.current) {
+        for (const row of next.consents) if (row.prompt_dismissed) dismissed.current.add(reminderKey(row));
         setData(next); setValidated(visibleRef.current);
         setSelected(old => next.consents.some(row => row.course_key === old) ? old : next.consents.some(row => row.course_key === preferredRef.current) ? preferredRef.current : next.consents.find(row => row.decision === "unanswered")?.course_key || next.consents[0]?.course_key || "");
       }
@@ -74,9 +75,12 @@ export function StudentPrivacy({studentKey, sessionKey, visible, settings, prefe
   const latestLoad = useRef(load); latestLoad.current = load;
 
   useEffect(() => {
-    mounted.current = true; dismissed.current.clear(); setSelected(""); setData(null); setValidated(false); setError(""); setNotice("");
+    // Preserve only the student's dismissal for this policy in this tab when
+    // explicitly reauthenticating. Always fetch the actual consent decisions.
+    if (!renewed) dismissed.current.clear();
+    mounted.current = true; setSelected(""); setData(null); setValidated(false); setError(""); setNotice("");
     return () => {mounted.current = false; ++generation.current; request.current?.controller.abort();};
-  }, [studentKey, sessionKey]);
+  }, [studentKey, sessionKey, renewed]);
   useEffect(() => {
     if (visible) void load();
     else {

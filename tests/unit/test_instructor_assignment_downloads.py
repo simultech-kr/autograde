@@ -226,6 +226,32 @@ def test_cli_registered_bundle_payload_and_private_grading_bundles(services, tmp
     all_files = unpack(downloaded(downloads, 'all', **identity))
     assert set(all_files) == {'starter.zip', 'grading.zip', 'document.json', 'download-info.json'}
     assert not any('path' in key for key in json.loads(all_files['document.json']))
+    delivery = downloaded(downloads, 'delivery', **identity)
+    with zipfile.ZipFile(io.BytesIO(delivery)) as package:
+        assert 'empty/' in package.namelist()
+        assert package.getinfo('main.c').external_attr >> 16 & 0o111
+        assert {n: package.read(n) for n in package.namelist() if not n.endswith('/')} == starter
+
+
+@pytest.mark.parametrize('failure', ['missing', 'empty', 'wrong_size', 'assessment', 'data'])
+def test_delivery_refuses_missing_bundle_or_non_student_materials(services, tmp_path, failure):
+    admin, downloads, _, store = services
+    overrides = {}
+    if failure in ('assessment', 'data'):
+        directory = tmp_path / 'private'
+        directory.mkdir()
+        (directory / 'grade.py').write_text('PRIVATE')
+        private = store.create_from_directory(directory, kind=failure)
+        overrides.update(starter_digest=private.digest, starter_size_bytes=private.compressed_bytes)
+    elif failure == 'wrong_size':
+        overrides['starter_size_bytes'] = 1
+    released, bundles = cli_release(admin, store, tmp_path, empty_starter=failure == 'empty', overrides=overrides)
+    if failure == 'missing':
+        bundles['starter'].path.parent.chmod(0o700)
+        bundles['starter'].path.unlink()
+    assert not downloads.catalog('come2201', assignment_id=released.assignment_id)['delivery']['available']
+    with pytest.raises(AssignmentDownloadUnavailable):
+        downloads.download('come2201', 'delivery', assignment_id=released.assignment_id)
 
 
 @pytest.mark.parametrize('damage', ['missing', 'corrupt', 'tree_digest', 'arbitrary_path', 'empty'])

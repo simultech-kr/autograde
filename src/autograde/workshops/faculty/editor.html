@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@style@@'; script-src '@@script@@'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<title>Python 과제 만들기 · Autograde 교수자</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--ink:#17243e;--soft:#516382;--line:#cdd8e7;--blue:#194abc;--on:#fff;--tint:#eaf1ff;--good:#006258;--warn:#8b4900;--warnbg:#fff4da;--red:#ae2437}
+@media(prefers-color-scheme:dark){:root{--bg:#101826;--paper:#19263a;--ink:#edf3ff;--soft:#bacce8;--line:#465777;--blue:#a2c4ff;--on:#102247;--tint:#203655;--good:#73ebd6;--warn:#ffce8d;--warnbg:#372916;--red:#ffb1b1}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{width:min(1140px,92%);margin:auto}
+header,footer,.row,.tabs,summary{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:1.2rem 0;color:var(--soft);font-size:.9rem}
+header{border-bottom:1px solid var(--line)}
+.brand{font-size:1.5rem;letter-spacing:-.055em;color:var(--ink);font-weight:900}
+h1,h2,h3,p,dl{margin:0}h1{font-size:clamp(1.85rem,4vw,2.5rem);letter-spacing:-.05em;line-height:1.25}h2{font-size:1.24rem}h3{font-size:1rem}
+h2,h3{letter-spacing:-.03em}
+.intro{margin:1.85rem 0 1.35rem}
+.intro p{color:var(--soft);margin-top:.45rem}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:.5rem .75rem}
+button,summary{cursor:pointer;font-weight:650}button:hover:not(:disabled),summary:hover{border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.55;cursor:default}
+button.primary,button.primary:hover:not(:disabled){background:var(--blue);color:var(--on);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+label{display:grid;gap:.35rem;font-weight:600}
+input,select,textarea{width:100%;font-weight:400}
+textarea{resize:vertical;line-height:1.55;tab-size:4;display:block}
+textarea.code,pre,.io textarea{font:14px/1.6 "SFMono-Regular",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.check{display:flex;align-items:flex-start;gap:.55rem;font-weight:500;font-size:.92rem;cursor:pointer}
+input[type=checkbox]{flex:none;width:19px;height:19px;min-height:0;margin:.16rem 0 0;accent-color:var(--blue)}
+small,.small{font-weight:400;font-size:.9rem;color:var(--soft)}
+.shelf{padding:1rem 1.2rem;background:var(--tint);border-radius:10px}
+.shelf label{display:flex;align-items:center;flex:1 1 25rem;gap:.75rem}
+.shelf b{white-space:nowrap}
+.draftbar{margin-top:.65rem;gap:.55rem}
+.draftbar .row{gap:.5rem}
+#draft-state{font-size:.92rem;color:var(--soft)}
+#draft-state[data-status=dirty],#draft-state[data-status=pending]{color:var(--warn)}
+#draft-state[data-status=verified]{color:var(--good)}
+#draft-dialog{width:min(500px,94%);padding:clamp(1rem,3vw,1.75rem)}
+#draft-dialog input{display:block}
+#draft-error{color:var(--red)}
+#draft-error:empty{display:none}
+#draft-dialog .row{justify-content:flex-end}
+#feedback-review{margin:1rem 0}
+#feedback-review summary{color:var(--blue)}
+#feedback-content{padding:0 1rem 1rem}
+#feedback-content section{border-top:1px solid var(--line);padding:.8rem 0}
+#feedback-content p{white-space:pre-wrap}
+@media(max-width:620px){.draftbar .row{width:100%}.draftbar .row button{flex:auto;font-size:.92rem;padding-inline:.35rem}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(19rem,31%);align-items:start;gap:1.3rem;margin-top:1.35rem}
+.panel,dialog{padding:clamp(1rem,2vw,1.5rem);background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.side{display:grid;gap:1rem}
+.stack{display:grid;gap:1.15rem}
+.stack.tight{gap:.7rem}
+.tabs{gap:.7rem;margin:0 0 1.25rem;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.4rem .45rem .75rem;color:var(--soft)}
+.tabs [aria-current=step]{border-color:var(--blue);color:var(--blue)}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.note{padding:.7rem .9rem;background:var(--warnbg);color:var(--warn);border-radius:6px;font-size:.9rem}
+.private{color:var(--warn);font-weight:700}
+#status{color:var(--good);font-weight:600;line-height:1.4}
+#bad,#fileIssue{color:var(--red)}
+dl{border-block:1px solid var(--line);padding:.8rem 0}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+dt{color:var(--soft)}dd{margin:0;font-weight:700}
+#total{font-size:1.45rem;color:var(--blue)}
+ol{padding-left:1.4rem;margin:.5rem 0 0;color:var(--soft);font-size:.93rem}
+li+li{margin-top:.45rem}
+details{border:1px solid var(--line);border-radius:8px}
+summary{padding:.8rem;justify-content:space-between}
+summary::before{content:"＋";color:var(--blue)}details[open] summary::before{content:"−"}
+summary strong{flex:1}summary small{text-align:right}
+.case{border-top:1px solid var(--line);padding:1rem}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.remove{color:var(--red);justify-self:end}
+dialog{max-height:88dvh;width:min(700px,95%);color:var(--ink)}
+dialog::backdrop{background:#0a183c99}
+pre{border-radius:8px;background:var(--bg);padding:1rem;margin:.5rem 0}
+[hidden]{display:none!important}
+@media(min-width:865px) and (min-height:740px){.side{position:sticky;top:1rem}}
+@media(max-width:864px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:620px){.side,.io{grid-template-columns:1fr}.shelf label{display:grid;flex-basis:100%}.shelf button{flex:auto;padding-inline:.4rem;font-size:.94rem}.tabs{gap:.2rem}.tabs button{flex:1;font-size:.92rem;padding:.2rem .2rem .55rem}summary{gap:.35rem}summary small{width:100%}header{gap:.25rem}header,footer{padding:.75rem 0}.intro{margin:1.2rem 0}.code{min-height:10rem}}
+</style>
+</head>
+<body>
+<header><div class="row"><span class="brand">autograde</span><span>Python 3.12 · 교수자 전용</span></div><span class="private">정답 포함 · 학생 공유 금지</span></header>
+<main>
+<div class="intro"><h1>Python 과제 만들기</h1><p>예제를 그대로 사용하거나 문제와 채점 기준을 수정하세요. 포털에 가져올 교수자용 ZIP을 만듭니다.</p></div>
+<div class="shelf row">
+<label><b>실습 예제</b><select data-testid="lesson-preset" id="preset" autocomplete="off"></select></label>
+<button id="blank">새 과제</button><button id="open">ZIP 열기</button>
+<input hidden type="file" accept=".zip" id="file" data-testid="lesson-file" aria-label="교수자용 과제 ZIP" autocomplete="off">
+</div>
+<div class="strip draftbar">
+<div class="row"><button id="draft-save">작업본 저장</button><button id="draft-open">작업본 열기</button>
+<input type="file" id="draft-file" hidden accept=".agdraft" aria-label="암호화한 작업본 선택" autocomplete="off"></div>
+<div class="row"><p id="draft-state" role="status"></p><button id="draft-verify" hidden>파일 확인</button>
+<input type="file" id="draft-proof-file" hidden accept=".agdraft,.zip" aria-label="방금 저장한 파일 확인" autocomplete="off"></div>
+</div>
+<p id="fileIssue" role="alert"></p>
+<div class="layout">
+<section class="panel" aria-label="과제 편집" id="edit">
+<nav class="tabs" aria-label="작성 단계">
+<button data-step="problem" aria-current="step">1 문제</button><button data-step="keys">2 정답·오답</button><button data-step="grading">3 채점 기준</button>
+</nav>
+<div class="stack" id="problem">
+<label>과제명<input id="title" data-testid="lesson-title" autocomplete="off" maxlength="200"></label>
+<label>학생에게 보이는 문제 설명<textarea id="task" rows="7" autocomplete="off" maxlength="20000"></textarea></label>
+<label>학생용 시작 코드 · main.py<textarea id="starter" rows="6" autocomplete="off" spellcheck="false" autocapitalize="off" class="code" maxlength="24000"></textarea></label>
+<div class="strip"><small>코드마다 최대 24,000자 · UTF-8 32 KiB</small><button data-target="keys">정답·오답 확인 →</button></div>
+</div>
+<div class="stack" id="keys" hidden>
+<p class="note">교수자만 보는 코드입니다. 화면 공유를 중지하고 확인하세요. 코드는 여기서 실행되지 않습니다.</p>
+<label>정답 · 모든 테스트를 통과하는 코드<textarea id="solution" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" rows="8" maxlength="24000"></textarea></label>
+<label>예시 오답 · 실행되지만 일부 조건을 놓치는 코드<textarea id="negative" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" rows="7" maxlength="24000"></textarea></label>
+<div class="strip"><button data-target="problem">← 문제</button><button data-target="grading">채점 기준 확인 →</button></div>
+</div>
+<div class="stack" id="grading" hidden>
+<div class="strip"><h2>테스트와 배점</h2><button id="add">＋ 테스트 추가</button></div>
+<p class="small">연습 예제 1~5개를 포함해 총 50개까지 등록할 수 있습니다. 연습 예제도 배점에 포함됩니다. 새 테스트는 비공개로 시작합니다.</p>
+<p class="note">평가 요소와 힌트는 비공개 테스트에서도 학생에게 보일 수 있습니다. 정답이나 숨긴 입력값을 쓰지 마세요.</p>
+<div class="stack tight" id="cases"></div>
+<label>예시 오답 예상 점수<input id="expected" type="number" inputmode="decimal" autocomplete="off" step="any" min="0"></label>
+<p class="small">오답이 통과할 테스트의 배점을 더하세요. 포털에서 실제 점수와 대조합니다.</p>
+<div class="strip"><button data-target="keys">← 정답·오답</button><button id="review">저장 전 확인 →</button></div>
+</div>
+</section>
+<aside class="side" aria-label="포털에 등록하기">
+<section class="panel stack tight" id="export">
+<h2>교수자용 ZIP</h2>
+<dl>
+<div><dt>총점</dt><dd id="total"></dd></div>
+<div><dt>테스트</dt><dd id="count"></dd></div>
+<div><dt>학생 연습 예제</dt><dd id="examples"></dd></div>
+<div><dt>예시 오답 예상 점수</dt><dd id="partial"></dd></div>
+</dl>
+<p class="small" id="status" role="status"></p>
+<p class="small" id="bad" role="alert" hidden></p>
+<button id="fix" hidden>수정할 곳으로 이동</button>
+<button id="preview" data-testid="lesson-preview">학생용 문제 미리보기</button>
+<label class="check"><input id="approve" type="checkbox" data-testid="lesson-confirm" autocomplete="off"><span>시작 코드와 공개 예제, 평가 요소, 힌트에 정답과 비공개 정보가 없는지 확인했습니다.</span></label>
+<button id="download" data-testid="lesson-download" class="primary" disabled>교수자용 ZIP 받기</button>
+<p id="saved" class="small" role="status"></p>
+</section>
+<section class="panel">
+<h2>포털에 등록하는 순서</h2>
+<ol>
+<li>교수자 포털에서 수업을 선택한 뒤 <strong>과제 관리 → 이전 과제 가져오기</strong>를 엽니다.</li>
+<li>ZIP을 풀지 말고 <strong>저장 전 확인</strong>을 누릅니다. 새 마감을 정하고 비공개 초안으로 가져옵니다.</li>
+<li>결과 공개 방식은 기본으로 채점 즉시 공개입니다. 필요하면 수정하고 <strong>검증 → 학생 화면 확인 → 과제 공개</strong>를 진행합니다.</li>
+<li>브라우저에서 실습하려면 <strong>브라우저 실습 설정</strong>에서 연습 ZIP 공유와 웹 제출의 성적 반영을 각각 확인하세요.</li>
+</ol>
+</section>
+</aside>
+</div>
+</main>
+<footer><span>미완성 과제는 작업본으로, 포털에 등록할 과제는 교수자용 ZIP으로 저장하세요. 다운로드 파일은 탭을 닫아도 남습니다.</span><span>교수자 전용</span></footer>
+<dialog id="draft-dialog" aria-labelledby="draft-heading">
+<div class="stack">
+<h2 id="draft-heading">작업본 저장</h2>
+<p id="draft-guide"></p>
+<p class="note">정답과 비공개 테스트가 포함됩니다. 교수자만 보관하세요. 암호는 저장되지 않으며 잊으면 복구할 수 없습니다.</p>
+<label>작업본 암호<input type="password" id="draft-password" autocomplete="new-password" spellcheck="false" autofocus></label>
+<label id="draft-repeat-label">암호 확인<input type="password" id="draft-repeat" autocomplete="new-password" spellcheck="false"></label>
+<p id="draft-error" role="alert"></p>
+<div class="row"><button id="draft-cancel">취소</button><button class="primary" id="draft-submit">암호화해 저장</button></div>
+</div>
+</dialog>
+<dialog id="sample" aria-labelledby="sampleTitle"><div class="strip"><h2 id="sampleTitle">학생용 문제 미리보기</h2><button id="close" autofocus>닫기</button></div>
+<p class="small">설명과 시작 코드, 연습 예제만 표시합니다. 최종 공개 범위는 포털 검증 후 확인하세요.</p>
+<div id="public"></div>
+<details id="feedback-review"><summary>채점 후 학생에게 보일 수 있는 내용</summary>
+<div id="feedback-content"></div></details>
+</dialog>
+<template id="case">
+<details><summary><strong></strong><small></small></summary>
+<div class="case stack tight">
+<label>테스트명<input name="title" maxlength="200" autocomplete="off"></label>
+<div class="io">
+<label>배점<input name="weight" type="number" inputmode="decimal" min="0" max="10000" step="any" autocomplete="off"></label>
+<label>공개 범위<select name="scope" autocomplete="off"><option value="private">비공개</option><option value="exercise">공개 · 연습 포함</option><option value="public">공개 · 연습 제외</option></select></label>
+</div>
+<div class="io">
+<div>
+<label>입력<textarea rows="3" name="input" maxlength="65536" autocomplete="off" spellcheck="false"></textarea></label>
+<label class="check"><input name="inputLF" type="checkbox" autocomplete="off">끝에 줄바꿈 1개 추가</label>
+</div>
+<div>
+<label>예상 출력<textarea rows="3" name="output" maxlength="8192" autocomplete="off" spellcheck="false"></textarea></label>
+<label class="check"><input name="outputLF" type="checkbox" autocomplete="off">끝에 줄바꿈 1개 추가</label>
+</div>
+</div>
+<label>학생 공개 평가 요소<textarea name="evaluation" maxlength="2048" rows="2" autocomplete="off"></textarea></label>
+<label>학생 공개 힌트<textarea name="hint" maxlength="2048" rows="2" autocomplete="off"></textarea></label>
+<button class="remove">테스트 삭제</button>
+</div>
+</details>
+</template>
+<script>
+"use strict";
+@@UTILITIES@@
+const lessons=@@EXAMPLES@@;
+const el=id=>document.getElementById(id);
+const rows=()=>Array.from(el("cases").children);
+const field=(row,name)=>row.querySelector("[name="+name+"]");
+const sections=["problem","keys","grading"];
+const codes=[["starter","시작 코드"],["solution","정답"],["negative","예시 오답"]];
+let dirty=false, version=0, selected="", correction;
+function validate(d){
+  checkProblem(d);
+  const statements=s=>s.split("\n").filter(line=>line.trim()&&!line.trim().startsWith("#")).join("\n").trim();
+  for(const [key,label] of codes){
+    if(utf8.encode(d[key]).length>32768)throw new Error(label+"는 UTF-8 기준 32 KiB까지 지원합니다.");
+    if(key!=="solution" && statements(d[key])===statements(d.solution))
+      throw new Error(label+"와 정답의 코드가 같습니다. 주석이나 빈 줄 외에 코드도 변경하세요.");
+  }
+  checkTests(d);
+  checkDisclosure(d);
+  if(!d.tests.some(practice))throw new Error("공개 범위에서 ‘공개 · 연습 포함’을 한 개 이상 선택하세요.");
+  const n=d.negative_score;
+  if(!Number.isFinite(n)||Number(pointsText(n))!==n||n<0||n>=Number(pointsText(total(d))))
+    throw new Error("예시 오답 예상 점수는 0 이상, 총점 미만으로 소수점 여덟 자리까지 입력하세요.");
+  if(utf8.encode(JSON.stringify(d.tests)).length+128+24*d.tests.length>1024*1024)
+    throw new Error("평가 항목의 크기를 줄이세요. 저장되는 설정을 포함해 최대 1 MiB입니다.");
+}
+function step(id,focus){
+  for(const name of sections)el(name).hidden=name!==id;
+  for(const tab of document.querySelectorAll("[data-step]")){
+    if(tab.dataset.step===id)tab.setAttribute("aria-current","step");
+    else tab.removeAttribute("aria-current");
+  }
+  if(focus){
+    focus.focus({preventScroll:true});
+    focus.scrollIntoView({block:"center"});
+  }
+}
+for(const tab of document.querySelectorAll("[data-step],[data-target]")){
+  tab.onclick=()=>{
+    const name=tab.dataset.step||tab.dataset.target;
+    step(name,tab.dataset.target?document.querySelector('[data-step="'+name+'"]'):null);
+  };
+}
+function addRow(t,expand){
+  const row=el("case").content.firstElementChild.cloneNode(true);
+  row.open=expand;
+  for(const key of ["title","weight","evaluation","hint"])field(row,key).value=t[key]??"";
+  for(const key of ["input","output"]){
+    const newline=t[key].endsWith("\n");
+    field(row,key).value=newline?t[key].slice(0,-1):t[key];
+    field(row,key+"LF").checked=newline;
+  }
+  field(row,"scope").value=practice(t)?"exercise":t.public?"public":"private";
+  row.querySelector(".remove").onclick=()=>{
+    if(!confirm("이 테스트와 배점, 학생용 안내를 삭제할까요?"))return;
+    row.remove();
+    edited();
+    el("add").focus();
+  };
+  el("cases").append(row);
+  return row;
+}
+function asTest(row){
+  const scope=field(row,"scope").value;
+  const io=k=>field(row,k).value+(field(row,k+"LF").checked?"\n":"");
+  return {title:field(row,"title").value,input:io("input"),output:io("output"),
+          weight:field(row,"weight").valueAsNumber,public:scope!=="private",
+          ...(scope==="exercise"?{practice:true}:{}),evaluation:field(row,"evaluation").value,hint:field(row,"hint").value};
+}
+function current(){
+  return {title:el("title").value,task:el("task").value,starter:el("starter").value,solution:el("solution").value,
+          negative:el("negative").value,negative_score:el("expected").valueAsNumber,tests:rows().map(asTest)};
+}
+function fix(message){
+  for(const [prefix,key] of [["과제명","title"],["문제 설명","task"],["예시 오답 예상","expected"],
+                             ...codes.map(([k,label])=>[label,k])]){
+    if(message.startsWith(prefix))return step(el(key).parentElement.parentElement.id,el(key));
+  }
+  const match=message.match(/^항목 (\d+) · (.*)$/);
+  const row=rows()[match?Number(match[1])-1:0];
+  if(!row)return step("grading",el("add"));
+  const name=[["제목","title"],["입력","input"],["예상 출력","output"],["배점","weight"],
+              ["평가 요소","evaluation"],["힌트","hint"]].find(([k])=>match?.[2].startsWith(k))?.[1];
+  row.open=true;
+  step("grading",field(row,name||"scope"));
+}
+const score=n=>Number.isFinite(n)?pointsText(n)+"점":"미입력";
+function refresh(){
+  const d=current();
+  rows().forEach((row,i)=>{
+    const t=d.tests[i], scope=field(row,"scope");
+    row.querySelector("strong").textContent=(i+1)+". "+(t.title||"새 테스트");
+    row.querySelector("small").textContent=score(t.weight)+" · "+scope.selectedOptions[0].textContent;
+  });
+  el("add").disabled=d.tests.length>=50;
+  el("total").textContent=score(total(d));
+  el("count").textContent=d.tests.length+"개";
+  el("examples").textContent=d.tests.filter(practice).length+"개";
+  el("partial").textContent=score(d.negative_score);
+  correction="";
+  try{validate(d);}catch(error){correction=error.message;}
+  const gaps=feedbackGaps(d);
+  el("status").textContent=correction?"":"입력 형식 확인 완료 · 코드 검증은 포털에서 진행합니다."+
+    (gaps.length?" "+gaps[0].label+"도 작성해 보세요.":"");
+  el("bad").textContent=correction;
+  el("bad").hidden=el("fix").hidden=!correction;
+  el("approve").disabled=!!correction;
+  el("download").disabled=!!correction||!el("approve").checked;
+  return d;
+}
+function resetApproval(){
+  version++;
+  resetDraftStatus();
+  el("approve").checked=false;
+  el("saved").textContent="";
+  el("fileIssue").textContent="";
+  refresh();
+}
+function edited(){
+  dirty=true;
+  selected="";
+  el("preset").value=selected;
+  resetApproval();
+}
+el("edit").oninput=edited;
+// Some browsers silently cut a pasted program off at maxlength. Keep the old field intact instead.
+el("edit").onpaste=event=>{
+  const box=event.target;
+  if(!event.clipboardData||!(box.maxLength>0))return;
+  const incoming=event.clipboardData.getData("text/plain").replace(/\r\n?/g,"\n");
+  if(box.value.length+incoming.length-(box.selectionEnd-box.selectionStart)>box.maxLength){
+    event.preventDefault();
+    el("approve").checked=false;
+    refresh();
+    alert("붙여넣을 내용이 최대 "+box.maxLength.toLocaleString("ko-KR")+"자를 넘습니다. 기존 내용은 유지했습니다.");
+  }
+};
+el("fix").onclick=()=>fix(correction);
+el("review").onclick=()=>{
+  const target=correction?el("fix"):el("approve");
+  target.focus({preventScroll:true});
+  el("export").scrollIntoView({block:"center"});
+};
+el("approve").onchange=refresh;
+el("add").onclick=()=>{
+  if(rows().length>=50)return;
+  const row=addRow({title:"",input:"\n",output:"\n",weight:10,public:false},true);
+  edited();
+  field(row,"title").focus();
+};
+function replace(d){
+  for(const name of ["title","task","starter","solution","negative"])el(name).value=d[name];
+  el("expected").value=d.negative_score;
+  el("cases").replaceChildren();
+  d.tests.forEach((t,i)=>addRow(t,i===0));
+  selected=d.key||"";
+  el("preset").value=selected;
+  step("problem");
+  dirty=false;
+  resetApproval();
+}
+const discard=()=>!dirty||confirm("저장하지 않은 작업이 사라집니다. 다른 과제를 열까요?");
+el("preset").add(new Option("직접 작성 · 편집 중인 과제",""));
+el("preset").options[0].disabled=true;
+for(const lesson of lessons)el("preset").add(new Option(lesson.topic+" · "+lesson.title,lesson.key));
+el("preset").onchange=()=>{
+  const d=lessons.find(item=>item.key===el("preset").value);
+  if(d&&discard())replace(d);
+  else el("preset").value=selected;
+};
+el("blank").onclick=()=>{
+  if(!discard())return;
+  replace({title:"",task:"",starter:"# 이곳에 코드를 작성하세요.\n",solution:"",negative:"",negative_score:0,
+           tests:[{title:"기본 예제",input:"\n",output:"\n",weight:100,public:true,practice:true}]});
+  el("title").focus();
+};
+el("open").onclick=()=>el("file").click();
+el("file").onchange=async()=>{
+  const file=el("file").files[0], start=++draftGeneration;
+  el("file").value="";
+  if(!file)return;
+  el("fileIssue").textContent="";
+  try{
+    if(!file.size||file.size>25*1024*1024)throw new Error();
+    const d=await readAssignmentArchive(new Uint8Array(await file.arrayBuffer()));
+    if(start!==draftGeneration)return;
+    if(d.tests.some(t=>/[\r\n]/.test(t.title)||/[\r]/.test(t.input+t.output)) || /[\r\n]/.test(d.title))
+      throw new Error();
+    if((d.opens_at||d.due_at||d.result_policy!=="immediate") &&
+       !confirm("새 ZIP은 이전 일정을 지우고 채점 즉시 결과를 공개하도록 설정합니다. 포털에서 공개 전에 다시 지정하세요. 계속할까요?"))return;
+    if(!discard())return;
+    replace(d);
+    el("saved").textContent="과제를 열었습니다. 설명과 연습 예제로 README를 다시 만듭니다. 추가 문서는 저장되지 않습니다.";
+  }catch{
+    if(start===draftGeneration){
+      el("approve").checked=false;
+      refresh();
+      el("fileIssue").textContent="열 수 없습니다. 이 편집기로 만든 25 MiB 이하의 교수자용 ZIP을 선택하세요. 현재 작업은 유지됩니다.";
+    }
+  }
+};
+el("preview").onclick=()=>{
+  const item=current();
+  try{checkDisclosure(item);}catch(error){fix(error.message);return;}
+  const d=publicMaterial(item);
+  function show(tag,text){
+    const node=document.createElement(tag);
+    node.textContent=text;
+    el("public").append(node);
+  }
+  el("public").replaceChildren();
+  show("h3",d.title);
+  show("pre",d.task);
+  show("h3","main.py");
+  show("pre",d.starter);
+  d.cases.forEach((t,i)=>{
+    show("h3","연습 "+(i+1)+" · "+t.name);
+    for(const [name,text] of [["입력",t.input],["예상 출력",t.output]]){
+      show("small",name+" · "+(!text?"빈 문자열":text.endsWith("\n")?"마지막 줄바꿈 있음":"마지막 줄바꿈 없음"));
+      show("pre",text);
+    }
+  });
+  renderFeedbackReview(item);
+  el("sample").showModal();
+  el("sample").scrollTop=0;
+};
+el("close").onclick=()=>el("sample").close();
+function clearPreview(){
+  el("public").replaceChildren();
+  el("feedback-review").open=false;
+  el("feedback-content").replaceChildren();
+}
+el("sample").onclose=clearPreview;
+el("download").onclick=()=>{
+  const d=refresh();
+  if(correction||!el("approve").checked)return;
+  try{
+    const bytes=assignmentArchive(d,d.negative_score);
+    requestInstructorSave(new Blob([bytes],{type:"application/zip"}),"Autograde-Instructor-Python.zip");
+    el("saved").textContent="정답이 포함된 교수자용 ZIP입니다. 화면 위의 파일 확인에서 저장한 ZIP을 선택하세요.";
+  }catch{
+    el("saved").textContent="저장하지 못했습니다. 입력 분량과 다운로드 권한을 확인한 뒤 다시 시도하세요.";
+  }
+};
+window.addEventListener("beforeunload",event=>{
+  if(dirty){event.preventDefault();event.returnValue=true;}
+});
+window.addEventListener("pagehide",()=>{
+  if(el("sample").open)el("sample").close();
+  clearPreview();
+  replace(lessons[0]);
+});
+installDraftActions();
+replace(lessons[0]);
+</script>
+</body>
+</html>

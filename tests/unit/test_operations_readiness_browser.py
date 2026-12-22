@@ -62,7 +62,17 @@ const complete = changes => output({state:'ready', checking:false, stale:false, 
 (async () => {
   const env = setup();
   try {
-    if (scenario === 'complete') {
+    if (scenario === 'validation') {
+      const card = env.d.querySelector('[data-readiness-card="validation"]');
+      assert.equal(card.dataset.readinessState,'checking');
+      await env.advance(2000);
+      const result = complete({state:'attention'});
+      Object.assign(result.checks.at(-1),{state:'error',summary:'Python 검증 이미지 없음',actions:['이미지 준비']});
+      await env.finish(env.requests[0],result);
+      assert.equal(card.dataset.readinessState,'error');
+      assert.match(card.querySelector('[data-readiness-summary]').textContent,/Python 검증 이미지 없음/);
+      assert.match(card.querySelector('[data-readiness-actions]').textContent,/이미지 준비/);
+    } else if (scenario === 'complete') {
       const details = env.d.querySelector('details'); details.open = true;
       const summary = details.querySelector('summary'); summary.focus();
       await env.advance(2000); assert.equal(env.requests.length,1);
@@ -178,7 +188,7 @@ const complete = changes => output({state:'ready', checking:false, stale:false, 
 """
 
 
-@pytest.mark.parametrize('scenario', ['complete', 'auth401', 'auth403', 'malformed', 'pause', 'pagehide',
+@pytest.mark.parametrize('scenario', ['complete', 'validation', 'auth401', 'auth403', 'malformed', 'pause', 'pagehide',
                                      'failures', 'timeout', 'freshness', 'initial-freshness', 'cooldown-pause', 'idle'])
 def test_readiness_polling_behavior(scenario):
     node = ROOT / '.cache/node-v24.18.0-darwin-arm64/bin/node'
@@ -191,6 +201,8 @@ def test_readiness_polling_behavior(scenario):
               'checks':[{'id':key, 'title':key, 'state':'checking', 'summary':'이전 표시',
                          'details':['기존 점검 내용'], 'actions':['기존 안내'], 'checked_at':None}
                         for key in ('next','external','workers','backup')]}
+    if scenario == 'validation':
+        report['checks'].append(dict(report['checks'][0], id='validation', title='교수자 검증 환경'))
     if scenario == 'initial-freshness':
         report.update(state='ready', checking=False, checked_at='2026-10-31T01:00:00Z', retry_after_seconds=0,
                       fresh_for_seconds=2)

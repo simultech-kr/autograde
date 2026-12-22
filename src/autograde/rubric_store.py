@@ -107,11 +107,12 @@ class RubricStore:
             if platform.exists():
                 try:
                     with closing(sqlite3.connect(platform.as_uri() + '?mode=ro', uri=True, timeout=5)) as state:
-                        journal = state.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
-                                                "AND name='admin_course_privacy_archives'").fetchone()
-                        if journal and state.execute('SELECT 1 FROM admin_course_privacy_archives WHERE course_key=?',
-                                                     (course,)).fetchone():
-                            raise RubricConflict('개인정보를 파기한 수업에는 평가 기록을 다시 저장할 수 없습니다.')
+                        for journal in ('admin_course_privacy_archives', 'admin_course_deletions'):
+                            exists = state.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                                                   (journal,)).fetchone()
+                            if exists and state.execute(f'SELECT 1 FROM {journal} WHERE course_key=?',
+                                                        (course,)).fetchone():
+                                raise RubricConflict('개인정보를 파기한 수업에는 평가 기록을 다시 저장할 수 없습니다.')
                 except sqlite3.Error as exc:
                     raise RubricConflict('수업 개인정보 파기 기록을 확인하지 못해 평가 저장을 중단했습니다.') from exc
             with self._connect(read_only=True) as db:

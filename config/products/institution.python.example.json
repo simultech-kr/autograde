@@ -1,0 +1,165 @@
+{
+  "schema": "autograde.institution-product.v1",
+  "deployment": {
+    "id": "example-python-institution",
+    "kind": "institution-dedicated"
+  },
+  "release": {
+    "id": "python-classroom-0.1",
+    "status": "draft",
+    "approval_ref": null
+  },
+  "origins": {
+    "web": "https://autograde.example.edu:20010",
+    "api": "https://autograde.example.edu:20000"
+  },
+  "storage": {
+    "engine": "sqlite",
+    "data_root_ref": "pilot-config:data_root",
+    "isolation": "dedicated-per-institution"
+  },
+  "runtime": {
+    "mode": "isolated-staging",
+    "grading": "docker",
+    "instructor_web": true,
+    "http_server": "builtin-pilot"
+  },
+  "teaching_scope": {
+    "languages": [
+      "python"
+    ],
+    "python_package": "python-3.12"
+  },
+  "windows_environment": {
+    "default": "windows-native",
+    "optional": [
+      "windows-wsl2"
+    ],
+    "native_requirements": {
+      "toolchain_provisioning": "bundled-python",
+      "node_provisioning": "bundled",
+      "lab_sessions": "ephemeral-with-verified-cleanup",
+      "isolation": "operator-managed-os"
+    }
+  },
+  "clients": [
+    {
+      "target": "macos-native",
+      "architecture": "arm64",
+      "artifact": {
+        "build_status": "not-built",
+        "path": null,
+        "sha256": null
+      },
+      "compatibility": {
+        "server_release": "python-classroom-0.1",
+        "extension_version": "0.5.34",
+        "os_requirement": "macOS 13.5 or later, Apple Silicon",
+        "toolchain_requirement": "IDE-bundled Python 3.12, local practice verification required"
+      },
+      "test_status": "not-tested",
+      "test_evidence_ref": null,
+      "support_status": "planned",
+      "signature_status": "unsigned",
+      "signature_evidence_ref": null
+    },
+    {
+      "target": "windows-native",
+      "architecture": "x64",
+      "artifact": {
+        "build_status": "not-built",
+        "path": null,
+        "sha256": null
+      },
+      "compatibility": {
+        "server_release": "python-classroom-0.1",
+        "extension_version": "0.5.34",
+        "os_requirement": "Windows 11 x64; native installer and physical lab acceptance pending",
+        "toolchain_requirement": "IDE-bundled Python 3.12, local practice verification required"
+      },
+      "test_status": "not-tested",
+      "test_evidence_ref": null,
+      "support_status": "planned",
+      "signature_status": "unsigned",
+      "signature_evidence_ref": null
+    },
+    {
+      "target": "windows-wsl2",
+      "architecture": "x64",
+      "artifact": {
+        "build_status": "not-built",
+        "path": null,
+        "sha256": null
+      },
+      "compatibility": {
+        "server_release": "python-classroom-0.1",
+        "extension_version": "0.5.34",
+        "os_requirement": "Windows 11, WSL2, WSLg, Linux filesystem",
+        "toolchain_requirement": "IDE-bundled Python 3.12, local practice verification required"
+      },
+      "test_status": "not-tested",
+      "test_evidence_ref": null,
+      "support_status": "planned",
+      "signature_status": "unsigned",
+      "signature_evidence_ref": null
+    },
+    {
+      "target": "linux-native",
+      "architecture": "x64",
+      "artifact": {
+        "build_status": "not-built",
+        "path": null,
+        "sha256": null
+      },
+      "compatibility": {
+        "server_release": "python-classroom-0.1",
+        "extension_version": "0.5.34",
+        "os_requirement": "Linux distribution and desktop libraries require target acceptance",
+        "toolchain_requirement": "IDE-bundled Python 3.12, local practice verification required"
+      },
+      "test_status": "not-tested",
+      "test_evidence_ref": null,
+      "support_status": "planned",
+      "signature_status": "unsigned",
+      "signature_evidence_ref": null
+    }
+  ],
+  "release_gates": {
+    "isolated_grading": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "instructor_isolated_authoring": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "production_http": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "identity_and_authorization": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "backup_restore_and_upgrade": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "capacity_and_recovery": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "signed_ide_releases": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "windows_native_acceptance": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "institution_acceptance": {
+      "status": "pending",
+      "evidence_ref": null
+    }
+  }
+}

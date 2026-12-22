@@ -21,18 +21,26 @@ import stat
 import subprocess
 import tempfile
 import threading
+import tokenize
 import unicodedata
 import zipfile
 import zlib
 
+from .assignment_languages import authoring_languages
 from .platform_auth import new_public_id
 from .platform_state import PlatformConflict, PlatformNotFound, utc_iso
 from .platform_grader import PilotLocalGrader, PILOT_LOCAL_RUNNER
 from .platform_runner_image import RunnerImageAvailabilityChecker, normalize_runner_image
 
 MAX_ZIP_BYTES = 5 * 1024 * 1024
+MAX_ASSIGNMENT_ARCHIVE_BYTES = 25 * 1024 * 1024
 MAX_EXPANDED_BYTES = 20 * 1024 * 1024
 MAX_DRAFT_BYTES = 50 * 1024 * 1024
+MAX_PRACTICE_EXAMPLES = 5
+MAX_PRACTICE_TITLE_BYTES = 800
+MAX_PRACTICE_IO_BYTES = 4096
+PYTHON_EDITOR_BYTES = 32 * 1024
+_PYTHON_EDITORS = {"starter": ("starter",), "grading": ("solution", "negative")}
 MAX_FILES = 1000
 MAX_QUEUED = 10
 MAX_RELEASE_BATCH = 20
@@ -88,6 +96,10 @@ def initialize_assignment_admin(target):
             assignment_id TEXT, details_json TEXT NOT NULL DEFAULT '{}',
             created_at TEXT NOT NULL, started_at TEXT, completed_at TEXT)""",
         "CREATE INDEX IF NOT EXISTS instructor_jobs_queue ON instructor_assignment_jobs(status, created_at)",
+        "CREATE INDEX IF NOT EXISTS instructor_jobs_draft ON instructor_assignment_jobs(draft_id)",
+        "CREATE INDEX IF NOT EXISTS instructor_jobs_release ON instructor_assignment_jobs(assignment_id)",
+        """CREATE INDEX IF NOT EXISTS instructor_drafts_unpublished ON instructor_assignment_drafts(course_key)
+            WHERE published_assignment_id IS NULL AND deleted_at IS NULL""",
         """CREATE TABLE IF NOT EXISTS instructor_assignment_events (
             id INTEGER PRIMARY KEY, course_key TEXT NOT NULL, draft_id TEXT,
             action TEXT NOT NULL, created_at TEXT NOT NULL, assignment_id TEXT)""",
@@ -128,7 +140,14 @@ def initialize_assignment_admin(target):
             BEGIN SELECT RAISE(ABORT, 'assignment_deleted'); END""")
 
 
+def _source_filename(language):
+    if language not in ("c", "cpp", "python"):
+        raise ValueError("C17, C++17, Python 3.12 중 하나를 선택하세요.")
+    return {"c": "main.c", "cpp": "main.cpp", "python": "main.py"}[language]
+
+
 def _zip_files(content, language):
+    main = _source_filename(language)
     if not isinstance(content, bytes) or len(content) > MAX_ZIP_BYTES:
         raise ValueError("ZIP은 5 MiB 이하이어야 합니다.")
     try:
@@ -158,7 +177,10 @@ def _zip_files(content, language):
             names.add(key)
             if entry.is_dir():
                 continue
-            if path.suffix.lower() not in {".c", ".cpp", ".h", ".hpp", ".md", ".txt", ".sln", ".vcxproj", ".filters"}:
+            if language == "python":
+                if name != main and path.suffix.lower() not in {".md", ".txt"}:
+                    raise ValueError("Python ZIP에는 최상위 main.py 한 개와 문서(.md, .txt)만 넣으세요.")
+            elif path.suffix.lower() not in {".c", ".cpp", ".h", ".hpp", ".md", ".txt", ".sln", ".vcxproj", ".filters"}:
                 raise ValueError("소스·문서·Visual Studio 프로젝트 파일만 업로드할 수 있습니다.")
             total += entry.file_size
             if total > MAX_EXPANDED_BYTES or entry.file_size > MAX_EXPANDED_BYTES:
@@ -171,7 +193,6 @@ def _zip_files(content, language):
             if len(data) != entry.file_size or len(data) > MAX_EXPANDED_BYTES:
                 raise ValueError("ZIP 파일 크기가 올바르지 않습니다.")
             files[name] = data
-    main = "main.c" if language == "c" else "main.cpp"
     if main not in files:
         raise ValueError(f"ZIP 최상위에 {main} 파일이 필요합니다. 상위 폴더 없이 다시 압축하세요.")
     if len(files[main]) > 1024 * 1024:
@@ -184,6 +205,40 @@ def _zip_files(content, language):
     return files
 
 
+def _score_number(raw, label):
+    if not isinstance(raw, bool):
+        try:
+            value = float(raw)
+            if math.isfinite(value):
+                return value
+        except (TypeError, ValueError, OverflowError):
+            pass
+    raise ValueError(f"{label}에 유효한 숫자를 입력하세요.")
+
+
+def _validate_practice_example(document, item):
+    if not isinstance(item["practice"], bool):
+        raise ValueError("로컬 연습 예제 설정은 true 또는 false를 선택하세요.")
+    if not item["practice"]:
+        return
+    if document["language"] != "python" or document["mode"] != "direct":
+        raise ValueError("로컬 연습 예제는 Python 직접 작성 과제에서만 설정할 수 있습니다.")
+    if item["public"] is not True:
+        raise ValueError("로컬 연습 예제는 학생에게 공개하는 테스트만 선택하세요.")
+    for key, label, limit in (("title", "제목", MAX_PRACTICE_TITLE_BYTES),
+                              ("input", "입력", MAX_PRACTICE_IO_BYTES),
+                              ("output", "예상 출력", MAX_PRACTICE_IO_BYTES)):
+        text = item[key]
+        if "\r" in text or "\x00" in text:
+            raise ValueError("로컬 연습 예제의 줄바꿈은 LF만 사용하고 NUL 문자를 제거하세요.")
+        try:
+            size = len(text.encode("utf-8"))
+        except UnicodeEncodeError:
+            raise ValueError(f"로컬 연습 예제의 {label}을 UTF-8 텍스트로 입력하세요.") from None
+        if size > limit:
+            raise ValueError(f"로컬 연습 예제의 {label}은 UTF-8 기준 {limit}바이트 이하로 입력하세요.")
+
+
 def _document(fields):
     if set(fields) - DOCUMENT_FIELDS:
         raise ValueError("지원하지 않는 과제 설정입니다.")
@@ -193,8 +248,14 @@ def _document(fields):
     for key, limit in (("title", 200), ("description", 20000)):
         if not isinstance(result[key], str) or len(result[key]) > limit or (key == "title" and not result[key].strip()):
             raise ValueError(f"{key} 길이를 확인하세요.")
-    if result["language"] not in ("c", "cpp") or result["mode"] not in ("template", "direct") or result["platform"] not in ("linux", "windows"):
-        raise ValueError("C/C++ 단일 파일 과제만 지원합니다.")
+    _source_filename(result["language"])
+    if result["mode"] not in ("template", "direct") or result["platform"] not in ("linux", "windows"):
+        raise ValueError("과제 유형과 실행 환경을 확인하세요.")
+    if result["language"] == "python":
+        # Python uses the same IDE package and Linux grading runner on every seat.
+        result["platform"] = "linux"
+        if result["mode"] == "direct" and "negative_score" not in fields:
+            result["negative_score"] = 0
     if result["result_policy"] not in ("immediate", "score_only", "after_deadline"):
         raise ValueError("결과 공개 방식을 확인하세요.")
     for key in ("opens_at", "due_at"):
@@ -210,7 +271,7 @@ def _document(fields):
     for test in tests:
         if not isinstance(test, dict):
             raise ValueError("테스트 설정이 올바르지 않습니다.")
-        unknown = set(test) - {"title", "input", "output", "weight", "public", "hint", "evaluation"}
+        unknown = set(test) - {"title", "input", "output", "weight", "public", "hint", "evaluation", "practice"}
         if unknown:
             # Report bounded field names only; private inputs/expected outputs
             # and unsupported field values must never appear in this message.
@@ -228,16 +289,20 @@ def _document(fields):
             raise ValueError("학생용 수정 가이드는 2048자 이하의 텍스트여야 합니다.")
         if "evaluation" in item and (not isinstance(item["evaluation"], str) or len(item["evaluation"]) > 2048):
             raise ValueError("학생 공개 평가 요소는 2048자 이하의 텍스트여야 합니다.")
-        item["weight"] = float(item["weight"])
-        if not math.isfinite(item["weight"]) or not 0 < item["weight"] <= 10000 or not isinstance(item["public"], bool):
+        item["weight"] = _score_number(item["weight"], "테스트 배점")
+        if not 0 < item["weight"] <= 10000 or not isinstance(item["public"], bool):
             raise ValueError("배점 및 공개 설정을 확인하세요.")
+        if "practice" in item:
+            _validate_practice_example(result, item)
         normalized.append(item)
+    if sum(item.get("practice") is True for item in normalized) > MAX_PRACTICE_EXAMPLES:
+        raise ValueError(f"로컬 연습 예제는 최대 {MAX_PRACTICE_EXAMPLES}개까지 선택하세요.")
     if len(json.dumps(normalized, ensure_ascii=False).encode()) > 1024 * 1024:
         raise ValueError("테스트 전체 크기는 1 MiB 이하이어야 합니다.")
     result["tests"] = normalized
-    result["negative_score"] = float(result["negative_score"])
+    result["negative_score"] = _score_number(result["negative_score"], "오답 기대 점수")
     maximum = 10 if result["mode"] == "template" else sum(test["weight"] for test in normalized)
-    if not math.isfinite(result["negative_score"]) or result["negative_score"] < 0 or (maximum and result["negative_score"] >= maximum):
+    if result["negative_score"] < 0 or (maximum and result["negative_score"] >= maximum):
         raise ValueError("오답 기대 점수는 0 이상 만점 미만이어야 합니다.")
     if result["mode"] == "template":
         result["negative_score"] = 5
@@ -245,15 +310,44 @@ def _document(fields):
     return result
 
 
+def practice_examples(document):
+    """Return only explicitly selected inputs and answers from a valid Python draft."""
+    if (not isinstance(document, dict) or document.get("language") != "python"
+            or document.get("mode") != "direct" or document.get("platform") != "linux"):
+        return []
+    # A saved draft may include extra administrative metadata. Never serialize
+    # it or rely on truthy flags in unvalidated historical records.
+    try:
+        fields = {key: document[key] for key in DOCUMENT_FIELDS}
+        if _document(fields) != fields:
+            return []
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return []
+    return [{key: item[key] for key in ("title", "input", "output")}
+            for item in fields["tests"] if item["public"] is True and item.get("practice") is True]
+
+
+def _grading_configuration(document):
+    """Keep the grader's tests.json independent of pre-submission practice settings."""
+    return {"mode": document["mode"], "language": document["language"],
+            "tests": [{k: v for k, v in test.items() if k != "practice"} for test in document["tests"]]}
+
+
 def _template_materials(document):
     """One source of truth for instructor previews and immutable starter files."""
-    filename = "main.c" if document["language"] == "c" else "main.cpp"
-    solution = '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n' if document["language"] == "c" else '#include <iostream>\nint main(){std::cout << "Hello, World!\\n";return 0;}\n'
-    negative = "int main(void){return 0;}\n"
+    filename = _source_filename(document["language"])
+    solution = {
+        "c": '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n',
+        "cpp": '#include <iostream>\nint main(){std::cout << "Hello, World!\\n";return 0;}\n',
+        "python": 'print("Hello, World!")\n',
+    }[document["language"]]
+    negative = "pass\n" if document["language"] == "python" else "int main(void){return 0;}\n"
     result = {role: {filename: source.encode()} for role, source in
               (("starter", negative), ("solution", solution), ("negative", negative))}
     result["starter"]["README.md"] = (document["description"] + "\n").encode("utf-8")
-    if document["platform"] == "windows":
+    if document["language"] == "python":
+        result["starter"][filename] = "# 아래에 답안을 작성하세요.\n".encode("utf-8")
+    elif document["platform"] == "windows":
         language = "C" if document["language"] == "c" else "CXX"
         result["starter"]["CMakeLists.txt"] = (
             f"cmake_minimum_required(VERSION 3.20)\nproject(HelloWorld LANGUAGES {language})\n"
@@ -294,7 +388,7 @@ def _archive_files(files):
 def _grading_template_archive(document):
     """Build one private instructor bundle containing positive/negative examples and tests."""
     materials = _template_materials(document)
-    filename = "main.c" if document["language"] == "c" else "main.cpp"
+    filename = _source_filename(document["language"])
     tests = document.get("tests") or [{
         "title": "예시 출력 테스트 - 과제에 맞게 수정",
         "input": "",
@@ -302,7 +396,11 @@ def _grading_template_archive(document):
         "weight": 10,
         "public": True,
     }]
-    configuration = {"negative_score": document.get("negative_score", 0), "tests": tests}
+    negative_score = document.get("negative_score", 0)
+    if document["language"] == "python" and not document.get("tests"):
+        # This ZIP is imported in direct mode with a single 10-point output test.
+        negative_score = 0
+    configuration = {"negative_score": negative_score, "tests": tests}
     files = {
         f"solution/{filename}": materials["solution"][filename],
         f"negative/{filename}": materials["negative"][filename],
@@ -333,7 +431,7 @@ def _grading_bundle(content, language):
     """Validate and decode the exact instructor grading-template contract."""
     if not isinstance(content, bytes) or len(content) > MAX_ZIP_BYTES:
         raise ValueError("채점 템플릿 ZIP은 5 MiB 이하이어야 합니다.")
-    filename = "main.c" if language == "c" else "main.cpp"
+    filename = _source_filename(language)
     required = {f"solution/{filename}", f"negative/{filename}", "tests.json"}
     allowed = required | {"README.md"}
     try:
@@ -376,11 +474,291 @@ def _grading_bundle(content, language):
     return files, configuration
 
 
+def _upload_metadata(role, content, language):
+    files = _zip_files(content, language)
+    if language == "python" and role == "starter":
+        # The bundled IDE runs UTF-8 sources up to 512 KiB per file.
+        source = files["main.py"]
+        if len(source) > 512 * 1024:
+            raise ValueError("IDE에서 연습할 학생용 main.py는 512 KiB 이하로 줄여 주세요.")
+        try:
+            source.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError("학생용 main.py를 UTF-8로 저장한 뒤 다시 압축하세요.") from exc
+        if b"\x00" in source:
+            raise ValueError("학생용 main.py는 UTF-8 텍스트 파일이어야 합니다.")
+    return {"role": role, "files": sorted(files), "size_bytes": sum(map(len, files.values())),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "source_sha256": hashlib.sha256(files[_source_filename(language)]).hexdigest()}
+
+
+def _private_archives(content, language):
+    files, configuration = _grading_bundle(content, language)
+    filename = _source_filename(language)
+    return {
+        role: _archive_files({filename: files[f"{role}/{filename}"]})
+        for role in ("solution", "negative")
+    }, configuration
+
+
+def _export_json(data):
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate JSON fields")
+        return result
+
+    value = json.loads(data.decode("utf-8"), object_pairs_hook=unique)
+    if not isinstance(value, dict):
+        raise ValueError("expected a JSON object")
+    # Reject NaN, infinities and isolated UTF-16 surrogates before storing or comparing.
+    json.dumps(value, ensure_ascii=False, allow_nan=False).encode()
+    return value
+
+
+def _export_members(content, limits, *, role=False, allow_repack=False):
+    """Read a fixed set of members, never extract to disk or traverse nested archives."""
+    from .student_materials import _zip_preflight
+    _zip_preflight(content)  # Bound the actual directory count before allocating ZipInfo objects.
+    methods = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+    # Only already registered, integrity-checked role archives may be repacked.
+    # Incoming assignment and grading ZIPs retain their original format restrictions.
+    if role and allow_repack:
+        methods += (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA)
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        entries = archive.infolist()
+        if (not entries or min(entry.header_offset for entry in entries) != 0
+                or (not role and len(entries) != len(limits)) or len(set(archive.namelist())) != len(entries)
+                or (role and sum(entry.file_size for entry in entries) > MAX_EXPANDED_BYTES)):
+            raise ValueError("unexpected ZIP entries")
+        files = {}
+        for entry in entries:
+            name = entry.filename
+            kind = stat.S_IFMT(entry.external_attr >> 16)
+            if (entry.orig_filename != name or entry.flag_bits & 1 or entry.external_attr & 0x400
+                    or (entry.external_attr & 0x10 and not entry.is_dir())
+                    or entry.compress_type not in methods
+                    or kind not in (0, stat.S_IFDIR if entry.is_dir() else stat.S_IFREG)
+                    or (entry.is_dir() and (entry.file_size or not role or name.endswith("//")))):
+                raise ValueError("invalid ZIP entry")
+            # Role ZIPs may contain additional permitted files. _create_draft
+            # checks all their paths, sizes, contents and SHA-256 via _upload_metadata.
+            if entry.is_dir():
+                with archive.open(entry) as stream:
+                    if stream.read(1):
+                        raise ValueError("nonempty ZIP directory")
+                continue
+            if name not in limits:
+                if role:
+                    continue
+                raise ValueError("unknown ZIP entry")
+            if entry.file_size > limits[name]:
+                raise ValueError("ZIP member too large")
+            with archive.open(entry) as stream:
+                files[name] = stream.read(entry.file_size + 1)
+            if len(files[name]) != entry.file_size:
+                raise ValueError("incorrect ZIP size")
+        if files.keys() != limits.keys():
+            raise ValueError("missing ZIP member")
+        return files
+
+
+def valid_python_feedback(rubric, document):
+    """Require one complete negative-example verdict per expected criterion."""
+    if not isinstance(rubric, dict) or not rubric:
+        return False
+    if document["mode"] == "template":
+        weights = {"compile": 2, "execution": 3, "output": 5}
+    else:
+        weights = {"compile": None}
+        weights.update({f"case_{index}": test["weight"] for index, test in enumerate(document["tests"], 1)})
+    if rubric.keys() != weights.keys():
+        # Older size-limited responses could silently omit the last tests.
+        return False
+    for key, item in rubric.items():
+        if (not isinstance(item, dict)
+                or item.get("status") not in ("passed", "failed")
+                or (key == "compile" and item["status"] != "passed")
+                or not all(isinstance(item.get(field), str) and item[field].strip() for field in ("title", "feedback"))
+                or not isinstance(item.get("hint", ""), str)
+                or ("line" in item and type(item["line"]) is not int)):
+            return False
+        if weights[key] is None:
+            if "score" in item or "max_score" in item:
+                return False
+            continue
+        if (type(item.get("max_score")) not in (float, int) or item["max_score"] != weights[key]
+                or type(item.get("score")) not in (float, int)
+                or item["score"] != (weights[key] if item["status"] == "passed" else 0)):
+            return False
+    return math.isclose(sum(item.get("score", 0) for item in rubric.values()), document["negative_score"],
+                        rel_tol=0, abs_tol=1e-9)
+
+
+def _python_answer(source):
+    """Catch accidentally copied answers even when the starter has a TODO banner.
+
+    Compare token boundaries without executing or compiling uploaded files. Keep
+    literal text, significant newlines and the actual block structure. Incomplete
+    student scaffolds are allowed and may not tokenize yet.
+    """
+    source = source.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    source = source.lstrip(b"\n").rstrip(b" \t\n")
+    signature = hashlib.sha256()
+    try:
+        tokens = tokenize.generate_tokens(io.StringIO(source.decode("utf-8")).readline)
+        for token in tokens:
+            if token.type in {tokenize.COMMENT, tokenize.NL}:
+                continue
+            if token.type == tokenize.ERRORTOKEN:
+                return b"raw:" + source
+            text = b"" if token.type in {tokenize.NEWLINE, tokenize.INDENT} else token.string.encode("utf-8")
+            signature.update(token.type.to_bytes(2, "big"))
+            signature.update(len(text).to_bytes(4, "big"))
+            signature.update(text)
+    except (UnicodeError, tokenize.TokenError, SyntaxError):
+        return b"raw:" + source
+    return b"tokens:" + signature.digest()
+
+
+def _public_python_fields(document, starter):
+    """Mirror the handout and grader's student-facing fields, not the private rubric."""
+    yield "과제 제목", document["title"]
+    yield "과제 설명", document["description"]
+    for name, data in starter.items():
+        if name != "README.md":  # Regenerated from the description and practice cases.
+            yield ("학생용 main.py" if name == "main.py" else "학생용 추가 문서"), data.decode("utf-8-sig", "replace")
+    feedback = document["result_policy"] != "score_only"
+    for number, test in enumerate(document["tests"], 1):
+        if test["public"] and (feedback or test.get("practice")):
+            for key, label in (("title", "제목"), ("input", "입력"), ("output", "예상 출력")):
+                yield f"{number}번 테스트 {label}", test[key]
+        # Hints and evaluation criteria can be shown even for private tests.
+        if feedback:
+            for key, label in (("hint", "힌트"), ("evaluation", "평가 요소")):
+                yield f"{number}번 테스트 {label}", test.get(key, "")
+
+
+def _python_copy_block(text, *, uncomment=False):
+    """Match complete lines, including copies pasted as Python comments."""
+    # Use a stream so a newline-heavy extra document doesn't allocate a huge list.
+    block = io.StringIO()
+    block.write("\n")
+    for line in io.StringIO(text, newline=None):
+        line = line.strip()
+        if uncomment:
+            line = line.removeprefix("#").lstrip()
+        if line:
+            block.write(line)
+            block.write("\n")
+    return block.getvalue()
+
+
+def _check_python_disclosure(document, solution, fields):
+    """Guard against accidental full copies without echoing either private value."""
+    source = solution.decode("utf-8-sig", "replace")
+    # A single import, expression or short input token can be a legitimate example.
+    code = [line.strip() for line in io.StringIO(source, newline=None)
+            if line.strip() and not line.lstrip().startswith("#")]
+    answers = set()
+    if len(code) >= 2:
+        # Keep a second spelling for exact copies that include interleaved comments.
+        answers = {"\n" + "\n".join(code) + "\n", _python_copy_block(source)}
+    private = set()
+    for test in document["tests"]:
+        if not test["public"]:
+            block = _python_copy_block(test["input"])
+            value = block.strip()
+            if len(value) >= 8 or len(value.split(None, 1)) > 1:
+                private.add(block)
+    if not answers and not private:
+        return
+    for label, text in fields:
+        for uncomment in ((False, True) if "#" in text else (False,)):
+            visible = _python_copy_block(text, uncomment=uncomment)
+            if any(block in visible for block in answers):
+                raise ValueError(f"{label}에 정답 코드 전체가 포함되어 있습니다. 정답을 제거한 뒤 다시 확인하세요.")
+            if any(block in visible for block in private):
+                raise ValueError(f"{label}에 비공개 테스트 입력 전체가 포함되어 있습니다. 다른 예시를 사용하세요.")
+
+
+def _assignment_export(content):
+    roles = ("starter", "solution", "negative")
+    members = _export_members(content, {
+        "document.json": 2 * 1024 * 1024, "download-info.json": 4096,
+        **{f"{name}.zip": MAX_ZIP_BYTES for name in (*roles, "grading")},
+    })
+    info = _export_json(members["download-info.json"])
+    if (set(info) != {"assignment_id", "draft_id", "origin", "unavailable"}
+            or info["origin"] != "web" or info["unavailable"] != {}
+            or not re.fullmatch(r"draft_[a-zA-Z0-9_-]{1,128}", info["draft_id"])
+            or (info["assignment_id"] is not None and
+                not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", info["assignment_id"]))):
+        raise ValueError("incomplete export")
+    raw = _export_json(members["document.json"])
+    if set(raw) != DOCUMENT_FIELDS or raw["mode"] != "direct" or not raw["tests"]:
+        raise ValueError("missing direct assignment settings")
+    document = _document(raw)
+    if document != raw:
+        raise ValueError("inconsistent assignment settings")
+    main = _source_filename(document["language"])
+    code_limit = 1024 * 1024
+    grading = _export_members(members["grading.zip"], {
+        "tests.json": 2 * 1024 * 1024, f"solution/{main}": code_limit, f"negative/{main}": code_limit,
+    })
+    config = _export_json(grading["tests.json"])
+    expected = {key: document[key] for key in ("tests", "negative_score")}
+    # Unlike normal dict equality, JSON equality distinguishes 1 and true.
+    if json.dumps(config, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("inconsistent grading settings")
+    archives = {role: members[f"{role}.zip"] for role in roles}
+    sources = {role: _export_members(data, {main: code_limit}, role=True)[main] for role, data in archives.items()}
+    if any(sources[role] != grading[f"{role}/{main}"] for role in ("solution", "negative")):
+        raise ValueError("inconsistent grading sources")
+    if document["language"] == "python" and any(
+            _python_answer(sources["solution"]) == _python_answer(sources[role]) for role in ("starter", "negative")):
+        raise ValueError("duplicate Python answer")
+    return document, archives
+
+
+def _draft_uploads(archives, language):
+    metadata = {role: _upload_metadata(role, data, language) for role, data in archives.items()}
+    if sum(item["size_bytes"] for item in metadata.values()) > MAX_DRAFT_BYTES:
+        raise ValueError("초안 전체 자료는 50 MiB 이하이어야 합니다.")
+    return metadata
+
+
+def _parse_assignment_archive(content):
+    if not isinstance(content, bytes) or not content:
+        raise ValueError("가져올 ‘등록 자료 전체’ ZIP을 선택하세요.")
+    if len(content) > MAX_ASSIGNMENT_ARCHIVE_BYTES:
+        raise ValueError("등록 자료 전체 ZIP은 25 MiB 이하이어야 합니다.")
+    try:
+        return _assignment_export(content)
+    except (ValueError, TypeError, KeyError, OverflowError, zipfile.BadZipFile, RuntimeError,
+            EOFError, OSError, zlib.error):
+        # Neither a parser message nor an archive member can appear in an error response.
+        raise ValueError("직접 작성한 과제의 ‘등록 자료 전체’ ZIP을 확인하세요. 학생용·정답·오답 코드와 채점 자료가 모두 필요합니다.") from None
+
+
+def _read_assignment_archive(content):
+    """Check all upload limits even when no draft is actually written."""
+    document, archives = _parse_assignment_archive(content)
+    _draft_uploads(archives, document["language"])
+    return document, archives
+
+
+class AssignmentLanguageUnavailable(ValueError):
+    code = "authoring_language_disabled"
+
+
 class AssignmentAdminService:
-    def __init__(self, state, paths, course_status=None, *, grading_runtime="pilot-local", runner_image=None):
+    def __init__(self, state, paths, course_status=None, *, grading_runtime="pilot-local", runner_image=None,
+                 languages=None):
         self.state, self.paths, self.course_status = state, paths, course_status
         if grading_runtime not in {"pilot-local", "docker", "podman"}:
             raise ValueError("unsupported assignment validation runtime")
+        self.languages = authoring_languages(grading_runtime, languages)
         if grading_runtime == "pilot-local":
             if runner_image is not None:
                 raise ValueError("pilot-local authoring must not configure a container image")
@@ -388,11 +766,24 @@ class AssignmentAdminService:
             runner_image = normalize_runner_image(runner_image)
             RunnerImageAvailabilityChecker(runtime=grading_runtime).check(runner_image)
         self.grading_runtime, self.runner_image = grading_runtime, runner_image
+        # Only the disposable Mac classroom has a pre-published, non-persistent example.
+        self.demo_sample_id: str | None = None
         self._stop = threading.Event()
         self._wake = threading.Event()
         self._thread = None
         self._grader_lock = threading.Lock()
         self._active_grader = None
+
+    @property
+    def python_enabled(self):
+        return "python" in self.languages and self.grading_runtime in ("docker", "podman") and bool(self.runner_image)
+
+    def _require_runtime(self, language):
+        if language == "python" and (self.grading_runtime == "pilot-local" or not self.runner_image):
+            raise AssignmentLanguageUnavailable("Python 과제는 Docker 또는 Podman 격리 채점이 필요합니다. "
+                                                "운영자에게 Python 3.12 채점 이미지 설정을 요청하세요.")
+        if language not in self.languages:
+            raise AssignmentLanguageUnavailable("현재 서버에서 출제가 허용된 언어를 선택하세요. 기존 과제는 보존됩니다.")
 
     def _validation_instance_label(self):
         from .assignment_admin_operations import _grader_instance_label
@@ -461,51 +852,186 @@ class AssignmentAdminService:
         )
 
     @staticmethod
-    def _draft_capacity_full(connection, course):
+    def _draft_slots(connection, course):
+        # A publication retains its draft as evidence and for future copies.
+        # Only editable drafts consume working capacity, never past classes.
+        archived = ""
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='admin_courses'").fetchone():
+            archived = (" AND NOT EXISTS (SELECT 1 FROM admin_courses c WHERE c.course_key=d.course_key "
+                        "AND c.status='archived')")
         counts = connection.execute(
             "SELECT COUNT(*) total,COUNT(CASE WHEN course_key=? THEN 1 END) course_total "
-            "FROM instructor_assignment_drafts d WHERE deleted_at IS NULL AND NOT EXISTS "
-            "(SELECT 1 FROM instructor_assignment_deletions x WHERE x.assignment_id=d.published_assignment_id)",
+            "FROM instructor_assignment_drafts d WHERE deleted_at IS NULL AND published_assignment_id IS NULL"
+            + archived,
             (course,),
         ).fetchone()
-        return counts["course_total"] >= 100 or counts["total"] >= 500
+        return max(0, min(100 - counts["course_total"], 500 - counts["total"]))
+
+    def _draft_capacity_full(self, connection, course):
+        return self._draft_slots(connection, course) == 0
 
     def create_draft(self, course, *, creation_key=None, **fields):
-        document, draft_id, now = _document(fields), new_public_id("draft"), utc_iso()
-        if creation_key is not None and (not isinstance(creation_key, str) or not 16 <= len(creation_key) <= 128
+        if self.languages == ("python",):
+            fields.setdefault("language", "python")
+        return self._create_draft(course, creation_key, _document(fields), {})
+
+    def create_python_workshop(self, course, *, creation_key, preset="python-bicycle"):
+        """One idempotent transaction. No blank draft or partially imported exercise on retry."""
+        from .python_workshop import build_workshop
+        self._require_runtime("python")
+        if not creation_key:
+            raise ValueError("새 등록 화면에서 예제 초안을 만들어 주세요.")
+        workshop = build_workshop(preset)
+        archives, configuration = _private_archives(workshop["grading"], "python")
+        archives["starter"] = workshop["starter"]
+        return self._create_draft(course, creation_key, _document(workshop["document"] | configuration), archives)
+
+    def preview_assignment_archive(self, course, content):
+        """Check portability without running code, persisting a copy or reading source-course state."""
+        self._course(course)
+        document, _ = _read_assignment_archive(content)
+        self._require_runtime(document["language"])
+        tests = document["tests"]
+        return dict(title=document["title"], language=document["language"], platform=document["platform"],
+                    test_count=len(tests), public_count=sum(t["public"] for t in tests),
+                    practice_count=sum(bool(t.get("practice")) for t in tests),
+                    max_score=sum(t["weight"] for t in tests), negative_score=document["negative_score"],
+                    result_policy=document["result_policy"], requires_deadline=document["result_policy"] == "after_deadline",
+                    sha256=hashlib.sha256(content).hexdigest())
+
+    def import_assignment_archive(self, course, content, *, creation_key, due_at=None, review_sha256=None):
+        """Import materials only. Never copy identity, roster, schedule, validation or publication."""
+        self._course(course)
+        if not creation_key:
+            raise ValueError("새 등록 화면에서 과제를 가져오세요.")
+        # _create_draft validates all uploads while computing their metadata.
+        document, archives = _parse_assignment_archive(content)
+        digest = hashlib.sha256(content).hexdigest()
+        if review_sha256 is not None and review_sha256 != digest:
+            raise ValueError("확인한 파일과 다릅니다. ZIP을 다시 선택하고 저장 전 확인을 눌러 주세요.")
+        if document["result_policy"] == "after_deadline" and due_at is None:
+            raise ValueError("마감 후 공개 방식에는 새 마감 시각이 필요합니다.")
+        try:
+            document["due_at"] = utc_iso(due_at) if due_at is not None else None
+        except (ValueError, TypeError, OverflowError):
+            raise ValueError("새 마감 시각을 확인하세요.") from None
+        document["opens_at"] = None
+        return self._create_draft(course, creation_key, document, archives, archive_digest=digest)
+
+    @staticmethod
+    def _validate_creation_key(creation_key):
+        if (not isinstance(creation_key, str) or not 16 <= len(creation_key) <= 128
                 or not all(character.isascii() and (character.isalnum() or character in "_-") for character in creation_key)):
             raise ValueError("초안 생성 요청 식별자가 올바르지 않습니다.")
-        document_digest = hashlib.sha256(json.dumps(document, sort_keys=True).encode()).hexdigest()
+
+    def _previous_creation(self, connection, course, creation_key, document_digest):
+        previous = connection.execute(
+            "SELECT draft_id,document_digest FROM instructor_assignment_create_requests WHERE course_key=? AND request_key=?",
+            (course, creation_key),
+        ).fetchone()
+        if previous:
+            if previous["document_digest"] != document_digest:
+                raise PlatformConflict("같은 생성 요청의 내용이 변경되었습니다. 새 등록 화면을 여세요.")
+            return self.get_draft(course, previous["draft_id"], _connection=connection)
+
+    def _create_draft(self, course, creation_key, document, archives, *, archive_digest=None):
+        self._require_runtime(document["language"])
+        draft_id, now = new_public_id("draft"), utc_iso()
+        if creation_key is not None:
+            self._validate_creation_key(creation_key)
+        metadata = _draft_uploads(archives, document["language"])
+        identity = {"document": document, "uploads": metadata} if archives else document
+        if archive_digest is not None:
+            # Different exports can normalize to the same draft after resetting dates.
+            identity["archive_sha256"] = archive_digest
+        document_digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         self._course(course)
         with self.state._write() as connection:
             self._course_transaction(connection, course)
             if creation_key is not None:
-                previous = connection.execute("SELECT draft_id,document_digest FROM instructor_assignment_create_requests WHERE course_key=? AND request_key=?", (course, creation_key)).fetchone()
+                previous = self._previous_creation(connection, course, creation_key, document_digest)
                 if previous:
-                    if previous["document_digest"] != document_digest:
-                        raise PlatformConflict("같은 생성 요청의 내용이 변경되었습니다. 새 등록 화면을 여세요.")
-                    return self.get_draft(course, previous["draft_id"])
-            if self._draft_capacity_full(connection, course):
-                raise PlatformConflict("저장 가능한 초안 한도에 도달했습니다.")
-            connection.execute(
-                "INSERT INTO instructor_assignment_drafts(draft_id,course_key,revision,document_json,published_assignment_id,created_at,updated_at,deleted_at) VALUES (?,?,1,?,NULL,?,?,NULL)",
-                (draft_id, course, json.dumps(document), now, now),
-            )
-            if creation_key is not None:
-                connection.execute("INSERT INTO instructor_assignment_create_requests VALUES (?,?,?,?)", (course, creation_key, draft_id, document_digest))
-            self._event(connection, course, draft_id, "created")
+                    return previous
+            if archive_digest is not None and document["due_at"] and document["due_at"] <= utc_iso():
+                raise ValueError("새 마감은 현재 시각 이후로 지정하세요.")
+            self._insert_draft(connection, course, draft_id, now, creation_key, document_digest,
+                               document, archives, metadata, imported=archive_digest is not None)
         return self.get_draft(course, draft_id)
+
+    def _insert_draft(self, connection, course, draft_id, now, creation_key, document_digest,
+                      document, archives, metadata, *, imported=False):
+        """Insert one checked draft in the caller's transaction, including uploads and history."""
+        if self._draft_capacity_full(connection, course):
+            raise PlatformConflict("저장 가능한 초안 한도에 도달했습니다.")
+        connection.execute(
+            "INSERT INTO instructor_assignment_drafts(draft_id,course_key,revision,document_json,published_assignment_id,created_at,updated_at,deleted_at) VALUES (?,?,1,?,NULL,?,?,NULL)",
+            (draft_id, course, json.dumps(document), now, now),
+        )
+        if creation_key is not None:
+            connection.execute("INSERT INTO instructor_assignment_create_requests VALUES (?,?,?,?)", (course, creation_key, draft_id, document_digest))
+        self._event(connection, course, draft_id, "created")
+        if archives:
+            connection.executemany(
+                "INSERT INTO instructor_assignment_uploads VALUES (?,?,?,?)",
+                [(draft_id, role, data, json.dumps(metadata[role])) for role, data in archives.items()],
+            )
+            self._event(connection, course, draft_id,
+                        "imported_assignment_archive" if imported else "imported_python_workshop")
+
+    @staticmethod
+    def _public_version(connection, course, assignment_key, *, exclude=""):
+        # A closed or scheduled release still occupies its version slot.
+        return connection.execute(
+            """SELECT r.assignment_id, r.title,
+                      (EXISTS (SELECT 1 FROM platform_assignment_acceptances a WHERE a.assignment_id=r.assignment_id)
+                       OR EXISTS (SELECT 1 FROM bundle_submission_requests s WHERE s.assignment_id=r.assignment_id)) AS has_activity
+               FROM bundle_assignment_releases r
+               WHERE r.course_key=? AND r.assignment_key=? AND r.assignment_id<>? AND r.ready=1 AND r.active=1
+               LIMIT 1""", (course, assignment_key, exclude),
+        ).fetchone()
+
+    @property
+    def _validation_image(self):
+        return PILOT_LOCAL_RUNNER if self.grading_runtime == "pilot-local" else self.runner_image
+
+    def outdated_validations(self, course, draft_ids, *, _connection=None):
+        """Compare saved checks with the current image without disclosing image names to the browser."""
+        if not draft_ids:
+            return set()
+        with (self.state._connection() if _connection is None else nullcontext(_connection)) as connection:
+            rows = connection.execute(
+                """SELECT d.draft_id FROM instructor_assignment_drafts d
+                   JOIN instructor_assignment_jobs j ON j.rowid=(
+                      SELECT rowid FROM instructor_assignment_jobs WHERE draft_id=d.draft_id
+                      ORDER BY rowid DESC LIMIT 1)
+                   LEFT JOIN bundle_assignment_releases r ON r.assignment_id=j.assignment_id AND r.course_key=d.course_key
+                   WHERE d.course_key=? AND d.published_assignment_id IS NULL AND d.deleted_at IS NULL
+                     AND j.revision=d.revision AND j.status='succeeded' AND r.runner_image IS NOT ?
+                     AND d.draft_id IN (""" + ",".join("?" for _ in draft_ids) + ")",
+                (course, self._validation_image, *draft_ids),
+            )
+            return {row[0] for row in rows}
 
     def get_draft(self, course, draft_id, *, _connection=None):
         with (self.state._connection() if _connection is None else nullcontext(_connection)) as connection:
             row = self._row(connection, course, draft_id)
             result = {**json.loads(row["document_json"]), **{key: row[key] for key in row.keys() if key != "document_json"}}
             result["uploads"] = [json.loads(upload[0]) for upload in connection.execute("SELECT metadata_json FROM instructor_assignment_uploads WHERE draft_id=? ORDER BY role", (draft_id,))]
-            job = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1", (draft_id,)).fetchone()
+            job = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? ORDER BY rowid DESC LIMIT 1", (draft_id,)).fetchone()
             result["latest_check"] = self._job(job) if job else None
             result["visibility"] = "draft"
             result["deletion_at"] = None
             result["accepted_count"] = result["submission_count"] = 0
+            if not row["published_assignment_id"]:
+                if (job and job["status"] == "succeeded" and job["revision"] == row["revision"]
+                        and self.outdated_validations(course, [draft_id], _connection=connection)):
+                    result["validation_outdated"] = True
+                origin = connection.execute("SELECT assignment_key FROM instructor_assignment_origins WHERE draft_id=?",
+                                            (draft_id,)).fetchone()
+                if origin:
+                    version = self._public_version(connection, course, origin["assignment_key"])
+                    if version:
+                        result["blocking_version"] = dict(version)
             if row["published_assignment_id"]:
                 release = connection.execute("SELECT * FROM bundle_assignment_releases WHERE assignment_id=?", (row["published_assignment_id"],)).fetchone()
                 if release:
@@ -529,7 +1055,7 @@ class AssignmentAdminService:
                                  for role, files in _template_materials(result).items()]
         result["max_score"] = 10 if result["mode"] == "template" else sum(test["weight"] for test in result["tests"])
         result["can_publish"] = bool(not result["published_assignment_id"] and result["latest_check"] and result["latest_check"]["status"] == "succeeded" and result["latest_check"]["revision"] == result["revision"])
-        if result['due_at'] and result['due_at'] <= utc_iso():
+        if result.get("validation_outdated") or result.get("blocking_version") or (result['due_at'] and result['due_at'] <= utc_iso()):
             result['can_publish'] = False
         return result
 
@@ -550,7 +1076,8 @@ class AssignmentAdminService:
     def recover_save(self, course, draft_id, revision, request_key, kind):
         if not isinstance(request_key, str) or not re.fullmatch(r'[a-f0-9]{32}', request_key):
             raise ValueError('저장 요청 번호를 확인해 주세요.')
-        if kind not in {'problem', 'tests', 'uploads/starter', 'uploads/solution', 'uploads/negative', 'grading-template'}:
+        if kind not in {'problem', 'tests', 'uploads/starter', 'uploads/solution', 'uploads/negative', 'grading-template',
+                        'python-code/starter', 'python-code/grading'}:
             raise ValueError('저장 영역을 확인해 주세요.')
         revision = int(revision)
         if revision < 1:
@@ -612,19 +1139,23 @@ class AssignmentAdminService:
         return self._cached_archive(_template_archive(document), "assignment-templates")
 
     def default_starter_template(self, language, platform):
+        self._require_runtime(language)
         document = _document({"language": language, "platform": platform, "mode": "direct"})
         return self._cached_template(document)
 
     def draft_starter_template(self, course, draft_id):
         draft = self.get_draft(course, draft_id)
+        self._require_runtime(draft["language"])
         return self._cached_template(draft)
 
     def default_grading_template(self, language, platform):
+        self._require_runtime(language)
         document = _document({"language": language, "platform": platform, "mode": "direct", "negative_score": 0})
         return self._cached_archive(_grading_template_archive(document), "grading-templates")
 
     def draft_grading_template(self, course, draft_id):
         draft = self.get_draft(course, draft_id)
+        self._require_runtime(draft["language"])
         return self._cached_archive(_grading_template_archive(draft), "grading-templates")
 
     def save_starter_template(self, course, draft_id, revision, *, save_request=None):
@@ -638,25 +1169,12 @@ class AssignmentAdminService:
         """Atomically replace direct-mode positive/negative sources and test configuration."""
         self._course(course)
         draft = self.get_draft(course, draft_id)
+        self._require_runtime(draft["language"])
         if draft["mode"] != "direct":
             raise PlatformConflict("예제 모드는 채점 자료가 고정되어 있습니다. 직접 만들기를 사용하세요.")
-        files, configuration = _grading_bundle(content, draft["language"])
+        archives, configuration = _private_archives(content, draft["language"])
         document = _document({key: draft[key] for key in DOCUMENT_FIELDS} | configuration)
-        filename = "main.c" if draft["language"] == "c" else "main.cpp"
-        archives = {
-            role: _archive_files({filename: files[f"{role}/{filename}"]})
-            for role in ("solution", "negative")
-        }
-        metadata = {}
-        for role, archive in archives.items():
-            source = files[f"{role}/{filename}"]
-            metadata[role] = {
-                "role": role,
-                "files": [filename],
-                "size_bytes": len(source),
-                "sha256": hashlib.sha256(archive).hexdigest(),
-                "source_sha256": hashlib.sha256(source).hexdigest(),
-            }
+        metadata = {role: _upload_metadata(role, data, draft["language"]) for role, data in archives.items()}
         with self.state._write() as connection:
             self._editable(connection, course, draft_id, revision)
             existing = [json.loads(row[0]) for row in connection.execute(
@@ -694,7 +1212,9 @@ class AssignmentAdminService:
         with self.state._write() as connection:
             row = self._editable(connection, course, draft_id, revision)
             old = json.loads(row["document_json"])
+            self._require_runtime(old["language"])
             document = _document({**old, **fields})
+            self._require_runtime(document["language"])
             if document["language"] != old["language"] or document["mode"] != old["mode"]:
                 connection.execute("DELETE FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id,))
             connection.execute("UPDATE instructor_assignment_drafts SET document_json=?,revision=revision+1,updated_at=? WHERE draft_id=?", (json.dumps(document), utc_iso(), draft_id))
@@ -714,7 +1234,24 @@ class AssignmentAdminService:
             self._course_transaction(connection, course)
             # Release identity, files, availability, receipts and grades stay immutable.
             self._release(connection, course, assignment_id)
-            return revise(connection, course, assignment_id, revision, content, change_note, at=utc_iso())
+            revised = revise(connection, course, assignment_id, revision, content, change_note, at=utc_iso())
+            if revised["revision"] != revision:
+                # Check only the new public text. A failure rolls back the entire revision.
+                draft = connection.execute(
+                    "SELECT draft_id,document_json FROM instructor_assignment_drafts "
+                    "WHERE course_key=? AND published_assignment_id=?", (course, assignment_id),
+                ).fetchone()
+                document = json.loads(draft["document_json"]) if draft else {}
+                if document.get("language") == "python" and document.get("mode") == "direct":
+                    row = connection.execute(
+                        "SELECT archive FROM instructor_assignment_uploads WHERE draft_id=? AND role='solution' "
+                        "AND length(archive) BETWEEN 1 AND ?", (draft["draft_id"], MAX_ZIP_BYTES),
+                    ).fetchone()
+                    if not row:
+                        raise ValueError("정답 코드의 등록 상태를 확인하세요.")
+                    _check_python_disclosure(document, _zip_files(row[0], "python")["main.py"],
+                                             (("과제 설명", revised["content"]), ("변경 사유", revised["change_note"])))
+            return revised
 
     def delete_draft(self, course, draft_id, revision):
         """Remove an unpublished draft from active management while retaining its audit trail."""
@@ -738,17 +1275,93 @@ class AssignmentAdminService:
             )
             self._event(connection, course, draft_id, "deleted")
 
+    def _python_editor_files(self, course, draft_id, revision, section):
+        """Read only the requested section from one editable revision, without running code."""
+        self._course(course)
+        self._require_runtime("python")
+        roles = _PYTHON_EDITORS.get(section)
+        if not roles:
+            raise ValueError("Python 코드 편집 영역을 확인하세요.")
+        with self.state._connection() as connection:
+            connection.execute("BEGIN")
+            row = self._editable(connection, course, draft_id, revision)
+            document = json.loads(row["document_json"])
+            if document["mode"] != "direct" or document["language"] != "python":
+                raise ValueError("Python 직접 만들기 초안에서만 코드를 편집할 수 있습니다.")
+            archives = {}
+            for role in roles:
+                upload = connection.execute(
+                    "SELECT archive FROM instructor_assignment_uploads WHERE draft_id=? AND role=?",
+                    (draft_id, role)).fetchone()
+                if upload:
+                    archives[role] = upload[0]
+        initial = {"starter": _template_materials(document)["starter"],
+                   "solution": {"main.py": b""}, "negative": {"main.py": b"pass\n"}}
+        return {role: _zip_files(archives[role], "python") if role in archives else initial[role]
+                for role in roles}
+
+    @staticmethod
+    def _editor_text(source):
+        if len(source) > PYTHON_EDITOR_BYTES:
+            raise ValueError("편집기에서는 main.py 한 개당 32 KiB까지 저장할 수 있습니다. 큰 파일은 ZIP으로 등록하세요.")
+        try:
+            text = source.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError("main.py를 UTF-8 텍스트로 변환하고 ZIP으로 다시 등록하세요.") from exc
+        if any(ord(c) < 32 and c not in "\r\n\t" for c in text):
+            raise ValueError("main.py에 편집기에서 처리할 수 없는 문자가 있습니다. ZIP 원본을 확인하세요.")
+        return text.replace("\r\n", "\n").replace("\r", "\n")
+
+    def python_sources(self, course, draft_id, revision, section):
+        return {role: self._editor_text(files["main.py"]) for role, files in
+                self._python_editor_files(course, draft_id, revision, section).items()}
+
+    def save_python_sources(self, course, draft_id, revision, section, sources, *, save_request=None):
+        """Update main.py only. Private examples are always saved as a single revision."""
+        current = self._python_editor_files(course, draft_id, revision, section)
+        if not isinstance(sources, dict) or set(sources) != set(current):
+            raise ValueError("저장할 코드 영역과 파일 구성이 일치하지 않습니다.")
+        replacements = {}
+        for role, files in current.items():
+            if not isinstance(sources[role], str) or not sources[role].strip():
+                raise ValueError("코드를 입력하세요. 의도적으로 아무 것도 출력하지 않는 오답은 pass로 작성하세요.")
+            text = self._editor_text(sources[role].encode("utf-8"))
+            if not text.strip():
+                raise ValueError("코드를 입력하세요.")
+            # Do not clobber large/non-UTF-8 ZIPs or rewrite unchanged files (BOM, CRLF).
+            if text != self._editor_text(files["main.py"]):
+                files["main.py"] = text.encode("utf-8")
+            content = _archive_files(files)
+            replacements[role] = (content, _upload_metadata(role, content, "python"))
+        if section == "grading" and self._editor_text(current["solution"]["main.py"]).rstrip() == self._editor_text(current["negative"]["main.py"]).rstrip():
+            raise ValueError("정답과 오답 코드가 같습니다. 테스트가 구분할 수 있도록 오답을 수정하세요.")
+        with self.state._write() as connection:
+            self._editable(connection, course, draft_id, revision)
+            retained = sum(json.loads(meta)["size_bytes"] for role, meta in connection.execute(
+                "SELECT role,metadata_json FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id,))
+                           if role not in replacements)
+            if retained + sum(meta["size_bytes"] for _, meta in replacements.values()) > MAX_DRAFT_BYTES:
+                raise ValueError("초안 전체 자료는 50 MiB 이하이어야 합니다.")
+            for role, (content, metadata) in replacements.items():
+                connection.execute(
+                    "INSERT INTO instructor_assignment_uploads VALUES (?,?,?,?) "
+                    "ON CONFLICT(draft_id,role) DO UPDATE SET archive=excluded.archive,metadata_json=excluded.metadata_json",
+                    (draft_id, role, content, json.dumps(metadata)))
+            connection.execute("UPDATE instructor_assignment_drafts SET revision=revision+1,updated_at=? WHERE draft_id=?",
+                               (utc_iso(), draft_id))
+            self._event(connection, course, draft_id, "edited_python_" + section)
+            self._save_event(connection, course, draft_id, revision, save_request, "python-code/" + section)
+        return self.get_draft(course, draft_id)
+
     def upload_zip(self, course, draft_id, revision, role, content, *, save_request=None):
         self._course(course)
         if role not in ("starter", "solution", "negative"):
             raise ValueError("파일 역할을 확인하세요.")
         draft = self.get_draft(course, draft_id)
+        self._require_runtime(draft["language"])
         if draft["mode"] != "direct":
             raise PlatformConflict("예제 자료는 고정입니다. 직접 만들기를 사용하세요.")
-        files = _zip_files(content, draft["language"])
-        metadata = {"role": role, "files": sorted(files), "size_bytes": sum(map(len, files.values())),
-                    "sha256": hashlib.sha256(content).hexdigest(),
-                    "source_sha256": hashlib.sha256(files["main.c" if draft["language"] == "c" else "main.cpp"]).hexdigest()}
+        metadata = _upload_metadata(role, content, draft["language"])
         with self.state._write() as connection:
             self._editable(connection, course, draft_id, revision)
             existing = [json.loads(row[0]) for row in connection.execute("SELECT metadata_json FROM instructor_assignment_uploads WHERE draft_id=? AND role<>?", (draft_id, role))]
@@ -761,19 +1374,44 @@ class AssignmentAdminService:
         return self.get_draft(course, draft_id)
 
     @staticmethod
-    def missing_materials(document, roles):
+    def starter_requirement(document):
+        return "학생용 코드(직접 편집 또는 ZIP)" if document.get("language") == "python" else "학생용 starter ZIP"
+
+    @classmethod
+    def missing_materials(cls, document, roles):
         """Share direct-mode validation prerequisites with the instructor UI."""
         if document.get("mode") != "direct":
             return []
         roles = set(roles)
         missing = [label for role, label in (
-            ("starter", "학생용 starter ZIP"), ("solution", "정답 코드"), ("negative", "오답 코드"),
+            ("starter", cls.starter_requirement(document)), ("solution", "정답 코드"), ("negative", "오답 코드"),
         ) if role not in roles]
         if not document.get("tests"):
             missing.append("채점 테스트(1개 이상)")
         return missing
 
-    def queue_check(self, course, draft_id, revision, trusted_code_confirmed=False):
+    @staticmethod
+    def _check_python_starter(connection, draft_id, document):
+        """Do not send a pasted answer to students, even across ZIP/editor formats."""
+        if document["language"] != "python" or document["mode"] != "direct":
+            return
+        starter, solution = None, None
+        for role, archive in connection.execute(
+            "SELECT role,archive FROM instructor_assignment_uploads "
+            "WHERE draft_id=? AND role IN ('starter','solution') AND length(archive) BETWEEN 1 AND ?",
+            (draft_id, MAX_ZIP_BYTES),
+        ):
+            if role == "starter":
+                starter = _zip_files(archive, "python")
+            else:
+                solution = _zip_files(archive, "python")["main.py"]
+        if not starter or not solution:
+            raise ValueError("학생용 코드와 정답 코드의 등록 상태를 확인하세요.")
+        if _python_answer(starter["main.py"]) == _python_answer(solution):
+            raise ValueError("학생용 main.py가 정답 코드와 같습니다. 학생에게 배포할 미완성 코드로 교체한 뒤 다시 검증하세요.")
+        _check_python_disclosure(document, solution, _public_python_fields(document, starter))
+
+    def queue_check(self, course, draft_id, revision, trusted_code_confirmed=False, *, refresh_preview=False):
         self._course(course)
         if trusted_code_confirmed is not True:
             message = "정답·오답 코드와 예상 점수를 검토했음을 확인하세요."
@@ -782,35 +1420,58 @@ class AssignmentAdminService:
             raise ValueError(message)
         with self.state._write() as connection:
             self._course_transaction(connection, course)
-            row = self._row(connection, course, draft_id)
-            if row["revision"] != int(revision) or row["published_assignment_id"]:
-                raise PlatformConflict("최신 미공개 초안에서 검증을 요청하세요.")
-            previous = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? AND revision=? AND status IN ('queued','running','succeeded') ORDER BY rowid DESC LIMIT 1", (draft_id, revision)).fetchone()
-            if previous:
-                return self._job(previous)
-            document = json.loads(row["document_json"])
-            if document["mode"] == "direct":
-                roles = {r[0] for r in connection.execute("SELECT role FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id,))}
-                missing = self.missing_materials(document, roles)
-                if missing:
-                    message = "검증 준비 미완료: " + ", ".join(missing) + "."
-                    if "starter" not in roles:
-                        message += " 채점 ZIP에는 학생용 starter가 포함되지 않으므로 별도 등록하세요."
-                    raise ValueError(message)
-                sources = {}
-                for upload in connection.execute("SELECT role,metadata_json FROM instructor_assignment_uploads WHERE draft_id=? AND role IN ('solution','negative')", (draft_id,)):
-                    sources[upload[0]] = json.loads(upload[1])["source_sha256"]
-                if sources["solution"] == sources["negative"]:
-                    raise ValueError("정답과 오답 소스는 달라야 합니다.")
-            if connection.execute("SELECT COUNT(*) FROM instructor_assignment_jobs WHERE status='queued'").fetchone()[0] >= MAX_QUEUED:
-                raise PlatformConflict("검증 대기열이 가득 찼습니다. 잠시 후 다시 시도하세요.")
-            if connection.execute("SELECT COUNT(*) FROM instructor_assignment_jobs WHERE draft_id=?", (draft_id,)).fetchone()[0] >= 50 or connection.execute("SELECT COUNT(*) FROM instructor_assignment_jobs").fetchone()[0] >= 1000:
-                raise PlatformConflict("검증 이력 저장 한도에 도달했습니다. 운영자에게 자료 정리를 요청하세요.")
-            job_id = new_public_id("check")
-            connection.execute("INSERT INTO instructor_assignment_jobs(job_id,draft_id,course_key,revision,status,created_at) VALUES (?,?,?,?,'queued',?)", (job_id, draft_id, course, revision, utc_iso()))
-            self._event(connection, course, draft_id, "check_queued")
+            job = self._queue_check(connection, course, draft_id, revision, refresh_preview=refresh_preview)
         self._wake.set()
-        return self.get_check(course, job_id)
+        return job
+
+    def _queue_check(self, connection, course, draft_id, revision, *, refresh_preview=False):
+        """The caller owns one write transaction and wakes the worker only on commit."""
+        row = self._row(connection, course, draft_id)
+        if row["revision"] != int(revision) or row["published_assignment_id"]:
+            raise PlatformConflict("최신 미공개 초안에서 검증을 요청하세요.")
+        document = json.loads(row["document_json"])
+        self._require_runtime(document["language"])
+        # Never revive a past success after a retry failed. The last
+        # successful check is reusable only for the same runner image.
+        previous = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? AND revision=? ORDER BY rowid DESC LIMIT 1", (draft_id, revision)).fetchone()
+        if previous and previous["status"] in ("queued", "running"):
+            return self._job(previous)
+        if (previous and previous["status"] == "succeeded" and
+                not self.outdated_validations(course, [draft_id], _connection=connection)):
+            # An explicit instructor recheck can backfill a pre-preview job.
+            # Viewing, publishing and ordinary retries never rerun student code.
+            checked = self._job(previous)
+            if (not refresh_preview or document["language"] != "python"
+                    or document["result_policy"] == "score_only"
+                    or any(c.get("case") == "negative" and c.get("passed") is True
+                           and valid_python_feedback(c.get("preview"), document)
+                           for c in checked["details"].get("cases", []))):
+                self._check_python_starter(connection, draft_id, document)
+                return checked
+        if document["mode"] == "direct":
+            roles = {r[0] for r in connection.execute("SELECT role FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id,))}
+            missing = self.missing_materials(document, roles)
+            if missing:
+                message = "검증 준비 미완료: " + ", ".join(missing) + "."
+                if "starter" not in roles:
+                    message += (" 학생 배포 자료에서 미완성 main.py를 저장하세요." if document["language"] == "python"
+                                else " 채점 ZIP에는 학생용 starter가 포함되지 않으므로 별도 등록하세요.")
+                raise ValueError(message)
+            sources = {}
+            for upload in connection.execute("SELECT role,metadata_json FROM instructor_assignment_uploads WHERE draft_id=? AND role IN ('solution','negative')", (draft_id,)):
+                sources[upload[0]] = json.loads(upload[1])["source_sha256"]
+            if sources["solution"] == sources["negative"]:
+                raise ValueError("정답과 오답 소스는 달라야 합니다.")
+            self._check_python_starter(connection, draft_id, document)
+        if connection.execute("SELECT COUNT(*) FROM instructor_assignment_jobs WHERE status='queued'").fetchone()[0] >= MAX_QUEUED:
+            raise PlatformConflict("검증 대기열이 가득 찼습니다. 잠시 후 다시 시도하세요.")
+        # Completed and failed jobs remain audit records. They must not
+        # consume queue slots or permanently disable checks in other courses.
+        job_id = new_public_id("check")
+        connection.execute("INSERT INTO instructor_assignment_jobs(job_id,draft_id,course_key,revision,status,created_at) VALUES (?,?,?,?,'queued',?)", (job_id, draft_id, course, revision, utc_iso()))
+        self._event(connection, course, draft_id, "check_queued")
+        return self._job(connection.execute("SELECT * FROM instructor_assignment_jobs WHERE job_id=?", (job_id,)).fetchone())
+
 
     @staticmethod
     def _job(row):
@@ -830,6 +1491,8 @@ class AssignmentAdminService:
             row = self._row(connection, course, draft_id)
             if row["revision"] != int(revision):
                 raise PlatformConflict("변경된 자료를 다시 검증하세요.")
+            document = json.loads(row["document_json"])
+            self._require_runtime(document["language"])
             if row["published_assignment_id"]:
                 assignment_id = row["published_assignment_id"]
                 self._release(connection, course, assignment_id)
@@ -837,18 +1500,32 @@ class AssignmentAdminService:
                 job = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? AND revision=? ORDER BY rowid DESC LIMIT 1", (draft_id, revision)).fetchone()
                 if not job or job["status"] != "succeeded":
                     raise PlatformConflict("최신 초안의 서버 검증 성공 후 공개할 수 있습니다.")
+                # Successful jobs from older installations predate the starter check.
+                self._check_python_starter(connection, draft_id, document)
                 assignment_id = job["assignment_id"]
                 release = self._release(connection, course, assignment_id)
                 check = connection.execute("SELECT status FROM bundle_release_checks WHERE assignment_id=? ORDER BY id DESC LIMIT 1", (assignment_id,)).fetchone()
                 if not release or not release["active"] or not check or check[0] != "passed":
                     raise PlatformConflict("검증된 공개본을 확인할 수 없습니다.")
-                expected_runner = PILOT_LOCAL_RUNNER if self.grading_runtime == "pilot-local" else self.runner_image
-                if release["runner_image"] != expected_runner:
-                    raise PlatformConflict("검증 시 사용한 채점 환경이 현재 설정과 다릅니다. 초안을 수정하고 다시 검증하세요.")
+                if release["runner_image"] != self._validation_image:
+                    raise PlatformConflict("검증 시 사용한 채점 환경이 현재 설정과 다릅니다. 저장된 초안을 다시 검증하세요.")
                 if release['due_at'] and release['due_at'] <= utc_iso():
                     raise PlatformConflict('마감이 지난 과제는 새로 공개할 수 없습니다. 일정을 수정하고 다시 검증하세요.')
-                if connection.execute("SELECT 1 FROM bundle_assignment_releases WHERE course_key=? AND assignment_key=? AND assignment_id<>? AND ready=1 AND active=1", (course, release["assignment_key"], assignment_id)).fetchone():
-                    raise PlatformConflict("다른 버전이 이미 공개되어 있습니다.")
+                if self._public_version(connection, course, release["assignment_key"], exclude=assignment_id):
+                    raise PlatformConflict("다른 버전이 이미 공개되어 있습니다. 초안을 다시 열어 공개 중인 버전을 확인하세요.")
+                if document["language"] == "python":
+                    # A preview is optional. Verify the actual delivery even if the
+                    # instructor skips it or the artifact changed since then.
+                    from .assignment_admin_operations import _bundle_store
+                    from .platform_bundle import BundleError
+                    try:
+                        starter = _bundle_store(self.paths).get(release["starter_digest"])
+                        if (starter.metadata.kind != "starter"
+                                or str(starter.path) != release["starter_path"]
+                                or starter.compressed_bytes != release["starter_size_bytes"]):
+                            raise ValueError("invalid student delivery")
+                    except (BundleError, OSError, ValueError):
+                        raise PlatformConflict("학생 배포본을 확인할 수 없어 공개를 중단했습니다. 관리자에게 배포 파일 복구를 요청하세요.") from None
                 connection.execute("UPDATE bundle_assignment_releases SET ready=1,updated_at=? WHERE assignment_id=?", (utc_iso(), assignment_id))
                 connection.execute("UPDATE instructor_assignment_drafts SET published_assignment_id=?,updated_at=? WHERE draft_id=?", (assignment_id, utc_iso(), draft_id))
                 self._event(connection, course, draft_id, "published", assignment_id)
@@ -857,6 +1534,19 @@ class AssignmentAdminService:
         return self.state.get_bundle_assignment(assignment_id)
 
     def copy_release(self, course, assignment_id):
+        """Create a replacement draft that keeps the current assignment's version fence."""
+        return self._copy_release(course, assignment_id, independent=False)
+
+    def reuse_release(self, course, assignment_id, *, creation_key, due_at=None):
+        """Reuse only the teaching materials as a separate assignment in the same course."""
+        self._validate_creation_key(creation_key)
+        try:
+            due_at = utc_iso(due_at) if due_at is not None else None
+        except (ValueError, TypeError, OverflowError):
+            raise ValueError("새 마감 시각을 확인하세요.") from None
+        return self._copy_release(course, assignment_id, independent=True, creation_key=creation_key, due_at=due_at)
+
+    def _copy_release(self, course, assignment_id, *, independent, creation_key=None, due_at=None):
         self._course(course)
         draft_id, now = new_public_id("draft"), utc_iso()
         # The copy must never exist without its origin/version fence. Read the
@@ -869,24 +1559,41 @@ class AssignmentAdminService:
             source = connection.execute("SELECT draft_id,document_json FROM instructor_assignment_drafts WHERE course_key=? AND published_assignment_id=?", (course, assignment_id)).fetchone()
             if not source:
                 raise PlatformNotFound("웹에서 등록한 공개 과제만 복제할 수 있습니다.")
+            document = json.loads(source["document_json"])
+            self._require_runtime(document["language"])
+            if independent:
+                # A retry after a lost redirect returns the original copy, even if the
+                # teacher has since corrected the source instructions or the copy.
+                digest = hashlib.sha256(json.dumps(["reuse_release", assignment_id, due_at]).encode()).hexdigest()
+                previous = self._previous_creation(connection, course, creation_key, digest)
+                if previous:
+                    return previous
+                if document["result_policy"] == "after_deadline" and due_at is None:
+                    raise ValueError("마감 후 공개 방식에는 새 마감 시각이 필요합니다.")
+                if due_at and due_at <= utc_iso():
+                    raise ValueError("새 마감은 현재 시각 이후로 지정하세요.")
+                document["opens_at"] = None
             if self._draft_capacity_full(connection, course):
                 raise PlatformConflict("저장 가능한 초안 한도에 도달했습니다.")
-            document = json.loads(source["document_json"])
             from .assignment_documents import current
             instructions = current(connection, course, assignment_id, with_history=False)
             if instructions is not None:
                 document["description"] = instructions["content"]
             document["title"] = document["title"][:190] + " (복사)"
-            document["due_at"] = source_release["due_at"]
+            document["due_at"] = due_at if independent else source_release["due_at"]
             document = _document(document)
             connection.execute(
                 "INSERT INTO instructor_assignment_drafts(draft_id,course_key,revision,document_json,published_assignment_id,created_at,updated_at,deleted_at) VALUES (?,?,1,?,NULL,?,?,NULL)",
                 (draft_id, course, json.dumps(document), now, now),
             )
-            connection.execute("INSERT INTO instructor_assignment_origins VALUES (?,?,?)", (draft_id, assignment_id, source_release["assignment_key"]))
+            assignment_key = draft_id if independent else source_release["assignment_key"]
+            connection.execute("INSERT INTO instructor_assignment_origins VALUES (?,?,?)", (draft_id, assignment_id, assignment_key))
+            if independent:
+                connection.execute("INSERT INTO instructor_assignment_create_requests VALUES (?,?,?,?)",
+                                   (course, creation_key, draft_id, digest))
             connection.execute("INSERT INTO instructor_assignment_uploads(draft_id,role,archive,metadata_json) SELECT ?,role,archive,metadata_json FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id, source["draft_id"]))
             self._event(connection, course, draft_id, "created")
-            self._event(connection, course, draft_id, "copied", assignment_id)
+            self._event(connection, course, draft_id, "reused_release" if independent else "copied", assignment_id)
         return self.get_draft(course, draft_id)
 
     def hide_release(self, course, assignment_id):
@@ -1058,11 +1765,9 @@ class AssignmentAdminService:
                 "SELECT 1 FROM instructor_assignment_deletions WHERE assignment_id=?", (assignment_id,),
             ).fetchone():
                 draft = connection.execute(
-                    "SELECT draft_id,deleted_at FROM instructor_assignment_drafts WHERE course_key=? AND published_assignment_id=?",
+                    "SELECT draft_id FROM instructor_assignment_drafts WHERE course_key=? AND published_assignment_id=?",
                     (course, assignment_id),
                 ).fetchone()
-                if draft and draft["deleted_at"] is None and self._draft_capacity_full(connection, course):
-                    raise PlatformConflict("저장 가능한 과제 한도에 도달했습니다. 다른 초안을 정리한 뒤 복원하세요.")
                 connection.execute(
                     "UPDATE bundle_assignment_releases SET active=0,ready=0,updated_at=? WHERE assignment_id=?",
                     (utc_iso(), assignment_id),
@@ -1145,6 +1850,8 @@ class AssignmentAdminService:
             if self._stop.is_set():
                 status = "interrupted"
                 details["error_type"] = "worker_shutdown"
+                for case in details.get("cases", ()):
+                    case.pop("preview", None)
             connection.execute("UPDATE instructor_assignment_jobs SET status=?,details_json=?,assignment_id=?,completed_at=? WHERE job_id=? AND status='running'", (status, json.dumps(details), assignment_id, utc_iso(), job["job_id"]))
         return True
 
@@ -1152,6 +1859,8 @@ class AssignmentAdminService:
         from .assignment_admin_operations import _add_bundle_assignment, _check_bundle_assignment
         from . import assignment_admin_grader
         draft = self.get_draft(job["course_key"], job["draft_id"])
+        # A durable validation job can be recovered after a runtime change.
+        self._require_runtime(draft["language"])
         self._course(job["course_key"])
         if draft["revision"] != job["revision"]:
             raise PlatformConflict("draft_revision_changed")
@@ -1163,7 +1872,6 @@ class AssignmentAdminService:
             directories = {role: root / role for role in ("starter", "solution", "negative", "assessment", "data")}
             for directory in directories.values():
                 directory.mkdir(mode=0o700)
-            filename = "main.c" if draft["language"] == "c" else "main.cpp"
             if draft["mode"] == "template":
                 for role, files in _template_materials(draft).items():
                     for name, content in files.items():
@@ -1176,21 +1884,24 @@ class AssignmentAdminService:
                         destination = directories[upload[0]] / name
                         destination.parent.mkdir(parents=True, exist_ok=True)
                         destination.write_bytes(content)
-            (directories["starter"] / "README.md").write_text(draft["description"] + "\n", encoding="utf-8")
+            from .assignment_documents import starter_readme
+            (directories["starter"] / "README.md").write_text(starter_readme(draft), encoding="utf-8", newline="\n")
             if self.grading_runtime == "pilot-local":
                 (directories["assessment"] / "grade.py").write_bytes(Path(assignment_admin_grader.__file__).read_bytes())
             else:
                 from .fixed_stdio_grader import write_recipe
                 write_recipe(directories["assessment"])
-            (directories["data"] / "tests.json").write_text(json.dumps({key: draft[key] for key in ("mode", "language", "tests")}), encoding="utf-8")
+            (directories["data"] / "tests.json").write_text(json.dumps(_grading_configuration(draft)), encoding="utf-8")
             assignment_id = new_public_id("basn")
             args = argparse.Namespace(grading_runtime=self.grading_runtime, runner_image=self.runner_image,
                 runner_image_inspect_timeout=15, starter=directories["starter"],
                 assessment=directories["assessment"], data=directories["data"], assignment_id=assignment_id,
                 assignment_key=assignment_key, release_id=f"revision-{draft['revision']}-{job['job_id']}",
+                environment_package="python-3.12" if draft["language"] == "python" else None,
                 title=draft["title"], rubric_version="fixed-stdio-v1" if self.grading_runtime == "pilot-local" else "fixed-stdio-oci-v1", max_score=draft["max_score"],
                 result_policy=draft["result_policy"], opens_at=draft["opens_at"], due_at=draft["due_at"],
-                solution=directories["solution"], negative_solution=directories["negative"], negative_score=draft["negative_score"])
+                solution=directories["solution"], negative_solution=directories["negative"], negative_score=draft["negative_score"],
+                expected_test_count=len(draft["tests"]) if draft["mode"] == "direct" else 0)
             _add_bundle_assignment(args, self.paths, self.state, job["course_key"])
             with self.state._write() as connection:
                 connection.execute("UPDATE instructor_assignment_jobs SET assignment_id=? WHERE job_id=?", (assignment_id, job["job_id"]))
@@ -1206,7 +1917,8 @@ class AssignmentAdminService:
                     grader.reconcile_orphans()
                 self._active_grader = grader
             try:
-                details = _check_bundle_assignment(args, self.paths, self.state, job["course_key"], grader=grader)
+                details = _check_bundle_assignment(args, self.paths, self.state, job["course_key"],
+                                                   grader=grader, include_preview=True)
             finally:
                 grader.close()
                 with self._grader_lock:

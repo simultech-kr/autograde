@@ -199,7 +199,24 @@ def _drop_personal_rows(db, rows):
         db.execute(guard['sql'])
 
 
-def _orphan_accounts(db, student_ids, student_keys):
+def erase_orphan_accounts(db, rows):
+    """Resolve the affected identities after removing only the course rows.
+
+    Both closure paths still have the in-memory preview and keep the entire
+    operation in the same transaction. Never sweep unrelated global accounts.
+    """
+    student_ids = {r['student_id'] for records in rows.values() for r in records
+                   if isinstance(r.get('student_id'), int) and r['student_id'] > 0}
+    student_keys = {r['student_key'] for records in rows.values() for r in records
+                    if isinstance(r.get('student_key'), str)}
+    student_ids.update(r[0] for key in student_keys for r in db.execute(
+        'SELECT id FROM platform_students WHERE student_key=?', (key,)))
+    student_keys.update(r[0] for sid in student_ids for r in db.execute(
+        'SELECT student_key FROM platform_students WHERE id=?', (sid,)))
+    # Permanent deletion uses a different selection table. The temporary
+    # privacy selection is also needed for legacy unscoped grants below.
+    db.execute('CREATE TEMP TABLE IF NOT EXISTS ag_privacy_rows('
+               'table_name TEXT,row_id INTEGER,PRIMARY KEY(table_name,row_id))')
     tables = _tables(db)
     for key in student_keys:
         if any('student_key' in _columns(db, table) and 'course_key' in _columns(db, table) and
@@ -289,19 +306,13 @@ def archive(service, key, *, expected_state=None, reauthorize=None):
                 if reauthorize:
                     reauthorize()
                 aggregate = _aggregate(db, key)
-                student_ids = {r['student_id'] for records in rows.values() for r in records
-                               if isinstance(r.get('student_id'), int) and r['student_id'] > 0}
-                student_keys = {r['student_key'] for table in rows.values() for r in table if isinstance(r.get('student_key'), str)}
-                student_ids.update(r[0] for student_key in student_keys for r in db.execute(
-                    'SELECT id FROM platform_students WHERE student_key=?', (student_key,)))
-                student_keys.update(r[0] for student_id in student_ids for r in db.execute('SELECT student_key FROM platform_students WHERE id=?', (student_id,)))
                 if files:
                     staged = files
                     staged.stage(job_id)
                 if reauthorize:
                     reauthorize()
                 _drop_personal_rows(db, rows)
-                _orphan_accounts(db, student_ids, student_keys)
+                erase_orphan_accounts(db, rows)
                 db.execute("UPDATE admin_courses SET status='archived',revision=revision+1,auth_revision=auth_revision+1,updated_at=? WHERE course_key=?", (utc_iso(), key))
                 # The preview's compare-and-swap digest covers personal data;
                 # never retain it, personal counts or paths as research data.
@@ -322,6 +333,12 @@ def archive(service, key, *, expected_state=None, reauthorize=None):
 def finish_cleanup(service, key, *, staged=None):
     with privacy_file_guard(service.state.database.parent, exclusive=True):
         return _finish_cleanup(service, key, staged=staged)
+
+
+def checkpoint_erasure(state):
+    with state._connection() as db:
+        if db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
+            raise PlatformConflict('수업 개인정보의 이전 데이터베이스 기록 정리가 대기 중입니다.')
 
 
 def _finish_cleanup(service, key, *, staged=None):
@@ -360,10 +377,7 @@ def _finish_cleanup(service, key, *, staged=None):
     elif requirements.get('secondary_ledger'):
         pending.append('rubric_or_export_cache')
     try:
-        with service.state._connection() as db:
-            checkpoint = db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
-            if checkpoint[0]:
-                pending.append('database_checkpoint')
+        checkpoint_erasure(service.state)
     except Exception:
         pending.append('database_checkpoint')
     with service.state._write() as db:

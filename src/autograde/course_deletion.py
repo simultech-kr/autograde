@@ -12,6 +12,7 @@ import json
 import secrets
 
 from .platform_state import PlatformConflict, utc_iso
+from .privacy_file_guard import privacy_file_guard
 
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS admin_course_deletions (
@@ -142,6 +143,10 @@ def _review(service, db, key):
             'bundle_assignment_releases', 'platform_assignments', 'student_materials', 'exam_papers',
             'content_collections', 'ide_extension_releases')):
         raise PlatformConflict('교과목 파일 정리가 연결되지 않았습니다. 운영자가 서버 삭제 기능을 설정한 뒤 다시 시도해 주세요.')
+    root = service.state.database.parent
+    if (service.privacy_after_archive is None and (root / 'rubric-catalog.sqlite3').exists()
+            or files is None and (root / 'cache' / 'instructor-submission-downloads').exists()):
+        raise PlatformConflict('학생 평가·제출 자료 정리가 연결되지 않았습니다. 운영자가 서버 삭제 기능을 설정한 뒤 다시 시도해 주세요.')
     summary = files.summary if files else {'files': 0, 'bytes': 0, 'configured': False}
     counts = {table: len(values) for table, values in rows.items()}
     report = dict(course=course, counts=counts, files=summary, expected_state=_digest(rows, summary),
@@ -171,10 +176,20 @@ def delete(service, course_key, *, confirm_course, expected_state, reauthorize=N
     if context is not None:
         if not isinstance(context, dict) or len(json.dumps(context, allow_nan=False)) > 4096:
             raise ValueError('삭제할 실행 관리자 식별 정보를 확인할 수 없습니다.')
+    # Shared bundle and export stores can be written by other courses. The
+    # same fence as irreversible archive must span selection through cleanup.
+    with privacy_file_guard(service.state.database.parent, exclusive=True):
+        return _delete_locked(service, course_key, expected_state, reauthorize, context)
+
+
+def _delete_locked(service, course_key, expected_state, reauthorize, context):
+    from .course_privacy_archive import erase_orphan_accounts
+
     job_id = 'cdel_' + secrets.token_hex(16)
     staged = None
     try:
         with service.state._write() as db:
+            db.execute('PRAGMA secure_delete=ON')
             report, rows, files = _review(service, db, course_key)
             if report['expected_state'] != expected_state:
                 raise PlatformConflict('미리보기 후 수업 데이터가 변경되었습니다. 삭제 범위를 다시 확인해 주세요.')
@@ -195,17 +210,28 @@ def delete(service, course_key, *, confirm_course, expected_state, reauthorize=N
                            '(SELECT row_id FROM ag_course_delete_rows WHERE table_name=?)', (table,))
             for guard in affected:
                 db.execute(guard['sql'])
+            erase_orphan_accounts(db, rows)
             if db.execute('PRAGMA foreign_key_check').fetchone():
                 raise PlatformConflict('연결 데이터 검증에 실패하여 삭제를 취소했습니다.')
-            db.execute('INSERT INTO admin_course_deletions VALUES (?,?,?,?,?)',
-                       (job_id, course_key, utc_iso(), json.dumps({'tables': report['counts'],
+            requirements = {'tables': report['counts'],
+                            'secondary_ledger': service.privacy_after_archive is not None,
                             'remote_cleanup_required': service.remote_cleanup_required,
-                            'remote_cleanup_context': context}, sort_keys=True),
-                        'pending'))
+                            'remote_cleanup_context': context}
+            db.execute('INSERT INTO admin_course_deletions VALUES (?,?,?,?,?)',
+                       (job_id, course_key, utc_iso(), json.dumps(requirements, sort_keys=True), 'pending'))
     except BaseException:
         if staged:
             staged.rollback()
         raise
+    cleanup_status = finish_deletion(service, course_key, job_id, requirements, staged=staged)
+    return dict(course_key=course_key, job_id=job_id, deleted=True, cleanup_status=cleanup_status,
+                counts=report['counts'], files=report['files'])
+
+
+def finish_deletion(service, course_key, job_id, requirements, *, staged=None):
+    """Called under the exclusive privacy fence after commit or file recovery."""
+    from .course_privacy_archive import checkpoint_erasure
+
     cleanup_status = 'complete'
     if service.after_delete:
         try:
@@ -216,19 +242,34 @@ def delete(service, course_key, *, confirm_course, expected_state, reauthorize=N
             cleanup_status = 'pending'
     if service.after_delete_context:
         try:
+            context = requirements.get('remote_cleanup_context')
+            if context is None and not requirements.get('remote_cleanup_required'):
+                context = {'required': False}
             service.after_delete_context(course_key, context)
         except Exception:
             cleanup_status = 'pending'
+    elif requirements.get('remote_cleanup_required'):
+        cleanup_status = 'pending'
     if staged:
         try:
             staged.purge()
-        except (OSError, ValueError, RuntimeError):
+        except Exception:
             cleanup_status = 'pending'
+    if service.privacy_after_archive:
+        try:
+            service.privacy_after_archive(course_key)
+        except Exception:
+            cleanup_status = 'pending'
+    elif requirements.get('secondary_ledger'):
+        cleanup_status = 'pending'
+    try:
+        checkpoint_erasure(service.state)
+    except Exception:
+        cleanup_status = 'pending'
     if cleanup_status == 'complete':
         with service.state._write() as db:
             db.execute("UPDATE admin_course_deletions SET cleanup_status='complete' WHERE job_id=?", (job_id,))
-    return dict(course_key=course_key, job_id=job_id, deleted=True, cleanup_status=cleanup_status,
-                counts=report['counts'], files=report['files'])
+    return cleanup_status
 
 
 def history(service):

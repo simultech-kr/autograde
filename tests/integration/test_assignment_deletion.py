@@ -156,7 +156,7 @@ def test_pending_validation_must_finish_before_deletion(published):
     admin.delete_release(COURSE, ASSIGNMENT)
 
 
-def test_deleted_published_draft_frees_management_capacity(published):
+def test_restoring_archived_publication_never_consumes_unpublished_draft_capacity(published):
     admin, draft, _ = published
     with admin.state._write() as connection:
         for index in range(99):
@@ -166,17 +166,19 @@ def test_deleted_published_draft_frees_management_capacity(published):
                 "SELECT ?,course_key,revision,document_json,created_at,updated_at "
                 "FROM instructor_assignment_drafts WHERE draft_id=?", (f"synthetic-capacity-{index}", draft["draft_id"]),
             )
+    replacement = admin.create_draft(COURSE)
     with pytest.raises(PlatformConflict, match="한도"):
         admin.create_draft(COURSE)
     admin.archive_release(COURSE, ASSIGNMENT)
     admin.delete_release(COURSE, ASSIGNMENT)
-    replacement = admin.create_draft(COURSE)
     assert len(admin.list_drafts(COURSE)) == 100
-    with pytest.raises(PlatformConflict, match="한도"):
-        admin.restore_release(COURSE, ASSIGNMENT)
     assert admin.get_draft(COURSE, draft["draft_id"])["visibility"] == "deleted"
-    admin.delete_draft(COURSE, replacement["draft_id"], replacement["revision"])
     admin.restore_release(COURSE, ASSIGNMENT)
+    assert admin.get_draft(COURSE, draft["draft_id"])["visibility"] == "inactive"
+    assert len(admin.list_drafts(COURSE)) == 101
+    with pytest.raises(PlatformConflict, match="한도"):
+        admin.create_draft(COURSE)
+    admin.delete_draft(COURSE, replacement["draft_id"], replacement["revision"])
     assert len(admin.list_drafts(COURSE)) == 100
 
 

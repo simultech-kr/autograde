@@ -9,6 +9,7 @@ import hashlib
 import math
 import os
 from pathlib import Path
+import re
 from typing import Any, Mapping, Sequence
 
 from .platform_auth import new_public_id
@@ -16,7 +17,7 @@ from .platform_bundle import BundleStore, BundleError
 from .platform_events import emit_operator_event
 from .platform_grader import Grader, ContainerGrader, PilotLocalGrader, PILOT_LOCAL_RUNNER
 from .platform_runner_image import RunnerImageAvailability, RunnerImageAvailabilityChecker, normalize_runner_image
-from .platform_state import BundleAssignmentRelease, PlatformStateStore, PlatformNotFound
+from .platform_state import BundleAssignmentRelease, PlatformStateStore, PlatformNotFound, ResultPolicy
 from .settings import AppPaths
 from .workspace import WorkspaceBuilder, WorkspaceError
 
@@ -94,13 +95,37 @@ def _add_bundle_assignment_guarded(args, paths, state, course_key):
     return _bundle_assignment_summary(assignment)
 
 
-def _check_bundle_assignment(args, paths, state, course_key, *, grader=None):
+def _check_bundle_assignment(args, paths, state, course_key, *, grader=None, include_preview=False):
     from .privacy_file_guard import privacy_file_guard
     with privacy_file_guard(paths.root):
-        return _check_bundle_assignment_guarded(args, paths, state, course_key, grader=grader)
+        return _check_bundle_assignment_guarded(args, paths, state, course_key, grader=grader,
+                                                include_preview=include_preview)
 
 
-def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=None):
+def _python_feedback_preview(result):
+    # check_python_example() uses the same fixed evaluator and sanitize_grade_result
+    # as a real submission. Never rebuild this from the instructor's tests.json.
+    fields = ("title", "score", "max_score", "status", "feedback", "hint", "line")
+    return {key: {name: item[name] for name in fields if name in item}
+            for key, item in result.rubric.items()
+            if key in {"compile", "execution", "output"} or re.fullmatch(r"case_[1-9][0-9]*", key)}
+
+
+def _python_test_statuses(rubric, count):
+    """Keep only complete, ordered verdicts for an instructor's direct-mode check."""
+    if type(count) is not int or not 1 <= count <= 50 or len(rubric) != count + 1:
+        return None
+    if rubric.get("compile", {}).get("status") != "passed":
+        return None
+    statuses = [rubric.get(f"case_{index}", {}).get("status") for index in range(1, count + 1)]
+    if all(status in ("passed", "failed") for status in statuses):
+        return statuses
+    return None
+
+
+def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=None, include_preview=False):
+    from .fixed_stdio_grader import FixedStdioContainerGrader, RECIPE_FILE
+
     assignment = state.get_bundle_assignment(args.assignment_id)
     if assignment.course_key != course_key:
         raise PlatformNotFound("assignment was not found in this course")
@@ -108,11 +133,13 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
         raise ValueError("negative-score must be finite, nonnegative and below max-score")
     check_id = state.begin_bundle_release_check(assignment.assignment_id, course_key=course_key)
     details = {"cases": []}
+    preview = None
     try:
         _validate_bundle_assignment(paths, assignment)
         _check_runner_images(args, (assignment.runner_image,))
         grader = grader or _new_grader(args, paths, course_key)
         store = _bundle_store(paths)
+        python_fixed = assignment.environment_package == "python-3.12" and assignment.rubric_version == "fixed-stdio-oci-v1"
         for label, source, expected in (("solution", args.solution, assignment.max_score),
                                         ("negative", args.negative_solution, args.negative_score)):
             artifact = store.create_from_directory(source, kind="submission")
@@ -121,14 +148,49 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
                 expected_source_sha256=artifact.digest, expected_assessment_sha256=assignment.assessment_digest,
                 expected_data_sha256=assignment.dataset_digest or None,
             )
-            result = grader.grade(workspace=workspace, runner_image=assignment.runner_image, max_score=assignment.max_score)
+            request = dict(workspace=workspace, runner_image=assignment.runner_image, max_score=assignment.max_score)
+            issue = {}
+            fixed_example = (python_fixed and isinstance(grader, FixedStdioContainerGrader)
+                             and (workspace.assessment_path / RECIPE_FILE).exists())
+            if fixed_example:
+                result, issue = grader.check_python_example(**request)
+            else:
+                result = grader.grade(**request)
             passed = math.isclose(result.score, expected, rel_tol=0, abs_tol=1e-9) and result.max_score == assignment.max_score
-            details["cases"].append({"case": label, "source_sha256": artifact.digest, "expected_score": expected,
-                                     "score": result.score, "passed": passed})
-            if not passed:
+            case = {"case": label, "source_sha256": artifact.digest, "expected_score": expected,
+                    "score": result.score, "passed": passed}
+            # A syntax error or an incomplete run can also earn the expected
+            # zero. It proves nothing about the negative example's test cases.
+            if python_fixed:
+                syntax = result.rubric.get("compile", {})
+                count = getattr(args, "expected_test_count", 0) if fixed_example else 0
+                statuses = _python_test_statuses(result.rubric, count) if count else None
+                if syntax.get("status") != "passed":
+                    case.update(passed=False, reason="python_syntax_check")
+                    if isinstance(syntax.get("line"), int):
+                        case["line"] = syntax["line"]
+                elif issue:
+                    case.update(passed=False, **issue)
+                elif (len(result.rubric) < 2 or (count and statuses is None)
+                      or any(item.get("status") not in {"passed", "failed"} for item in result.rubric.values())):
+                    case.update(passed=False, reason="incomplete_tests")
+                elif (include_preview and statuses is not None and not passed
+                      and result.max_score == assignment.max_score):
+                    # A failed web job reloads this case from its release check.
+                    # Never copy rubric text, diagnostics, source or I/O into that record.
+                    case["test_statuses"] = statuses
+            details["cases"].append(case)
+            if not case["passed"]:
                 raise ValueError(f"{label} test did not receive its expected score")
+            if (include_preview and label == "negative" and fixed_example
+                    and assignment.result_policy in (ResultPolicy.IMMEDIATE, ResultPolicy.AFTER_DEADLINE)):
+                preview = _python_feedback_preview(result)
         state.finish_bundle_release_check(check_id, passed=True, details=details)
-        return {"assignment_id": assignment.assignment_id, "check_id": check_id, "status": "passed", **details}
+        # Keep the release audit and CLI output unchanged. Only the instructor
+        # job receives the negative example's public rubric.
+        cases = [dict(case, preview=preview) if preview and case["case"] == "negative" else case
+                 for case in details["cases"]]
+        return {"assignment_id": assignment.assignment_id, "check_id": check_id, "status": "passed", "cases": cases}
     except BaseException as exc:
         details["error_type"] = type(exc).__name__
         state.finish_bundle_release_check(check_id, passed=False, details=details)

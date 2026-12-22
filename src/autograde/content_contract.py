@@ -21,6 +21,7 @@ MEDIA_TYPES = {
     ".json": "application/json", ".pdf": "application/pdf", ".zip": "application/zip",
     ".c": "text/plain", ".h": "text/plain", ".cpp": "text/plain",
     ".hpp": "text/plain", ".cc": "text/plain", ".cxx": "text/plain",
+    ".py": "text/plain",
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 }
 
@@ -45,7 +46,7 @@ def content_path(value: str) -> str:
                              or p != p.strip() or _RESERVED.fullmatch(p) for p in parts):
         raise ValueError("숨김 파일·상위 경로·예약 파일명은 배포할 수 없습니다.")
     if PurePosixPath(value).suffix.lower() not in MEDIA_TYPES:
-        raise ValueError("지원 형식: PDF, ZIP, TXT, MD, CSV, JSON, C/C++ 참고 소스, PNG, JPEG")
+        raise ValueError("PDF, ZIP, TXT, MD, CSV, JSON, C/C++·Python(.py) 참고 소스, PNG, JPEG를 지원합니다.")
     return value
 
 

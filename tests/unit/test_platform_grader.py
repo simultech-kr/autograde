@@ -524,6 +524,44 @@ def test_sanitizer_bounds_counts_strings_and_total_json_size() -> None:
     assert all(len(item["message"]) <= 2_048 for item in public["diagnostics"])
 
 
+def test_large_rubric_keeps_every_verdict_and_redacts_before_json_byte_budgeting() -> None:
+    compile_check = {
+        "status": "failed", "feedback": "문법 확인", "hint": "괄호 확인", "title": "문법 검사",
+        "path": "main.py", "line": 7,
+    }
+    long = ('한글🐍\n\t"\\' * 256)
+    rubric = {"compile": compile_check}
+    for n in range(1, 51):
+        rubric[f"case_{n}"] = {
+            "title": f"테스트 {n}", "score": 0, "max_score": 2, "status": "blocked",
+            "feedback": "평가 요소 " + long, "hint": "token=PRIVATE_TOKEN " + long,
+            "stdout": "PRIVATE_OUTPUT", "raw": long, "path": "/srv/PRIVATE_PATH",
+        }
+    raw = {"score": 0, "max_score": 100, "rubric": rubric, "diagnostics": [{"message": long}]}
+    public = sanitize_grade_result(raw, assignment_max_score=100).as_dict()
+    encoded = json.dumps(public, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    assert len(encoded) <= 64 * 1024
+    assert b"PRIVATE" not in encoded
+    assert public["rubric"].keys() == rubric.keys()
+    assert public["rubric"]["compile"] == compile_check
+    for n in range(1, 51):
+        item = public["rubric"][f"case_{n}"]
+        assert item["status"] == "blocked" and item["score"] == 0 and item["max_score"] == 2
+        assert item["feedback"].startswith("평가 요소 한글🐍") and item["feedback"].endswith("...")
+        assert item["hint"].startswith("token=[REDACTED] 한글🐍") and item["hint"].endswith("...")
+    assert sanitize_grade_result(json.loads(encoded), assignment_max_score=100).as_dict() == public
+    # An invalid scored tail must not disappear into the size limit.
+    rubric["case_50"]["score"] = 3
+    with pytest.raises(AssessmentGradingError):
+        sanitize_grade_result(raw, assignment_max_score=100)
+
+
+def test_custom_metadata_alone_cannot_exceed_the_public_budget() -> None:
+    rubric = {f"criterion_{n}": {"title": "🐍" * 256, "path": "경" * 512} for n in range(100)}
+    result = sanitize_grade_result({"score": 0, "max_score": 100, "rubric": rubric}, assignment_max_score=100)
+    assert len(json.dumps(result.as_dict(), ensure_ascii=False, separators=(",", ":")).encode()) <= 64 * 1024
+
+
 def test_configuration_requires_nonroot_user_docker_or_podman_and_positive_limits() -> None:
     with pytest.raises(ValueError, match="non-root"):
         ContainerGrader(container_user="0:0")

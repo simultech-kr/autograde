@@ -1,0 +1,150 @@
+.dialog {
+  width:min(1232px,calc(100% - 48px));
+  height:min(900px,calc(100dvh - 48px));
+  max-width:100%; max-height:100dvh;
+  margin:auto; padding:0;
+  color:var(--text); background:var(--surface);
+  border:1px solid var(--border); border-radius:8px;
+  overflow:auto; overscroll-behavior:contain;
+  line-height:1.55; font-size:15px; word-break:keep-all; overflow-wrap:anywhere;
+}
+.dialog[open] {display:flex; flex-direction:column}
+.dialog::backdrop {background:rgb(9 20 40 / 58%)}
+.dialog button {font-size:14px; border-radius:var(--radius-md); padding:9px 15px; line-height:1.45}
+.dialog .secondary {background:var(--surface); border-color:var(--control-border); color:var(--text)}
+.dialog .link {background:transparent; color:var(--link); padding-inline:8px;}
+.dialog button:not(:disabled):hover {border-color:var(--link)}
+.dialog button:is(.secondary,.link):not(:disabled):hover {background:var(--soft)}
+.dialog :is(summary,button):focus-visible {outline-offset:-4px; outline:2px solid currentColor}
+.dialog pre {margin:0; font:14px/1.55 var(--font-mono); tab-size:4; white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere}
+.heading,.toolbar,.resultsHeading,.exampleTitle,.footer,.actions {display:flex; align-items:center; gap:12px; justify-content:space-between}
+.heading {padding:14px 24px; border-bottom:1px solid var(--border); flex:none}
+.heading > div {min-width:0}
+.heading > button {flex:none}
+.heading span {font-size:13px; font-weight:650; color:var(--link)}
+.dialog .heading h2 {font-size:clamp(1.1rem,2vw,1.4rem); margin:2px 0 0; letter-spacing:-.035em; line-height:1.35}
+.session {
+  position:sticky; top:0; z-index:2; flex:none; display:flex; align-items:center; flex-wrap:wrap;
+  gap:4px 18px; padding:6px 24px; background:var(--surface-raised); color:var(--muted);
+  border-bottom:1px solid var(--border); font-size:14px;
+}
+.session [role=timer] {font-variant-numeric:tabular-nums; white-space:nowrap}
+.session[data-urgent] {background:var(--warning-bg); color:var(--warning)}
+.sessionWarning {flex:1; min-width:180px; font-weight:600}
+.session button {margin-left:auto}
+.dialog .renew {
+  display:grid; flex:none; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:end;
+  padding:12px 24px; background:var(--surface); border-bottom:1px solid var(--border);
+}
+.dialog .renew label {display:flex; flex-direction:column; gap:4px; font-size:14px}
+.dialog .renew input {width:100%; font-size:16px; min-width:0}
+.dialog .renew p {grid-column:1/-1; font-size:14px; margin:0; color:var(--muted)}
+.dialog .renew .error {color:var(--error); padding:6px 10px}
+.workspace {display:grid; grid-template-columns:minmax(0,38fr) minmax(0,62fr); flex:1; min-height:420px}
+.problem {min-height:0; overflow:auto; padding:0 22px 18px; border-right:1px solid var(--border); line-height:1.75}
+.dialog .problem > summary {position:sticky; top:0; padding:16px 0 12px; font-size:17px; font-weight:700; background:var(--surface)}
+.problem h4 {margin:22px 0 6px; font-size:16px}
+.dialog .problem p {margin:4px 0 10px; white-space:pre-wrap}
+.problem table {border-collapse:collapse; width:100%; font-size:14px}
+.problem :is(th,td) {padding:8px; border-bottom:1px solid var(--border); text-align:left}
+.problem th {background:var(--surface-raised)}
+.problem code {font-family:var(--font-mono); font-size:.92em; background:var(--soft); padding:1px 4px}
+.problem pre {padding:12px; background:var(--surface-raised); max-height:21em; overflow:auto; font-size:13px}
+.problem details {font-size:14px; margin-top:12px; border-top:1px solid var(--border)}
+.dialog .problem details summary {font-weight:600; color:var(--link); min-height:44px}
+.work {display:grid; grid-template-rows:auto minmax(155px,1.25fr) auto minmax(125px,1fr); min-height:0; min-width:0}
+.toolbar {padding:8px 18px; background:var(--surface-raised)}
+.toolbar label {font:600 15px/1.45 var(--font-mono)}
+.shortcut {margin-left:auto; font-size:13px; color:var(--muted)}
+.editor {display:flex; min-width:0; min-height:0; border-block:1px solid var(--border)}
+.editor:focus-within {border-color:var(--focus)}
+.dialog .editor :is(pre,textarea) {
+  min-height:0; height:100%; padding:14px 12px; border:0; border-radius:0;
+  font:16px/1.6 var(--font-mono); white-space:pre; tab-size:4; word-break:normal; overflow-wrap:normal;
+}
+.dialog .editor pre {min-width:3.2em; text-align:right; color:var(--muted); overflow:hidden; background:var(--surface-raised); user-select:none}
+.dialog .editor textarea {flex:1; resize:none; overflow:auto; color:var(--text); background:var(--surface)}
+.dialog .editor textarea:focus-visible {outline:2px solid var(--focus); outline-offset:-2px}
+.resultsHeading {padding:8px 18px; font-size:14px; line-height:1.5; flex-wrap:wrap; gap:4px 12px}
+.modes {display:flex; flex-wrap:wrap; gap:2px}
+.dialog .modes button {padding:8px 10px; background:transparent; border:1px solid transparent; color:var(--muted)}
+.dialog .modes button[aria-pressed=true] {background:var(--soft); color:var(--link); border-color:currentColor; font-weight:700}
+.dialog .modes button:not(:disabled):hover {background:var(--soft); color:var(--link)}
+.resultsHeading span {color:var(--muted)}
+.resultsHeading span[data-tone] {font-weight:700; font-variant-numeric:tabular-nums}
+.custom {
+  min-height:0; min-width:0; overflow:auto; display:grid; align-items:start; gap:12px;
+  grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 18px 10px; font-size:14px;
+}
+.custom > div {min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px}
+.custom label,.custom strong {font-weight:650; color:var(--text)}
+.dialog .custom textarea {
+  resize:vertical; min-height:60px; max-height:15em; width:100%; min-width:0; padding:8px;
+  border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--surface);
+  font:16px/1.5 var(--font-mono); color:var(--text); tab-size:4;
+}
+.dialog .custom textarea[aria-invalid=true] {border-color:var(--error)}
+.dialog .custom textarea:focus-visible,.dialog .custom pre:focus-visible {outline:2px solid var(--focus); outline-offset:-2px}
+.dialog .custom > div > pre {padding:8px; background:var(--surface-raised); max-height:10em; overflow:auto}
+.dialog .custom p {font-size:13px; margin:0; color:var(--muted)}
+.dialog .custom p[role=alert] {color:var(--error)}
+.examples {position:relative; list-style:none; margin:0; padding:0 18px 10px; overflow:auto; min-width:0; min-height:0}
+.dialog .examples:focus-visible {outline-offset:-2px; outline-width:2px}
+.example {border-top:1px solid var(--border); padding:10px 0; min-width:0}
+.exampleTitle {font-size:14px; margin-bottom:6px}
+.exampleTitle span {font-size:13px; font-weight:700; flex:none}
+.example[data-state=pass] span,.resultsHeading span[data-tone=pass] {color:var(--success)}
+.example[data-state=fail] span,.resultsHeading span[data-tone=fail] {color:var(--error)}
+.values {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100px, 26%),1fr)); gap:6px}
+.values > div {padding:6px 10px; color:var(--muted); font-size:12px; background:var(--surface-raised); border-radius:var(--radius-sm)}
+.example[data-state=fail] .values > div:last-child {background:var(--error-bg)}
+.example[data-state=pass] .values > div:last-child {background:var(--success-bg)}
+.values pre {color:var(--text); max-height:9em; overflow:auto; margin-top:2px}
+.explanation {font-size:14px; margin-top:6px; color:var(--error)}
+.explanation pre {margin:4px 0}
+.dialog .error {padding:10px 18px; display:block; background:var(--error-bg); color:var(--error); font-size:14px}
+.footer {padding:14px 24px; border-top:1px solid var(--border); flex:none}
+.dialog .footer p {font-size:14px; margin:0; font-weight:550}
+.footer span {font-size:13px; color:var(--muted)}
+.actions {gap:8px; flex:none}
+@media (max-width:980px) {
+  .dialog {width:calc(100% - 24px); height:calc(100dvh - 24px)}
+  .heading,.footer {padding:12px 16px}
+  .session,.dialog .renew {padding-inline:16px}
+  .problem {padding-inline:16px}
+  .toolbar,.resultsHeading,.examples,.custom {padding-inline:12px}
+  .toolbar {gap:6px}
+  .dialog button {padding-inline:10px}
+}
+@media (max-width:800px), (max-height:600px) {
+  .dialog {width:100%; height:100dvh; border:0; border-radius:0}
+  .heading {padding:10px 14px}
+  .dialog {scroll-padding-top:130px}
+  .session,.dialog .renew {padding-inline:14px}
+  .session {font-size:13px; gap:4px 8px}
+  .sessionWarning {order:3; flex-basis:100%}
+  .workspace {display:block; flex:auto; min-height:auto}
+  .problem {padding:0 14px; border-right:0; border-bottom:1px solid var(--border); overflow:visible}
+  .dialog .problem > summary {position:static; font-size:15px; padding-block:11px}
+  .work {grid-template-rows:auto clamp(240px,43dvh,480px) auto auto}
+  .examples,.custom {max-height:none; overflow:visible}
+  .footer {padding:12px 14px; background:var(--surface); flex-wrap:wrap}
+  .actions {margin-left:auto}
+  .dialog .editor :is(pre,textarea) {padding-inline:8px}
+  .dialog .editor pre {min-width:2.35em}
+}
+@media (max-width:520px){
+  .dialog .renew {grid-template-columns:minmax(0,1fr)}
+  .shortcut {display:none}
+  .toolbar label {margin-right:auto}
+  .toolbar {padding:6px 10px; gap:2px}
+  .dialog button {font-size:14px; padding-inline:8px}
+  .actions {width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .actions button {font-size:14px; padding-inline:4px}
+  .values > div {padding-inline:6px}
+  .custom {grid-template-columns:minmax(0,1fr)}
+}
+@media (forced-colors:active) {
+  .dialog {border:1px solid CanvasText}
+  .dialog button {border:1px solid ButtonText}
+}

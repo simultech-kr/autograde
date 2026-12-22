@@ -1,0 +1,234 @@
+{
+  "python-01-studio": {
+    "README.md": "# 녹음실 예약 판정\n\n미디어실은 한 팀이 최소 30분 동안 사용할 수 있을 때만 녹음실을 배정합니다.\n신청 인원과 남은 시간을 확인해 예약 결과를 알려 주세요.\n\n## 입력\n\n한 줄에 정수 세 개가 공백으로 구분되어 들어옵니다.\n\n- `seats`는 사용 가능한 좌석 수입니다. 0 이상 40 이하입니다.\n- `people`은 신청 인원입니다. 1 이상 40 이하입니다.\n- `minutes`는 운영 종료까지 남은 분입니다. 0 이상 180 이하입니다.\n\n## 출력\n\n아래 순서대로 처음 해당하는 결과 한 개만 대문자로 출력하세요.\n\n1. 좌석이 신청 인원보다 적으면 `FULL`을 출력합니다. 시간이 부족해도 이 규칙을 먼저 적용합니다.\n2. 좌석은 충분하지만 남은 시간이 30분 미만이면 `SHORT`를 출력합니다.\n3. 그 외에는 `OK`를 출력합니다. 좌석 수와 신청 인원이 같아도 자리가 충분합니다.\n\n입력이 `8 4 45`이면 네 명 모두 앉을 수 있고 45분이 남아 `OK`입니다.\n\n## 구현 힌트\n\n- `main.py`의 `booking` 함수가 문자열을 반환하도록 수정하세요. 입력과 출력은 작성되어 있습니다.\n- 조건을 만족하면 바로 반환하세요. 그러면 다음 조건에서 이미 검사한 좌석 수를 다시 따질 필요가 없습니다.\n- 같은 인원으로 29분, 30분, 31분을 각각 입력해 보세요. 어느 시점부터 예약할 수 있나요?\n",
+    "negative.py": "def booking(seats, people, minutes):\n    if seats < people:\n        return \"FULL\"\n    if minutes <= 30:\n        return \"SHORT\"\n    return \"OK\"\n\n\nseats, people, minutes = map(int, input().split())\nprint(booking(seats, people, minutes))\n",
+    "solution.py": "def booking(seats, people, minutes):\n    if seats < people:\n        return \"FULL\"\n    if minutes < 30:\n        return \"SHORT\"\n    return \"OK\"\n\n\nseats, people, minutes = map(int, input().split())\nprint(booking(seats, people, minutes))\n",
+    "starter.py": "def booking(seats, people, minutes):\n    # 좌석과 시간을 차례로 검사한 뒤 결과 한 개를 반환하세요.\n    return \"TODO\"\n\n\nseats, people, minutes = map(int, input().split())\nprint(booking(seats, people, minutes))\n",
+    "tests.json": {
+      "negative_score": 80,
+      "tests": [
+        {
+          "evaluation": "두 조건을 모두 충족한 예약을 승인합니다.",
+          "hint": "좌석이 남고 시간도 충분하다면 어느 거절 조건에도 해당하지 않습니다. 함수에서 마지막에 반환하는 문자열을 확인하세요.",
+          "input": "8 4 45\n",
+          "output": "OK\n",
+          "practice": true,
+          "public": true,
+          "title": "좌석과 시간이 충분한 경우",
+          "weight": 20
+        },
+        {
+          "evaluation": "자리가 있어도 남은 시간이 짧으면 시간 부족을 표시합니다.",
+          "hint": "좌석이 충분하다는 이유만으로 승인하고 있지 않나요? 시간도 확인한 다음 승인해야 합니다.",
+          "input": "5 2 12\n",
+          "output": "SHORT\n",
+          "practice": true,
+          "public": true,
+          "title": "운영 종료 직전",
+          "weight": 20
+        },
+        {
+          "evaluation": "신청자 수와 좌석 수가 같을 때도 모두 앉을 수 있습니다.",
+          "hint": "좌석과 신청자가 각각 두 명이면 부족한 자리는 없습니다. 좌석 부족을 판단할 때 등호까지 포함했는지 살펴보세요.",
+          "input": "6 6 90\n",
+          "output": "OK\n",
+          "public": false,
+          "title": "좌석이 정확히 맞는 경우",
+          "weight": 20
+        },
+        {
+          "evaluation": "좌석과 시간이 모두 부족하면 좌석 부족을 우선합니다.",
+          "hint": "두 가지 이유를 따로 출력하거나 뒤의 조건이 앞의 결론을 바꾸고 있지 않나요? 첫 거절 조건을 만족하면 바로 반환해 보세요.",
+          "input": "0 3 8\n",
+          "output": "FULL\n",
+          "public": false,
+          "title": "두 거절 조건이 겹치는 경우",
+          "weight": 20
+        },
+        {
+          "evaluation": "최소 이용 시간을 정확히 확보한 예약도 승인합니다.",
+          "hint": "최소 시간만큼 녹음할 수 있는 경우와 1분 부족한 경우를 나누어 생각하세요. 시간 부족 조건의 등호를 확인하세요.",
+          "input": "9 2 30\n",
+          "output": "OK\n",
+          "public": false,
+          "title": "최소 이용 시간",
+          "weight": 20
+        }
+      ]
+    }
+  },
+  "python-02-signal": {
+    "README.md": "# 가장 긴 연속 수신 기록\n\n실습용 수신기는 매초 신호 세기를 기록합니다. 신호 세기가 **70 이상**인 초를 수신 성공으로 셉니다.\n기록 전체에서 수신에 연속으로 성공한 가장 긴 시간은 몇 초인지 구하세요.\n\n## 입력\n\n- 첫 줄에 기록의 개수 `n`이 주어집니다. 1 이상 1,000 이하입니다.\n- 둘째 줄에는 시간순으로 신호 세기 `n`개가 공백으로 구분되어 주어집니다. 각 값은 0 이상 100 이하인 정수입니다.\n\n## 출력\n\n가장 긴 연속 성공 시간을 정수 한 개로 출력하세요. 한 번도 성공하지 않으면 0입니다. 단위는 출력하지 않습니다.\n\n예를 들어 `75 80 20 99`는 성공, 성공, 실패, 성공입니다. 성공은 모두 세 번이지만 가장 긴 구간은 첫 두 번이므로 답은 2입니다.\n\n## 구현 힌트\n\n- `main.py`의 `longest_run`을 완성하세요. 입력은 정수 리스트입니다.\n- 현재까지 이어진 시간과 지금까지의 최고 기록을 다른 변수에 적으세요. 반복문으로 값을 하나씩 읽으면서 각 변수가 어떻게 변하는지 표를 만들어 보세요.\n- 실패를 만나면 어떤 값만 0이 되어야 하나요? 마지막 값까지 성공한 경우에도 최고 기록이 갱신되는지 확인하세요.\n",
+    "negative.py": "def longest_run(readings):\n    current = 0\n    best = 0\n    for signal in readings:\n        if signal >= 70:\n            current += 1\n            best = max(best, current)\n    return best\n\n\nn = int(input())\nreadings = list(map(int, input().split()))\nprint(longest_run(readings))\n",
+    "solution.py": "def longest_run(readings):\n    current = 0\n    best = 0\n    for signal in readings:\n        if signal >= 70:\n            current += 1\n            best = max(best, current)\n        else:\n            current = 0\n    return best\n\n\nn = int(input())\nreadings = list(map(int, input().split()))\nprint(longest_run(readings))\n",
+    "starter.py": "def longest_run(readings):\n    current = 0\n    best = 0\n    for signal in readings:\n        # 현재 연속 길이와 최고 기록을 갱신하세요.\n        pass\n    # 임시 값 -1 대신 구한 최고 기록을 반환하세요.\n    return -1\n\n\nn = int(input())\nreadings = list(map(int, input().split()))\nprint(longest_run(readings))\n",
+    "tests.json": {
+      "negative_score": 60,
+      "tests": [
+        {
+          "evaluation": "기준과 같은 값도 포함하고 첫 구간의 길이를 유지합니다.",
+          "hint": "기준값을 성공으로 세나요? 구간이 끝날 때 현재 길이를 초기화해도 최고 기록은 남아 있어야 합니다.",
+          "input": "5\n75 70 99 62 35\n",
+          "output": "3\n",
+          "practice": true,
+          "public": true,
+          "title": "첫 구간 뒤에 수신 중단",
+          "weight": 20
+        },
+        {
+          "evaluation": "성공 기록이 없으면 연속 시간도 0초입니다.",
+          "hint": "최고 기록의 초깃값을 확인하세요. 아직 한 번도 성공하지 않았을 때 값이 얼마여야 할까요?",
+          "input": "3\n0 69 15\n",
+          "output": "0\n",
+          "practice": true,
+          "public": true,
+          "title": "전 구간 수신 실패",
+          "weight": 20
+        },
+        {
+          "evaluation": "기록이 하나인 경우에도 첫 값을 처리합니다.",
+          "hint": "두 번째 원소부터 비교하는 코드라면 첫 기록을 놓칠 수 있습니다. 첫 원소만 있는 리스트를 손으로 따라가 보세요.",
+          "input": "1\n81\n",
+          "output": "1\n",
+          "public": false,
+          "title": "성공 기록 한 개",
+          "weight": 20
+        },
+        {
+          "evaluation": "끊어진 구간의 성공 횟수를 앞 구간에 더하지 않습니다.",
+          "hint": "실패한 시점에 현재 구간 길이를 0으로 돌렸나요? 다음 성공은 길이 1인 새 구간의 시작입니다.",
+          "input": "7\n86 92 74 30 73 89 43\n",
+          "output": "3\n",
+          "public": false,
+          "title": "떨어진 두 구간",
+          "weight": 20
+        },
+        {
+          "evaluation": "마지막에 끝나는 더 긴 구간도 최고 기록에 반영합니다.",
+          "hint": "실패를 만났을 때만 최고 기록을 갱신하면 끝까지 성공한 구간이 빠집니다. 성공할 때마다 현재 길이와 최고 기록을 비교하세요.",
+          "input": "6\n76 41 71 82 97 70\n",
+          "output": "4\n",
+          "public": false,
+          "title": "마지막 구간의 역전",
+          "weight": 20
+        }
+      ]
+    }
+  },
+  "python-03-route": {
+    "README.md": "# 셔틀 정류장 기록 정리\n\n셔틀의 위치 센서가 정류장 번호를 여러 번 기록합니다. 한 정류장에 머무는 동안 연달아 찍힌 같은 번호는 한 번만 남기세요.\n다른 정류장을 거쳐 돌아온 경우에는 같은 번호도 새 방문으로 기록해야 합니다.\n\n## 입력\n\n- 첫 줄에 기록 개수 `n`이 주어집니다. 1 이상 1,000 이하입니다.\n- 둘째 줄에 정류장 번호 `n`개가 시간순으로 주어집니다. 각 번호는 1 이상 99 이하인 정수이며 공백으로 구분됩니다.\n\n## 출력\n\n방문한 정류장 번호를 순서대로 한 줄에 공백 한 칸씩 두고 출력하세요. 대괄호나 쉼표는 출력하지 않습니다.\n\n예를 들어 `4 4 9 9 4`에서는 4번에서 9번으로 갔다가 다시 4번을 방문했으므로 `4 9 4`를 출력합니다.\n\n## 구현 힌트\n\n- `main.py`의 `visits`가 정수 리스트를 반환하도록 구현하세요. 출력은 `print(*...)`가 처리합니다.\n- 빈 결과 리스트부터 시작하세요. 처음 값을 넣을 때는 비교할 이전 값이 없습니다.\n- 값이 있으면 리스트의 마지막 원소를 `result[-1]`로 볼 수 있습니다. 지금 번호가 이전 방문과 다른 경우만 `append`해 보세요.\n",
+    "negative.py": "def visits(records):\n    result = []\n    for stop in records:\n        if stop not in result:\n            result.append(stop)\n    return result\n\n\nn = int(input())\nrecords = list(map(int, input().split()))\nprint(*visits(records))\n",
+    "solution.py": "def visits(records):\n    result = []\n    for stop in records:\n        if not result or result[-1] != stop:\n            result.append(stop)\n    return result\n\n\nn = int(input())\nrecords = list(map(int, input().split()))\nprint(*visits(records))\n",
+    "starter.py": "def visits(records):\n    result = []\n    for stop in records:\n        # 첫 방문 또는 직전과 다른 정류장이면 결과에 추가하세요.\n        pass\n    return result\n\n\nn = int(input())\nrecords = list(map(int, input().split()))\nprint(*visits(records))\n",
+    "tests.json": {
+      "negative_score": 60,
+      "tests": [
+        {
+          "evaluation": "각 연속 구간에서 한 번씩만 남기고 방문 순서를 유지합니다.",
+          "hint": "첫 번호를 빈 리스트에 넣은 뒤 직전 번호와 다를 때만 추가하세요. 정렬하면 방문 순서가 바뀝니다.",
+          "input": "6\n12 12 4 7 7 7\n",
+          "output": "12 4 7\n",
+          "practice": true,
+          "public": true,
+          "title": "연달아 찍힌 번호",
+          "weight": 20
+        },
+        {
+          "evaluation": "같은 번호만 연속되면 방문 한 번으로 기록합니다.",
+          "hint": "첫 방문은 남아야 합니다. 반복된 번호를 만났을 때 기존 원소까지 지우는지 확인하세요.",
+          "input": "4\n6 6 6 6\n",
+          "output": "6\n",
+          "practice": true,
+          "public": true,
+          "title": "한 정류장에 정차",
+          "weight": 20
+        },
+        {
+          "evaluation": "기록이 하나인 입력도 처리합니다.",
+          "hint": "결과가 비어 있으면 마지막 원소를 읽을 수 없습니다. 빈 리스트 검사와 마지막 번호 비교의 순서를 살펴보세요.",
+          "input": "1\n42\n",
+          "output": "42\n",
+          "public": false,
+          "title": "정류장 하나만 기록",
+          "weight": 20
+        },
+        {
+          "evaluation": "다른 정류장을 거친 뒤의 재방문을 보존합니다.",
+          "hint": "이전에 한 번이라도 방문한 정류장을 모두 제외하고 있나요? 멀리 떨어진 기록은 비교하지 말고 마지막 방문만 확인하세요.",
+          "input": "4\n2 8 8 2\n",
+          "output": "2 8 2\n",
+          "public": false,
+          "title": "다른 정류장을 거쳐 복귀",
+          "weight": 20
+        },
+        {
+          "evaluation": "여러 번 왕복해도 각 방문의 중복 기록만 제거합니다.",
+          "hint": "두 정류장을 번갈아 방문하는 예를 적어 보세요. 집합으로 전체 중복을 지우면 왕복한 방문들이 사라집니다.",
+          "input": "8\n31 31 9 31 31 9 5 5\n",
+          "output": "31 9 31 9 5\n",
+          "public": false,
+          "title": "왕복 노선의 반복 정차",
+          "weight": 20
+        }
+      ]
+    }
+  },
+  "python-04-votes": {
+    "README.md": "# 사진전 관객 투표 집계\n\n사진전의 각 투표 기록에는 작품 코드와 그 작품에 준 점수가 적혀 있습니다.\n작품별 점수를 모두 더한 뒤 최다 득점 작품의 코드와 총점을 출력하세요.\n최고 점수가 같은 작품이 여러 개라면 알파벳 순서가 가장 앞선 작품이 당선됩니다.\n\n## 입력\n\n- 첫 줄에 투표 수 `n`이 주어집니다. 1 이상 1,000 이하입니다.\n- 다음 `n`개 줄에 작품 코드와 점수가 공백으로 구분되어 주어집니다.\n- 작품 코드는 영어 대문자 한 글자입니다. 점수는 1 이상 10 이하인 정수입니다. 같은 작품의 표가 떨어져 있을 수 있습니다.\n\n## 출력\n\n당선된 작품 코드와 총점을 공백 한 칸으로 구분해 한 줄에 출력하세요.\n\n예를 들어 `C 3`, `A 5`, `C 2`를 차례대로 읽으면 두 작품 모두 5점입니다. A가 C보다 앞서므로 `A 5`를 출력합니다.\n\n## 구현 힌트\n\n- `main.py`의 `winner`를 완성하세요. `votes`에는 (작품 코드, 점수) 쌍이 들어 있습니다. 함수는 (당선 코드, 총점)을 반환합니다.\n- 딕셔너리의 키를 작품 코드로 두세요. `scores.get(code, 0)`은 처음 본 작품의 기존 점수를 0으로 처리합니다.\n- 집계를 마친 후 최고 점수를 찾으세요. `sorted(scores)`로 작품 코드를 순서대로 방문할 때 동점이면 앞서 선택한 코드를 유지해도 될까요?\n",
+    "negative.py": "def winner(votes):\n    scores = {}\n    for code, points in votes:\n        scores[code] = points\n    best_code = \"\"\n    best_score = 0\n    for code in sorted(scores):\n        if scores[code] > best_score:\n            best_code = code\n            best_score = scores[code]\n    return best_code, best_score\n\n\nn = int(input())\nvotes = []\nfor _ in range(n):\n    code, points = input().split()\n    votes.append((code, int(points)))\nprint(*winner(votes))\n",
+    "solution.py": "def winner(votes):\n    scores = {}\n    for code, points in votes:\n        scores[code] = scores.get(code, 0) + points\n    best_code = \"\"\n    best_score = 0\n    for code in sorted(scores):\n        if scores[code] > best_score:\n            best_code = code\n            best_score = scores[code]\n    return best_code, best_score\n\n\nn = int(input())\nvotes = []\nfor _ in range(n):\n    code, points = input().split()\n    votes.append((code, int(points)))\nprint(*winner(votes))\n",
+    "starter.py": "def winner(votes):\n    scores = {}\n    for code, points in votes:\n        # 작품별 총점을 갱신하세요.\n        pass\n    # 총점이 가장 높은 작품 중 알파벳 순서가 앞선 것을 고르세요.\n    return \"?\", 0\n\n\nn = int(input())\nvotes = []\nfor _ in range(n):\n    code, points = input().split()\n    votes.append((code, int(points)))\nprint(*winner(votes))\n",
+    "tests.json": {
+      "negative_score": 40,
+      "tests": [
+        {
+          "evaluation": "가장 큰 점수를 받은 작품과 그 점수를 함께 출력합니다.",
+          "hint": "작품 코드의 순서와 점수의 순서는 다릅니다. 현재 작품의 점수가 기존 최고점보다 클 때 코드와 점수를 함께 바꾸세요.",
+          "input": "3\nB 4\nM 9\nD 2\n",
+          "output": "M 9\n",
+          "practice": true,
+          "public": true,
+          "title": "득점 순위",
+          "weight": 20
+        },
+        {
+          "evaluation": "점수가 같으면 표를 읽은 순서와 관계없이 알파벳 순서로 결정합니다.",
+          "hint": "작품 코드를 정렬한 뒤 현재 최고점보다 클 때만 교체하세요. 동점일 때도 교체하면 뒤의 코드가 선택됩니다.",
+          "input": "2\nZ 6\nK 6\n",
+          "output": "K 6\n",
+          "practice": true,
+          "public": true,
+          "title": "동점인 두 작품",
+          "weight": 20
+        },
+        {
+          "evaluation": "한 작품이 받은 모든 점수를 합산합니다.",
+          "hint": "같은 코드가 다시 나오면 이전 합계를 읽어서 새 점수를 더하세요. 마지막 표의 점수만 남아 있는지 확인하세요.",
+          "input": "3\nR 2\nR 5\nR 1\n",
+          "output": "R 8\n",
+          "public": false,
+          "title": "한 작품에 몰린 표",
+          "weight": 20
+        },
+        {
+          "evaluation": "다른 작품을 사이에 둔 기록까지 합쳐 최다 득점 작품을 찾습니다.",
+          "hint": "직전 표의 작품만 기억하면 이전 득점을 놓칠 수 있습니다. 모든 표를 읽는 동안 한 딕셔너리에 작품별 총점을 유지하세요.",
+          "input": "4\nL 5\nW 8\nA 3\nL 7\n",
+          "output": "L 12\n",
+          "public": false,
+          "title": "떨어져 들어온 표",
+          "weight": 20
+        },
+        {
+          "evaluation": "합산 점수로 공동 1위를 찾은 뒤 그 안에서 코드 순서를 비교합니다.",
+          "hint": "먼저 모든 득표를 합산했나요? 전체에서 가장 앞선 코드가 아니라 최고점인 작품 중에서만 순서를 비교하세요.",
+          "input": "5\nN 7\nC 6\nN 3\nC 4\nA 9\n",
+          "output": "C 10\n",
+          "public": false,
+          "title": "합산 후 공동 최고점",
+          "weight": 20
+        }
+      ]
+    }
+  }
+}

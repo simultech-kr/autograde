@@ -61,6 +61,46 @@ def test_example_is_definition_only():
     assert "windows_native_acceptance" in result["blocking_gates"]
 
 
+@pytest.mark.parametrize("combined", [True, False])
+def test_python_requires_approved_oci_authoring_and_a_local_interpreter(tmp_path, profile, combined):
+    if not combined:
+        profile["teaching_scope"] = {"languages": []}
+        profile["windows_environment"]["native_requirements"]["toolchain_provisioning"] = "bundled-python"
+    profile["teaching_scope"]["languages"].append("python")
+    profile["teaching_scope"]["python_package"] = "python-3.12"
+    profile["runtime"].update(mode="isolated-staging", grading="docker")
+    for client in profile["clients"]:
+        client["compatibility"]["extension_version"] = "0.5.26"
+    csv = pilot_csv(tmp_path, profile)
+    assert not validate_profile(save(tmp_path, profile), pilot_config=csv)["valid"]
+    with csv.open("a", encoding="utf-8") as stream:
+        stream.write("instructor_runner_image,registry.example.edu/grade@sha256:" + "a" * 64 + "\n")
+    if not combined:
+        mismatch = validate_profile(save(tmp_path, profile), pilot_config=csv)
+        assert mismatch["errors"][0]["location"] == "pilot_config.instructor_assignment_languages"
+        with csv.open("a", encoding="utf-8") as stream:
+            stream.write("instructor_assignment_languages,python\n")
+    result = validate_profile(save(tmp_path, profile), pilot_config=csv)
+    assert result["valid"] and not result["deployment_ready"]
+    assert result["teaching_scope"] == profile["teaching_scope"]
+    for scope, key, value in (
+        ("runtime", "instructor_web", False),
+        ("teaching_scope", "python_package", "python-latest"),
+    ):
+        invalid = copy.deepcopy(profile)
+        invalid[scope][key] = value
+        assert not validate_profile(save(tmp_path, invalid))["valid"]
+    for version in ("0.5.24", "0.5.25-preview"):
+        profile["clients"][0]["compatibility"]["extension_version"] = version
+        assert validate_profile(save(tmp_path, profile))["errors"][0]["code"] == "python_client"
+
+
+def test_python_product_example_is_staging_only():
+    report = validate_profile(EXAMPLE.with_name("institution.python.example.json"))
+    assert report["valid"] and not report["deployment_ready"]
+    assert report["teaching_scope"] == {"languages": ["python"], "python_package": "python-3.12"}
+
+
 @pytest.mark.parametrize("location", [None, "deployment", "release", "origins", "storage", "runtime", "teaching_scope", "windows_environment"])
 def test_unknown_fields_are_rejected_without_echoing_secrets(tmp_path, profile, location):
     target = profile if location is None else profile[location]
@@ -99,6 +139,7 @@ def test_same_origins_rejected(tmp_path, profile):
     ("runtime", "grading", "docker", "runtime_mode"),
     ("runtime", "instructor_web", 1, "type"),
     ("runtime", "http_server", "asgi", "choice"),
+    ("runtime", "http_server", "uvicorn-asgi", "runtime_mode"),
     ("teaching_scope", "languages", ["python"], "scope"),
     ("deployment", "kind", "shared-multitenant", "choice"),
     ("release", "status", "production-ready", "choice"),
@@ -118,6 +159,26 @@ def test_isolated_mode_allows_fixed_instructor_authoring_but_is_not_deployment_r
     result = validate_profile(save(tmp_path, profile))
     assert result["valid"]
     assert not result["deployment_ready"]
+
+
+@pytest.mark.parametrize("grading", ["docker", "podman"])
+def test_asgi_institution_requires_matching_pilot_and_keeps_production_gate_pending(tmp_path, profile, grading):
+    profile["runtime"].update(mode="isolated-staging", grading=grading, http_server="uvicorn-asgi",
+                              instructor_web=False)
+    csv = pilot_csv(tmp_path, profile)
+    definition = save(tmp_path, profile)
+    mismatch = validate_profile(definition, pilot_config=csv)
+    assert mismatch["errors"][0]["location"] == "pilot_config.http_server"
+    with csv.open("a", encoding="utf-8") as stream:
+        stream.write("http_server,uvicorn-asgi\n")
+    matched = validate_profile(definition, pilot_config=csv)
+    assert matched["valid"] and not matched["deployment_ready"]
+    assert matched["http_server"] == "uvicorn-asgi"
+    assert "production_http" in matched["blocking_gates"]
+    assert "production_http" not in matched["recorded_gates"]
+    profile["runtime"]["http_server"] = "builtin-pilot"
+    mismatch = validate_profile(save(tmp_path, profile), pilot_config=csv)
+    assert mismatch["errors"][0]["location"] == "pilot_config.http_server"
 
 
 def test_client_target_architecture_uniqueness_and_all_targets(tmp_path, profile):

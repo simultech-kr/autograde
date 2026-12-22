@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import math
 import queue
 import threading
+import time
 from typing import Callable, Optional
 
 from .platform_auth import new_public_id
@@ -32,6 +33,12 @@ from .workspace import (
     UnsafeArchiveError,
     WorkspaceBuilder,
     WorkspaceError,
+)
+
+
+GRADING_BUDGET_MESSAGE = (
+    "서버의 전체 채점 시간이 부족해 점수를 기록하지 않았습니다. "
+    "제출 기록은 보존되었습니다. 교수자에게 재채점을 요청하세요."
 )
 
 
@@ -82,7 +89,7 @@ class BundleSubmissionProcessor:
                 request,
                 BundleSubmissionState.INFRA_FAILED,
                 "worker_interrupted",
-                "The grading worker was interrupted. Submit again or contact the instructor.",
+                "Grading was interrupted. Your receipt was preserved. Contact the instructor to check this submission.",
             )
             return BundleProcessingOutcome(submission_id, request.state, True)
 
@@ -121,7 +128,7 @@ class BundleSubmissionProcessor:
 
     def _grade(self, request: BundleSubmissionRequest) -> BundleSubmissionRequest:
         try:
-            receipt = self.state.get_bundle_receipt(request.submission_id)
+            receipt, workspace_key = self.state.bundle_grading_inputs(request.submission_id)
         except PlatformNotFound:
             # Admission normally creates the immutable receipt in the same
             # transaction as the request.  If storage corruption or an
@@ -140,7 +147,7 @@ class BundleSubmissionProcessor:
         )
         try:
             workspace = self.workspace_builder.prepare(
-                request.submission_id,
+                workspace_key,
                 receipt.source_path,
                 receipt.assessment_path,
                 receipt.data_path,
@@ -185,12 +192,22 @@ class BundleSubmissionProcessor:
                 "assessment_execution_failed",
                 "The instructor assessment failed. No zero score was recorded.",
             )
-        except InfrastructureGradingError:
+        except InfrastructureGradingError as exc:
+            # A closed set of phases is useful under load. Runtime stderr,
+            # paths, stdout and unrecognised exception codes remain private.
+            phase = exc.code if exc.code in (
+                "sandbox_create_failed", "sandbox_cleanup_failed", "fixed_stdio_execution_failed",
+                "fixed_stdio_protocol_error", "fixed_stdio_toolchain_unavailable",
+                "fixed_stdio_input_permissions", "fixed_stdio_invalid_recipe",
+                "fixed_stdio_budget_exhausted",
+            ) else "sandbox_execution_failed"
+            emit_operator_event("bundle_" + phase, component="worker", submission_id=request.submission_id)
             return self._fail(
                 request,
                 BundleSubmissionState.INFRA_FAILED,
                 "sandbox_execution_failed",
-                "The selected grading runtime is unavailable. Try again later.",
+                GRADING_BUDGET_MESSAGE if phase == "fixed_stdio_budget_exhausted" else
+                "Grading could not finish in the sandbox. Your receipt was preserved. Contact the instructor.",
             )
         except Exception as exc:
             emit_operator_event(
@@ -301,16 +318,26 @@ class BundleSubmissionWorker:
         self._threads: list[threading.Thread] = []
         self._lock = threading.Lock()
         self._enqueued: set[str] = set()
+        self._available = threading.Condition(self._lock)
+        self._recovery_requested = False
+        self._recovering = False
+        self._next_recovery = 0.0
+
+    def pool_status(self) -> tuple[bool, int, int]:
+        """Return health, live consumers and configured consumers under one lock.
+
+        A draining thread can finish an existing submission but cannot be
+        counted towards capacity for new submissions. No thread names or
+        current submission identifiers are exposed.
+        """
+        with self._lock:
+            live = 0 if self._stopping.is_set() else sum(t.is_alive() for t in self._threads)
+            return live == len(self._threads) == self.worker_count, live, self.worker_count
 
     @property
     def healthy(self) -> bool:
         """Pool liveness only; this does not prove a successful assessment."""
-        with self._lock:
-            return (
-                not self._stopping.is_set()
-                and len(self._threads) == self.worker_count
-                and all(thread.is_alive() for thread in self._threads)
-            )
+        return self.pool_status()[0]
 
     def start(self) -> None:
         with self._lock:
@@ -318,6 +345,8 @@ class BundleSubmissionWorker:
                 return
             self._threads = []
             self._stopping.clear()
+            self._recovery_requested = False
+            self._recovering = False
         try:
             self.recover()
         except BaseException:
@@ -345,10 +374,11 @@ class BundleSubmissionWorker:
             raise
         with self._lock:
             self._threads = created
+            self._next_recovery = time.monotonic() + self._recovery_interval
         start_gate.set()
 
     def notify(self, submission_id: str) -> bool:
-        with self._lock:
+        with self._available:
             if submission_id in self._enqueued:
                 return True
             try:
@@ -356,7 +386,16 @@ class BundleSubmissionWorker:
             except queue.Full:
                 return False
             self._enqueued.add(submission_id)
+            self._available.notify()
             return True
+
+    def _request_recovery(self) -> None:
+        # Keep one pending signal outside the bounded queue, even if all
+        # workers are busy. Only workers read SQLite to choose the next IDs.
+        with self._available:
+            if not self._recovery_requested:
+                self._recovery_requested = True
+                self._available.notify()
 
     def recover(self) -> int:
         requests = self.processor.state.list_bundle_submissions_for_processing(
@@ -377,11 +416,11 @@ class BundleSubmissionWorker:
             or timeout < 0
         ):
             raise ValueError("timeout must be finite and non-negative")
-        self._stopping.set()
+        with self._available:
+            self._stopping.set()
+            self._available.notify_all()
         # Use monotonic waiting semantics through Thread.join's relative value;
         # a custom processor wall clock is irrelevant to correctness here.
-        import time
-
         deadline = time.monotonic() + timeout
         for thread in tuple(self._threads):
             thread.join(max(0.0, deadline - time.monotonic()))
@@ -392,11 +431,33 @@ class BundleSubmissionWorker:
         if not self._stopping.is_set():
             self._run()
 
+    def _next_submission(self) -> Optional[str]:
+        """Take queued work or elect one idle thread to scan the durable queue."""
+        with self._available:
+            while not self._stopping.is_set():
+                # All producers and consumers share this lock. Other workers
+                # may start grading as soon as a scan discovers its first ID.
+                if not self._queue.empty():
+                    return self._queue.get_nowait()
+                if self._recovering:
+                    self._available.wait()
+                    continue
+                delay = self._next_recovery - time.monotonic()
+                if self._recovery_requested or delay <= 0:
+                    # Clear before scanning so a later upload schedules another
+                    # pass even if the current scan has already read its course.
+                    self._recovery_requested = False
+                    self._recovering = True
+                    return None
+                self._available.wait(delay)
+        return None
+
     def _run(self) -> None:
         while not self._stopping.is_set():
-            try:
-                submission_id = self._queue.get(timeout=self._recovery_interval)
-            except queue.Empty:
+            submission_id = self._next_submission()
+            if submission_id is None:
+                if self._stopping.is_set():
+                    return
                 try:
                     self.recover()
                 except Exception as exc:
@@ -405,6 +466,11 @@ class BundleSubmissionWorker:
                         component="worker",
                         exception=exc,
                     )
+                finally:
+                    with self._available:
+                        self._recovering = False
+                        self._next_recovery = time.monotonic() + self._recovery_interval
+                        self._available.notify_all()
                 continue
             try:
                 self.processor.process(submission_id)

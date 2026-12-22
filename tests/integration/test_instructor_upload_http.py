@@ -212,3 +212,70 @@ def test_plaintext_student_form_limits_unchanged(http_setup):
     status, _, _ = send(server, '/courses/come2201/login', urlencode({'password': 'bad\nvalue'}).encode(),
                          'application/x-www-form-urlencoded', browser=browser)
     assert status == 400
+
+
+def test_term_import_multipart_has_its_own_bounded_fields():
+    fields = dict(csrf='s', file=b'zip', preview='yes', selection=','.join(map(str, range(100))),
+                  schedule=','.join(f'{i}@2099-01-01T09:00/2099-01-01T11:00' for i in range(100)),
+                  review_sha256='e' * 64, due_at='2099-12-20T13:50', confirmed='yes', creation_key='key')
+    mime, body = multipart(fields.items())
+    # Even an accidental capture flag must not add an untrusted file name.
+    assert parse_instructor_upload(mime, body, file_limit=3, capture_filename=True,
+                                   allow_term_import=True) == fields
+    with pytest.raises(ValueError):
+        parse_instructor_upload(mime, body, file_limit=3, allow_assignment_import=True)
+    with pytest.raises(ValueError):
+        parse_instructor_upload(mime, body, file_limit=2, allow_term_import=True)
+    mime, body = multipart([('file', b'zip'), ('schedule', '0@2099-01-01T09:00/2099-01-01T11:00')])
+    with pytest.raises(ValueError):
+        parse_instructor_upload(mime, body, file_limit=3, allow_assignment_import=True)
+    for extra in ([('redirect', 'value')], [('no_deadline', 'yes')], [('revision', '1')], [('file', b'two')],
+                  [('schedule', 'a' * 3800)], [('schedule', 'a'), ('schedule', 'b')], [('schedule', b'a')],
+                  [('csrf', 'a' * 1025)],
+                  [('selection', '0'), ('selection', '1')], [('selection', b'0')],
+                  [('selection', '1, 2')], [('selection', '-1')], [('selection', '01')], [('selection', '２')],
+                  [('selection', '0,')], [('selection', '0,' * 149 + '10')]):
+        mime, body = multipart([('file', b'zip'), *extra])
+        with pytest.raises(ValueError):
+            parse_instructor_upload(mime, body, file_limit=3, allow_term_import=True)
+
+
+def test_term_import_checks_authority_and_exact_size_before_reading(http_setup):
+    from autograde.python_term_archive import MAX_TERM_BYTES
+
+    server, browser, *_ = http_setup
+    path = BASE + '/assignments/import-term'
+    assert MAX_TERM_BYTES == 64 * 1024 * 1024
+    oversized = MAX_TERM_BYTES + 64 * 1024 + 1
+    for options, status in (({'authorization': None}, 401), ({'origin': None}, 403), ({}, 413)):
+        assert send(server, path, b'', 'multipart/form-data; boundary=x',
+                    browser=browser, length=oversized, **options)[0] == status
+    assert send(server, path, b'', 'application/x-www-form-urlencoded', browser=browser)[0] == 415
+    assert download(server, path + '?redirect=unexpected', browser=browser)[0] == 400
+    mime, body = multipart([('file', b'private'), ('redirect', 'unexpected')])
+    status, _, raw = send(server, path, body, mime, browser=browser)
+    assert status == 400 and json.loads(raw)['error']['code'] == 'invalid_upload'
+    assert b'private' not in raw
+
+
+def test_term_import_keeps_upload_slot_until_controller_returns(http_setup, monkeypatch):
+    server, browser, *_ = http_setup
+    path = BASE + '/assignments/import-term'
+    portal = server.facade
+    slots = portal.admin_upload_slots
+    calls = []
+
+    def controller(method, url, form, *_):
+        calls.append((method, url, form, slots.acquire(blocking=False)))
+        return {'ok': True}
+
+    monkeypatch.setattr(portal, 'portal_request', controller)
+    fields = dict(csrf=browser.csrf, preview='yes', file=b'instructor-private')
+    mime, body = multipart(fields.items())
+    with slots:
+        with slots:
+            assert send(server, path, body, mime, browser=browser)[0] == 503
+        assert send(server, path, body, mime, browser=browser)[0] == 200
+        assert calls == [('POST', path, fields, False)]
+        assert slots.acquire(blocking=False)
+        slots.release()

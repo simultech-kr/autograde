@@ -10,7 +10,24 @@ export function submissionDownloadURL(course: string, submission: string | null)
   return `/courses/${course}/instructor/submissions/${submission}/download.zip`;
 }
 
-export function assignmentDownloadsURL(course: string, assignment: string): string | null {
+function assignmentPath(course: string, assignment: string): string | null {
   if (!matchesWhole(courseID, course) || !matchesWhole(assignmentID, assignment)) return null;
-  return `/courses/${course}/instructor/assignments/${assignment}/downloads`;
+  return `/courses/${course}/instructor/assignments/${assignment}`;
+}
+
+export function assignmentDownloadsURL(course: string, assignment: string): string | null {
+  const path = assignmentPath(course, assignment);
+  return path && `${path}/downloads`;
+}
+
+// The projected view must never carry a student search, filter, or other dashboard state.
+export function caseTeachingURL(course: string, assignment: string, index: number): string | null {
+  if (!Number.isSafeInteger(index) || index < 1 || index > 50) return null;
+  const path = assignmentPath(course, assignment);
+  return path && `${path}/teach/${index}`;
+}
+
+export function precheckTeachingURL(course: string, assignment: string): string | null {
+  const path = assignmentPath(course, assignment);
+  return path && `${path}/teach/precheck`;
 }

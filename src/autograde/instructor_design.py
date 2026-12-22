@@ -110,6 +110,13 @@ STYLE = """
 .operations-alerts li:last-child{border-bottom:0}.operations-alerts p{margin:4px 0 0}.operations-alerts .ui-action{flex:none}
 .operations-health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin:0}
 .operations-health-grid dt{font-size:12px;color:var(--muted);margin-bottom:6px}.operations-health-grid dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#grading-latency{word-break:keep-all;overflow-wrap:anywhere}
+#grading-latency dl{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#grading-latency dt{font-size:13px}
+#grading-latency dd{font-size:1.25rem;line-height:1.35}
+#grading-latency .hint{padding-top:12px;border-top:1px solid var(--border);margin-top:16px}
+#grading-latency p:last-child{margin-bottom:0}
+@media(max-width:1080px){#grading-latency dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .responsive-instructor .results-region{border:1px solid var(--border);background:var(--surface);border-radius:4px;padding:0 16px}
 .responsive-instructor .result-table{font-size:14px}
 .responsive-instructor .result-table caption{padding:16px 0;font-size:12px}
@@ -196,11 +203,17 @@ STYLE = """
 .classroom-readiness .readiness-heading h2{font-size:21px;letter-spacing:-.025em;margin:0 0 4px}
 .classroom-readiness .readiness-heading p{margin:0}.classroom-readiness .readiness-check-form{margin:0;flex:none}
 .classroom-readiness .readiness-check-form button{margin:0;min-width:136px}
+.classroom-readiness .readiness-check-form{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:100%}
+.classroom-readiness .readiness-python{max-width:min(100%,335px);min-width:0}
+.classroom-readiness .readiness-python label{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:650}
+.classroom-readiness .readiness-python input{width:18px;height:18px;min-height:18px;flex:none;margin:0}
+.classroom-readiness .readiness-python p{margin:4px 0 0;font-size:13px}
 .classroom-readiness .readiness-status-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .classroom-readiness .readiness-overall{margin:0;font-size:14px;font-weight:600}
 .classroom-readiness .readiness-observed,.classroom-readiness .readiness-retry{margin:4px 0;font-size:12px}
 .classroom-readiness .readiness-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
 .classroom-readiness .readiness-card{padding:18px;border:1px solid var(--border);border-radius:4px;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+.classroom-readiness [data-readiness-card="validation"]{grid-column:1/-1}
 .classroom-readiness .readiness-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .classroom-readiness .readiness-card h3{font-size:15px;line-height:1.5;margin:0}
 .classroom-readiness .readiness-card-summary{font-size:14px;line-height:1.65;margin:12px 0 6px}

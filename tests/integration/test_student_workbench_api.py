@@ -159,20 +159,29 @@ def test_a_receipt_is_hidden_everywhere_before_the_assignment_opens(portal, tmp_
     state = portal[2][COURSE].state
     target = 'asn_' + COURSE
     open_at = state.get_bundle_assignment(target).opens_at
+    with state._connection() as db:
+        published_at = db.execute('SELECT published_at FROM bundle_submission_results WHERE submission_id=?',
+                                  (sid,)).fetchone()[0]
     before = utc_iso(datetime.fromisoformat(open_at.replace('Z', '+00:00')) - timedelta(seconds=1))
     browser = CookieBrowser(portal[0])
     login(browser)
     detail_url = f'/student/api/course/{COURSE}/assignments/{target}'
 
-    def check_visible(visible):
+    def check_visible(visible, *, published=False):
         home = next(item['overview'] for item in read(browser, '/student/api/home')['courses']
                     if item['course_key'] == COURSE)
         for view in [home, own(browser)['overview'], read(browser, detail_url)['overview']]:
             assert any(row['assignment_id'] == target for row in view['assignments']) == visible
-            assert any(row['submission_id'] == sid for row in view['latest']) == visible
-            if 'history' in view:
-                assert any(row['submission_id'] == sid for row in view['history']) == visible
-        assert browser.request(detail_path(sid))[0] == (200 if visible else 404)
+            for section in ('latest', 'history'):
+                if section not in view:
+                    continue
+                matching = [row for row in view[section] if row['submission_id'] == sid]
+                assert bool(matching) == visible
+                for row in matching:
+                    assert row['score'] == (3 if published else None)
+                    assert row['published_at'] == (published_at if published else None)
+                    assert row['feedback_policy'] == ('details_allowed' if published else None)
+        assert browser.request(detail_path(sid))[0] == (200 if published else 404)
 
     clock = before
     monkeypatch.setattr(projection, 'utc_iso', lambda: clock)
@@ -180,6 +189,8 @@ def test_a_receipt_is_hidden_everywhere_before_the_assignment_opens(portal, tmp_
     check_visible(False)
     clock = open_at
     check_visible(True)
+    clock = published_at
+    check_visible(True, published=True)
 
 
 def test_home_has_only_proven_courses_and_current_receipts_without_heavy_private_payload(portal, tmp_path):

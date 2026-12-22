@@ -1,5 +1,7 @@
 """Semester ZIP contents must match the students and attempts chosen in the report."""
+from contextlib import contextmanager
 from copy import deepcopy
+from hashlib import sha256
 import json
 
 import pytest
@@ -45,16 +47,24 @@ def test_zip_tracks_selected_attempt_and_preserves_unsubmitted_students(semester
     assert cell['submission_id'] == (latest if policy == 'latest' else old)
     assert cell['directory'].startswith(submitted['directory'] + '/')
     assert files[cell['directory'] + '/main.cpp'] == expected
+    assert manifest['schema'] == 'autograde.semester-submissions.v1'
+    assert manifest['file_inventory'] == {
+        'schema': 'autograde.semester-files.v1',
+        'files': [{'path': path, 'size': len(data), 'sha256': 'sha256:' + sha256(data).hexdigest()}
+                  for path, data in files.items() if path.startswith('students/') and not path.endswith('/')],
+    }
     assert files[empty['directory'] + '/'] == b''
     assert empty['cells'][0]['directory'] is None
     assert not any('assessment_path' in str(row) for row in manifest['students'])
     one = select_students(report, [second.student_key])
     subset = read_zip(service.semester(COURSE, one))
     assert subset['grades.csv'] == semester_csv(one)
+    assert json.loads(subset['manifest.json'])['file_inventory']['files'] == []
     assert set(subset) == {'manifest.json', 'grades.csv', empty['directory'] + '/'}
 
 
-@pytest.mark.parametrize('changed', ['course', 'student', 'assignment_id', 'source_digest', 'receipt_id', 'missing_receipt'])
+@pytest.mark.parametrize('changed', ['course', 'student', 'assignment_id', 'assignment_key',
+                                     'source_digest', 'receipt_id', 'missing_receipt'])
 def test_zip_rejects_receipt_mismatch_before_reading_source(semester, changed, monkeypatch):
     service, first, second, _, _, _ = semester
     report = semester_report(service.state, COURSE)
@@ -87,7 +97,8 @@ def test_corrupt_selected_source_never_returns_previous_attempt_or_cached_zip(se
     assert not list(service.cache_root.glob('.building-*'))
 
 
-@pytest.mark.parametrize('bound', ['MAX_BATCH_SUBMISSIONS', 'MAX_EXPANDED_BYTES', 'MAX_COMPRESSED_BYTES',
+@pytest.mark.parametrize('bound', ['MAX_BATCH_SUBMISSIONS', 'MAX_SEMESTER_SUBMISSIONS',
+                                   'MAX_EXPANDED_BYTES', 'MAX_COMPRESSED_BYTES',
                                    'MAX_FILES', 'MAX_DOWNLOAD_BYTES'])
 def test_zip_enforces_bounds_atomically(semester, monkeypatch, bound):
     service, *_ = semester
@@ -97,3 +108,72 @@ def test_zip_enforces_bounds_atomically(semester, monkeypatch, bound):
         service.semester(COURSE, report)
     assert not list(service.cache_root.glob('*.zip'))
     assert not list(service.cache_root.glob('.building-*'))
+
+
+def test_size_limit_includes_file_inventory_and_preserves_boundaries(downloads, semester, monkeypatch):
+    service, submit, _ = downloads
+    submit({'src/main.py': b'print(1)\n', 'tests/blank.txt': b'', 'data.bin': bytes(range(256))})
+    report = semester_report(service.state, COURSE)
+    artifact = service.semester(COURSE, report)
+    entries = read_zip(artifact)
+    manifest = json.loads(entries['manifest.json'])
+    prefix = manifest['students'][0]['cells'][0]['directory'] + '/'
+    files = manifest['file_inventory']['files']
+    assert len(files) == 3
+    assert {f['path'] for f in files} == {prefix + name for name in ('src/main.py', 'tests/blank.txt', 'data.bin')}
+    for f in files:
+        assert f['size'] == len(entries[f['path']])
+        assert f['sha256'] == 'sha256:' + sha256(entries[f['path']]).hexdigest()
+    expanded = sum(len(raw) for raw in entries.values())
+    monkeypatch.setattr(service, 'MAX_EXPANDED_BYTES', expanded)
+    monkeypatch.setattr(service, 'MAX_FILES', len(entries))
+    assert service.semester(COURSE, report)['sha256'] == artifact['sha256']
+    monkeypatch.setattr(service, 'MAX_EXPANDED_BYTES', expanded - 1)
+    with pytest.raises(InstructorDownloadLimitError):
+        service.semester(COURSE, report)
+    monkeypatch.setattr(service, 'MAX_EXPANDED_BYTES', expanded)
+    monkeypatch.setattr(service, 'MAX_FILES', len(entries) - 1)
+    with pytest.raises(InstructorDownloadLimitError):
+        service.semester(COURSE, report)
+    assert not list(service.cache_root.glob('.building-*'))
+
+
+def test_semester_batches_share_roster_snapshot_and_validate_all_receipts_first(downloads, semester, monkeypatch):
+    service, submit, _ = downloads
+    third = BundleFixture(service.state, student_key='s003', token_character='e', suffix='3')
+    submit({'main.py': b'print(3)'}, student=third)
+    report = semester_report(service.state, COURSE)
+    monkeypatch.setattr('autograde.instructor_submission_downloads._RECEIPT_QUERY_BATCH', 1)
+    statements = []
+    connection = service.state._connection
+
+    @contextmanager
+    def traced_connection():
+        with connection() as db:
+            db.set_trace_callback(statements.append)
+            yield db
+
+    monkeypatch.setattr(service.state, '_connection', traced_connection)
+    called = []
+    get = service.store.get
+
+    def counted_get(digest):
+        called.append(digest)
+        return get(digest)
+
+    monkeypatch.setattr(service.store, 'get', counted_get)
+    # No source access for the valid first batch if the second receipt is wrong.
+    wrong = deepcopy(report)
+    wrong['students'][-1]['cells'][0]['receipt_id'] = 'different'
+    with pytest.raises(InstructorDownloadUnavailable):
+        service.semester(COURSE, wrong)
+    assert not called and not service.cache_root.exists()
+    assert sum(sql == 'BEGIN' for sql in statements) == 1
+    assert sum('FROM bundle_submission_receipts' in sql for sql in statements) == 2
+    entries = read_zip(service.semester(COURSE, report))
+    assert b'latest code' in entries.values() and b'print(3)' in entries.values()
+    assert len(called) == 2
+    monkeypatch.setattr(service, 'MAX_BATCH_SUBMISSIONS', 1)
+    with pytest.raises(InstructorDownloadLimitError):
+        service.semester(COURSE, report)
+    assert len(called) == 2

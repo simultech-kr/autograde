@@ -27,6 +27,8 @@ def test_web_reviews_counts_and_deletes_active_course_without_archiving(setup):
     assert f'href="{BASE}/delete"' in settings.body
     page = browser.get(BASE + '/delete')
     assert page.status == 200 and '보관을 먼저 할 필요는 없습니다' in page.body
+    assert '이 수업에만 연결된 학생 계정도 삭제합니다' in page.body
+    assert '다른 수업에서 사용하는 계정과 제출 원본은 유지합니다' in page.body
     assert '수강 등록</dt><dd>1</dd>' in page.body
     assert 'synthetic-001' not in page.body and '123456' not in page.body
     fields = next(form['fields'] for form in Forms(page.body).forms if form['action'] == BASE+'/delete')
@@ -95,6 +97,10 @@ def test_real_assignment_history_and_content_cycle_delete_without_other_course_c
             if table == 'admin_course_deletions':
                 continue
             remove = {r['__rowid__'] for r in targets.get(table, [])}
+            if table == 'platform_students':
+                # The two synthetic courses have distinct students. The
+                # deleted course's final, unshared identity is erased too.
+                remove.add(db.execute("SELECT rowid FROM platform_students WHERE student_key='SYN-come2201'").fetchone()[0])
             before[table] = [tuple(row) for row in db.execute(f'SELECT rowid,* FROM "{table}" ORDER BY rowid') if row[0] not in remove]
         guards = [tuple(row) for row in db.execute("SELECT name,sql FROM sqlite_master WHERE type='trigger' ORDER BY name")]
     preview = courses.deletion_preview('come2201')

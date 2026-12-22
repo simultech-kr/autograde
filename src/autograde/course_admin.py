@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS admin_roster_previews (
 """
 
 
-def initialize_course_admin(state: PlatformStateStore, connection=None) -> None:
+def initialize_course_admin(state: PlatformStateStore, connection=None, *, seed_pilot_courses=True) -> None:
     """Called by the schema migration; safe on an existing transaction."""
     with (nullcontext(connection) if connection is not None else state._write()) as db:
         for statement in COURSE_ADMIN_SCHEMA.split(';'):
@@ -63,6 +63,8 @@ def initialize_course_admin(state: PlatformStateStore, connection=None) -> None:
                 db.execute(statement)
         from .course_deletion import initialize as initialize_deletion
         initialize_deletion(state, db)
+        if not seed_pilot_courses:
+            return
         for key in ('come3105', 'come2201'):
             db.execute("INSERT OR IGNORE INTO admin_courses "
                        "(course_key,code,status,legacy,created_at,updated_at) "
@@ -159,8 +161,10 @@ class CourseAdminService:
                 'SELECT e.course_key,COUNT(*) enrolled_students,'
                 'SUM(CASE WHEN e.active=1 AND s.active=1 THEN 1 ELSE 0 END) active_students '
                 'FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id GROUP BY e.course_key')}
+            as_of = utc_iso()
             assignments = {row['course_key']: row['count'] for row in db.execute(
-                'SELECT course_key,COUNT(*) count FROM bundle_assignment_releases WHERE active=1 AND ready=1 GROUP BY course_key')}
+                'SELECT course_key,COUNT(*) count FROM bundle_assignment_releases WHERE active=1 AND ready=1 '
+                'AND (opens_at IS NULL OR opens_at<=?) GROUP BY course_key', (as_of,))}
             latest = db.execute('''
                 WITH ranked AS (
                   SELECT a.course_key,r.state,r.submission_id,
@@ -168,13 +172,14 @@ class CourseAdminService:
                       ORDER BY r.received_at DESC,r.rowid DESC) position
                   FROM bundle_submission_requests r
                   JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id AND a.active=1 AND a.ready=1
+                    AND (a.opens_at IS NULL OR a.opens_at<=?)
                   JOIN platform_enrollments e ON e.student_id=r.student_id AND e.course_key=a.course_key AND e.active=1
                   JOIN platform_students s ON s.id=r.student_id AND s.active=1
                 )
                 SELECT r.course_key,r.state,g.score,g.max_score,g.published_at
                 FROM ranked r LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
                 WHERE r.position=1
-            ''').fetchall()
+            ''', (as_of,)).fetchall()
             totals = {}
             for row in latest:
                 counts = totals.setdefault(row['course_key'], dict(submitted=0, completed=0, needs_work=0, waiting=0, errors=0, unknown=0))

@@ -25,6 +25,47 @@ test("latest zero is retained independently of previous best 100 and pending nul
   assert.equal(r.rows[1].score, null); assert.equal(r.rows[3].submission_id, null);
 });
 
+test("case insights project only published counts and evaluation text for one assignment", () => {
+  const entry = { index: 1, evaluation: "올림 계산", failed: 1, passed: 1, blocked: 1 };
+  const insights = { total: 3, perfect: 1, improved: 1, cases: [{ ...entry, index: 2 }, entry] };
+  const payload = { ...sampleResults, summary: { ...sampleResults.summary, scope: "assignment" } };
+  const parse = (patch: object) => parseResults({ ...payload, case_insights: { ...insights, ...patch } });
+  assert.equal(parseResults(payload).case_insights, undefined);
+  const precheck = { precheck_language: "python", precheck_failed: 1 };
+  assert.deepEqual(parse(precheck).case_insights, { ...insights, ...precheck });
+  for (const bad of [{ precheck_failed: 1 }, { precheck_language: "c" },
+    { ...precheck, precheck_failed: 2 }, { ...precheck, precheck_language: "raw feedback" },
+    { ...precheck, precheck_failed: 0 }, { ...precheck, precheck_failed: -1 }]) {
+    assert.throws(() => parse(bad), ContractError);
+  }
+  assert.deepEqual(parse({ cases: insights.cases.map(item => ({ ...item, privateInput: "secret", student_id: "private" })) }).case_insights, insights);
+  assert.throws(() => parseResults({ ...sampleResults, case_insights: insights }), ContractError);
+  for (const invalid of [
+    { cases: [] }, { cases: [entry, entry] }, { cases: [{ ...entry, index: 2 }] },
+    { cases: [{ ...entry, failed: 2 }] }, { cases: [{ ...entry, failed: -1, passed: 3 }] },
+    { cases: [{ ...entry, evaluation: null }] }, { cases: Array.from({ length: 51 }, (_, i) => ({ ...entry, index: i + 1 })) },
+    { improved: 2 }, { perfect: 4 }, { total: 5, cases: [{ ...entry, failed: 3 }] },
+  ]) assert.throws(() => parse(invalid), ContractError);
+});
+
+test("test comparisons require complete, feasible latest and previous outcome pairs for every case", () => {
+  const original = { index: 1, evaluation: "올림 계산", failed: 1, passed: 2, blocked: 1 };
+  const entry = { ...original, compared: 3, resolved: 1, repeated: 1, regressed: 0 };
+  const parse = (...cases: object[]) => parseResults({ ...sampleResults,
+    summary: { ...sampleResults.summary, scope: "assignment" }, case_insights: { total: 4, perfect: 1, improved: 1, cases },
+  }).case_insights!.cases;
+  const zero = { ...original, index: 2, compared: 0, resolved: 0, repeated: 0, regressed: 0 };
+  assert.deepEqual(parse(original), [original]);
+  assert.deepEqual(parse({ ...entry, student_key: "secret", prior_input: "private" }, zero), [entry, zero]);
+  assert.throws(() => parse(entry, { ...original, index: 2 }), ContractError);
+  assert.throws(() => parse(original, zero), ContractError);
+  assert.throws(() => parse({ ...original, compared: 0 }), ContractError);
+  for (const invalid of [
+    { compared: null }, { compared: 4 }, { compared: 1 }, { compared: 2.5 }, { regressed: -1 }, { repeated: "1" },
+    { resolved: 3 }, { compared: 3, repeated: 0 }, { compared: 3, regressed: 1 }, { compared: 0, resolved: 0 },
+  ]) assert.throws(() => parse({ ...entry, ...invalid }), ContractError);
+});
+
 test("new portal navigation accepts only the authenticated course and fixed student entry", () => {
   const payload = (href: string) => ({ ...sampleBootstrap, courses: [{ ...sampleBootstrap.courses[0],
     navigation: [{ label: "과제·평가", items: [{id: "results", label: "제출·채점 현황", href}] }] }],

@@ -5,6 +5,11 @@ import pytest
 
 from autograde.assignment_admin import AssignmentAdminService
 from autograde.course_admin import CourseAdminService
+from autograde.classroom_state import ClassroomState
+from autograde.domain import utc_iso
+from autograde.instructor_assignment_catalog import InstructorAssignmentCatalog, has_results_view
+from autograde.instructor_results_query import CourseResultsQuery
+from autograde.platform_service import PlatformAPIError
 from autograde.platform_state import BundleSubmissionState, PlatformStateStore
 from autograde.settings import AppPaths
 from test_bundle_platform_state import BundleFixture, COURSE, NOW
@@ -25,6 +30,69 @@ def dashboard(tmp_path):
 
 def overview(courses, course=COURSE):
     return next(item for item in courses.management_overview() if item["course_key"] == course)
+
+
+def test_open_boundary_refreshes_results_without_a_write_and_keeps_closed_work(dashboard, monkeypatch):
+    student, courses, _ = dashboard
+    state = student.store
+    opened = student.assignment(assignment_id="first", assignment_key="first", opens_at=None)
+    start = NOW + timedelta(days=8)
+    future = student.assignment(assignment_id="next", assignment_key="next", opens_at=start,
+                                due_at=start + timedelta(hours=2))
+    selected = {"assignment_id": future.assignment_id}
+    moment = start - timedelta(microseconds=1)
+    for module in ("course_admin", "instructor_assignment_catalog", "instructor_results_query"):
+        monkeypatch.setattr("autograde." + module + ".utc_iso", lambda: utc_iso(moment))
+    results = CourseResultsQuery(state)
+    catalog = InstructorAssignmentCatalog(state)
+
+    def verify(ids):
+        counts = overview(courses)
+        assert (counts["active_assignments"], counts["expected"], counts["not_submitted"]) == (len(ids),) * 3
+        page = results.read(COURSE, {"status": "unsubmitted"})
+        assert page["summary"]["unsubmitted"] == page["total"] == len(ids)
+        assert [a["assignment_id"] for a in page["assignments"]] == ids
+        assert [r.assignment_id for r in state.list_bundle_dashboard_rows(course_key=COURSE, at=moment)] == ids
+        room = ClassroomState(state).snapshot(COURSE, at=moment)
+        assert [a["assignment_id"] for a in room["assignments"]] == ids
+        assert has_results_view(catalog.get_release(COURSE, future.assignment_id)) == (len(ids) == 2)
+        assert results.read(COURSE, {"progress_only": "1"})["version"] == page["version"]
+        return page["version"]
+
+    before = verify([opened.assignment_id])
+    assert state.list_bundle_dashboard_rows(course_key=COURSE, at=moment, **selected) == []
+    for query in (selected, {**selected, "progress_only": "1"}):
+        with pytest.raises(PlatformAPIError) as denied:
+            results.read(COURSE, query)
+        assert denied.value.code == "not_found"
+    moment = start
+    after = verify([opened.assignment_id, future.assignment_id])
+    assert after != before
+    with pytest.raises(PlatformAPIError) as stale:
+        results.read(COURSE, {"version": before, "page": "2"})
+    assert stale.value.code == "result_set_changed"
+    assert results.read(COURSE, selected)["summary"]["unsubmitted"] == 1
+    moment = start + timedelta(hours=3)
+    assert verify([opened.assignment_id, future.assignment_id]) == after
+
+
+def test_clock_rollback_keeps_recorded_history_without_a_missing_student(dashboard, monkeypatch):
+    student, courses, _ = dashboard
+    state = student.store
+    assignment = student.assignment()
+    BundleFixture(state, student_key="s002", token_character="2", suffix="2")
+    receipt = student.submit().request
+    earlier = NOW - timedelta(seconds=1)
+    for module in ("course_admin", "instructor_results_query"):
+        monkeypatch.setattr("autograde." + module + ".utc_iso", lambda: utc_iso(earlier))
+    counts = overview(courses)
+    assert counts["submitted"] == counts["expected"] == counts["not_submitted"] == 0
+    row, = state.list_bundle_dashboard_rows(course_key=COURSE, at=earlier)
+    assert row.latest_submission_id == receipt.submission_id
+    result = CourseResultsQuery(state).read(COURSE, {"assignment_id": assignment.assignment_id})
+    assert result["total"] == 1 and result["summary"]["unsubmitted"] == 0
+    assert result["assignments"][0]["unsubmitted"] is None
+    assert result["rows"][0]["submission_id"] == receipt.submission_id
 
 
 def test_repeated_web_validation_creates_only_one_published_requirement(dashboard):

@@ -32,7 +32,12 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
       {home && <>
         <div className={h.filters} aria-label="실습 상태 필터">{([["all","전체"],["work","진행 가능"],["pending","처리·공개 대기"],["results","결과 확인"],["closed","미제출 마감"]] as const).map(([value,label]) => <button key={value} aria-pressed={filter === value} onClick={() => {setFilter(value);setExpanded(false);}}>{label}<span>{value === "all" ? tasks.length : tasks.filter(task=>task.category === value).length}</span></button>)}</div>
         <ul className={h.tasks}>{displayed.map(task => <li key={`${task.course.course_key}:${task.assignment.assignment_id}`}>
-          <div className={h.taskInfo}><div className={h.meta}><span>{courseLabels.get(task.course.course_key)}</span><span className={s.badge} data-tone={task.tone}>{task.label}</span></div><h3>{task.assignment.title}</h3><p>{task.assignment.title_context || (task.receiptOnly ? "마감 정보는 수업에서 확인" : task.assignment.due_at ? `마감 ${timeText(task.assignment.due_at)} KST` : "마감일 미설정")}{task.receipt && ` · 제출 v${task.receipt.version}`}{task.receipt?.published_at && task.receipt.state === "published" && ` · 이번 점수 ${scoreText(task.receipt.score,task.receipt.max_score)}`}</p></div>
+          <div className={h.taskInfo}><div className={h.meta}><span>{courseLabels.get(task.course.course_key)}</span><span className={s.badge} data-tone={task.tone}>{task.label}</span></div><h3>{task.assignment.title}</h3>
+            <p>{task.assignment.title_context || (task.receiptOnly ? "마감 정보는 수업에서 확인" : task.assignment.due_at ? `마감 ${timeText(task.assignment.due_at)} KST` : "마감일 미설정")}
+              {task.receipt && (task.category === "pending" ? ` · 공식 제출 v${task.receipt.version} 접수 ${timeText(task.receipt.received_at, "second")} KST` : ` · 제출 v${task.receipt.version}`)}
+              {task.category === "results" && task.receipt?.published_at && task.receipt.state === "published" && ` · 이번 점수 ${scoreText(task.receipt.score,task.receipt.max_score)}`}
+            </p>
+          </div>
           <button className={task.category === "work" ? s.primary : s.secondary} aria-label={[task.assignment.title, repeatedTitles.has(task.assignment.title) && courseLabels.get(task.course.course_key), task.assignment.title_context, task.action].filter(Boolean).join(" · ")} onClick={() => navigate(task.destination, task.course.course_key, task.assignment.assignment_id)}>{task.action}<span aria-hidden="true">→</span></button>
         </li>)}</ul>
         {!selected.length && <p className={h.empty}>{filter === "all" ? "현재 확인할 공개 실습이 없습니다. 아래에서 수업 자료를 확인할 수 있습니다." : "이 상태에 해당하는 실습이 없습니다."}</p>}
@@ -49,6 +54,12 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
       <div className={s.actions}>{course.enrolled ? <><button className={s.primary} onClick={() => navigate("course", course.course_key)}>수업 열기 <span aria-hidden="true">→</span></button><button className={s.quiet} onClick={() => navigate("materials", course.course_key)}>자료 받기</button><button className={s.quiet} onClick={() => navigate("scores", course.course_key)}>점수 확인</button></> : !verified ? <button className={s.primary} onClick={() => navigate("account")}>계정 활성화</button> : <button className={s.secondary} onClick={refresh}>명단 연결 다시 확인</button>}
       {!courseLogin && course.can_withdraw && <button className={s.quiet} disabled={busy} onClick={() => withdraw(course.course_key)}>신청 취소</button>}</div>
     </article>)}</div>
-    <details className={h.help}><summary>수업 이용과 IDE 연결 안내</summary>{courseLogin && <p>입력한 비밀번호로 확인된 수업만 표시합니다. 다른 비밀번호를 쓰는 수업은 로그아웃 후 해당 비밀번호로 로그인하세요.</p>}<ol><li>수업에서 과제를 선택하고 수령 코드를 발급합니다.</li><li>Autograde IDE에 코드를 입력하고 실습을 작성·실행합니다.</li><li>IDE에서 공식 제출한 뒤 웹 또는 IDE에서 결과를 확인합니다.</li></ol><p>공용 PC를 떠날 때는 IDE를 종료하고 웹에서도 로그아웃하세요.</p></details>
+    <details className={h.help}><summary>수업 이용과 IDE 연결 안내</summary>
+      {courseLogin && <p>입력한 비밀번호로 확인된 수업만 표시합니다. 다른 비밀번호를 쓰는 수업은 로그아웃 후 해당 비밀번호로 로그인하세요.</p>}
+      <p>‘브라우저에서 실습’이 보이면 설치 없이 코드를 작성하고 예제를 실행할 수 있습니다. 점수를 받으려면 ‘제출 전 확인하기’를 거쳐 공식 제출하세요.</p>
+      <p>‘웹에서 공식 제출’이 있는 Python 과제는 IDE 없이도 .py 답안 파일을 제출할 수 있습니다. 연습 ZIP을 받는 것만으로는 제출되지 않습니다.</p>
+      <ol><li>IDE를 이용하려면 과제를 선택하고 수령 코드를 발급합니다.</li><li>Autograde IDE에 코드를 입력하고 실습을 작성·실행합니다.</li><li>IDE에서 공식 제출한 뒤 웹 또는 IDE에서 결과를 확인합니다.</li></ol>
+      <p>공용 PC를 떠날 때는 IDE를 종료하고 웹에서도 로그아웃하세요.</p>
+    </details>
   </>;
 }

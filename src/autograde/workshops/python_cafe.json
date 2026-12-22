@@ -1,0 +1,176 @@
+{
+  "python-cafe-01-functions": {
+    "README.md": "# 캠퍼스 카페 01 · 주문별 결제 금액\n\n학생회관 카페에서 주문서를 한 장씩 처리합니다. 각 주문의 결제 금액을 구하는 함수를 만들고, 주문마다 같은 함수를 다시 호출해 보세요.\n\n## 계산 규칙\n\n- 아메리카노 한 잔은 2,500원, 라테 한 잔은 3,500원입니다.\n- 한 주문에서 두 음료를 합쳐 3잔 이상 사면 전체 금액에서 500원을 한 번 뺍니다. 6잔을 사도 할인액은 500원입니다.\n- 주문서를 바꾸면 잔 수와 금액을 새로 계산합니다. 서로 다른 주문을 합쳐 할인하지 않습니다.\n\n## 입력\n\n첫 줄에 주문 수 `n`이 주어집니다. 1 이상 20 이하의 정수입니다.\n이어지는 `n`개 줄에 아메리카노 잔 수와 라테 잔 수가 차례로 주어집니다. 두 값은 공백으로 구분한 0 이상 20 이하의 정수이고, 합은 1 이상입니다.\n\n## 출력\n\n각 주문의 결제 금액을 입력 순서대로 한 줄에 하나씩 출력하세요. 숫자만 쓰고 쉼표, 단위, 안내 문구는 넣지 않습니다.\n\n예를 들어 아메리카노와 라테를 두 잔씩 주문하면 기본 금액은 5,000원과 7,000원을 합친 12,000원입니다. 네 잔이므로 한 번 할인해 `11500`을 출력합니다.\n\n## 구현 순서\n\n1. `main.py`에서 `order_total(americano, latte)`를 찾으세요. 두 매개변수에는 현재 주문의 잔 수가 들어옵니다.\n2. 음료별 금액을 합친 뒤, 할인 여부를 판단할 때는 두 음료의 **잔 수**를 더하세요.\n3. 함수 안의 임시 반환값을 계산한 금액으로 바꾸세요. 함수 밖의 `print`가 그 값을 출력합니다.\n4. 같은 주문을 연속으로 넣었을 때 같은 금액이 두 번 나오는지 확인하세요.\n\n## 확인할 점\n\n- 금액 다음 줄에 `None`이 나온다면 함수 안에서 출력만 하고 값을 반환하지 않았는지 살펴보세요.\n- 할인 기준보다 한 잔 적을 때, 정확히 맞을 때, 한 잔 많을 때를 비교해 보세요.\n\n자동 채점은 입력에 대한 출력으로 점수를 계산합니다. 함수를 여러 번 호출하고 반환값을 활용하는 방법은 이번 실습의 학습 목표입니다.\n",
+    "negative.py": "def order_total(americano, latte):\n    amount = 2500 * americano + 3500 * latte\n    if americano + latte > 3:\n        amount -= 500\n    return amount\n\n\nn = int(input())\nfor _ in range(n):\n    a, b = map(int, input().split())\n    print(order_total(a, b))\n",
+    "solution.py": "def order_total(americano, latte):\n    amount = 2500 * americano + 3500 * latte\n    if americano + latte >= 3:\n        amount -= 500\n    return amount\n\n\nn = int(input())\nfor _ in range(n):\n    a, b = map(int, input().split())\n    print(order_total(a, b))\n",
+    "starter.py": "def order_total(americano, latte):\n    # 두 음료의 가격을 합치고, 주문당 할인 조건을 적용하세요.\n    # 계산한 금액을 정수로 반환하세요.\n    return 0\n\n\nn = int(input())\nfor _ in range(n):\n    a, b = map(int, input().split())\n    print(order_total(a, b))\n",
+    "tests.json": {
+      "negative_score": 60,
+      "tests": [
+        {
+          "evaluation": "할인 대상이 아닌 주문의 금액을 계산하고 정수 한 개를 출력합니다.",
+          "hint": "첫 번째 수는 아메리카노, 두 번째 수는 라테의 잔 수입니다. 각각의 단가를 곱한 뒤 더하세요. 함수 안팎에서 모두 출력하고 있지 않은지도 확인하세요.",
+          "input": "1\n1 1\n",
+          "output": "6000\n",
+          "practice": true,
+          "public": true,
+          "title": "기본 금액",
+          "weight": 20
+        },
+        {
+          "evaluation": "주문마다 잔 수와 금액을 새로 계산하고 입력 순서대로 출력합니다.",
+          "hint": "주문 수만큼 금액이 나왔나요? 이전 주문의 금액을 더하지 않도록 각 호출에서 현재 두 매개변수만 사용하세요.",
+          "input": "3\n2 0\n2 2\n0 1\n",
+          "output": "5000\n11500\n3500\n",
+          "practice": true,
+          "public": true,
+          "title": "여러 장의 주문서",
+          "weight": 20
+        },
+        {
+          "evaluation": "수량이 많아도 주문 한 건에 한 번만 할인합니다.",
+          "hint": "세 잔마다 할인이 쌓이는 방식인지, 한 번만 할인하는 방식인지 규칙을 다시 읽어 보세요. 할인액에 잔 수나 묶음 수를 곱할 필요가 있을까요?",
+          "input": "2\n4 4\n20 20\n",
+          "output": "23500\n119500\n",
+          "public": false,
+          "title": "대량 주문의 할인 횟수",
+          "weight": 20
+        },
+        {
+          "evaluation": "두 종류를 합친 잔 수가 할인 기준과 같을 때 할인을 적용합니다.",
+          "hint": "각 음료가 따로 기준을 넘는지 검사하면 혼합 주문을 놓칩니다. 합계가 기준과 같은 경우에도 조건이 참인지 확인하세요.",
+          "input": "1\n1 2\n",
+          "output": "9000\n",
+          "public": false,
+          "title": "종류를 합쳐 기준에 도달",
+          "weight": 20
+        },
+        {
+          "evaluation": "한 종류의 잔 수가 0이어도 다른 음료의 단가와 할인 기준을 적용합니다.",
+          "hint": "두 음료를 꼭 함께 사야 하는 조건은 없습니다. 한 종류만 주문해도 총 잔 수가 세 잔에 이르면 할인이 시작되는지 확인하세요.",
+          "input": "4\n3 0\n0 2\n0 3\n1 0\n",
+          "output": "7000\n7000\n10000\n2500\n",
+          "public": false,
+          "title": "한 종류만 주문한 경우",
+          "weight": 20
+        }
+      ]
+    }
+  },
+  "python-cafe-02-validation": {
+    "README.md": "# 캠퍼스 카페 02 · 주문 수량 검증\n\n카페 주문 내역을 옮기다가 수량 칸에 문자와 소수가 섞였습니다. 잘못된 항목이 있어도 마지막 수량까지 읽고, 판매한 잔 수와 잘못된 항목 수를 구하세요.\n\n## 입력\n\n한 줄에 수량 후보가 1개 이상 30개 이하로 주어집니다. 항목은 공백으로 구분합니다.\n각 항목은 길이 1~12의 문자열입니다. 영문 대소문자, 숫자, `+`, `-`, `.`만 사용합니다.\n\n## 판정 규칙\n\n1. Python의 `int(text)`로 십진 정수로 바꿀 수 있어야 합니다. 부호나 앞자리 0이 있을 수 있습니다. 예를 들어 `+5`는 5, `03`은 3입니다. `2.0`은 정수로 직접 변환할 수 없어 잘못된 항목입니다.\n2. 변환한 값이 1 이상 9 이하이면 유효합니다. 유효한 수량만 판매한 잔 수에 더합니다.\n3. 변환할 수 없거나 범위를 벗어나면 잘못된 항목 수를 1 늘립니다. 해당 항목을 건너뛰고 다음 항목을 계속 처리합니다.\n\n## 출력\n\n한 줄에 **유효한 수량의 합**과 **잘못된 항목 수**를 차례로 출력하세요. 두 정수 사이에 공백 한 칸을 넣고 단위는 쓰지 않습니다. 유효한 항목이 없으면 합은 0입니다.\n\n예를 들어 `2 coffee 4 1.5 3`에서는 2잔, 4잔, 3잔을 판매했습니다. `coffee`와 `1.5`가 잘못된 항목이므로 출력은 `9 2`입니다.\n\n## 구현 순서\n\n1. `main.py`의 `read_quantity(text)`에서 항목 한 개를 처리합니다. `try` 안에서 정수로 바꾸고, 변환할 수 없을 때 발생하는 `ValueError`를 `except`로 처리해 보세요.\n2. 변환에 성공해도 허용 범위에 드는지 한 번 더 판단하세요. 유효하면 정수를, 잘못된 항목이면 `None`을 반환합니다.\n3. 반복문은 이미 작성되어 있습니다. 반환값이 `None`일 때와 정수일 때 각각 어떤 변수가 바뀌는지 확인하세요.\n\n## 확인할 점\n\n- 잘못된 항목 다음의 수량이 빠진다면 예외를 처리하는 위치를 살펴보세요. 반복문 전체를 한 번에 감싸면 첫 오류에서 반복이 끝날 수 있습니다.\n- `float`로 먼저 바꾸고 소수 부분을 버리면 허용하지 않는 입력까지 통과합니다.\n- 정수로 바꿀 수 있는 경우와 주문 수량으로 쓸 수 있는 경우를 구분하세요.\n\n자동 채점은 입력에 대한 출력으로 점수를 계산합니다. 항목별 예외 처리와 값의 범위 검사는 이번 실습의 학습 목표입니다.\n",
+    "negative.py": "def read_quantity(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return None\n    if 1 <= value < 9:\n        return value\n    return None\n\n\ntotal = 0\ninvalid = 0\nfor token in input().split():\n    quantity = read_quantity(token)\n    if quantity is None:\n        invalid += 1\n    else:\n        total += quantity\nprint(total, invalid)\n",
+    "solution.py": "def read_quantity(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return None\n    if 1 <= value <= 9:\n        return value\n    return None\n\n\ntotal = 0\ninvalid = 0\nfor token in input().split():\n    quantity = read_quantity(token)\n    if quantity is None:\n        invalid += 1\n    else:\n        total += quantity\nprint(total, invalid)\n",
+    "starter.py": "def read_quantity(text):\n    # 정수 변환을 시도하고 허용 범위를 확인하세요.\n    # 유효하면 수량을, 나머지는 None을 반환하세요.\n    return None\n\n\ntotal = 0\ninvalid = 0\nfor token in input().split():\n    quantity = read_quantity(token)\n    if quantity is None:\n        invalid += 1\n    else:\n        total += quantity\nprint(total, invalid)\n",
+    "tests.json": {
+      "negative_score": 60,
+      "tests": [
+        {
+          "evaluation": "문자와 소수를 각각 오류 한 건으로 세고 그 뒤에 있는 유효한 수량도 더합니다.",
+          "hint": "변환을 시도하는 코드가 항목마다 실행되나요? 한 항목에서 ValueError가 발생했을 때 전체 반복을 끝내지 않도록 처리 위치를 확인하세요.",
+          "input": "2 coffee 4 1.5 3\n",
+          "output": "9 2\n",
+          "practice": true,
+          "public": true,
+          "title": "오류 뒤의 주문 처리",
+          "weight": 20
+        },
+        {
+          "evaluation": "부호와 앞자리 0이 있는 십진 정수를 읽고 허용 범위에 맞게 분류합니다.",
+          "hint": "문자열이 숫자로만 이루어져야 한다고 검사하면 앞에 +가 있는 수를 놓칩니다. 정수 변환과 수량 범위 검사를 두 단계로 나누어 보세요.",
+          "input": "+5 03 -1 0 10\n",
+          "output": "8 3\n",
+          "practice": true,
+          "public": true,
+          "title": "부호와 앞자리 0",
+          "weight": 20
+        },
+        {
+          "evaluation": "가장 적은 주문도 포함하고 0과 음수는 오류로 셉니다.",
+          "hint": "정수로 변환되는 모든 값이 주문 가능한 것은 아닙니다. 한 잔은 판매 수량에 더하고 0잔은 잘못된 항목으로 세는지 확인하세요.",
+          "input": "1 0 1 -1 2\n",
+          "output": "4 2\n",
+          "public": false,
+          "title": "최소 허용 수량",
+          "weight": 20
+        },
+        {
+          "evaluation": "수량이 허용 범위의 최댓값과 같아도 유효하게 처리합니다.",
+          "hint": "상한을 비교하는 기호를 살펴보세요. ‘이하’는 최댓값 자체를 포함합니다. 경계 바로 아래와 위의 정수도 비교해 보세요.",
+          "input": "9\n",
+          "output": "9 0\n",
+          "public": false,
+          "title": "최대 허용 수량",
+          "weight": 20
+        },
+        {
+          "evaluation": "같은 수량을 여러 표기로 입력해도 같은 기준을 적용하고 유효한 항목을 모두 더합니다.",
+          "hint": "수량의 문자열 길이와 실제 정숫값이 다를 수 있습니다. 부호와 앞자리 0을 처리한 다음 상한을 포함해 판정하고, 잘못된 항목 한 개당 오류를 한 번씩만 세세요.",
+          "input": "99 0009 two 1 +9 -7 6 9 3.5 2\n",
+          "output": "36 4\n",
+          "public": false,
+          "title": "여러 표기의 수량과 오류",
+          "weight": 20
+        }
+      ]
+    }
+  },
+  "python-cafe-03-receipt": {
+    "README.md": "# 캠퍼스 카페 03 · 영수증과 적립금\n\n카페에서 음료와 간식을 함께 결제합니다. 품목별 금액을 합산하고, 총 결제 금액의 5%를 포인트로 적립하는 영수증을 만드세요. 이 실습은 입력으로 주어진 단가를 사용하며 추가 할인은 없습니다.\n\n## 입력\n\n첫 줄에 품목 수 `n`이 주어집니다. 1 이상 20 이하의 정수입니다.\n이어지는 `n`개 줄에는 단가와 수량이 공백으로 구분되어 주어집니다.\n\n- 단가는 1원 이상 100,000원 이하의 정수입니다. 입력 숫자에는 쉼표가 없습니다.\n- 수량은 1 이상 9 이하의 정수입니다. 입력은 모두 유효합니다.\n\n## 계산 규칙\n\n1. 각 품목의 단가에 수량을 곱하고, 모든 품목의 금액을 더해 총액을 구합니다.\n2. 총액의 5%를 계산합니다. 소수 부분이 0.5 이상이면 올리고 0.5 미만이면 버립니다. 총액에서 **한 번만** 반올림합니다.\n3. 포인트는 결제 후 적립됩니다. 총액에서 포인트를 빼지 않습니다.\n\n## 출력\n\n영수증을 두 줄로 출력하세요. 첫 줄은 `TOTAL`과 총액, 둘째 줄은 `POINTS`와 적립 포인트입니다. 영문은 대문자로 쓰고 숫자 앞에 공백 한 칸을 둡니다. 두 숫자 모두 오른쪽부터 세 자리마다 쉼표를 넣고 단위나 소수점은 쓰지 않습니다.\n\n예를 들어 2,500원짜리 두 개와 3,500원짜리 한 개의 총액은 8,500원입니다. 5%는 425포인트이므로 다음과 같이 출력합니다.\n\n```\nTOTAL 8,500\nPOINTS 425\n```\n\n## 구현 순서\n\n1. `main.py`의 `item_total(price, quantity)`에서 품목 한 줄의 금액을 반환하세요. 반복문은 이 금액을 누적합니다.\n2. `reward_points(total)`에서 적립할 정수 포인트를 구하세요. 5%는 20으로 나눈 값입니다. 몫과 나머지를 각각 구한 뒤, 나머지가 나누는 수의 절반 이상인지 비교해 보세요.\n3. 마지막 두 줄에서 출력 형식을 완성하세요. 예를 들어 `f\"{value:,}\"`는 정수에 세 자리 구분 기호를 넣습니다.\n\n## 확인할 점\n\n- Python의 `round`는 두 정수의 정중앙에서 짝수 쪽을 선택합니다. 이 실습에서는 2.5도 3.5도 모두 큰 쪽의 정수로 올립니다.\n- 여러 품목의 소수 부분을 합치면 한 포인트가 될 수 있습니다. 품목별로 반올림했을 때와 전체를 합쳐 반올림했을 때를 비교해 보세요.\n\n자동 채점은 입력에 대한 출력으로 점수를 계산합니다. 계산을 두 함수로 나누고, 정수 연산으로 반올림하고, 영수증을 일정한 형식으로 출력하는 것이 이번 실습의 학습 목표입니다.\n",
+    "negative.py": "def item_total(price, quantity):\n    return price * quantity\n\n\ndef reward_points(total):\n    return total // 20\n\n\nn = int(input())\ntotal = 0\nfor _ in range(n):\n    price, quantity = map(int, input().split())\n    total += item_total(price, quantity)\n\npoints = reward_points(total)\nprint(f\"TOTAL {total:,}\")\nprint(f\"POINTS {points:,}\")\n",
+    "solution.py": "def item_total(price, quantity):\n    return price * quantity\n\n\ndef reward_points(total):\n    whole, remainder = divmod(total, 20)\n    if remainder >= 10:\n        whole += 1\n    return whole\n\n\nn = int(input())\ntotal = 0\nfor _ in range(n):\n    price, quantity = map(int, input().split())\n    total += item_total(price, quantity)\n\npoints = reward_points(total)\nprint(f\"TOTAL {total:,}\")\nprint(f\"POINTS {points:,}\")\n",
+    "starter.py": "def item_total(price, quantity):\n    # 한 품목의 금액을 반환하세요.\n    return 0\n\n\ndef reward_points(total):\n    # 총액의 5%를 규칙에 따라 한 번만 반올림하세요.\n    return 0\n\n\nn = int(input())\ntotal = 0\nfor _ in range(n):\n    price, quantity = map(int, input().split())\n    total += item_total(price, quantity)\n\npoints = reward_points(total)\n# 두 숫자에 각각 세 자리 구분 기호를 넣으세요.\nprint(\"TOTAL\", total)\nprint(\"POINTS\", points)\n",
+    "tests.json": {
+      "negative_score": 60,
+      "tests": [
+        {
+          "evaluation": "품목별 단가와 수량을 곱한 뒤 총액과 포인트를 두 줄로 출력합니다.",
+          "hint": "각 품목의 금액을 누적한 뒤 영수증을 한 번만 출력하세요. 각 줄에서 대문자 제목과 정수 사이에는 공백 한 칸을 둡니다.",
+          "input": "2\n2500 2\n3500 1\n",
+          "output": "TOTAL 8,500\nPOINTS 425\n",
+          "practice": true,
+          "public": true,
+          "title": "기본 영수증",
+          "weight": 20
+        },
+        {
+          "evaluation": "소수 부분이 절반 미만이면 버리고, 총액과 포인트 모두에 천 단위 쉼표를 넣습니다.",
+          "hint": "총액 다음에 포인트의 표기도 확인하세요. 숫자를 문자열로 바꾸기 전에 정수 형식 지정자에 쉼표를 넣으면 세 자리마다 구분할 수 있습니다.",
+          "input": "3\n4900 3\n2300 2\n705 1\n",
+          "output": "TOTAL 20,005\nPOINTS 1,000\n",
+          "practice": true,
+          "public": true,
+          "title": "세 자리 구분 기호",
+          "weight": 20
+        },
+        {
+          "evaluation": "각 품목의 금액을 모두 더한 뒤 총액을 기준으로 적립금을 결정합니다.",
+          "hint": "품목마다 소수 부분을 버리면 합칠 수 있었던 포인트가 사라집니다. 반복문 안에서는 원 단위 금액만 더하고 반복이 끝난 뒤 적립 함수를 호출하세요.",
+          "input": "3\n248 1\n328 1\n428 1\n",
+          "output": "TOTAL 1,004\nPOINTS 50\n",
+          "public": false,
+          "title": "합계에서 한 번만 반올림",
+          "weight": 20
+        },
+        {
+          "evaluation": "소수 부분이 정확히 0.5일 때도 더 큰 정수로 올립니다.",
+          "hint": "round가 정중앙에서 어느 정수를 고르는지 확인하세요. 몫과 나머지를 따로 계산하면 절반과 같은 경우를 직접 처리할 수 있습니다.",
+          "input": "1\n2490 1\n",
+          "output": "TOTAL 2,490\nPOINTS 125\n",
+          "public": false,
+          "title": "정확히 절반인 경우",
+          "weight": 20
+        },
+        {
+          "evaluation": "소수 부분이 절반을 넘으면 한 포인트를 더하고 큰 금액을 정확히 표시합니다.",
+          "hint": "몫만 사용하면 나머지가 큰 경우에도 포인트가 늘지 않습니다. 늘어난 값이 출력에 반영되는지, 숫자가 길어져도 오른쪽부터 세 자리씩 구분되는지 확인하세요.",
+          "input": "3\n100000 9\n75000 8\n199 1\n",
+          "output": "TOTAL 1,500,199\nPOINTS 75,010\n",
+          "public": false,
+          "title": "큰 금액과 절반 초과",
+          "weight": 20
+        }
+      ]
+    }
+  }
+}

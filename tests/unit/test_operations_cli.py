@@ -39,6 +39,38 @@ def initialize(config):
     return paths
 
 
+@pytest.mark.parametrize('outcome, expected, exit_status', [
+    ('ok', 'ok', 0), ('expiring', 'warning', 2), ('tls_expired', 'error', 2),
+    ('bad_expiry', 'error', 2), ('misroute', 'error', 2),
+])
+def test_public_check_reads_only_four_configured_routes(configured, capsys, monkeypatch, outcome, expected, exit_status):
+    from autograde import operations_public
+    calls = []
+    def probe(url, kind, *, timeout):
+        calls.append((url, kind, timeout))
+        if outcome == 'tls_expired':
+            return dict(code='tls_expired', error='private-identity')
+        if outcome == 'misroute' and kind == 'ide_api':
+            return dict(code='invalid_response', http_status=200)
+        lifetime = 300 if outcome == 'expiring' else 45 * 86400
+        expiry = int(datetime.now(timezone.utc).timestamp()) + lifetime
+        return dict(state='ok', code='ok', http_status=200, issuer='private-identity',
+                    tls_not_after='private-identity' if outcome == 'bad_expiry' else expiry)
+    monkeypatch.setattr(operations_public, 'probe_health', probe)
+    before = list(configured.parent.rglob('*'))
+    code, payload, printed = invoke(capsys, 'public-check', '--config', str(configured))
+    assert list(configured.parent.rglob('*')) == before
+    assert code == exit_status and payload['ok'] == (exit_status == 0)
+    assert payload['result']['state'] == expected
+    assert 'private-identity' not in printed and 'grade.example.edu' not in printed
+    assert calls == [
+        ('https://grade.example.edu:20010/app/healthz', 'next', 3),
+        ('https://grade.example.edu:20010/readyz', 'ready', 3),
+        ('https://grade.example.edu:20000/readyz', 'ready', 3),
+        ('https://grade.example.edu:20000/v1/healthz', 'ide_api', 3),
+    ]
+
+
 def test_cli_sets_persistent_cleanup_policy_without_disclosing_token(configured, capsys):
     paths = initialize(configured)
     registry = SeatRegistry(paths.root)
@@ -59,10 +91,13 @@ def report(seat='lab-01'):
 def test_configuration_preflight_tracks_missing_database_and_backup_without_claiming_release(configured, capsys, monkeypatch):
     engine = {'runtime': 'docker', 'code': 'ok', 'summary': '사용 가능', 'action': ''}
     monkeypatch.setattr(operations_cli, 'check_grading_engine', lambda runtime: dict(engine))
+    image = {'code': 'ok', 'summary': '이미지 일치', 'action': ''}
+    monkeypatch.setattr(operations_cli, 'check_instructor_image', lambda runtime, pin: dict(image))
     config = load_pilot_config(configured)
     assert config.values['instructor_auth_mode'] == 'personal'
     assert config.values['grading_runtime'] == 'docker'
     assert config.values['roster_bootstrap_mode'] == 'web'
+    assert config.values['seed_pilot_courses'] is False
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 2
     assert payload['result']['production_ready'] is False
@@ -82,9 +117,16 @@ def test_configuration_preflight_tracks_missing_database_and_backup_without_clai
     assert code == 2 and payload['result']['checks']['runtime_executable']
     assert payload['result']['blocking_checks'] == ['runtime_reachable']
     assert payload['result']['grading_engine'] == engine
+    assert payload['result']['instructor_image'] is None
     engine.update(code='ok', summary='사용 가능', action='')
+    image.update(code='runner_image_missing', summary='이미지 없음', action='이미지 준비')
+    code, payload, output = invoke(capsys, 'preflight', '--config', str(configured))
+    assert code == 2 and payload['result']['blocking_checks'] == ['instructor_image_available']
+    assert payload['result']['instructor_image'] == image and 'registry.example.edu' not in output
+    image.update(code='ok', summary='이미지 일치', action='')
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 0 and payload['result']['checks']['runtime_reachable']
+    assert payload['result']['checks']['instructor_image_available']
     assert payload['result']['production_ready'] is False
 
 
@@ -181,3 +223,28 @@ def test_cli_diagnostics_never_include_device_credentials_or_labels(configured, 
     assert code == 0 and payload['result']['seat_counts']['unreported'] == 1
     for secret in (issued['report_token'], 'private institution label', 'lab-secret-id', str(paths.root)):
         assert secret not in output
+
+
+def test_export_closure_history_uses_new_external_file_and_no_private_data(configured, capsys, tmp_path):
+    from autograde.closure_history import issue_history
+    from autograde.course_admin import CourseAdminService
+    from autograde.platform_auth import create_or_load_auth_secret
+
+    paths = initialize(configured)
+    secret = create_or_load_auth_secret(paths.platform_auth_secret)
+    courses = CourseAdminService(PlatformStateStore(paths.database))
+    courses.set_status("come2201", "archived")
+    args = ("export-closure-history", "--config", str(configured), "--output")
+    expected, summary = issue_history(paths)
+    assert summary["closures"] == 1
+    inside = paths.root / "bad.json"
+    code, payload, _ = invoke(capsys, *args, str(inside))
+    assert code == 1 and payload["error"] == "closure_history_destination" and not inside.exists()
+    output = tmp_path / "external.json"
+    code, payload, logs = invoke(capsys, *args, str(output))
+    assert code == 0 and payload["result"] == summary and output.read_bytes() == expected
+    assert output.stat().st_mode & 0o077 == 0
+    assert str(tmp_path) not in logs and secret.hex() not in logs and "come2201" not in logs
+    courses.set_status("come3105", "archived")
+    code, _, _ = invoke(capsys, *args, str(output))
+    assert code == 1 and output.read_bytes() == expected

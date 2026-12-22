@@ -131,12 +131,13 @@ class ClassroomCommands:
             raise PlatformAccessDenied('IDE requests require an active course')
 
     @staticmethod
-    def _assignment(db, course_key, student_id, assignment):
+    def require_assignment(db, course_key, student_id, assignment, now):
         if assignment and not db.execute('''SELECT 1 FROM bundle_assignment_releases
-                WHERE assignment_id=? AND course_key=? AND active=1
+                WHERE assignment_id=? AND course_key=? AND active=1 AND ready=1
+                  AND (opens_at IS NULL OR opens_at<=?)
                 UNION ALL SELECT 1 FROM platform_assignments
                 WHERE assignment_id=? AND course_key=? AND student_id=? AND active=1''',
-                (assignment, course_key, assignment, course_key, student_id)).fetchone():
+                (assignment, course_key, now, assignment, course_key, student_id)).fetchone():
             raise PlatformAccessDenied('IDE request assignment unavailable')
 
     def create(self, course_key, student_key, payload, actor, *, at=None):
@@ -151,7 +152,7 @@ class ClassroomCommands:
                 'WHERE p.student_key=? AND p.active=1 AND e.course_key=? AND e.active=1', (student_key, course_key)).fetchone()
             if not student:
                 raise PlatformNotFound('active classroom student not found')
-            self._assignment(db, course_key, student['id'], payload['assignment_id'])
+            self.require_assignment(db, course_key, student['id'], payload['assignment_id'], now)
             self._expire(db, course_key, now)
             existing = db.execute('SELECT * FROM classroom_commands WHERE course_key=? AND student_id=? AND created_by=? AND request_key=?',
                                   (course_key, student['id'], actor, payload['request_key'])).fetchone()
@@ -188,7 +189,7 @@ class ClassroomCommands:
         if scope and assignment != scope['assignment_id']:
             raise PlatformAccessDenied('IDE client assignment scope changed')
         if assignment:
-            self._assignment(db, session.course_key, session.student_id, assignment)
+            self.require_assignment(db, session.course_key, session.student_id, assignment, now)
         return assignment
 
     def poll(self, *, session, access_token_hash, client_session_id, at=None):

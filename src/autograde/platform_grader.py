@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -286,6 +287,7 @@ class SubprocessExecutor:
         stderr = bytearray()
         stdout_truncated = [False]
         stderr_truncated = [False]
+        pipe_closed = threading.Event()
 
         def drain(stream: Any, target: bytearray, limit: int, truncated: list[bool]) -> None:
             while True:
@@ -295,6 +297,7 @@ class SubprocessExecutor:
                     truncated[0] = True
                     return
                 if not chunk:
+                    pipe_closed.set()
                     return
                 remaining = limit - len(target)
                 if remaining > 0:
@@ -319,7 +322,7 @@ class SubprocessExecutor:
 
         timed_out = False
         try:
-            returncode = process.wait(timeout=timeout_seconds)
+            returncode = self._wait_for_client(process, pipe_closed, timeout_seconds)
         except subprocess.TimeoutExpired:
             timed_out = True
             self._kill_process_group(process)
@@ -356,6 +359,27 @@ class SubprocessExecutor:
             stderr_truncated=stderr_truncated[0],
             timed_out=timed_out,
         )
+
+    @staticmethod
+    def _wait_for_client(process: subprocess.Popen[bytes], pipe_closed: threading.Event,
+                         timeout_seconds: float) -> int:
+        """Use the existing drain threads to wake timed POSIX waits promptly.
+
+        A polling Popen.wait can add up to 50 ms after each short-lived CLI.
+        Pipe EOF is only a wake-up hint: the CLI can close its pipes early,
+        or a descendant can retain both after the CLI exits. Recheck the
+        actual exit status and use one deadline across both waits.
+        """
+        if os.name != "posix":
+            return process.wait(timeout=timeout_seconds)
+        deadline = time.monotonic() + timeout_seconds
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or pipe_closed.wait(min(remaining, .05)):
+                return process.wait(timeout=max(0, deadline - time.monotonic()))
+            status = process.poll()
+            if status is not None:
+                return status
 
     @staticmethod
     def _kill_process_group(process: subprocess.Popen[bytes]) -> None:
@@ -575,6 +599,42 @@ def _sanitize_diagnostics(value: Any) -> list[Dict[str, Any]]:
     return public
 
 
+def _public_size(value: Any) -> int:
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+
+
+def _shorten_rubric(rubric: Dict[str, Dict[str, Any]], excess: int) -> None:
+    """Keep the verdicts and distribute available bytes across sanitized text.
+
+    Size the actual JSON strings, including escapes. Short messages keep their
+    full text. Long ones share the remaining budget, regardless of case order.
+    """
+    fields = [
+        (_public_size(item[key]), item, key)
+        for item in rubric.values() for key in ("feedback", "hint") if key in item
+    ]
+    remaining = sum(size for size, _, _ in fields) - excess
+    marker = "..."
+    if remaining < len(fields) * _public_size(marker):
+        # A custom grader can supply more than 64 KiB of keys, titles or
+        # paths alone. Let the outer metadata limit handle that case.
+        return
+    for index, (size, item, key) in enumerate(sorted(fields, key=lambda entry: entry[0])):
+        limit = remaining // (len(fields) - index)
+        if size > limit:
+            text = item[key]
+            low, high = 0, min(len(text), _MAX_FEEDBACK_CHARS - len(marker) + 1)
+            while low + 1 < high:
+                mid = (low + high) // 2
+                if _public_size(text[:mid] + marker) <= limit:
+                    low = mid
+                else:
+                    high = mid
+            item[key] = text[:low] + marker
+            size = _public_size(item[key])
+        remaining -= size
+
+
 def sanitize_grade_result(
     value: Mapping[str, Any],
     *,
@@ -621,23 +681,20 @@ def sanitize_grade_result(
         "rubric": rubric,
         "diagnostics": diagnostics,
     }
-    while len(
-        json.dumps(
-            payload,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("utf-8")
-    ) > _MAX_PUBLIC_JSON_BYTES:
-        if diagnostics:
-            diagnostics.pop()
-        elif rubric:
-            rubric.pop(next(reversed(rubric)))
-        else:  # Scores alone are far below the bound; retain a defensive guard.
-            raise AssessmentGradingError(
-                "invalid_grade_result", "public grade result exceeds its size limit"
-            )
+    size = _public_size(payload)
+    while size > _MAX_PUBLIC_JSON_BYTES and diagnostics:
+        removed = diagnostics.pop()
+        size -= _public_size(removed) + (1 if diagnostics else 0)  # preceding comma, if any
+    if size > _MAX_PUBLIC_JSON_BYTES:
+        # Dropping a scored case would hide part of the grade and exclude the
+        # learner from instructor insights. Fixed-stdio metadata always fits.
+        _shorten_rubric(rubric, size - _MAX_PUBLIC_JSON_BYTES)
+        while _public_size(payload) > _MAX_PUBLIC_JSON_BYTES:
+            if not rubric:
+                raise AssessmentGradingError(
+                    "invalid_grade_result", "public grade result exceeds its size limit"
+                )
+            rubric.popitem()
 
     return PublicGradeResult(
         score=score,

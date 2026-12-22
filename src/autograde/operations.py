@@ -27,6 +27,7 @@ DEFAULT_CLEANUP_MODE = 'on_exit'
 # Tolerate only a small backwards clock adjustment, never treat a distant
 # future receipt/backup timestamp as fresh or throttle a device indefinitely.
 CLOCK_SKEW_SECONDS = 5
+GRADING_SAMPLE_LIMIT = 200
 
 
 def now_iso():
@@ -44,6 +45,44 @@ def age_seconds(value, now):
         return None if elapsed < -CLOCK_SKEW_SECONDS else max(0, int(elapsed))
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+def recent_grading_latency(db, since, now):
+    """Completed submissions only. Never count the instructor's release delay.
+
+    Each side of the merge uses the (state, received_at, submission_id) index.
+    Limit before joining or parsing timestamps, even on semester-sized databases.
+    Neither per-submission timings nor identifiers enter diagnostics.
+    """
+    rows = db.execute("""
+        WITH recent AS (
+            SELECT submission_id, student_id, received_at FROM bundle_submission_requests
+             WHERE state='graded' AND received_at>=:since
+            UNION ALL
+            SELECT submission_id, student_id, received_at FROM bundle_submission_requests
+             WHERE state='published' AND received_at>=:since
+            ORDER BY received_at DESC, submission_id DESC LIMIT :cap
+        )
+        SELECT t.accepted_at, g.created_at FROM recent r
+        LEFT JOIN bundle_submission_receipts t USING (submission_id, student_id)
+        LEFT JOIN bundle_submission_results g USING (submission_id, student_id)
+        """, {"since": since, "cap": GRADING_SAMPLE_LIMIT})
+    samples = []
+    unavailable = 0
+    for accepted, graded in rows:
+        try:
+            start, end = (datetime.fromisoformat(value.replace('Z', '+00:00')) for value in (accepted, graded))
+            if not start <= end <= now + timedelta(seconds=CLOCK_SKEW_SECONDS):
+                raise ValueError
+        except (ValueError, TypeError, AttributeError, OverflowError):
+            unavailable += 1
+            continue
+        samples.append((end - start).total_seconds())
+    samples.sort()
+    count = len(samples)
+    return {'samples': count, 'limit': GRADING_SAMPLE_LIMIT, 'unavailable': unavailable,
+            'mean_seconds': round(sum(samples) / count, 2) if count else None,
+            'p95_seconds': round(samples[(95 * count - 1) // 100], 2) if count else None}
 
 
 class SeatRegistry:
@@ -254,6 +293,56 @@ class SeatRegistry:
         return result
 
 
+_HTTP_COUNTERS = ('active', 'limit', 'waiting', 'wait_limit', 'rejected', 'slow', 'completed', 'timeouts')
+
+
+def _http_overview(provider):
+    """Copy only bounded, anonymous listener counters into shareable diagnostics."""
+    if provider is None:
+        return None
+    try:
+        raw = provider()
+        transport = raw['transport']
+        if type(transport) is not str or transport not in {'builtin-pilot', 'uvicorn-asgi'}:
+            return None
+        report = {'transport': transport}
+        for role in ('web', 'api'):
+            counters = {key: raw[role][key] for key in _HTTP_COUNTERS}
+            if any(type(value) is not int or not 0 <= value < 2**63 for value in counters.values()):
+                return None
+            if (not counters['limit'] or counters['active'] > counters['limit']
+                    or counters['waiting'] > counters['wait_limit']):
+                return None
+            report[role] = counters
+        return report
+    except Exception:
+        # Optional instrumentation must never disrupt operations or disclose
+        # exception details in the page, CLI or downloadable support file.
+        return None
+
+
+def _worker_snapshot(report, workers):
+    """Submission concurrency and background service health use different units."""
+    from .platform_bundle_worker import BundleSubmissionWorker
+
+    healthy = live = configured = 0
+    for worker in workers:
+        if isinstance(worker, BundleSubmissionWorker):
+            ok, running, size = worker.pool_status()
+            healthy += ok
+            live += running
+            configured += size
+        else:
+            # Includes the instructor's private assignment validation service.
+            healthy += getattr(worker, 'healthy', False) is True
+    report['workers'] = {'registered': len(workers), 'healthy': healthy}
+    if configured:
+        report['submission_pool'] = {'configured': configured, 'live': live}
+    if not workers or healthy != len(workers):
+        report['alerts'].insert(0, 'workers_unavailable')
+    report['status'] = 'attention' if report['alerts'] else 'ok'
+
+
 class OperationsService:
     def __init__(self, paths, *, workers=(), runtime_configured=False, cache_seconds=15, readiness=None):
         from .operations_readiness import ClassroomReadiness
@@ -261,6 +350,7 @@ class OperationsService:
         self.workers = workers
         self.runtime_configured = runtime_configured
         self.readiness = readiness if readiness is not None else ClassroomReadiness()
+        self.http_overview = None
         try:
             self.seats = SeatRegistry(paths.root)
         except (OSError, sqlite3.Error, ValueError):
@@ -279,13 +369,20 @@ class OperationsService:
                 self._cached = result
                 self._cached_at = time.monotonic()
                 result = json.loads(json.dumps(result))
+        # Worker liveness must not remain green throughout the database TTL.
+        _worker_snapshot(result, tuple(self.workers))
         # Read cached network observations outside the operations lock; page
         # views and diagnostic downloads never initiate outbound requests.
         result['readiness'] = self.readiness.snapshot(result)
+        # Read in-process counters only after releasing the database cache
+        # lock. A refresh should reflect a burst even within the cache TTL.
+        listeners = _http_overview(self.http_overview)
+        if listeners is not None:
+            result['http'] = listeners
         return result
 
-    def check_readiness(self):
-        return self.readiness.start()
+    def check_readiness(self, *, with_python=False):
+        return self.readiness.start(with_python=with_python)
 
     def get_seat_policy(self, token, seat_id):
         try:
@@ -325,10 +422,7 @@ class OperationsService:
     def _read(self):
         now = datetime.now(timezone.utc)
         report = {'schema': 'autograde-operations-v1', 'observed_at': now_iso(), 'alerts': [],
-                  'runtime': 'configured-unverified' if self.runtime_configured else 'not-configured',
-                  'workers': {'registered': len(self.workers), 'healthy': sum(getattr(w, 'healthy', False) is True for w in self.workers)}}
-        if not self.workers or report['workers']['healthy'] != len(self.workers):
-            report['alerts'].append('workers_unavailable')
+                  'runtime': 'configured-unverified' if self.runtime_configured else 'not-configured'}
         try:
             disk = shutil.disk_usage(self.paths.root)
             report['storage'] = {'free_bytes': disk.free, 'total_bytes': disk.total,
@@ -348,14 +442,17 @@ class OperationsService:
                 states = dict(db.execute('SELECT state,COUNT(*) FROM bundle_submission_requests GROUP BY state'))
                 earliest = db.execute("SELECT MIN(received_at) FROM bundle_submission_requests WHERE state IN ('received','accepted','queued')").fetchone()[0]
                 since = (now - timedelta(hours=24)).isoformat().replace('+00:00', 'Z')
-                count, failures, finished, avg_seconds = db.execute('''SELECT COUNT(*),
+                count, failures, finished, unpublished, avg_seconds = db.execute('''SELECT COUNT(*),
                     COALESCE(SUM(state IN ('infra_failed','assessment_failed')),0),
                     COALESCE(SUM(state IN ('graded','published')),0),
+                    COALESCE(SUM(state='graded'),0),
                     AVG(CASE WHEN state IN ('graded','published') THEN MAX(0,(julianday(updated_at)-julianday(received_at))*86400) END)
                     FROM bundle_submission_requests WHERE received_at>=?''', (since,)).fetchone()
                 report['grading'] = {'states': states, 'queued': sum(states.get(key, 0) for key in ('received','accepted','queued')),
                     'running': states.get('running', 0), 'oldest_wait_seconds': age_seconds(earliest, now),
                     'received_24h': count, 'failed_24h': failures, 'completed_24h': finished,
+                    'graded_unpublished_24h': unpublished,
+                    'receipt_to_graded_24h': recent_grading_latency(db, since, now),
                     'failure_rate_24h': round(failures / (finished + failures), 4) if finished + failures else None,
                     'mean_receipt_to_current_completed_state_seconds': round(avg_seconds, 1) if avg_seconds is not None else None}
                 if report['grading']['oldest_wait_seconds'] is not None and report['grading']['oldest_wait_seconds'] > 300:
@@ -404,7 +501,6 @@ class OperationsService:
             report['alerts'].append('seat_attention')
         if any(s['policy_state'] == 'pending_restart' for s in active_seats):
             report['alerts'].append('seat_policy_pending')
-        report['status'] = 'attention' if report['alerts'] else 'ok'
         return report
 
     def diagnostics(self):

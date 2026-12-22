@@ -101,8 +101,9 @@ def test_preview_is_read_only_sorted_and_exposes_only_summary(batch):
     assert snapshot(admin) == before
     assert [item["assignment_id"] for item in preview["items"]] == IDS
     for item in preview["items"]:
-        assert set(item) == {"assignment_id", "title", "active", "ready", "deleted_at",
+        assert set(item) == {"assignment_id", "title", "active", "ready", "deleted_at", "due_at",
                              "accepted_students", "submitted_students", "submission_count"}
+        assert item["due_at"] == utc_iso("2098-01-01T00:00:00Z")
         assert item["active"] and item["ready"] and item["deleted_at"] is None
         assert item["accepted_students"] == item["submitted_students"] == item["submission_count"] == 0
 

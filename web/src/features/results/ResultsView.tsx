@@ -42,12 +42,12 @@ export function SummaryCards({ summary }: { summary: Summary }) {
   );
 }
 
-export function ResultsOverview({ summary, assignmentLabel }: { summary: Summary; assignmentLabel: string }) {
+export function ResultsOverview({ summary, assignmentLabel, stale }: { summary: Summary; assignmentLabel: string; stale?: boolean }) {
   return (
     <details className={styles.summary} data-testid="results-summary">
       <summary>
-        <span><strong>제출 요약</strong><span className={styles.summaryScope}>{summary.scope === "course" ? "수업·분반 전체" : assignmentLabel}</span></span>
-        <span className={styles.summaryCounts}>제출 학생 <strong>{summary.submitted_students.toLocaleString("ko-KR")}명</strong> · 접수·채점 중 <strong>{summary.pending.toLocaleString("ko-KR")}건</strong> · 확인 필요 <strong>{summary.attention.toLocaleString("ko-KR")}건</strong></span>
+        <span><strong>{stale ? "갱신 전 목록 요약" : "제출 요약"}</strong><span className={styles.summaryScope}>{summary.scope === "course" ? "수업·분반 전체" : assignmentLabel}</span></span>
+        {!stale && <span className={styles.summaryCounts}>제출 학생 <strong>{summary.submitted_students.toLocaleString("ko-KR")}명</strong> · 접수·채점 중 <strong>{summary.pending.toLocaleString("ko-KR")}건</strong> · 확인 필요 <strong>{summary.attention.toLocaleString("ko-KR")}건</strong></span>}
         <span className={styles.summaryIndicator} aria-hidden="true">⌄</span>
       </summary>
       <div className={styles.summaryBody}>
@@ -116,10 +116,13 @@ export function AssignmentDownloadsLink({ courseKey, assignment }: { courseKey: 
 }
 
 // A course is omitted in the synthetic preview so sample receipts stay inert.
-export function ResultsTable({ rows, courseKey = "", assignments = rows }: {
+export function ResultsTable({ rows, courseKey = "", assignments = rows, caseIndex }: {
   rows: ResultRow[]; courseKey?: string; assignments?: Pick<Assignment, "assignment_id" | "title">[];
+  caseIndex?: number | null;
 }) {
   const labels = assignmentLabels(assignments);
+  const caseAnchor = caseIndex != null && Number.isInteger(caseIndex) && caseIndex >= 1 && caseIndex <= 50
+    ? `#review-case-${caseIndex}` : "";
   if (!rows.length) {
     return (
       <div className={styles.empty}>
@@ -192,7 +195,7 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows }: {
               {row.detail_url || downloadURL ? (
                 <div className={styles.reviewActions}>
                   {row.detail_url && (
-                    <a className={styles.detailLink} href={row.detail_url}>
+                    <a className={styles.detailLink} href={caseAnchor ? row.detail_url.split("#", 1)[0] + caseAnchor : row.detail_url}>
                       이력·코드 확인
                       <span className="sr-only">: {row.student_key}, {title}</span>
                       <span aria-hidden="true"> ↗</span>

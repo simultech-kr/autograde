@@ -22,15 +22,17 @@ import math
 import os
 import sqlite3
 import stat
+import threading
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Any, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 from urllib.parse import urlsplit
 
 from .submission_presentation import VALID_SCORE_SQL
+from .course_labels import course_location_label
 from .domain import DatetimeValue, git_oid, utc_iso
 from .download_diagnostics import SCHEMA as _DOWNLOAD_DIAGNOSTICS_SCHEMA
 from .assignment_documents import SCHEMA as _ASSIGNMENT_DOCUMENT_SCHEMA
@@ -1557,6 +1559,19 @@ _MIGRATIONS = {
            BEGIN SELECT RAISE(ABORT, 'bundle environment package is immutable'); END;""",
     26: """ALTER TABLE admin_courses ADD COLUMN remote_practice_enabled INTEGER NOT NULL DEFAULT 0
            CHECK(remote_practice_enabled IN (0, 1));""",
+    27: """CREATE TABLE bundle_grading_retries (
+               retry_id TEXT PRIMARY KEY,
+               submission_id TEXT NOT NULL REFERENCES bundle_submission_requests(submission_id),
+               course_key TEXT NOT NULL REFERENCES admin_courses(course_key),
+               failure_at TEXT NOT NULL,
+               failure_code TEXT NOT NULL CHECK (failure_code IN ('worker_interrupted','sandbox_execution_failed')),
+               actor_id TEXT NOT NULL,
+               requested_at TEXT NOT NULL,
+               UNIQUE (submission_id, failure_at)
+           );
+           CREATE INDEX idx_bundle_retry_course ON bundle_grading_retries(course_key, requested_at);
+           CREATE INDEX idx_bundle_interrupted ON bundle_submission_requests(assignment_id, updated_at)
+               WHERE state='infra_failed' AND failure_code IN ('worker_interrupted','sandbox_execution_failed');""",
 }
 _LATEST_SCHEMA_VERSION = max(_MIGRATIONS)
 
@@ -1690,6 +1705,78 @@ def _finite_score(value: float, field: str) -> float:
     return normalized
 
 
+def _review_feedback(connection, course_key, row):
+    """Project only the selected receipt's student-visible feedback in the review snapshot."""
+    from .platform_grader import GradingError
+    from .published_grade import read_public_grade
+
+    unavailable = ('unavailable', None)
+    if not row['assignment_ready']:
+        return unavailable
+    if row['state'] in ('received', 'accepted', 'queued', 'running', 'graded'):
+        return 'pending', None
+    if row['state'] != 'published' or row['score'] is None or not row['published_at']:
+        return unavailable
+
+    # Older maintenance databases can retain code without the course and
+    # deletion repositories needed to establish current disclosure rights.
+    if connection.execute("""SELECT COUNT(*) FROM sqlite_master WHERE type='table'
+            AND name IN ('admin_courses','instructor_assignment_deletions','instructor_assignment_drafts')""").fetchone()[0] != 3:
+        return unavailable
+    receipt = connection.execute("""
+        SELECT t.result_policy, t.opens_at, t.due_at, a.due_at AS current_due_at,
+               t.accepted_at, g.created_at
+        FROM bundle_submission_receipts t
+        JOIN bundle_assignment_releases a ON a.assignment_id=t.assignment_id AND a.course_key=t.course_key
+          AND a.assignment_key=t.assignment_key AND a.release_id=t.release_id AND a.ready=1 AND a.active=1
+          AND a.result_policy=t.result_policy AND a.opens_at IS t.opens_at AND a.max_score=t.max_score
+          AND a.rubric_version=t.rubric_version AND a.assessment_digest=t.assessment_digest
+          AND a.dataset_digest=t.dataset_digest AND a.starter_digest=t.starter_digest
+        JOIN admin_courses c ON c.course_key=t.course_key AND c.status='active'
+        JOIN platform_enrollments e ON e.course_key=t.course_key AND e.student_id=t.student_id AND e.active=1
+        JOIN platform_students s ON s.id=t.student_id AND s.active=1
+        JOIN bundle_submission_results g ON g.submission_id=t.submission_id AND g.student_id=t.student_id
+          AND g.source_digest=t.source_digest AND g.max_score=t.max_score
+        WHERE t.course_key=? AND t.submission_id=? AND t.assignment_id=? AND t.student_id=?
+          AND t.source_digest=? AND t.source_size_bytes=? AND t.received_at=?
+          AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions d WHERE d.assignment_id=t.assignment_id)
+          AND NOT EXISTS (SELECT 1 FROM instructor_assignment_drafts d
+                          WHERE d.published_assignment_id=t.assignment_id AND d.deleted_at IS NOT NULL)
+        """, (course_key, row['submission_id'], row['assignment_id'], row['student_id'],
+              row['source_digest'], row['source_size_bytes'], row['received_at'])).fetchone()
+    if receipt is None:
+        return unavailable
+    try:
+        received, published = row['received_at'], row['published_at']
+        opened, due, current_due = receipt['opens_at'], receipt['due_at'], receipt['current_due_at']
+        times = (received, receipt['accepted_at'], receipt['created_at'], published)
+        if (any(not value or utc_iso(value) != value for value in times)
+                or any(utc_iso(value) != value for value in (opened, due, current_due) if value is not None)
+                or not received <= receipt['accepted_at'] <= receipt['created_at'] <= published <= utc_iso()
+                or row['updated_at'] != published
+                or _sha256_digest(row['source_digest'], 'source_digest') != row['source_digest']):
+            return unavailable
+        # A deadline may be extended after acceptance, never shortened.
+        if ((opened and received < opened) or (due is None) != (current_due is None)
+                or (due and not received < due <= current_due)):
+            return unavailable
+        policy = receipt['result_policy']
+        if policy == 'score_only':
+            return 'score_only', None
+        if policy == 'after_deadline':
+            if not due or published < current_due:
+                return unavailable
+        elif policy != 'immediate':
+            return unavailable
+
+        public = read_public_grade(connection, row)
+    except (GradingError, ValueError, TypeError, OverflowError, RecursionError):
+        return unavailable
+    if not public.rubric and not public.diagnostics:
+        return unavailable
+    return 'available', {'rubric': dict(public.rubric), 'diagnostics': list(public.diagnostics)}
+
+
 class PlatformStateStore:
     """Connection-per-operation store for student workflow state."""
 
@@ -1708,24 +1795,37 @@ class PlatformStateStore:
             raise ValueError("busy_timeout_ms must be non-negative")
         self.database = Path(database).expanduser().absolute()
         self.busy_timeout_ms = busy_timeout_ms
+        self._request_local = threading.local()
+        self._schema_lock = threading.Lock()
         if initialize:
             self.migrate()
 
     def _prepare_database_path(self) -> None:
         parent = self.database.parent
-        if os.path.lexists(parent) and parent.is_symlink():
+        try:
+            directory = parent.lstat()
+        except FileNotFoundError:
+            parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            directory = parent.lstat()
+        if stat.S_ISLNK(directory.st_mode):
             raise PlatformStateError(f"database parent must not be a symlink: {parent}")
-        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if not parent.is_dir():
+        if not stat.S_ISDIR(directory.st_mode):
             raise PlatformStateError(f"database parent is not a directory: {parent}")
-        parent.chmod(0o700)
-        if os.path.lexists(self.database):
+        # Every borrow, including a request-local reuse, still checks the
+        # directory and file. Avoid metadata writes for already private paths.
+        if stat.S_IMODE(directory.st_mode) != 0o700:
+            parent.chmod(0o700)
+        try:
             info = self.database.lstat()
+        except FileNotFoundError:
+            pass
+        else:
             if stat.S_ISLNK(info.st_mode):
                 raise PlatformStateError(f"database must not be a symlink: {self.database}")
             if not stat.S_ISREG(info.st_mode):
                 raise PlatformStateError(f"database is not a regular file: {self.database}")
-            self.database.chmod(0o600)
+            if stat.S_IMODE(info.st_mode) != 0o600:
+                self.database.chmod(0o600)
             return
         flags = os.O_RDWR | os.O_CREAT | os.O_EXCL
         flags |= getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
@@ -1740,8 +1840,46 @@ class PlatformStateStore:
             os.close(descriptor)
 
     @contextmanager
+    def request_connections(self) -> Iterator[None]:
+        """Reuse a connection for sequential operations in one synchronous request.
+
+        A fresh transaction and authorization checks still apply to each operation.
+        Never retain the connection for the next request or lend it across threads.
+        Record each token's last-seen timestamp once per request, after commit.
+        """
+        scope = self._request_local
+        if hasattr(scope, "idle"):
+            raise RuntimeError("nested database request scope")
+        identity = self.database.lstat()
+        with self._connection() as connection:
+            if not os.path.samestat(identity, self.database.lstat()):
+                raise PlatformStateError("database replaced during request")
+            scope.idle = (connection, identity)
+            scope.session_touches = set()
+            try:
+                yield
+            finally:
+                del scope.session_touches
+                del scope.idle
+
+    @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
         self._prepare_database_path()
+        scope = self._request_local
+        idle = getattr(scope, "idle", None)
+        if idle is not None:
+            connection, identity = idle
+            if not os.path.samestat(identity, self.database.lstat()):
+                raise PlatformStateError("database replaced during request")
+            # Nested operations must not inherit an outer transaction.
+            scope.idle = None
+            try:
+                yield connection
+            finally:
+                if connection.in_transaction:
+                    connection.rollback()
+                scope.idle = idle
+            return
         connection = sqlite3.connect(
             str(self.database),
             timeout=max(self.busy_timeout_ms / 1000.0, 0.001),
@@ -1751,7 +1889,16 @@ class PlatformStateStore:
         try:
             connection.execute(f"PRAGMA busy_timeout = {int(self.busy_timeout_ms)}")
             connection.execute("PRAGMA foreign_keys = ON")
-            connection.execute("PRAGMA journal_mode = WAL")
+            # The first schema load on each connection is expensive under a
+            # synchronized class login. Coordinate just that initialization,
+            # never the request, password checks, queries or transaction.
+            # If another opener is stuck, fall back to SQLite's own locking.
+            acquired = self._schema_lock.acquire(timeout=min(0.5, self.busy_timeout_ms / 1000))
+            try:
+                connection.execute("PRAGMA journal_mode = WAL")
+            finally:
+                if acquired:
+                    self._schema_lock.release()
             yield connection
         finally:
             connection.close()
@@ -1779,7 +1926,7 @@ class PlatformStateStore:
             else:
                 connection.commit()
 
-    def migrate(self) -> int:
+    def migrate(self, *, seed_pilot_courses: bool = True) -> int:
         self._prepare_database_path()
         lock_path = self.database.parent / f".{self.database.name}.platform-migration.lock"
         flags = os.O_RDWR | os.O_CREAT
@@ -1811,7 +1958,10 @@ class PlatformStateStore:
                         connection.execute("BEGIN IMMEDIATE")
                         try:
                             if version == 11:
-                                initialize_course_admin(self, connection=connection)
+                                # A pre-v11 pilot may already have dependent
+                                # records. Only a fresh database may opt out.
+                                initialize_course_admin(self, connection=connection,
+                                                        seed_pilot_courses=current > 0 or seed_pilot_courses)
                             initialize_assignment_admin(connection)
                             if version == 11:
                                 initialize_instructor_runtime(connection)
@@ -3040,6 +3190,17 @@ class PlatformStateStore:
                              (course_key,)).fetchone()
         return bool(row and row["remote_practice_enabled"])
 
+    def assignment_course_context(self, course_key: str) -> tuple[str, bool]:
+        """One lookup per assignment list, including legacy API-only enrollments."""
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT course_key, code, name, year, semester, section, remote_practice_enabled "
+                "FROM admin_courses WHERE course_key=?", (course_key,),
+            ).fetchone()
+        if row is None:
+            return course_key, False
+        return course_location_label(dict(row)), bool(row["remote_practice_enabled"])
+
     def list_accepted_assignment_catalog(
         self, *, access_token_hash: str, course_key: str,
         at: Optional[DatetimeValue] = None,
@@ -3082,6 +3243,7 @@ class PlatformStateStore:
                        COALESCE(b.assignment_key, g.assignment_key) AS assignment_key,
                        COALESCE(b.release_id, g.release_id) AS release_id,
                        COALESCE(b.title, g.assignment_key) AS title,
+                       e.course_key, c.code, c.name, c.year, c.semester, c.section,
                        b.environment_package, c.remote_practice_enabled,
                        COALESCE(b.active, g.active, 0) AS active,
                        COALESCE(b.ready, g.ready, 0) AS ready,
@@ -3104,6 +3266,9 @@ class PlatformStateStore:
                 ORDER BY accepted_at DESC, a.delivery_mode, a.assignment_id
                 """, (student.id, course_key),
             ).fetchall()
+            # All releases belong to the same authorized course. Use the
+            # enrollment key if this deployment has no course metadata yet.
+            course_name = course_location_label(dict(rows[0])) if rows else course_key
             catalog = []
             for row in rows:
                 status = "unavailable"
@@ -3127,6 +3292,7 @@ class PlatformStateStore:
                     "release_id": row["release_id"] or "",
                     "title": row["title"] or row["assignment_id"],
                     "delivery_mode": row["delivery_mode"], "course_key": course_key,
+                    "course_name": course_name,
                     "accepted_at": row["accepted_at"],
                     "current_session_authorized": authorized,
                     "environment_package": row["environment_package"],
@@ -4003,7 +4169,7 @@ class PlatformStateStore:
                 retained_count = int(
                     connection.execute(
                         "SELECT COUNT(*) AS count FROM platform_sessions "
-                        "WHERE student_id = ? AND course_key = ?",
+                        "WHERE student_id = ? AND course_key = ? AND access_token_hash NOT GLOB 'web:*'",
                         (student_id, course_key),
                     ).fetchone()["count"]
                 )
@@ -4093,8 +4259,17 @@ class PlatformStateStore:
         verifier = _verifier(access_token_hash, "access_token_hash")
         course_key = _required_text(course_key, "course_key")
         now = utc_iso(at)
-        context = self._write() if touch else self._connection()
+        # A single starter download checks the same token several times. Only
+        # coalesce the activity write. Nested operations use a separate
+        # connection and must not inherit the outer request's transaction.
+        scope = self._request_local
+        touches = scope.session_touches if getattr(scope, "idle", None) is not None else None
+        key = (verifier, course_key)
+        write_touch = touch and (touches is None or key not in touches)
+        context = self._write() if write_touch else self._connection()
         with context as connection:
+            # Session, token family and enrollment must be current in the
+            # same SQLite snapshot, including on a read-only recheck.
             row = connection.execute(
                 """
                 SELECT s.*, p.student_key, p.auth_subject, p.github_user_id,
@@ -4102,6 +4277,11 @@ class PlatformStateStore:
                        p.active AS student_active,
                        p.created_at AS student_created_at,
                        p.updated_at AS student_updated_at,
+                       EXISTS (
+                           SELECT 1 FROM platform_enrollments e
+                           WHERE e.student_id = s.student_id AND e.course_key = s.course_key
+                             AND e.active = 1
+                       ) AS enrollment_active,
                        f.revoked_at AS family_revoked_at,
                        f.compromised_at AS family_compromised_at
                 FROM platform_sessions AS s
@@ -4123,11 +4303,9 @@ class PlatformStateStore:
                 or not bool(row["student_active"])
             ):
                 raise PlatformAccessDenied("session is expired, revoked, or inactive")
-            if self._active_enrollment_row(
-                connection, int(row["student_id"]), course_key
-            ) is None:
+            if not row["enrollment_active"]:
                 raise PlatformAccessDenied("student does not have an active course enrollment")
-            if touch:
+            if write_touch:
                 connection.execute(
                     "UPDATE platform_sessions SET last_seen_at = ?, updated_at = ? "
                     "WHERE session_id = ?", (now, now, row["session_id"]),
@@ -4139,16 +4317,20 @@ class PlatformStateStore:
                 student_row = connection.execute(
                     "SELECT * FROM platform_students WHERE id = ?", (row["student_id"],)
                 ).fetchone()
-                return self._session(row), self._student(student_row)
-            student = PlatformStudent(
-                id=int(row["student_id"]), student_key=row["student_key"],
-                auth_subject=row["auth_subject"],
-                identity_kind=StudentIdentityKind(row["identity_kind"]),
-                github_user_id=int(row["github_user_id"]),
-                github_login=row["github_login"], active=bool(row["student_active"]),
-                created_at=row["student_created_at"], updated_at=row["student_updated_at"],
-            )
-            return self._session(row), student
+                student = self._student(student_row)
+            else:
+                student = PlatformStudent(
+                    id=int(row["student_id"]), student_key=row["student_key"],
+                    auth_subject=row["auth_subject"],
+                    identity_kind=StudentIdentityKind(row["identity_kind"]),
+                    github_user_id=int(row["github_user_id"]),
+                    github_login=row["github_login"], active=bool(row["student_active"]),
+                    created_at=row["student_created_at"], updated_at=row["student_updated_at"],
+                )
+            session = self._session(row)
+        if write_touch and touches is not None:
+            touches.add(key)
+        return session, student
 
     def rotate_refresh_token(
         self,
@@ -4374,6 +4556,7 @@ class PlatformStateStore:
                   ON f.token_family_id = s.token_family_id
                 WHERE s.student_id = ? AND s.course_key = ?
                   AND f.course_key = ?
+                  AND s.access_token_hash NOT GLOB 'web:*'
                 ORDER BY CASE WHEN s.revoked_at IS NULL
                                    AND f.revoked_at IS NULL
                                    AND f.compromised_at IS NULL
@@ -4436,6 +4619,7 @@ class PlatformStateStore:
             rows = connection.execute(
                 "SELECT * FROM platform_sessions "
                 "WHERE student_id = ? AND course_key = ? "
+                "AND access_token_hash NOT GLOB 'web:*' "
                 "ORDER BY created_at DESC, session_id DESC LIMIT ?",
                 (student_id, course_key, limit),
             ).fetchall()
@@ -6521,7 +6705,6 @@ class PlatformStateStore:
             max_daily_per_student, "max_daily_per_student"
         )
         now = utc_iso(at)
-        utc_day = now[:10]
         session, student = self.authorize_access_token(
             access_token_hash=access_token_hash, course_key=course_key, at=now
         )
@@ -6538,180 +6721,200 @@ class PlatformStateStore:
                     "session was revoked before bundle submission receipt"
                 )
 
-            existing = connection.execute(
-                """
-                SELECT r.*, k.request_hash AS idempotency_request_hash
-                FROM bundle_submission_idempotency_keys AS k
-                JOIN bundle_submission_requests AS r
-                  ON r.submission_id = k.submission_id
-                WHERE k.student_id = ? AND k.endpoint = ?
-                  AND k.assignment_id = ? AND k.idempotency_key = ?
-                """,
-                (student.id, endpoint, assignment_id, idempotency_key),
-            ).fetchone()
-            if existing is not None:
-                if existing["idempotency_request_hash"] != request_hash:
-                    raise PlatformIdempotencyConflict(
-                        "idempotency key was reused with a different bundle request"
-                    )
-                return BundleSubmissionCreateOutcome(
-                    self._bundle_submission(existing), True
-                )
+            return self._admit_bundle_submission(
+                connection, student_id=student.id, session_id=session.session_id,
+                submission_id=submission_id, receipt_id=receipt_id, course_key=course_key,
+                assignment_id=assignment_id, endpoint=endpoint, idempotency_key=idempotency_key,
+                request_hash=request_hash, source=lambda: (source_path, source_digest, source_size_bytes),
+                max_outstanding_per_student=max_outstanding_per_student,
+                max_daily_per_student=max_daily_per_student, now=now,
+            )
 
-            assignment = connection.execute(
-                """
-                SELECT a.*
-                FROM bundle_assignment_releases AS a
-                WHERE a.assignment_id = ? AND a.course_key = ?
-                  AND a.active = 1 AND a.ready = 1
-                  AND (a.opens_at IS NULL OR a.opens_at <= ?)
-                  AND (a.due_at IS NULL OR a.due_at > ?)
-                  AND EXISTS (
-                      SELECT 1 FROM platform_enrollments AS e
-                      WHERE e.student_id = ? AND e.course_key = a.course_key
-                        AND e.active = 1
-                  )
-                """,
-                (assignment_id, course_key, now, now, student.id),
-            ).fetchone()
-            if assignment is None:
-                raise PlatformAccessDenied(
-                    "bundle assignment is unavailable for this enrollment"
+    def _admit_bundle_submission(
+        self, connection: sqlite3.Connection, *, student_id: int, session_id: str,
+        submission_id: str, receipt_id: str, course_key: str, assignment_id: str,
+        endpoint: str, idempotency_key: str, request_hash: str,
+        source: Callable[[], Tuple[str, str, int]], max_outstanding_per_student: int,
+        max_daily_per_student: int, now: str,
+    ) -> BundleSubmissionCreateOutcome:
+        """Shared receipt transaction. Callers authenticate the actor in this same write."""
+        utc_day = now[:10]
+        existing = connection.execute(
+            """
+            SELECT r.*, k.request_hash AS idempotency_request_hash
+            FROM bundle_submission_idempotency_keys AS k
+            JOIN bundle_submission_requests AS r
+              ON r.submission_id = k.submission_id
+            WHERE k.student_id = ? AND k.endpoint = ?
+              AND k.assignment_id = ? AND k.idempotency_key = ?
+            """,
+            (student_id, endpoint, assignment_id, idempotency_key),
+        ).fetchone()
+        if existing is not None:
+            if existing["idempotency_request_hash"] != request_hash:
+                raise PlatformIdempotencyConflict(
+                    "idempotency key was reused with a different bundle request"
                 )
+            return BundleSubmissionCreateOutcome(
+                self._bundle_submission(existing), True
+            )
 
-            # A new idempotency key is an intentional new attempt, even when the
-            # archive is unchanged. Only transport retries of that key replay.
-            # Content-addressed bundle storage still shares identical bytes.
+        assignment = connection.execute(
+            """
+            SELECT a.*
+            FROM bundle_assignment_releases AS a
+            WHERE a.assignment_id = ? AND a.course_key = ?
+              AND a.active = 1 AND a.ready = 1
+              AND (a.opens_at IS NULL OR a.opens_at <= ?)
+              AND (a.due_at IS NULL OR a.due_at > ?)
+              AND EXISTS (
+                  SELECT 1 FROM platform_enrollments AS e
+                  WHERE e.student_id = ? AND e.course_key = a.course_key
+                    AND e.active = 1
+              )
+            """,
+            (assignment_id, course_key, now, now, student_id),
+        ).fetchone()
+        if assignment is None:
+            raise PlatformAccessDenied(
+                "bundle assignment is unavailable for this enrollment"
+            )
 
-            outstanding = connection.execute(
-                """
-                SELECT COUNT(*) AS count
-                FROM bundle_submission_requests AS r
-                JOIN bundle_assignment_releases AS a
-                  ON a.assignment_id = r.assignment_id
-                WHERE r.student_id = ? AND a.course_key = ?
-                  AND r.state IN ('received', 'accepted', 'queued', 'running')
-                """,
-                (student.id, course_key),
-            ).fetchone()["count"]
-            if int(outstanding) >= max_outstanding_per_student:
-                raise PlatformSubmissionLimitExceeded(
-                    "outstanding bundle submission limit was reached"
-                )
-            counter = connection.execute(
-                """
-                SELECT attempts FROM bundle_submission_admission_counters
-                WHERE student_id = ? AND course_key = ? AND utc_day = ?
-                """,
-                (student.id, course_key, utc_day),
-            ).fetchone()
-            attempts = 0 if counter is None else int(counter["attempts"])
-            if attempts >= max_daily_per_student:
-                raise PlatformSubmissionLimitExceeded(
-                    "daily bundle submission limit was reached"
-                )
+        # A new idempotency key is an intentional new attempt, even when the
+        # archive is unchanged. Only transport retries of that key replay.
+        # Content-addressed bundle storage still shares identical bytes.
 
-            try:
-                connection.execute(
-                    """
-                    INSERT INTO bundle_submission_requests (
-                        submission_id, student_id, session_id, assignment_id,
-                        endpoint, idempotency_key, request_hash, source_digest,
-                        source_size_bytes, state, received_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'accepted', ?, ?)
-                    """,
-                    (
-                        submission_id,
-                        student.id,
-                        session.session_id,
-                        assignment_id,
-                        endpoint,
-                        idempotency_key,
-                        request_hash,
-                        source_digest,
-                        source_size_bytes,
-                        now,
-                        now,
-                    ),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO bundle_submission_idempotency_keys (
-                        student_id, endpoint, assignment_id, idempotency_key,
-                        request_hash, submission_id, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        student.id,
-                        endpoint,
-                        assignment_id,
-                        idempotency_key,
-                        request_hash,
-                        submission_id,
-                        now,
-                    ),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO bundle_submission_admission_counters (
-                        student_id, course_key, utc_day, attempts, updated_at
-                    ) VALUES (?, ?, ?, 1, ?)
-                    ON CONFLICT(student_id, course_key, utc_day) DO UPDATE SET
-                        attempts = bundle_submission_admission_counters.attempts + 1,
-                        updated_at = excluded.updated_at
-                    """,
-                    (student.id, course_key, utc_day, now),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO bundle_submission_receipts (
-                        receipt_id, submission_id, student_id, assignment_id,
-                        course_key, assignment_key, release_id, source_path,
-                        source_digest, source_size_bytes, starter_path,
-                        starter_digest, starter_size_bytes, assessment_path,
-                        assessment_digest, data_path, dataset_digest,
-                        runner_image, rubric_version, max_score, result_policy,
-                        opens_at, due_at, received_at, accepted_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        receipt_id,
-                        submission_id,
-                        student.id,
-                        assignment_id,
-                        assignment["course_key"],
-                        assignment["assignment_key"],
-                        assignment["release_id"],
-                        source_path,
-                        source_digest,
-                        source_size_bytes,
-                        assignment["starter_path"],
-                        assignment["starter_digest"],
-                        assignment["starter_size_bytes"],
-                        assignment["assessment_path"],
-                        assignment["assessment_digest"],
-                        assignment["data_path"],
-                        assignment["dataset_digest"],
-                        assignment["runner_image"],
-                        assignment["rubric_version"],
-                        assignment["max_score"],
-                        assignment["result_policy"],
-                        assignment["opens_at"],
-                        assignment["due_at"],
-                        now,
-                        now,
-                    ),
-                )
-                from .assignment_documents import record_submission
-                record_submission(connection, course_key, assignment_id, submission_id, at=now)
-            except sqlite3.IntegrityError as exc:
-                raise PlatformConflict(
-                    "bundle submission or receipt identifier is already in use"
-                ) from exc
-            row = connection.execute(
-                "SELECT * FROM bundle_submission_requests WHERE submission_id = ?",
-                (submission_id,),
-            ).fetchone()
+        outstanding = connection.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM bundle_submission_requests AS r
+            JOIN bundle_assignment_releases AS a
+              ON a.assignment_id = r.assignment_id
+            WHERE r.student_id = ? AND a.course_key = ?
+              AND r.state IN ('received', 'accepted', 'queued', 'running')
+            """,
+            (student_id, course_key),
+        ).fetchone()["count"]
+        if int(outstanding) >= max_outstanding_per_student:
+            raise PlatformSubmissionLimitExceeded(
+                "outstanding bundle submission limit was reached"
+            )
+        counter = connection.execute(
+            """
+            SELECT attempts FROM bundle_submission_admission_counters
+            WHERE student_id = ? AND course_key = ? AND utc_day = ?
+            """,
+            (student_id, course_key, utc_day),
+        ).fetchone()
+        attempts = 0 if counter is None else int(counter["attempts"])
+        if attempts >= max_daily_per_student:
+            raise PlatformSubmissionLimitExceeded(
+                "daily bundle submission limit was reached"
+            )
+
+        # Web uploads are bounded and stay in memory until all admission checks pass.
+        source_path, source_digest, source_size_bytes = source()
+        try:
+            connection.execute(
+                """
+                INSERT INTO bundle_submission_requests (
+                    submission_id, student_id, session_id, assignment_id,
+                    endpoint, idempotency_key, request_hash, source_digest,
+                    source_size_bytes, state, received_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'accepted', ?, ?)
+                """,
+                (
+                    submission_id,
+                    student_id,
+                    session_id,
+                    assignment_id,
+                    endpoint,
+                    idempotency_key,
+                    request_hash,
+                    source_digest,
+                    source_size_bytes,
+                    now,
+                    now,
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO bundle_submission_idempotency_keys (
+                    student_id, endpoint, assignment_id, idempotency_key,
+                    request_hash, submission_id, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    student_id,
+                    endpoint,
+                    assignment_id,
+                    idempotency_key,
+                    request_hash,
+                    submission_id,
+                    now,
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO bundle_submission_admission_counters (
+                    student_id, course_key, utc_day, attempts, updated_at
+                ) VALUES (?, ?, ?, 1, ?)
+                ON CONFLICT(student_id, course_key, utc_day) DO UPDATE SET
+                    attempts = bundle_submission_admission_counters.attempts + 1,
+                    updated_at = excluded.updated_at
+                """,
+                (student_id, course_key, utc_day, now),
+            )
+            connection.execute(
+                """
+                INSERT INTO bundle_submission_receipts (
+                    receipt_id, submission_id, student_id, assignment_id,
+                    course_key, assignment_key, release_id, source_path,
+                    source_digest, source_size_bytes, starter_path,
+                    starter_digest, starter_size_bytes, assessment_path,
+                    assessment_digest, data_path, dataset_digest,
+                    runner_image, rubric_version, max_score, result_policy,
+                    opens_at, due_at, received_at, accepted_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    receipt_id,
+                    submission_id,
+                    student_id,
+                    assignment_id,
+                    assignment["course_key"],
+                    assignment["assignment_key"],
+                    assignment["release_id"],
+                    source_path,
+                    source_digest,
+                    source_size_bytes,
+                    assignment["starter_path"],
+                    assignment["starter_digest"],
+                    assignment["starter_size_bytes"],
+                    assignment["assessment_path"],
+                    assignment["assessment_digest"],
+                    assignment["data_path"],
+                    assignment["dataset_digest"],
+                    assignment["runner_image"],
+                    assignment["rubric_version"],
+                    assignment["max_score"],
+                    assignment["result_policy"],
+                    assignment["opens_at"],
+                    assignment["due_at"],
+                    now,
+                    now,
+                ),
+            )
+            from .assignment_documents import record_submission
+            record_submission(connection, course_key, assignment_id, submission_id, at=now)
+        except sqlite3.IntegrityError as exc:
+            raise PlatformConflict(
+                "bundle submission or receipt identifier is already in use"
+            ) from exc
+        row = connection.execute(
+            "SELECT * FROM bundle_submission_requests WHERE submission_id = ?",
+            (submission_id,),
+        ).fetchone()
         return BundleSubmissionCreateOutcome(self._bundle_submission(row), False)
 
     def transition_bundle_submission(
@@ -6923,29 +7126,60 @@ class PlatformStateStore:
             ).fetchone()
         return self._bundle_submission(request), self._bundle_result(result)
 
-    def get_instructor_submission_review(self, *, course_key: str, submission_id: str, offset: int = 0):
+    @staticmethod
+    def _review_receipt(connection, course_key, submission_id):
+        row = connection.execute(
+            f"""SELECT r.*, r.rowid AS receipt_order, p.student_key, a.title, a.assignment_key, a.release_id,
+                      (a.ready AND a.active) AS assignment_ready,
+                      COALESCE(g.max_score, a.max_score) AS max_score, g.score, g.published_at
+               FROM bundle_submission_requests r
+               JOIN bundle_assignment_releases a ON a.assignment_id = r.assignment_id
+               JOIN platform_students p ON p.id = r.student_id
+               LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
+                 AND r.state IN ('graded','published') AND {VALID_SCORE_SQL}
+               WHERE a.course_key = ? AND r.submission_id = ?""",
+            (course_key, _required_text(submission_id, "submission_id")),
+        ).fetchone()
+        if row is None:
+            raise PlatformNotFound("submission not found in this course")
+        return row
+
+    def get_instructor_submission_comparison(self, *, course_key: str, submission_id: str, previous_id: str):
+        """Check both receipts in one snapshot before reading either public grading document."""
+        course = _required_text(course_key, "course_key")
+        with self._connection() as connection:
+            connection.execute('BEGIN')
+            previous = self._review_receipt(connection, course, previous_id)
+            current = self._review_receipt(connection, course, submission_id)
+            if (any(previous[k] != current[k] for k in ('student_id', 'assignment_id', 'release_id'))
+                    or (previous['received_at'], previous['receipt_order']) >=
+                       (current['received_at'], current['receipt_order'])):
+                raise PlatformNotFound('comparison unavailable')
+            pair = []
+            for row in (previous, current):
+                item = dict(row)
+                item['feedback_state'], item['public_feedback'] = _review_feedback(connection, course, row)
+                pair.append(item)
+            return tuple(pair)
+
+    def get_instructor_submission_review(self, *, course_key: str, submission_id: str, offset: int = 0,
+                                         include_feedback: bool = False):
         """Course-fenced immutable submission and bounded same-student history.
 
         Caller must authenticate the instructor. Retains access to historical
-        submissions after enrollment or release deactivation.
+        submissions after enrollment or release deactivation. Only review and
+        comparison pages request public feedback. Downloads and independent rubric
+        reviews should never load the grading text.
         """
         if type(offset) is not int or not 0 <= offset <= 100000:
             raise PlatformNotFound('history page unavailable')
+        course_key = _required_text(course_key, "course_key")
         with self._connection() as connection:
-            row = connection.execute(
-                f"""SELECT r.*, r.rowid AS receipt_order, p.student_key, a.title, a.assignment_key, a.release_id,
-                          (a.ready AND a.active) AS assignment_ready,
-                          COALESCE(g.max_score, a.max_score) AS max_score, g.score, g.published_at
-                   FROM bundle_submission_requests r
-                   JOIN bundle_assignment_releases a ON a.assignment_id = r.assignment_id
-                   JOIN platform_students p ON p.id = r.student_id
-                   LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
-                     AND r.state IN ('graded','published') AND {VALID_SCORE_SQL}
-                   WHERE a.course_key = ? AND r.submission_id = ?""",
-                (_required_text(course_key, "course_key"), _required_text(submission_id, "submission_id")),
-            ).fetchone()
-            if row is None:
-                raise PlatformNotFound("submission not found in this course")
+            connection.execute('BEGIN')
+            row = self._review_receipt(connection, course_key, submission_id)
+            selected = dict(row)
+            if include_feedback:
+                selected['feedback_state'], selected['public_feedback'] = _review_feedback(connection, course_key, row)
             history = connection.execute(
                 f"""WITH attempts AS (
                      SELECT r.*, r.rowid AS receipt_order, g.score, g.max_score, g.published_at
@@ -6963,7 +7197,7 @@ class PlatformStateStore:
                    ) SELECT * FROM timeline ORDER BY received_at DESC, receipt_order DESC LIMIT 101 OFFSET ?""",
                 (row['student_id'], row['assignment_id'], offset),
             ).fetchall()
-        return dict(row), [dict(item) for item in history]
+        return selected, [dict(item) for item in history]
 
     def get_bundle_previous_best(self, submission_id: str):
         """Caller must authorize the current submission first. Never disclose provisional grades."""
@@ -7005,6 +7239,21 @@ class PlatformStateStore:
                 f"bundle submission {submission_id!r} has no accepted receipt"
             )
         return self._bundle_receipt(row)
+
+    def bundle_grading_inputs(self, submission_id: str) -> tuple[BundleSubmissionReceipt, str]:
+        """Keep the original receipt but never reuse an interrupted workspace."""
+        with self._connection() as connection:
+            row = connection.execute(
+                """SELECT receipt.*, COALESCE((
+                       SELECT retry_id FROM bundle_grading_retries
+                       WHERE submission_id=receipt.submission_id ORDER BY rowid DESC LIMIT 1
+                   ), receipt.submission_id) AS workspace_key
+                   FROM bundle_submission_receipts receipt WHERE receipt.submission_id=?""",
+                (_required_text(submission_id, "submission_id"),),
+            ).fetchone()
+        if row is None:
+            raise PlatformNotFound("bundle submission has no accepted receipt")
+        return self._bundle_receipt(row), row["workspace_key"]
 
     def get_owned_bundle_submission(
         self,
@@ -7222,11 +7471,12 @@ class PlatformStateStore:
         assignment_id: Optional[str] = None,
         include_inactive_assignments: bool = False,
         limit: int = 10_000,
+        at: Optional[DatetimeValue] = None,
     ) -> List[BundleDashboardRow]:
         """Return current assignment requirements and actual hidden submissions.
 
-        Unpublished validation releases must not create unsubmitted rows. An
-        explicit assignment selection preserves the full historical roster view.
+        Scheduled releases cannot create missing work until the opening instant.
+        Keep existing history even if the server clock moves backwards.
         """
 
         course_key = _required_text(course_key, "course_key")
@@ -7243,6 +7493,8 @@ class PlatformStateStore:
             parameters.append(assignment_id)
         else:
             assignment_predicate += " AND (a.ready = 1 OR s.submission_count > 0)"
+        assignment_predicate += " AND (a.opens_at IS NULL OR a.opens_at <= ? OR s.submission_count > 0)"
+        parameters.append(utc_iso(at))
         if not include_inactive_assignments:
             assignment_predicate += " AND a.active = 1"
         order_by = "a.assignment_key, a.release_id, p.student_key, p.id"

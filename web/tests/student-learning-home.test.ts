@@ -59,8 +59,19 @@ test("truncated latest receipts never turn unknown submissions into missing home
   const tasks=learningTasks(value,[course],now);
   assert.equal(tasks.find(item=>item.assignment.assignment_id==="older")?.label,"제출 기록 추가 확인 필요");
   const recent=tasks.find(item=>item.assignment.assignment_id==="recent")!;
-  assert.equal(recent.label,"수정할 부분 확인");assert.equal(recent.receiptOnly,true);
+  assert.equal(recent.label,"공개 결과 확인");assert.equal(recent.receiptOnly,true);
   assert.equal(tasks.some(item=>item.category==="work"),false);
+});
+
+test("marks released at the deadline go to review, not ahead of work that can still be revised", () => {
+  const visible = {state:"published", score:35, max_score:100, published_at:stamp(0)};
+  const queue = home([assignment("closed",{due_at:stamp(0)}), assignment("open"), assignment("limited",{due_at:stamp(-1)})],
+    [receipt("closed",visible), receipt("open",visible), receipt("limited",{...visible,feedback_policy:"score_only"})]);
+  const tasks = learningTasks(queue, [course], now);
+  assert.equal(tasks[0].assignment.assignment_id,"open");
+  assert.equal(tasks.find(t=>t.assignment.assignment_id==="closed")?.label,"마감됨 · 결과 복습");
+  assert.equal(tasks.find(t=>t.assignment.assignment_id==="limited")?.label,"마감됨 · 총점만 공개");
+  assert.ok(tasks.every(t=>t.destination==="scores"));
 });
 
 test("even a truncated home leads with verified open work and keeps expired tasks out of the actionable filter", () => {

@@ -1,6 +1,7 @@
 """Personal web login/MFA/session routes through the actual HTTP boundary."""
 import base64
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -150,20 +151,31 @@ def test_session_csrf_is_required_for_course_mutation_and_scope(browser_http):
 
 
 def test_read_only_assignment_table_is_not_hidden_in_a_mutation_form(browser_http):
+    from test_instructor_portal import Elements
     from test_instructor_ux import release
-    from test_instructor_web import Forms
 
     server, web, _ = browser_http
     item = release(web.assignments.state, assignment_id='readonly_visible_release')
     status, headers, _ = login(server, 'reader')
     assert status == 303
-    status, _, body = request(server, BASE + '/assignments', cookie=cookie(headers))
-    page = body.decode()
-    assert status == 200 and 'readonly-view' in page
-    assert 'role="table"' in page and f'href="{BASE}/assignments/{item.assignment_id}"' in page
+    session = cookie(headers)
+    status, _, body = request(server, BASE + '/assignments', cookie=session)
+    page = Elements(body.decode())
+    assert status == 200 and 'readonly-view' in page.all('body')[0]['class'].split()
+    assert any(table.get('role') == 'table' for table in page.all('table'))
+    # Detail and download links retain the current assignment catalog filters.
+    links = [urlsplit(link['href']) for link in page.all('a') if 'href' in link]
+    detail = f'{BASE}/assignments/{item.assignment_id}'
+    for path in (detail, detail + '/downloads'):
+        target, = [link for link in links if link.path == path and not link.fragment]
+        assert not target.scheme and not target.netloc
+        assert parse_qs(target.query, keep_blank_values=True) == {'q': [''], 'visibility': ['all'], 'page': ['1']}
+        assert request(server, target.geturl(), cookie=session)[0] == 200
+    handoff, = [link for link in links if link.path == detail and link.fragment == 'student-handoff']
+    assert handoff._replace(fragment='') in links
+    assert b'id="student-handoff"' in request(server, handoff._replace(fragment='').geturl(), cookie=session)[2]
     # POST forms are deliberately hidden for read-only accounts. The table must
     # remain outside the bulk-mutation form so the allowed data is still visible.
-    assert not any(form['action'].endswith('/assignments/bulk/preview') for form in Forms(page).forms)
-    assert f'name="selected_{item.assignment_id}"' not in page
-    assert f'href="{BASE}/assignments/new"' not in page
-    assert f'href="{BASE}/assignments/{item.assignment_id}/downloads"' in page
+    assert not any(urlsplit(form['action']).path.endswith('/assignments/bulk/preview') for form in page.all('form'))
+    assert not any(field.get('name') == f'selected_{item.assignment_id}' for field in page.all('input'))
+    assert not any(link.path == BASE + '/assignments/new' for link in links)

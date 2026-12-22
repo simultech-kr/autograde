@@ -182,6 +182,24 @@ def test_healthz_is_unauthenticated_minimal_and_does_not_call_facade() -> None:
     assert facade.calls == []
 
 
+def test_ide_health_is_anonymous_read_only_and_never_matches_the_web_listener() -> None:
+    facade = FakeFacade()
+    with running_server(facade, readiness_check=lambda: False) as api:
+        status, headers, body = request(api, "GET", "/v1/healthz")
+        assert status == 200
+        assert json_payload(body) == {"status": "ok", "service": "autograde-ide-api", "contract_version": "1"}
+        assert headers["cache-control"] == "no-store" and "set-cookie" not in headers
+        assert request(api, "GET", "/readyz")[0] == 503
+        assert request(api, "POST", "/v1/healthz")[0] == 405
+        assert request(api, "GET", "/v1/healthz?test=1")[0] == 400
+        assert request(api, "GET", "/v1/healthz", body=b"bad")[0] == 400
+    facade.portal_request = lambda *args: pytest.fail("not a web endpoint")
+    with running_server(facade, readiness_check=lambda: True) as web:
+        assert request(web, "GET", "/readyz")[0] == 200
+        assert request(web, "GET", "/v1/healthz")[0] == 404
+    assert facade.calls == []
+
+
 def test_plain_http_cannot_bind_a_non_loopback_interface() -> None:
     with pytest.raises(ValueError, match="plain HTTP.*loopback"):
         create_server(

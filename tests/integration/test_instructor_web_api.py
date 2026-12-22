@@ -216,6 +216,20 @@ def test_instructor_student_and_live_classroom_see_same_receipt_through_publicat
 
     def compare(stage, label, instructor_score, public_score):
         teacher = read(api, student=KEY)[2]['rows'][0]
+        for selected in ('', assignment):
+            latest = read(api, assignment_id=selected, student='no-match', status='unsubmitted')[2]
+            assert latest['rows'] == []
+            response = read(api, assignment_id=selected, progress_only=1)
+            assert_json(*response)
+            aggregate = response[2]
+            assert set(aggregate) == {'version', 'grading_progress', 'course_key', 'server_time',
+                                      'request_id', 'contract_version'}
+            assert aggregate['version'] == latest['version']
+            assert aggregate['grading_progress'] == latest['grading_progress'] == {
+                'assignment_id': selected, 'submitted': 1, 'waiting': int(stage in ('accepted', 'queued')),
+                'running': int(stage == 'running'), 'completed': int(stage in ('graded', 'published')),
+                'awaiting_publication': int(stage == 'graded'),
+                'oldest_pending_at': teacher['received_at'] if instructor_score is None else None}
         classroom = ClassroomState(service.state).snapshot(course, {'assignment_id': assignment}, student_key=KEY)
         live = classroom['student']['submission']
         status, _, body = student.request(COURSE_PATH)
@@ -256,6 +270,21 @@ def test_instructor_student_and_live_classroom_see_same_receipt_through_publicat
     assert service.get_submission(token, sid)['submission']['previous_best'] is None
 
 
+def test_live_grading_scope_and_no_fallback_to_roster(api):
+    watch = dict(progress_only=1, assignment_id='asn_come3105')
+    empty = read(api, **watch)
+    assert_json(*empty)
+    assert empty[2]['grading_progress']['submitted'] == 0
+    assert empty[2]['grading_progress']['oldest_pending_at'] is None
+    assert read(api, authorization=None, **watch)[0] == 401
+    assert read(api, RESULTS.replace('come3105', 'come2201'), **watch)[0] == 404
+    for extra in (dict(student='name'), dict(status='all'), dict(version='a'*64),
+                  dict(case_filter='resolved:1'), dict(page=2), dict(progress_only='')):
+        assert read(api, **{**watch, **extra})[0] == 400
+    api[1].next_ui_policy = lambda: frozenset()
+    assert read(api, **watch)[2]['error']['code'] == 'next_ui_disabled'
+
+
 def test_hidden_history_error_status_and_course_isolation(api, tmp_path):
     service, _, a, _, send, _ = scenario(api[0], tmp_path)
     sid = send(a, 'failed')['submission']['submission_id']
@@ -275,6 +304,9 @@ def test_hidden_history_error_status_and_course_isolation(api, tmp_path):
     with service.state._write() as db:
         db.execute("UPDATE bundle_assignment_releases SET ready=0 WHERE assignment_id='asn_come3105'")
     hidden = read(api)[2]
+    live = read(api, progress_only=1, assignment_id='asn_come3105')[2]['grading_progress']
+    assert live['submitted'] == 1 and not (live['waiting'] or live['running'] or live['completed'])
+    assert live['oldest_pending_at'] is None
     assert hidden['total'] == 1 and hidden['rows'][0]['assignment_ready'] is False
     assert hidden['assignments'][0]['unsubmitted'] is None
     assert hidden['summary']['unsubmitted'] == 0
@@ -345,8 +377,8 @@ def test_one_snapshot_for_version_summary_rows_and_detect_later_row_shift(api, m
     original = CourseResultsQuery._version
     inserted = []
 
-    def mutate_after_snapshot(db, key):
-        version = original(db, key)
+    def mutate_after_snapshot(db, key, as_of):
+        version = original(db, key, as_of)
         student = state.upsert_local_student(student_key='000-first', auth_subject='local:000-first')
         state.upsert_enrollment(student_id=student.id, course_key=key)
         inserted.append(student.id)

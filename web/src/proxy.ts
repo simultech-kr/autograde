@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
+  // Only this fixed GET supplies its own sandbox CSP and same-origin framing
+  // policy. nextUrl.pathname excludes the /app base path.
+  if (request.method === "GET" && request.nextUrl.pathname === "/python-lab/frame") {
+    return NextResponse.next();
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV === "development";
   const csp = [

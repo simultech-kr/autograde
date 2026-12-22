@@ -8,11 +8,11 @@ import json
 import re
 from urllib.parse import quote
 
-from .platform_grader import GradingError, sanitize_grade_result
+from .platform_grader import GradingError
 from .platform_service import PlatformAPIError, PlatformFileResponse, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 from .student_material_catalog import material_catalog
-from .student_portal_data import submission_overview, validate_credential
+from .student_portal_data import published_attempt, submission_overview
 
 MAX_HOME_COURSES = 20
 MAX_HOME_ASSIGNMENTS = 20
@@ -60,34 +60,8 @@ def _home(portal, cookies, account):
 
 
 def published_feedback(state, credential, submission_id):
-    with state._connection() as db:
-        db.execute('BEGIN')
-        validate_credential(db, credential)
-        has_deletions = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_assignment_deletions'").fetchone()
-        guard = ('AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions d '
-                 'WHERE d.assignment_id=a.assignment_id)') if has_deletions else ''
-        row = db.execute('''SELECT g.*,r.assignment_id,receipt.result_policy FROM bundle_submission_results g
-            JOIN bundle_submission_requests r ON r.submission_id=g.submission_id AND r.student_id=g.student_id
-            JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
-              AND receipt.student_id=r.student_id AND receipt.assignment_id=r.assignment_id
-            JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id AND a.course_key=receipt.course_key
-            WHERE g.submission_id=? AND g.student_id=? AND a.course_key=?
-              AND r.state='published' AND g.published_at IS NOT NULL AND a.active=1 AND a.ready=1
-              AND (a.opens_at IS NULL OR a.opens_at<=?) ''' + guard,
-            (submission_id, credential.student_id, credential.course_key, utc_iso())).fetchone()
-        if row is None:
-            raise PlatformNotFound('published result is not available')
-        score_only = row['result_policy'] == 'score_only'
-        # Reuse the grading boundary's allowlist/bounds even for older stored results.
-        public = sanitize_grade_result({'score': row['score'], 'max_score': row['max_score'],
-            'rubric': {} if score_only else json.loads(row['rubric_json']),
-            'diagnostics': [] if score_only else json.loads(row['diagnostics_json'])}, assignment_max_score=row['max_score'])
-        return {'schema_version': 1, 'student_key': credential.student_key, 'course_key': credential.course_key,
-            'assignment_id': row['assignment_id'], 'submission_id': submission_id, 'feedback_available': not score_only,
-            'result': {'result_id': row['result_id'], 'submission_id': submission_id, 'delivery_mode': 'bundle',
-                'state': 'published', 'source_sha256': row['source_digest'], 'score': public.score,
-                'max_score': public.max_score, 'rubric': dict(public.rubric), 'diagnostics': list(public.diagnostics),
-                'published_at': row['published_at']}}
+    _, payload = published_attempt(state, credential, submission_id, now=utc_iso())
+    return payload
 
 
 def _download(portal, course, kind, identifier, session, form):
@@ -138,7 +112,7 @@ def request(portal, method, path, form, cookies, origin):
             course = (download or detail or search)[1]
             if course not in portal.services or portal.courses and not portal.courses.is_active(course):
                 raise PlatformNotFound()
-            _key, session = portal._session(course, cookies)
+            key, session = portal._session(course, cookies)
             if search:
                 if not isinstance(form.get('csrf'), str) or not hmac.compare_digest(session.csrf.encode(), form['csrf'].encode()):
                     return _json(403, code='invalid_csrf', message='학생 포털을 새로 열고 다시 검색하세요.')
@@ -151,11 +125,11 @@ def request(portal, method, path, form, cookies, origin):
                 response = _json(200, {'student_key': session.credential.student_key, 'course_key': course, **catalog})
             elif download:
                 response = _download(portal, course, download[2], download[3], session, form)
-            else:
-                response = _json(200, published_feedback(portal.services[course].state, session.credential, detail[2]))
-            # Long file verification or feedback projection cannot extend a revoked login.
-            portal._session(course, cookies)
-            return response
+        # Reading a large rubric must not block other students logging in or out.
+        if detail:
+            response = _json(200, published_feedback(portal.services[course].state, session.credential, detail[2]))
+        portal._confirm_student_session(course, cookies, key, session)
+        return response
     except PlatformAPIError as exc:
         return _json(exc.status, code=exc.code, message=exc.safe_message)
     except PlatformAccessDenied:

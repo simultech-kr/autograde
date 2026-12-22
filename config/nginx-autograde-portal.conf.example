@@ -2,6 +2,22 @@
 # Both backend listeners are loopback only; publish TCP 20000 and 20010.
 limit_req_zone $binary_remote_addr zone=portal_web:10m rate=10r/s;
 limit_req_zone $binary_remote_addr zone=portal_api:10m rate=20r/s;
+# One NAT address can represent a full computer lab. Keep password and
+# device-token traffic on the original limits, separate from course work.
+limit_req_zone $binary_remote_addr zone=portal_course:2m rate=10r/s;
+# Sixty active receipts refresh every three seconds behind one NAT. Keep
+# course views separate from claims, practice ZIP downloads and submissions.
+limit_req_zone $binary_remote_addr zone=portal_course_reads:2m rate=24r/s;
+limit_req_zone $binary_remote_addr zone=portal_api_reads:2m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=portal_api_uploads:2m rate=20r/s;
+# Bound the burst reaching the four password-verification slots even when
+# students have distinct IPs. Keep the existing per-IP login ceiling too.
+limit_req_zone $server_name zone=portal_signin:1m rate=8r/s;
+# A class behind one NAT opens the portal at once. Public screen assets,
+# initial pages and sign-in must not exhaust one another's request budgets.
+limit_req_zone $binary_remote_addr zone=portal_pages:2m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=portal_assets:2m rate=120r/s;
+limit_conn_zone $binary_remote_addr zone=portal_asset_connections:2m;
 limit_conn_zone $binary_remote_addr zone=portal_connections:10m;
 
 server {
@@ -13,6 +29,9 @@ server {
     client_max_body_size 64k;
     limit_req_status 429;
     limit_conn portal_connections 100;
+    # Inherited caches and response spill files must not retain grades or sources.
+    proxy_cache off;
+    proxy_max_temp_file_size 0;
     # Keep the real Origin on same-origin login form POSTs. The backend's
     # no-referrer policy can make browsers send Origin: null and fail CSRF checks.
     # Replace only this response header; do not rewrite the request's Origin.
@@ -23,6 +42,44 @@ server {
     # Optional Next.js phase 0-2 pilot, web server block only. Enable the CSV
     # course allowlist and start loopback Node before uncommenting this line.
     # include /opt/autograde/config/nginx-autograde-next.locations.conf.example;
+    location = /student/api/login {
+        limit_req zone=portal_web burst=100 nodelay;
+        limit_req zone=portal_signin burst=64 delay=4;
+        client_max_body_size 64k;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 30s;
+        access_log off;
+        error_log /dev/null crit;
+    }
+    # A longer prefix than /student/api/ keeps the existing Next.js include
+    # independently deployable. Student course requests have their own
+    # allowance. Login, registration and password changes stay on portal_web.
+    location ^~ /student/api/course/ {
+        client_max_body_size 64k;
+        client_body_buffer_size 64k;
+        limit_req zone=portal_course burst=160 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 30s;
+        access_log off;
+        error_log /dev/null crit;
+        # Only the course, assignment and published receipt views are reads.
+        # An extra path component (e.g. /submissions) retains the parent limit.
+        location ~ ^/student/api/course/[a-z0-9_-]+(?:/(?:assignments|submissions)/[A-Za-z0-9_-]+)?$ {
+            limit_except GET { deny all; }
+            limit_req zone=portal_course_reads burst=160 nodelay;
+            proxy_pass http://127.0.0.1:18081;
+        }
+    }
     # Classroom SSE: stream individual updates immediately. When enabling the
     # Next.js include, its ^~ API location must ALSO disable proxy buffering.
     location ~ ^/instructor/api/v1/courses/[a-z0-9_-]+/classroom/events$ {
@@ -35,6 +92,19 @@ server {
         proxy_cache off;
         proxy_intercept_errors off;
         proxy_read_timeout 45s;
+        access_log off;
+        error_log /dev/null crit;
+    }
+    # Building a course ZIP can take longer than rendering the results page.
+    # Keep the snapshot query and credentials on the authenticated Python route.
+    location ~ ^/courses/[a-z0-9_-]+/instructor/(?:semester-results/(?:grades\.csv|submissions\.zip|check\.html)|(?:assignments|drafts)/[A-Za-z0-9_-]+/downloads/submissions-(?:latest|all)\.zip)$ {
+        limit_req zone=portal_web burst=100 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;
+        proxy_intercept_errors off;
+        proxy_read_timeout 120s;
         access_log off;
         error_log /dev/null crit;
     }
@@ -115,6 +185,29 @@ server {
         access_log off;
         proxy_read_timeout 60s;
     }
+    # Instructor semester archive: the app enforces a 64 MiB file + 64 KiB envelope.
+    location ~ ^/courses/[a-z0-9_-]+/instructor/assignments/import-term$ {
+        client_max_body_size 65m;
+        proxy_request_buffering off;
+        limit_req zone=portal_web burst=20 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        access_log off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+    # Instructor-only full assignment archive, 25 MiB plus multipart headers.
+    location ~ ^/courses/[a-z0-9_-]+/instructor/assignments/import$ {
+        client_max_body_size 26m;
+        proxy_request_buffering off;
+        limit_req zone=portal_web burst=20 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        access_log off;
+        proxy_read_timeout 60s;
+    }
     # Git-backed CMS files: 25 MiB each, plus multipart overhead.
     # Keep content Git/CAS directories private; all downloads require API auth.
     location ~ ^/courses/[a-z0-9_-]+/instructor/content/cc_[0-9a-f]+/upload$ {
@@ -140,6 +233,29 @@ server {
         proxy_read_timeout 120s;
         proxy_send_timeout 120s;
     }
+    # Creating or editing a draft with 20,000 Korean characters can exceed
+    # 64 KiB once form-encoded. Nested actions keep their own limits.
+    location ~ ^/courses/[a-z0-9_-]+/instructor/drafts(?:/[A-Za-z0-9_-]+)?$ {
+        client_max_body_size 256k;
+        proxy_request_buffering off;
+        limit_req zone=portal_web burst=100 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        access_log off;
+        proxy_read_timeout 30s;
+    }
+    # URL-encoded Python source fields (32 KiB each, up to two files).
+    location ~ ^/courses/[a-z0-9_-]+/instructor/drafts/[A-Za-z0-9_-]+/python-code/(starter|grading)$ {
+        client_max_body_size 256k;
+        proxy_request_buffering off;
+        limit_req zone=portal_web burst=20 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        access_log off;
+        proxy_read_timeout 30s;
+    }
     # 20,000 Unicode characters can exceed 64k after form URL encoding.
     # Keep the larger limit scoped to the authenticated explanation editor.
     location ~ ^/courses/[a-z0-9_-]+/instructor/assignments/[A-Za-z0-9_-]+/document$ {
@@ -150,6 +266,30 @@ server {
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto https;
         access_log off;
+        proxy_read_timeout 30s;
+    }
+    # A class using a direct link sends both login and claim POSTs. Charge
+    # only the latter to the existing course budget used by the Next.js UI.
+    location ~ ^/courses/[a-z0-9_-]+/claims$ {
+        limit_req zone=portal_course burst=160 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_intercept_errors off;
+        access_log off;
+        error_log /dev/null crit;
+        proxy_read_timeout 30s;
+    }
+    # Only the course landing form. Login POSTs retain portal_web.
+    location ~ ^/courses/[a-z0-9_-]+$ {
+        limit_req zone=portal_pages burst=160 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        access_log off;
+        error_log /dev/null crit;
         proxy_read_timeout 30s;
     }
     location / {
@@ -172,6 +312,33 @@ server {
     client_max_body_size 26m;
     limit_req_status 429;
     limit_conn portal_connections 100;
+    proxy_cache off;
+    proxy_max_temp_file_size 0;
+    # The IDE sends a Content-Length. Stream its archive to the bounded Python
+    # upload handler rather than creating a second copy in client_body_temp_path.
+    location ~ ^/v1/assignments/[A-Za-z0-9][A-Za-z0-9._:-]*/(?:submissions|learning-checkpoints)$ {
+        limit_req zone=portal_api_uploads burst=100 nodelay;
+        proxy_pass http://127.0.0.1:18080;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_request_buffering off;
+        proxy_intercept_errors off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        access_log off;
+    }
+    # IDE startup reads the catalog and starter for each student. Polling
+    # after submission must not delay redemption or the next upload.
+    location ~ ^/v1/(?:accepted-assignments(?:/catalog)?|assignments/[A-Za-z0-9._:-]+/starter|submissions/[A-Za-z0-9_-]+(?:/result)?)$ {
+        limit_req zone=portal_api_reads burst=200 nodelay;
+        proxy_pass http://127.0.0.1:18080;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 120s;
+        proxy_intercept_errors off;
+        access_log off;
+        error_log /dev/null crit;
+    }
     location / {
         limit_req zone=portal_api burst=200 nodelay;
         proxy_pass http://127.0.0.1:18080;

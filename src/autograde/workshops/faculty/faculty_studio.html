@@ -1,0 +1,18 @@
+<dialog id="studio" aria-labelledby="studio-title">
+  <div class="strip"><h2 id="studio-title">내 PC에서 모의 채점</h2><button id="studio-close">닫기</button></div>
+  <h3 id="studio-name"></h3>
+  <p class="small">교수자 전용 · 정답, 예시 오답, 시작 코드를 모든 테스트로 실행합니다. 서버에 전송하지 않으며 공식 점수에는 반영되지 않습니다.</p>
+  <div class="strip controls">
+    <button id="studio-start" class="primary" autofocus>세 코드 실행</button>
+    <button id="studio-stop" hidden>실행 중지</button>
+    <button id="studio-repair" hidden>수정할 곳으로 이동</button>
+    <button id="studio-apply" hidden>오답 예상 점수 수정</button>
+    <button id="studio-preview" hidden>학생용 문제 확인 →</button>
+  </div>
+  <p id="studio-message" role="status" aria-live="polite"></p>
+  <div id="studio-body" class="stack tight"></div>
+  <details id="studio-notices"><summary>실행 환경과 오픈소스 고지</summary>
+    <p class="small">브라우저에서 실행되는 Python 3.12입니다. 파일, 외부 패키지, 시스템 기능과 시간 제한은 채점 서버와 다를 수 있습니다. 공개 전 포털에서 정답과 오답을 검증하세요.</p>
+    <div id="studio-credits"></div>
+  </details>
+</dialog>

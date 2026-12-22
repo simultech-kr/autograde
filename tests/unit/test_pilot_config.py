@@ -53,6 +53,7 @@ def test_loads_typed_config_and_anchors_relative_data_root_at_csv_parent(
         "listen": "127.0.0.1",
         "port": 18080,
         "grading_runtime": "pilot-local",
+        "http_server": "builtin-pilot",
         "bundle_worker_count": 7,
         "external_access_mode": "disabled",
         "instructor_assignment_web_enabled": False,
@@ -81,6 +82,43 @@ def test_portal_accepts_distinct_loopback_listeners(tmp_path):
     config = load_pilot_config(write_config(tmp_path / "pilot.csv", extra=
         "web_public_base_url,http://127.0.0.1:18081\nweb_port,18081\n"))
     assert config.values["web_port"] == 18081
+
+
+@pytest.mark.parametrize("runtime,listen", [("docker", "127.0.0.1"), ("podman", "localhost")])
+def test_asgi_selection_requires_isolated_portal_and_not_legacy_serve(tmp_path, runtime, listen):
+    path = write_config(tmp_path / "pilot.csv", extra=(
+        "http_server,uvicorn-asgi\nweb_port,18081\nweb_public_base_url,https://school.example\n"
+        f"grading_runtime,{runtime}\n"
+    ))
+    path.write_text(path.read_text().replace("http://127.0.0.1:18080", "https://api.school.example")
+                    .replace("listen,127.0.0.1", f"listen,{listen}"))
+    config = load_pilot_config(path)
+    assert config.values["http_server"] == "uvicorn-asgi"
+    with pytest.raises(PilotConfigError, match="--isolated"):
+        apply_pilot_config(SimpleNamespace(command="serve"), config, argv=[])
+    assert not (tmp_path / "state").exists()
+
+
+@pytest.mark.parametrize("extra", [
+    "http_server,asgi\n",
+    "http_server,uvicorn-asgi\n",
+    "http_server,uvicorn-asgi\ngrading_runtime,docker\n",
+    "http_server,uvicorn-asgi\ngrading_runtime,podman\nweb_public_base_url,http://127.0.0.1:18081\nweb_port,18081\n",
+])
+def test_asgi_selection_refuses_unknown_transport_local_grading_or_plain_http(tmp_path, extra):
+    with pytest.raises(PilotConfigError, match="http_server"):
+        load_pilot_config(write_config(tmp_path / "pilot.csv", extra=extra))
+
+
+def test_empty_initial_course_list_requires_web_enrollment(tmp_path):
+    path = tmp_path / "pilot.csv"
+    base = "instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n"
+    with pytest.raises(PilotConfigError, match="seed_pilot_courses"):
+        load_pilot_config(write_config(path, extra=base + "seed_pilot_courses,no\n"))
+    with pytest.raises(PilotConfigError, match="roster_bootstrap_mode"):
+        load_pilot_config(write_config(path, extra="seed_pilot_courses,false\n"))
+    assert load_pilot_config(write_config(path, extra="seed_pilot_courses,true\n")).values["seed_pilot_courses"] is True
+    assert load_pilot_config(write_config(path, extra=base + "seed_pilot_courses,false\n")).values["seed_pilot_courses"] is False
 
 
 def test_next_health_port_is_an_optional_typed_monitoring_setting(tmp_path):
@@ -118,6 +156,52 @@ def test_rubric_web_opt_in(tmp_path):
         'instructor_rubric_web_enabled,true\ninstructor_assignment_web_enabled,true\n'
         'web_public_base_url,http://127.0.0.1:18081\nweb_port,18081\n'))
     assert config.values['instructor_rubric_web_enabled'] is True
+
+
+@pytest.mark.parametrize("runtime,selection,expected", [
+    ("pilot-local", None, None),
+    ("pilot-local", "c+cpp", ("c", "cpp")),
+    ("docker", None, None),
+    ("docker", "python", ("python",)),
+    ("docker", "c+cpp", ("c", "cpp")),
+    ("podman", "python", ("python",)),
+    ("podman", "c+cpp+python", ("c", "cpp", "python")),
+])
+def test_assignment_languages_are_explicit_and_ordered(tmp_path, runtime, selection, expected):
+    extra = f"instructor_assignment_web_enabled,true\ngrading_runtime,{runtime}\n"
+    if runtime != "pilot-local":
+        extra += "instructor_runner_image,registry.example.edu/grade@sha256:" + "a" * 64 + "\n"
+    if selection is not None:
+        extra += f"instructor_assignment_languages,{selection}\n"
+    values = load_pilot_config(write_config(tmp_path / "pilot.csv", extra=extra)).values
+    if expected is None:
+        assert "instructor_assignment_languages" not in values
+    else:
+        assert values["instructor_assignment_languages"] == expected
+
+
+@pytest.mark.parametrize("selection", [
+    "", " ", "Python", "c", "cpp", "cpp+c", "c++", "c+cpp+python+python",
+    "python+c+cpp", "c + cpp", "c+cpp+java", "python;cpp", '"c,cpp"', "python+",
+])
+def test_assignment_languages_reject_empty_or_noncanonical_values(tmp_path, selection):
+    extra = f"instructor_assignment_web_enabled,true\ninstructor_assignment_languages,{selection}\n"
+    with pytest.raises(PilotConfigError, match="empty value|instructor_assignment_languages must be"):
+        load_pilot_config(write_config(tmp_path / "pilot.csv", extra=extra))
+
+
+@pytest.mark.parametrize("extra,error", [
+    ("instructor_assignment_languages,c+cpp\n", "instructor_assignment_web_enabled=true"),
+    ("instructor_assignment_web_enabled,false\ninstructor_assignment_languages,python\n",
+     "instructor_assignment_web_enabled=true"),
+    ("instructor_assignment_web_enabled,true\ninstructor_assignment_languages,python\n", "Docker or Podman"),
+    ("instructor_assignment_web_enabled,true\ninstructor_assignment_languages,c+cpp+python\n", "Docker or Podman"),
+    ("instructor_assignment_web_enabled,true\ninstructor_assignment_languages,python\ngrading_runtime,docker\n",
+     "instructor_runner_image"),
+])
+def test_assignment_languages_require_enabled_authoring_and_compatible_runtime(tmp_path, extra, error):
+    with pytest.raises(PilotConfigError, match=error):
+        load_pilot_config(write_config(tmp_path / "pilot.csv", extra=extra))
 
 
 def test_optional_pilot_values_have_local_defaults(tmp_path: Path) -> None:

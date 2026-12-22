@@ -107,6 +107,23 @@ def test_submitted_student_receives_new_explanation_without_reacceptance(setup, 
         admin.run_one()
         other_id = admin.get_draft('come2201', other['draft_id'])['latest_check']['assignment_id']
         assert request(api_server, f'/v1/assignments/{other_id}/document', token=token)[0] == 403
+        # A replacement cannot be published or silently hide a release with submissions.
+        page = browser.get(BASE + '/drafts/' + other['draft_id']).body
+        assert '학생이 수락하거나 제출한 이력이 있어 기존 버전을 숨길 수 없습니다.' in page
+        assert '학생에게 과제 공개</button>' not in page
+        # A new weekly exercise remains independent from both the original and the replacement.
+        fresh = admin.reuse_release('come2201', release.assignment_id, creation_key='next-week-assignment')
+        assert fresh['description'] == content
+        assert fresh['accepted_count'] == fresh['submission_count'] == 0
+        admin.queue_check('come2201', fresh['draft_id'], 1, True)
+        assert admin.run_one()
+        second = admin.publish('come2201', fresh['draft_id'], 1)
+        assert second.ready and second.assignment_key != release.assignment_key
+        assert state.get_bundle_assignment(release.assignment_id) == release
+        assert state.get_bundle_receipt(sid) == receipt
+        assert request(api_server, f'/v1/submissions/{sid}/result', token=token)[2] == original_result
+        assert request(api_server, f'/v1/assignments/{second.assignment_id}/document', token=token)[0] == 403
+        assert len(json.loads(request(api_server, '/v1/accepted-assignments', token=token)[2])['assignments']) == 1
         assert request(api_server, doc_path, method='POST', token=token, data={})[0] == 405
         service.revoke_current(token)
         assert request(api_server, doc_path, token=token)[0] == 401

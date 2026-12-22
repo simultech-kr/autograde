@@ -31,6 +31,8 @@ def render(overview, score_text, states):
                   '제출 기록 추가 확인 필요' if overview.get('latest_truncated') else '공식 제출 전')
         if row and row['state'] == 'published' and not _scored(row):
             status = '결과 확인 대기'
+        if row and row.get('grading_interrupted'):
+            status = '채점 중단 · 접수 유지'
         current = score_text(row['score'], row['max_score']) if row and _scored(row) else '점수 미확정' if row else '—'
         previous = (score_text(row.get('previous_best_score'), row.get('previous_best_max_score'))
                     if row and row.get('previous_best_id') else '공개된 이전 점수 없음')

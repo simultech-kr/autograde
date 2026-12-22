@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -12,6 +11,79 @@ import stat
 import subprocess
 import sys
 import time
+
+from deployment_config import ASGI_PORTAL_GRACE, ASGI_SUPERVISOR_GRACE, load_profile
+
+
+def web_environment(node, *, stage='runtime'):
+    """Keep the operator's and grader's environment out of the web process.
+
+    Only dependency acquisition needs the institution's npm mirror or CA.
+    This limits inherited variables. Processes still share an OS account.
+    """
+    if stage not in {'runtime', 'install', 'build'}:
+        raise ValueError('Unknown web environment stage')
+    env = {key: os.environ[key] for key in ('LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TMPDIR', 'TEMP', 'TMP')
+           if key in os.environ}
+    # npm uses /usr/bin/env node. Pin the selected installation, including
+    # Homebrew and versioned Node paths, and keep standard POSIX utilities.
+    directory = Path(node).parent
+    env['PATH'] = (str(directory) + os.pathsep if directory.is_absolute() else '') + os.defpath
+    env.update(NODE_ENV='production', NEXT_TELEMETRY_DISABLED='1')
+    if stage == 'runtime':
+        return env
+
+    # Preserve offline caches prepared by prepare_python_install_cache.py.
+    # npm accepts either spelling. Never pass through an npm_config_* wildcard:
+    # it includes script-shell, node-options and credentials.
+    if 'HOME' in os.environ:
+        env['HOME'] = os.environ['HOME']
+    env.update(npm_config_fund='false', npm_config_audit='false', npm_config_update_notifier='false')
+    options = ['cache', 'offline', 'prefer_offline']
+    if stage == 'install':
+        options += ['registry', 'cafile', 'userconfig', 'proxy', 'https_proxy', 'noproxy']
+        for name in ('NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+                     'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy'):
+            if name in os.environ:
+                env[name] = os.environ[name]
+    else:
+        # Do not re-read the user's registry credentials for npm run build.
+        env['npm_config_userconfig'] = os.devnull
+    for option in options:
+        key = 'npm_config_' + option
+        value = os.environ.get(key, os.environ.get(key.upper()))
+        if value is not None:
+            env[key] = value
+    return env
+
+
+def supervisor_busy(root: Path) -> bool:
+    """The lock spans startup and worker drain, unlike the control listener."""
+    import fcntl
+    try:
+        fd = os.open(root / 'run/supervisor.lock', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return False
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError('unexpected supervisor lock type')
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        return False
+    finally:
+        os.close(fd)
+
+
+def installed_http_server(root: Path) -> str:
+    """Also verify starts through systemd or launchd, which bypass deploy.py."""
+    from autograde.pilot_config import load_pilot_config
+    profile = load_profile(root / 'deployment.json')
+    selected = profile.get('http_server', 'builtin-pilot')
+    if load_pilot_config(root / 'pilot.csv').values['http_server'] != selected:
+        raise ValueError('http_server mismatch between deployment.json and pilot.csv')
+    return selected
 
 
 def control(root: Path, command: str, timeout: float = 3) -> dict:
@@ -24,12 +96,16 @@ def control(root: Path, command: str, timeout: float = 3) -> dict:
     return json.loads(reply)
 
 
-def terminate(children: list[subprocess.Popen], grace: float = 15) -> None:
+def terminate(children: list[subprocess.Popen], grace: float = 15, *, portal_guard=None) -> None:
     # Popen retains ownership of unreaped child PIDs. No unrelated PID file is used.
     for child in children:
         if child.poll() is None:
             try:
-                os.killpg(child.pid, signal.SIGTERM)
+                if child is portal_guard:
+                    # Let the application close its own active grading helpers.
+                    child.terminate()
+                else:
+                    os.killpg(child.pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
     deadline = time.monotonic() + grace
@@ -44,7 +120,7 @@ def terminate(children: list[subprocess.Popen], grace: float = 15) -> None:
             child.wait(timeout=5)
 
 
-def guard(argv: list[str]) -> None:
+def guard(argv: list[str], *, asgi=False, report_fd=None) -> None:
     """Keep the session leader alive until its whole process group is stopped.
 
     A web server may exit while one of its workers survives. The guard remains
@@ -65,13 +141,35 @@ def guard(argv: list[str]) -> None:
         process = subprocess.Popen(argv)
         while process.poll() is None and not stopping:
             time.sleep(0.1)
-        # This signal also reaches the guard, whose handler remains installed.
-        os.killpg(os.getpgrp(), signal.SIGTERM)
+        started = time.monotonic()
+        requested = stopping and process.poll() is None
+        expired = False
+        if asgi and process.poll() is None:
+            process.terminate()
+        else:
+            # This signal also reaches the guard, whose handler remains installed.
+            os.killpg(os.getpgrp(), signal.SIGTERM)
         if process.poll() is None:
             try:
-                process.wait(timeout=10)
+                process.wait(timeout=ASGI_PORTAL_GRACE if asgi else 10)
             except subprocess.TimeoutExpired:
-                pass
+                expired = True
+        if asgi:
+            # The guard itself is always reaped with its process group. Report
+            # the actual application result first, through a private pipe the
+            # portal and its helpers never inherit. No process IDs or arguments.
+            outcome = 'timeout' if expired else 'clean' if requested and process.returncode == 0 else 'failed'
+            if report_fd is not None:
+                try:
+                    os.write(report_fd, outcome.encode('ascii'))
+                except OSError:
+                    pass
+                finally:
+                    os.close(report_fd)
+            print(json.dumps({'event': 'portal_stopped', 'outcome': outcome,
+                              'elapsed_ms': round((time.monotonic() - started) * 1000)}),
+                  file=sys.stderr, flush=True)
+            os.killpg(os.getpgrp(), signal.SIGTERM)
         # Allow ordinary workers to flush; then kill this still-owned group,
         # including the guard itself and any surviving descendant.
         time.sleep(0.2)
@@ -80,6 +178,7 @@ def guard(argv: list[str]) -> None:
 
 
 def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
+    import fcntl
     root = root.resolve(strict=True)
     if os.getuid() == 0:
         raise ValueError('Run application processes as the installation owner, not root.')
@@ -89,22 +188,46 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
     address = run / 'control.sock'
     if len(os.fsencode(address)) > 100:
         raise ValueError('installation path is too long for a private control socket')
-    binaries = json.loads((root / 'installation.json').read_text())['binaries']
-    if commands is None:
-        commands = {
-            'portal': [str(root / '.venv/bin/python'), '-m', 'autograde.pilot_portal_cli',
-                       '--config', str(root / 'pilot.csv'), '--isolated'],
-            'web': [binaries['node'], str(root / 'source/web/node_modules/next/dist/bin/next'),
-                    'start', '--hostname', '127.0.0.1', '--port', '18082'],
-        }
     with open(run / 'supervisor.lock', 'a', opener=lambda p, f: os.open(p, f, 0o600)) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        installation = json.loads((root / 'installation.json').read_text())
+        if (installation.get('status') != 'installed'
+                or os.path.lexists(run / 'upgrade.json')):
+            raise ValueError('complete installation or run recover-upgrade before starting the supervisor')
+        binaries = installation['binaries']
+        asgi = False
+        if commands is None:
+            asgi = installed_http_server(root) == 'uvicorn-asgi'
+            commands = {
+                'portal': [str(root / '.venv/bin/python'), '-m', 'autograde.pilot_portal_cli',
+                           '--config', str(root / 'pilot.csv'), '--isolated'],
+                'web': [binaries['node'], str(root / 'source/web/node_modules/next/dist/bin/next'),
+                        'start', '--hostname', '127.0.0.1', '--port', '18082'],
+            }
         if address.exists():
             if not stat.S_ISSOCK(address.lstat().st_mode):
                 raise ValueError('unexpected control socket path')
             address.unlink()
         children, streams = {}, []
         stopping = False
+        report_fd = None
+
+        def finish():
+            nonlocal report_fd
+            try:
+                terminate(list(children.values()), grace=ASGI_SUPERVISOR_GRACE if asgi else 15,
+                          portal_guard=children.get('portal') if asgi else None)
+                children.clear()
+                if report_fd is not None:
+                    try:
+                        value = os.read(report_fd, 32)
+                    except OSError:
+                        value = b''
+                    return {b'clean': 'clean', b'timeout': 'timeout', b'failed': 'failed'}.get(value, 'unknown')
+            finally:
+                if report_fd is not None:
+                    os.close(report_fd)
+                    report_fd = None
 
         def shutdown(*_):
             nonlocal stopping
@@ -126,10 +249,21 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
                     stream = open(root / 'logs' / (name + '.log'), 'ab',
                                   opener=lambda p, f: os.open(p, f, 0o600))
                     streams.append(stream)
-                    children[name] = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--guard', *argv],
-                        cwd=root / 'source/web' if name == 'web' else root,
-                        env=environment, stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
-                        start_new_session=True)
+                    mode, inherited = ['--guard'], ()
+                    if asgi and name == 'portal':
+                        report_fd, writer = os.pipe()
+                        mode, inherited = ['--guard-asgi-report', str(writer)], (writer,)
+                    try:
+                        if inherited:
+                            os.set_blocking(report_fd, False)
+                        children[name] = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *mode, *argv],
+                            cwd=root / 'source/web' if name == 'web' else root,
+                            env=web_environment(argv[0]) if name == 'web' else environment,
+                            stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
+                            start_new_session=True, pass_fds=inherited)
+                    finally:
+                        for descriptor in inherited:
+                            os.close(descriptor)
                 while not stopping:
                     if any(child.poll() is not None for child in children.values()):
                         return 1
@@ -141,8 +275,14 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
                         connection.settimeout(2)
                         try:
                             command = connection.recv(64).decode('ascii').strip()
-                            result = {'running': True, 'processes': {name: p.pid for name, p in children.items()}}
-                            if command == 'stop':
+                            result = {'running': True, 'http_server': 'uvicorn-asgi' if asgi else 'builtin-pilot',
+                                      'processes': {name: p.pid for name, p in children.items()}}
+                            if asgi:
+                                result['supports_stop_report'] = True
+                            if command == 'stop-report' and asgi:
+                                stopping = True
+                                result = {'running': False, 'portal_shutdown': finish()}
+                            elif command == 'stop':
                                 result['stopping'] = True
                                 stopping = True
                             elif command != 'status':
@@ -152,7 +292,7 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
                             continue
                 return 0
         finally:
-            terminate(list(children.values()))
+            finish()
             if address.exists() and stat.S_ISSOCK(address.lstat().st_mode):
                 address.unlink()
             for stream in streams:
@@ -162,8 +302,11 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--guard':
-        guard(sys.argv[2:])
+    if len(sys.argv) > 3 and sys.argv[1] == '--guard-asgi-report':
+        guard(sys.argv[3:], asgi=True, report_fd=int(sys.argv[2]))
+        raise SystemExit(1)
+    if len(sys.argv) > 1 and sys.argv[1] in ('--guard', '--guard-asgi'):
+        guard(sys.argv[2:], asgi=sys.argv[1] == '--guard-asgi')
         raise SystemExit(1)
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, required=True)

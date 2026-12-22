@@ -1,11 +1,14 @@
-"""Run the two-course pilot with separate web and Extension listeners."""
+"""Run the pilot or institution portal with separate web and Extension listeners."""
 from __future__ import annotations
 
 import argparse
 from contextlib import ExitStack
+from importlib import import_module
+from importlib.metadata import version
 import json
 import signal
 import threading
+import time
 from urllib.parse import urlsplit
 
 from .pilot_config import load_pilot_config, NextResultsPolicy
@@ -13,11 +16,12 @@ from .pilot_roster import initialize_student_roster, initialize_web_roster, Rost
 from .platform_auth import create_or_load_auth_secret, create_or_load_instructor_token
 from .platform_bundle_worker import BundleSubmissionProcessor, BundleSubmissionWorker
 from .platform_cli import _bundle_store, _exclusive_course_service_lock, _validate_bundle_assignment, _grader_instance_label
+from .platform_events import emit_operator_event
 from .platform_grader import PilotLocalGrader, ContainerGrader, PILOT_LOCAL_RUNNER
 from .fixed_stdio_grader import PortalContainerGrader
 from .platform_runner_image import RunnerImageAvailabilityChecker
 from .platform_readiness import PortalReadiness
-from .platform_http import create_server
+from .platform_http import DEFAULT_MAX_CONCURRENT_REQUESTS, create_server
 from .platform_portal import COURSES, CourseAPI, CoursePortal
 from .platform_service import StudentPlatformService
 from .platform_state import PlatformStateStore
@@ -25,6 +29,79 @@ from .settings import AppPaths
 from .workspace import WorkspaceBuilder
 from .course_admin import CourseAdminService, EnrollmentAdminService
 from .course_runtime import CourseRuntimeRegistry, SharedCourseWorker
+
+
+class InstructorDependenciesUnavailable(ValueError):
+    """Only static package names and repair instructions may reach launcher logs."""
+
+    def __init__(self, packages):
+        self.packages = tuple(packages)
+        super().__init__(
+            f"교수자 웹에 필요한 패키지가 없거나 호환되지 않습니다 ({', '.join(self.packages)}). "
+            "서버 실행에 사용하는 가상환경을 활성화하고 pyproject.toml이 있는 Autograde 폴더에서 "
+            "`python -m pip install -e .` 실행 후 `python -m pip check`로 확인하고 서버를 다시 시작하세요. "
+            "휠 배포 환경에서는 승인된 서버 휠과 의존성을 같은 가상환경에 다시 설치하세요."
+        )
+
+
+def _check_instructor_dependencies():
+    """Exercise the lazy login, Excel and bounded upload dependencies before binding."""
+    from .instructor_upload import parse_instructor_upload
+
+    unavailable = []
+    failures = (ImportError, OSError, AttributeError, RuntimeError, TypeError, ValueError)
+    for module, symbols in (
+        ("cryptography.fernet", ("Fernet", "InvalidToken")),
+        ("defusedxml.ElementTree", ("iterparse",)),
+        ("openpyxl", ("Workbook", "load_workbook")),
+        ("openpyxl.styles", ("Font", "PatternFill")),
+        ("openpyxl.utils.cell", ("coordinate_to_tuple", "get_column_letter")),
+    ):
+        package = module.partition(".")[0]
+        if package in unavailable:
+            continue
+        try:
+            imported = import_module(module)
+            if not all(callable(getattr(imported, name, None)) for name in symbols):
+                unavailable.append(package)
+        except failures:
+            unavailable.append(package)
+
+    # Older versions import successfully but cannot enforce our header limits.
+    # Use the production parser with one synthetic byte, without touching disk.
+    try:
+        result = parse_instructor_upload(
+            "multipart/form-data; boundary=probe",
+            b'--probe\r\nContent-Disposition: form-data; name="file"; filename="probe"\r\n\r\nx\r\n--probe--\r\n',
+            file_limit=1,
+        )
+        if result != {"file": b"x"}:
+            unavailable.append("python-multipart")
+    except failures:
+        unavailable.append("python-multipart")
+    if unavailable:
+        raise InstructorDependenciesUnavailable(unavailable)
+
+
+class HTTPDependenciesUnavailable(ValueError):
+    def __init__(self):
+        super().__init__(
+            "선택한 uvicorn-asgi 서버 구성 요소가 없거나 버전이 다릅니다. "
+            "서버 가상환경에서 `python -m pip install -e '.[server]'` 후 "
+            "`python -m pip check`를 실행하세요. 휠 설치 시 동일 버전의 server 추가 패키지를 포함하세요."
+        )
+
+
+def _asgi_factory():
+    # The listener uses Uvicorn's h11 protocol hooks for controlled admission
+    # and shutdown. Do not silently load an untested protocol implementation.
+    try:
+        if version("uvicorn") != "0.54.0" or version("h11") != "0.16.0":
+            raise HTTPDependenciesUnavailable()
+        import_module("autograde.platform_asgi")
+        return import_module("autograde.asgi_server").create_asgi_server
+    except (ImportError, OSError, AttributeError, RuntimeError, TypeError) as exc:
+        raise HTTPDependenciesUnavailable() from exc
 
 
 def _validate_mode(values, *, isolated):
@@ -40,6 +117,17 @@ def _validate_mode(values, *, isolated):
             raise ValueError("isolated instructor authoring requires instructor_runner_image")
     elif values["grading_runtime"] != "pilot-local":
         raise ValueError("container portal requires explicit --isolated staging mode")
+    transport = values.get("http_server", "builtin-pilot")
+    factory = create_server
+    if transport == "uvicorn-asgi":
+        if not isolated or values.get("listen") not in {"127.0.0.1", "localhost"}:
+            raise ValueError("uvicorn-asgi requires --isolated and a loopback listener")
+        factory = _asgi_factory()
+    elif transport != "builtin-pilot":
+        raise ValueError("Unknown HTTP server")
+    if values.get("instructor_assignment_web_enabled"):
+        _check_instructor_dependencies()
+    return factory
 
 
 def _course_grader(values, paths, state, course, *, isolated):
@@ -76,14 +164,35 @@ def _create_course_runtime(values, paths, state, course, *, isolated, secret,
         return service, processor, grader, resources.pop_all()
 
 
+def _drain_workers(workers, graders, *, use_asgi=False):
+    # Validation and grading share one shutdown budget, including when one
+    # queue is stuck. Signal both before blocking on either one.
+    deadline = time.monotonic() + 30
+    for worker in workers:
+        worker.stop(timeout=0)
+    waiting = [worker for worker in workers
+               if not worker.stop(timeout=max(0, deadline - time.monotonic()))]
+    if waiting:
+        if use_asgi:
+            emit_operator_event("portal_drain_grader_cleanup", component="portal", level="warning")
+        for grader in graders:
+            grader.close()
+        for worker in waiting:
+            if not worker.stop(timeout=max(0, deadline + 5 - time.monotonic())):
+                raise RuntimeError("A grading worker failed to shut down")
+
+
 def run(config, *, isolated=False):
     values = config.values
-    _validate_mode(values, isolated=isolated)
+    server_factory = _validate_mode(values, isolated=isolated)
+    transport = values.get("http_server", "builtin-pilot")
+    use_asgi = transport == "uvicorn-asgi"
     admin_enabled = values.get("instructor_assignment_web_enabled", False)
     if not {"web_port", "web_public_base_url"} <= values.keys():
         raise ValueError("portal requires web_port and web_public_base_url in CSV")
     paths = AppPaths.from_value(values["data_root"]).ensure()
-    state = PlatformStateStore(paths.database)
+    state = PlatformStateStore(paths.database, initialize=False)
+    state.migrate(seed_pilot_courses=values.get("seed_pilot_courses", True))
     courses = CourseAdminService(state)
     secret = create_or_load_auth_secret(paths.platform_auth_secret)
     instructor = create_or_load_instructor_token(paths.platform_instructor_token)
@@ -152,8 +261,10 @@ def run(config, *, isolated=False):
             content_service = ContentService(state, paths.root / 'content')
             extension_distribution = ExtensionDistribution(state, paths.root / 'ide-extensions')
             assignments = AssignmentAdminService(state, paths, course_status=lambda key: courses.get_course(key)["status"],
-                grading_runtime=values["grading_runtime"], runner_image=values.get("instructor_runner_image"))
+                grading_runtime=values["grading_runtime"], runner_image=values.get("instructor_runner_image"),
+                languages=values.get("instructor_assignment_languages"))
             workers.append(assignments)
+            operations.readiness.register_validation_worker(assignments, runner_image=values.get("instructor_runner_image"))
             rubrics = None
             if values.get("instructor_rubric_web_enabled", False):
                 from .rubric_catalog import open_web_catalog
@@ -201,20 +312,34 @@ def run(config, *, isolated=False):
             (values["port"], api, values["public_base_url"]),
             (values["web_port"], web, values["web_public_base_url"]),
         ):
-            server = create_server((values["listen"], port), facade, public_base_url=origin,
-                                   readiness_check=web_readiness if facade is web else readiness)
+            server = server_factory((values["listen"], port), facade, public_base_url=origin,
+                                    max_pending_requests=DEFAULT_MAX_CONCURRENT_REQUESTS,
+                                    readiness_check=web_readiness if facade is web else readiness)
             server.screen_sharing = screen_sharing
             stack.callback(server.server_close)
             servers.append(server)
+        operations.http_overview = lambda: {
+            "transport": transport,
+            "api": servers[0].http_activity.snapshot(),
+            "web": servers[1].http_activity.snapshot(),
+        }
         # Bind both sockets and validate assignments before committing initialization.
         # No HTTP requests are served until all roster rows are committed.
         roster = (initialize_web_roster(state) if values.get("roster_bootstrap_mode") == "web"
                   else initialize_student_roster(state, config.source.parent / "student_roster.csv"))
-        previous = {}
+        # A Python signal may interrupt Event.wait() while its non-reentrant
+        # condition lock is held. Only change a flag here; the main loop sets
+        # the readiness event outside the handler within one polling interval.
+        shutdown_requested = False
+
+        def request_shutdown(*_):
+            nonlocal shutdown_requested
+            shutdown_requested = True
+
         if threading.current_thread() is threading.main_thread():
             for sig in (signal.SIGTERM, signal.SIGINT):
-                previous[sig] = signal.signal(sig, lambda *_: stop.set())
-            stack.callback(lambda: [signal.signal(sig, handler) for sig, handler in previous.items()])
+                previous = signal.signal(sig, request_shutdown)
+                stack.callback(signal.signal, sig, previous)
 
         def serve(server):
             try:
@@ -232,31 +357,51 @@ def run(config, *, isolated=False):
                 thread = threading.Thread(target=serve, args=(server,), daemon=True)
                 thread.start()
                 threads.append(thread)
+            if use_asgi and not all(server.wait_started() for server in servers):
+                raise RuntimeError("ASGI listener startup failed")
             print(json.dumps({"ok": True, "web": values["web_public_base_url"],
+                              "http_server": transport,
                               "api": values["public_base_url"], "courses": [c for c in COURSES if c in services] + [c for c in services if c not in COURSES],
                               "roster": roster,
                               "workers": values["bundle_worker_count"],
                               "grading": values["grading_runtime"] if isolated else "pilot-local (trusted code only)",
                               "deployment_ready": False,
                               "mode": "isolated-staging" if isolated else "trusted-pilot"}), flush=True)
-            while not stop.wait(0.25):
-                if screen_sharing:
+            while not shutdown_requested and not stop.wait(0.25):
+                if screen_sharing and not shutdown_requested:
                     screen_sharing.expire()
         finally:
+            stop.set()
+            if use_asgi:
+                # Emit only static stage names. A stalled process may never
+                # reach the next marker before its supervisor's deadline.
+                emit_operator_event("portal_drain_started", component="portal", level="info")
+                for server in servers:
+                    server.request_shutdown()
+                emit_operator_event("portal_drain_listeners_signalled", component="portal", level="info")
+                # Stop polling for new work during HTTP drain. Any late
+                # receipts are durable and recovered by the next startup.
+                for worker in workers:
+                    worker.stop(timeout=0)
+                emit_operator_event("portal_drain_workers_signalled", component="portal", level="info")
             for server, thread in zip(servers, threads):
                 if thread.is_alive():
                     server.shutdown()
                 thread.join(timeout=5)
-            # Stop every queue before waiting, so idle recovery waits overlap.
-            for worker in workers:
-                worker.stop(timeout=0)
-            for worker in workers:
-                if not worker.stop(timeout=30):
-                    for grader in graders:
-                        grader.close()
-                    worker.stop(timeout=5)
+                if use_asgi:
+                    event = "portal_drain_api" if server is servers[0] else "portal_drain_web"
+                    if thread.is_alive():
+                        emit_operator_event(event + "_join_pending", component="portal", level="warning")
+                    else:
+                        emit_operator_event(event + "_stopped", component="portal", level="info")
+            _drain_workers(workers, graders, use_asgi=use_asgi)
+            if use_asgi:
+                emit_operator_event("portal_drain_workers_stopped", component="portal", level="info")
         if failures:
             raise RuntimeError("pilot HTTP listener stopped unexpectedly") from failures[0]
+    if use_asgi:
+        # Include server_close, per-course resources and service lock release.
+        emit_operator_event("portal_drain_complete", component="portal", level="info")
 
 
 def main(argv=None):
@@ -267,6 +412,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         run(load_pilot_config(args.config), isolated=args.isolated)
+    except HTTPDependenciesUnavailable as exc:
+        print(json.dumps({"ok": False, "error": "http_dependencies_unavailable",
+                          "message": str(exc)}, ensure_ascii=False))
+        return 1
+    except InstructorDependenciesUnavailable as exc:
+        print(json.dumps({"ok": False, "error": "instructor_dependencies_unavailable",
+                          "packages": exc.packages, "message": str(exc)}, ensure_ascii=False))
+        return 1
     except RosterBootstrapError as exc:
         print(json.dumps({"ok": False, "error": "roster_initialization_failed", "message": str(exc)}, ensure_ascii=False))
         return 1

@@ -3,12 +3,14 @@
 import { courseLocationLabels } from "../../lib/courseLabel.ts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell, PageHeading } from "../../components/InstructorUI";
-import { ApiError, bootstrap, entryURL, results, terminalError } from "../../lib/api/client";
-import { ContractError, type Bootstrap, type Results } from "../../lib/contracts/instructor";
+import { ApiError, bootstrap, entryURL, progress, results, terminalError } from "../../lib/api/client";
+import { ContractError, type Bootstrap, type ProgressSnapshot, type Results } from "../../lib/contracts/instructor";
 import { availableModules } from "../registry";
 import { selectedCourse } from "../navigation";
-import { defaultQuery, filterKey, formatTime, pageURL, parseQuery, pollDelay, statusNames, statuses, type ResultsQuery, type Sort, type Status } from "./query";
+import { caseSelection, defaultQuery, filterKey, formatTime, pageURL, parseQuery, pollDelay, statusNames, statuses, type ResultsQuery, type Sort, type Status } from "./query";
 import { AssignmentDownloadsLink, refreshPresentation, ResultsOverview, ResultsTable } from "./ResultsView";
+import { CaseInsights } from "./CaseInsights";
+import { GradingStatus } from "./GradingStatus";
 import { assignmentLabels } from "./assignmentLabels";
 import styles from "./dashboard.module.css";
 
@@ -25,7 +27,7 @@ export function InstructorDashboard() {
   const [course, setCourse] = useState("");
   const [query, setQuery] = useState<ResultsQuery>(defaultQuery);
   const [studentInput, setStudentInput] = useState("");
-  const [data, setData] = useState<{ key: string; value: Results } | null>(null);
+  const [data, setData] = useState<{ key: string; value: Results; live?: ProgressSnapshot } | null>(null);
   const [error, setError] = useState<Failure | null>(null);
   const [loading, setLoading] = useState(true);
   const [booting, setBooting] = useState(true);
@@ -35,12 +37,45 @@ export function InstructorDashboard() {
   const [bootEpoch, setBootEpoch] = useState(0);
   const [refreshEpoch, setRefreshEpoch] = useState(0);
   const studentSearch = useRef<HTMLInputElement>(null);
-  const version = useRef<{ scope: string; value: string } | null>(null);
+  const resultsPanel = useRef<HTMLElement>(null);
+  const pendingCaseFocus = useRef<ResultsQuery | null>(null);
+  const pendingCaseView = useRef<ResultsQuery | null>(null);
+  const version = useRef<{ scope: string; value: string; watchKey?: string } | null>(null);
   const automaticRef = useRef(true);
   const pollControl = useRef<() => void>(() => {});
   const viewKey = JSON.stringify([course, query]);
   const visibleData = data?.key === viewKey ? data.value : null;
-  const lastSuccess = visibleData?.server_time || "";
+  const live = data?.key === viewKey ? data.live : undefined;
+  const grading = live?.grading_progress || visibleData?.grading_progress;
+  const lastSuccess = visibleData && live?.version === visibleData.version ? live.server_time : visibleData?.server_time || "";
+
+  // Give a count opened from assignment detail (or a test button) a useful
+  // landing position. Do not move the page on background refresh or search.
+  useEffect(() => {
+    if (pendingCaseView.current !== query || !visibleData) return;
+    pendingCaseView.current = null;
+    const panel = resultsPanel.current?.querySelector<HTMLElement>("[data-case-insights]");
+    const list = resultsPanel.current?.querySelector<HTMLElement>("[data-result-list]");
+    if (panel && list && list.getBoundingClientRect().top + 240 > window.innerHeight) {
+      panel.scrollIntoView?.({ block: "start" });
+    }
+  }, [query, visibleData]);
+
+  // Case buttons unmount during a scoped request. Restore keyboard focus only
+  // for that action, never during polling, history navigation or a later search.
+  useEffect(() => {
+    if (!pendingCaseFocus.current) return;
+    if (pendingCaseFocus.current !== query || !identity || error || changed || paused) {
+      pendingCaseFocus.current = null;
+      return;
+    }
+    if (!visibleData) return;
+    pendingCaseFocus.current = null;
+    if (document.activeElement !== document.body) return;
+    const selector = query.caseFilter ? '[data-case-filter][aria-pressed="true"], [data-case-filter=""]' : '[data-case-filter]';
+    const button = resultsPanel.current?.querySelector<HTMLButtonElement>(selector);
+    (button || resultsPanel.current?.querySelector<HTMLElement>("[data-result-list]"))?.focus();
+  }, [query, visibleData, identity, error, changed, paused]);
 
   // Reauthenticate after history restoration: do not redisplay a previous user's data.
   useEffect(() => {
@@ -57,6 +92,7 @@ export function InstructorDashboard() {
     setBooting(true); setLoading(true); setError(null); setData(null); setIdentity(null);
     version.current = null;
     const params = new URLSearchParams(window.location.search); const initial = parseQuery(params);
+    pendingCaseView.current = initial.caseFilter ? initial : null;
     setQuery(initial); setStudentInput(initial.student); setCourse(params.get("course_key") || "");
     bootstrap(controller.signal).then(value => {
       if (!alive || controller.signal.aborted) return;
@@ -78,9 +114,11 @@ export function InstructorDashboard() {
     window.history.replaceState(null, "", pageURL(course, query));
     const scope = `${course}:${filterKey(query)}`;
     if (version.current?.scope !== scope) version.current = null;
+    if (version.current && version.current.watchKey !== viewKey) version.current.watchKey = undefined;
     let alive = true; let inFlight = false; let stopped = false; let failures = 0;
     let controller: AbortController | null = null; let timer: ReturnType<typeof setTimeout> | undefined;
-    setChanged(false); setError(null); setLoading(true);
+    if (version.current?.watchKey !== viewKey) setChanged(false);
+    setError(null); setLoading(true);
     setData(previous => previous?.key === viewKey ? previous : null);
     const available = () => document.visibilityState !== "hidden" && navigator.onLine;
     const schedule = () => { if (alive && !stopped && automaticRef.current && available()) timer = setTimeout(load, pollDelay(failures)); };
@@ -89,12 +127,30 @@ export function InstructorDashboard() {
       setPaused(false); inFlight = true; controller = new AbortController(); const current = controller;
       let timedOut = false; const timeout = setTimeout(() => { timedOut = true; current.abort(); }, 15000);
       try {
+        // Poll only the aggregate for the current page. The list and its
+        // version stay paired until the instructor chooses to replace them.
+        if (version.current?.watchKey === viewKey) {
+          const expected = version.current.value;
+          try {
+            const snapshot = await progress(course, query.assignment, current.signal);
+            if (!alive || current.signal.aborted) return;
+            setData(previous => previous?.key === viewKey ? { ...previous, live: snapshot } : previous);
+            setChanged(snapshot.version !== expected);
+            setError(null); failures = 0;
+            return;
+          } catch (err) {
+            if (!alive || (current.signal.aborted && !timedOut)) return;
+            // A server rollback may no longer understand progress_only.
+            if (!(err instanceof ApiError && err.status === 400 && ["invalid_query", "invalid_request"].includes(err.code))) throw err;
+            version.current = { scope, value: expected };
+          }
+        }
         const response = await results(course, query, current.signal, version.current?.scope === scope ? version.current.value : undefined);
         if (!alive || current.signal.aborted) return;
         if (response.course_key !== course || response.page !== query.page) throw new ContractError();
-        version.current = { scope, value: response.version };
+        version.current = { scope, value: response.version, watchKey: response.grading_progress ? viewKey : undefined };
         setData({ key: viewKey, value: response });
-        setError(null); failures = 0;
+        setChanged(false); setError(null); failures = 0;
       } catch (err) {
         if (!alive || (current.signal.aborted && !timedOut)) return;
         if (err instanceof ApiError && err.code === "result_set_changed") {
@@ -121,13 +177,32 @@ export function InstructorDashboard() {
     return () => { alive = false; controller?.abort(); clearTimeout(timer); pollControl.current = () => {}; document.removeEventListener("visibilitychange", visibility); window.removeEventListener("online", visibility); window.removeEventListener("offline", visibility); };
   }, [identity, course, query, refreshEpoch, viewKey]);
 
-  function changeCourse(key: string) {
-    version.current = null; setData(null); setError(null); setCourse(key); setQuery(defaultQuery); setStudentInput("");
+  function navigate(next: ResultsQuery, destination = course) {
+    // Back from a test group restores the exact search that led to it. Polls,
+    // retries and pagination continue to replace the current history item.
+    if (next.caseFilter !== query.caseFilter) window.history.pushState(null, "", pageURL(destination, next));
+    setQuery(next);
   }
-  function changeFilters(patch: Partial<ResultsQuery>) { setQuery(q => ({ ...q, ...patch, page: 1 })); }
-  function resetFilters() { setQuery(defaultQuery); setStudentInput(""); studentSearch.current?.focus(); }
+  function changeCourse(key: string) {
+    version.current = null; setData(null); setError(null); setCourse(key); navigate(defaultQuery, key); setStudentInput("");
+  }
+  function changeFilters(patch: Partial<ResultsQuery>) {
+    navigate({ ...query, ...patch, page: 1 });
+  }
+  function selectCase(caseFilter: string) {
+    const next = { ...query, caseFilter, page: 1 };
+    if (caseFilter) { setStudentInput(""); next.student = ""; next.status = "all"; }
+    pendingCaseFocus.current = next;
+    pendingCaseView.current = next.caseFilter ? next : null;
+    navigate(next);
+  }
+  function resetFilters() { navigate(defaultQuery); setStudentInput(""); studentSearch.current?.focus(); }
   function refresh() { setRefreshEpoch(n => n + 1); }
-  function applyLatest() { version.current = null; setQuery(q => ({ ...q, page: 1 })); }
+  function applyLatest() { version.current = null; setData(null); setQuery(q => ({ ...q, page: 1 })); }
+  function showPending() {
+    version.current = null; setData(null); setStudentInput("");
+    navigate({ ...query, student: "", caseFilter: "", status: "pending", page: 1 });
+  }
   function search(event: FormEvent<HTMLFormElement>) { event.preventDefault(); changeFilters({ student: studentInput.trim() }); }
   const assignments = visibleData?.assignments || [];
   const unknownAssignment = query.assignment && !assignments.some(a => a.assignment_id === query.assignment);
@@ -135,9 +210,17 @@ export function InstructorDashboard() {
   const labels = assignmentLabels(assignments);
   const assignmentLabel = query.assignment ? labels.get(query.assignment) || "선택한 과제" : "전체 과제";
   const activeCourse = selectedCourse(identity?.courses, course);
+  const authURL = entryURL(course, query.assignment, query.caseFilter);
+  const selectedCase = caseSelection(query.caseFilter);
   const classicParams = new URLSearchParams({legacy: "1"});
   if (query.assignment) classicParams.set("assignment_id", query.assignment);
-  if (query.status !== "all") classicParams.set("result_view", query.status);
+  if (query.caseFilter) {
+    classicParams.set("case_filter", query.caseFilter);
+    if (query.student) classicParams.set("student", query.student);
+    if (query.sort !== "recent") classicParams.set("sort", query.sort);
+    if (query.page > 1) classicParams.set("page", String(query.page));
+  }
+  if (query.status !== "all") classicParams.set("status", query.status);
   const classicURL = activeCourse ? `/courses/${activeCourse.course_key}/instructor/submissions?${classicParams}` : "/instructor";
   const refreshState = refreshPresentation({ changed, paused, automatic, failed: Boolean(error), loading, lastSuccess });
   const hasFilters = query.assignment !== defaultQuery.assignment || query.status !== defaultQuery.status ||
@@ -158,7 +241,7 @@ export function InstructorDashboard() {
           {error.requestId && <p className={styles.requestId}>문의용 요청 ID: {error.requestId}</p>}
           <div className={styles.messageActions}>
             {error.code !== "next_ui_disabled" && (error.terminal || !identity) && (
-              <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
+              <a data-testid="auth-entry" className={styles.button} href={authURL}>
                 교수자 인증
               </a>
             )}
@@ -174,7 +257,7 @@ export function InstructorDashboard() {
       {booting && (
         <section className={styles.notice}>
           <p role="status">교수자 접근 권한을 확인하고 있습니다…</p>
-          <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
+          <a data-testid="auth-entry" className={styles.button} href={authURL}>
             교수자 인증
           </a>
           <p className={styles.helpText}>
@@ -187,7 +270,7 @@ export function InstructorDashboard() {
         <section className={styles.notice}>
           <h2>교수자 인증</h2>
           <p>기존 교수자 계정으로 인증한 후 담당 수업을 확인할 수 있습니다.</p>
-          <a data-testid="auth-entry" className={styles.button} href={entryURL(course, query.assignment)}>
+          <a data-testid="auth-entry" className={styles.button} href={authURL}>
             교수자 인증
           </a>
         </section>
@@ -225,10 +308,10 @@ export function InstructorDashboard() {
           {course && (
             <>
               {visibleData && (
-                <ResultsOverview summary={visibleData.summary} assignmentLabel={assignmentLabel} />
+                <ResultsOverview summary={visibleData.summary} assignmentLabel={assignmentLabel} stale={changed} />
               )}
 
-              <section className={styles.results} aria-label="학생 결과">
+              <section className={styles.results} aria-label="학생 결과" ref={resultsPanel}>
                 <div className={styles.sectionHeading}>
                   <h2>학생별 제출 결과</h2>
                   <p>접수·채점 대기는 0점이 아닙니다.</p>
@@ -239,7 +322,7 @@ export function InstructorDashboard() {
                     <select
                       data-testid="assignment-select"
                       value={query.assignment}
-                      onChange={e => changeFilters({ assignment: e.target.value })}
+                      onChange={e => changeFilters({ assignment: e.target.value, caseFilter: "" })}
                     >
                       <option value="">전체 과제</option>
                       {unknownAssignment && (
@@ -293,6 +376,7 @@ export function InstructorDashboard() {
 
                 <p className={styles.filterScope} data-testid="filter-scope">
                   <strong>목록 조건</strong> {assignmentLabel} · {statusNames[query.status]}
+                  {selectedCase && <> · {selectedCase.index && `테스트 ${selectedCase.index} `}{selectedCase.label}</>}
                   {query.student && <> · 학생 검색: <strong>{query.student}</strong></>}
                   {visibleData && <span>조건에 맞는 결과 <strong>{visibleData.total.toLocaleString("ko-KR")}건</strong></span>}
                   {hasFilters && <button type="button" data-testid="reset-filters" className={`${styles.secondary} ${styles.resetFilters}`} onClick={resetFilters}>필터 초기화</button>}
@@ -333,6 +417,13 @@ export function InstructorDashboard() {
                   </div>
                 </div>
 
+                {grading && visibleData && (
+                  <GradingStatus progress={grading} asOf={live?.server_time || visibleData.server_time}
+                    scope={assignmentLabel} changed={changed} inactive={paused || Boolean(error) || !automatic}
+                    operations={Boolean(identity.portal_navigation?.some(group => group.items.some(item => item.href === "/instructor/operations")))}
+                    pendingView={query.status === "pending" && !query.caseFilter && !query.student && !changed}
+                    onPending={showPending} />
+                )}
                 {changed && (
                   <div role="status" data-testid="update-notice" className={styles.notice}>
                     <strong>목록이 변경되었습니다.</strong>
@@ -341,11 +432,21 @@ export function InstructorDashboard() {
                   </div>
                 )}
 
-                <div aria-busy={loading} className={styles.tableArea}>
+                {visibleData && selectedAssignment && (
+                  <CaseInsights
+                    insights={visibleData.case_insights}
+                    courseKey={visibleData.course_key}
+                    assignmentId={selectedAssignment.ready ? selectedAssignment.assignment_id : undefined}
+                    active={query.caseFilter}
+                    onSelect={selectCase}
+                  />
+                )}
+                <div aria-busy={loading} className={styles.tableArea} data-result-list tabIndex={-1}>
                   {loading && !visibleData ? (
                     <p role="status" className={styles.loading}>제출 결과를 불러오고 있습니다…</p>
                   ) : visibleData ? (
-                    <ResultsTable rows={visibleData.rows} assignments={visibleData.assignments} courseKey={visibleData.course_key} />
+                    <ResultsTable rows={visibleData.rows} assignments={visibleData.assignments}
+                      courseKey={visibleData.course_key} caseIndex={selectedCase?.index} />
                   ) : !error && !changed ? (
                     <p className={styles.loading}>연결되면 결과를 표시합니다.</p>
                   ) : null}

@@ -37,7 +37,8 @@ def serving(facade, origin):
         thread.join(5)
 
 
-def request(server, path, *, method="GET", data=None, cookie=None, token=None, origin=None, raw=None, authorization=None):
+def request(server, path, *, method="GET", data=None, cookie=None, token=None, origin=None, raw=None,
+            authorization=None, idempotency_key="portal-submission-01"):
     headers = {}
     body = raw
     if data is not None:
@@ -56,7 +57,7 @@ def request(server, path, *, method="GET", data=None, cookie=None, token=None, o
     if origin:
         headers["Origin"] = origin
     if raw:
-        headers.update({"Content-Type": "application/gzip", "Idempotency-Key": "portal-submission-01"})
+        headers.update({"Content-Type": "application/gzip", "Idempotency-Key": idempotency_key})
     conn = http.client.HTTPConnection(*server.server_address[:2], timeout=30)
     try:
         conn.request(method, path, body, headers)
@@ -76,7 +77,8 @@ def cookie(headers):
 
 
 @pytest.fixture
-def portal(tmp_path):
+def portal(tmp_path, request):
+    runner_image = getattr(request, 'param', 'pilot-local:v1')
     state = PlatformStateStore(tmp_path / "state.sqlite3")
     store = BundleStore(tmp_path / "bundles")
     starter = tmp_path / "starter"
@@ -103,7 +105,7 @@ def portal(tmp_path):
             assignment_id=f"asn_{course}", course_key=course, assignment_key="lab01", release_id="v1",
             title=f"{course} 실습", starter_path=str(bundle.path), starter_digest=bundle.digest,
             starter_size_bytes=bundle.compressed_bytes, assessment_path=str(assessment),
-            assessment_digest=digest, runner_image="pilot-local:v1", rubric_version="v1", max_score=10,
+            assessment_digest=digest, runner_image=runner_image, rubric_version="v1", max_score=10,
             result_policy="immediate", opens_at=now - timedelta(days=1), due_at=now + timedelta(days=1), ready=True)
     web = CoursePortal(services, SECRET, WEB, API)
     with ExitStack() as stack:
@@ -189,6 +191,22 @@ def test_separate_listeners_auth_download_submit_refresh_and_logout(portal, tmp_
     assert request(api, "/v1/assignment-claims/redeem", method="POST", data={"device_code": device, "claim_code": code})[0] == 403
 
 
+def test_standalone_student_entry_preserves_course_and_auth_boundaries(portal):
+    web, api, *_ = portal
+    status, _, page = request(web, "/app/student")
+    assert status == 200 and b'/courses/come3105/portal' in page and b'href="/app/student"' not in page
+    for suffix, target in (("", "assignments"), ("&view=scores&tab=gradebook", "results")):
+        status, headers, _ = request(web, "/app/student?course_key=come3105" + suffix)
+        assert status == 303 and headers["Location"] == "/courses/come3105/" + target
+        status, _, page = request(web, headers["Location"])
+        assert status == 200 and b'name="password"' in page and b'20260001' not in page
+    assert request(api, "/app/student")[0] == 404
+    assert request(web, "/app/student?course_key=come3105&view=materials")[0] == 404
+    assert request(web, "/app/student?course_key=unknown")[0] == 404
+    assert request(web, "/app/student?course_key=come3105&next=https://example.com")[0] == 400
+    assert request(web, "/app/student", method="POST", data={})[0] == 405
+
+
 def test_wrong_password_csrf_reset_and_course_boundary(portal):
     web, api, services, portal_web, _ = portal
     assert login(web, "come2201", "000001")[0] == 403
@@ -241,6 +259,41 @@ def test_twenty_five_students_across_both_courses(portal):
         return request(api, f"/v1/assignments/asn_{course}/starter", token=tokens["access_token"])[0]
     with ThreadPoolExecutor(max_workers=25) as pool:
         assert list(pool.map(run, range(25))) == [200] * 25
+
+
+def test_parallel_entry_and_login_rendering_keep_claim_consumption_atomic(portal, monkeypatch):
+    web, _, _, portal_web, _ = portal
+    # Two independent course logins can reach each render together. Holding the
+    # session lock while reading course details would block the second one.
+    def synchronized(render):
+        both = threading.Barrier(2, timeout=5)
+
+        def wrapped(*args, **kwargs):
+            both.wait()
+            return render(*args, **kwargs)
+
+        return wrapped
+
+    with monkeypatch.context() as patch:
+        for name in ("_entry", "_assignments"):
+            patch.setattr(portal_web, name, synchronized(getattr(portal_web, name)))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            tasks = [pool.submit(login, web, course, pin)
+                     for course, pin in (("come3105", "000001"), ("come2201", "000002"))]
+            first, second = [f.result(timeout=10) for f in tasks]
+    assert first[0] == second[0] == 200
+    assert b"asn_come3105" in first[2] and b"asn_come2201" not in first[2]
+    assert b"asn_come2201" in second[2] and b"asn_come3105" not in second[2]
+    ready = threading.Barrier(2, timeout=5)
+
+    def issue():
+        ready.wait()
+        return request(web, "/courses/come3105/claims", method="POST", cookie=cookie(first[1]), origin=WEB,
+                       data={"csrf": csrf(first[2]), "assignment_id": "asn_come3105"})[0]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        attempts = [pool.submit(issue) for _ in range(2)]
+        assert sorted(f.result(timeout=10) for f in attempts) == [200, 403]
 
 
 def test_atomic_code_redemption_and_refresh_replay(portal):

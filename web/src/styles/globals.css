@@ -145,6 +145,10 @@ p {
   border-radius: var(--radius-sm);
 }
 
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
 .skip-link:focus {
   top: var(--space-3);
 }

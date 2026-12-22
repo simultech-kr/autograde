@@ -6,16 +6,18 @@ import json
 import pytest
 
 from autograde.assignment_admin import AssignmentAdminService
+from autograde.course_admin import CourseAdminService
 from autograde.platform_service import PlatformAPIError, StudentPlatformService
 from autograde.platform_state import PlatformStateStore, utc_iso
 from autograde.settings import AppPaths
 from test_course_portal import portal, request, connect, csrf
+from test_instructor_runtime import runtime, add_assignment, claim_assignment
 
 
 CATALOG = "/v1/accepted-assignments/catalog"
 COURSE = "come3105"
 FIRST = "asn_come3105"
-FIELDS = {"assignment_id", "assignment_key", "release_id", "title", "delivery_mode", "course_key",
+FIELDS = {"assignment_id", "assignment_key", "release_id", "title", "delivery_mode", "course_key", "course_name",
           "accepted_at", "current_session_authorized", "can_reconnect", "can_submit", "status",
           "environment_package", "remote_practice_enabled"}
 
@@ -55,6 +57,26 @@ def audit_rows(state):
                 [tuple(row) for row in connection.execute("SELECT session_id, last_seen_at, updated_at, revoked_at FROM platform_sessions ORDER BY session_id")])
 
 
+def test_ide_shows_course_name_term_and_section_without_replacing_routing_key(runtime):
+    key = runtime.courses.create_course(
+        code="py101", name="Python 프로그래밍 입문", year=2026, semester="2", section="02",
+        description="not exposed to the IDE",
+    )["course_key"]
+    runtime.students.add_student(key, student_key="010", password="654321")
+    runtime.courses.set_status(key, "active")
+    add_assignment(runtime, key)
+    _, tokens = connect(runtime.api, claim_assignment(runtime, key, "010", "654321"))
+    for name in ("Python 프로그래밍 입문", "Python 기초 실습"):
+        if name == "Python 기초 실습":
+            runtime.courses.update_course(key, name=name)
+        for path in ("/v1/assignments", "/v1/accepted-assignments", CATALOG):
+            status, _, raw = request(runtime.api, path, token=tokens["access_token"])
+            assert status == 200 and b"not exposed to the IDE" not in raw
+            assignment, = json.loads(raw)["assignments"]
+            assert assignment["course_key"] == key
+            assert assignment["course_name"] == f"{name} · 2026학년도 2학기 · 02분반 · py101"
+
+
 def test_catalog_deduplicates_same_student_course_acceptances_without_exposing_other_work(portal, tmp_path):
     service = portal[2][COURSE]
     now = datetime.now(timezone.utc)
@@ -90,6 +112,7 @@ def test_catalog_deduplicates_same_student_course_acceptances_without_exposing_o
     assert previous["status"] == "available" and previous["can_reconnect"]
     assert not previous["current_session_authorized"] and not previous["can_submit"]
     assert all(item["course_key"] == COURSE and item["delivery_mode"] == "bundle" for item in entries)
+    assert all(item["course_name"] == COURSE for item in entries)
     for tokens in (first, repeated):
         assert request(portal[1], CATALOG, token=tokens["access_token"])[0] == 401
         assert request(portal[1], "/v1/tokens/refresh", method="POST", data={"refresh_token": tokens["refresh_token"]})[0] in (400, 401)
@@ -182,6 +205,7 @@ def test_catalog_requires_accepted_authentication_and_is_get_only(portal):
 
 def test_git_acceptance_metadata_excludes_repository_and_grading_fields(portal):
     service = portal[2][COURSE]
+    CourseAdminService(service.state).update_course(COURSE, name="시스템 프로그래밍")
     student = service.state.get_student_by_key("20260001")
     service.state.register_assignment(assignment_id="asn_git", student_id=student.id, course_key=COURSE,
         assignment_key="git-lab", release_id="git-v1", github_repository_id=99901,
@@ -190,11 +214,14 @@ def test_git_acceptance_metadata_excludes_repository_and_grading_fields(portal):
         target_ref="main", result_policy="immediate", assessment_path="/private/assessment",
         assessment_digest="a" * 64, runner_image="pilot-local:v1", rubric_version="private-rubric",
         max_score=10, due_at=datetime.now(timezone.utc) + timedelta(days=1), ready=True)
-    accept(portal, "asn_git")
+    current = accept(portal, "asn_git")
+    item, = service.list_accepted_assignments(current["access_token"])["assignments"]
+    assert item["course_name"] == f"시스템 프로그래밍 · {COURSE}" and item["course_key"] == COURSE
     tokens = accept(portal)
     entries = catalog(portal, tokens)
     git = next(item for item in entries if item["assignment_id"] == "asn_git")
     assert git["delivery_mode"] == "git" and git["title"] == "git-lab"
+    assert all(row["course_name"] == item["course_name"] for row in entries)
     assert git["can_reconnect"] and not git["can_submit"] and not git["current_session_authorized"]
     serialized = json.dumps(entries)
     assert all(value not in serialized for value in ("private-owner", "private-repository", "/private/assessment", "private-rubric"))
@@ -231,16 +258,17 @@ def test_catalog_does_not_outlive_identity_or_session_revocation(portal, revocat
 @pytest.mark.parametrize("legacy_schema", [False, True])
 def test_catalog_works_without_instructor_service_initialization(tmp_path, legacy_schema):
     state = PlatformStateStore(tmp_path / "api-only.sqlite3")
+    course = "api-only-legacy" if legacy_schema else COURSE
     student = state.upsert_local_student(student_key="20260001", auth_subject="local:api-only")
-    state.upsert_enrollment(student_id=student.id, course_key=COURSE)
-    state.register_bundle_assignment_release(assignment_id=FIRST, course_key=COURSE,
+    state.upsert_enrollment(student_id=student.id, course_key=course)
+    state.register_bundle_assignment_release(assignment_id=FIRST, course_key=course,
         assignment_key="api-only", release_id="v1", title="API-only release",
         starter_path="/private/starter.tar.gz", starter_digest="a" * 64, starter_size_bytes=100,
         assessment_path="/private/assessment", assessment_digest="b" * 64,
         runner_image="pilot-local:v1", rubric_version="v1", max_score=10,
         result_policy="immediate", ready=True)
     service = StudentPlatformService(state=state, server_secret=b"a" * 32,
-        course_key=COURSE, public_base_url="https://grade.example.edu")
+        course_key=course, public_base_url="https://grade.example.edu")
     service.set_student_password(student_key="20260001", password="000001")
     credential = service.authenticate_student_password("20260001", "000001")
     _, code = service.create_authenticated_assignment_claim(credential, FIRST)
@@ -254,3 +282,7 @@ def test_catalog_works_without_instructor_service_initialization(tmp_path, legac
     item, = service.list_accepted_assignment_catalog(tokens["access_token"])["assignments"]
     assert item["assignment_id"] == FIRST and item["status"] == "available"
     assert item["current_session_authorized"] and item["can_submit"]
+    accepted, = service.list_accepted_assignments(tokens["access_token"])["assignments"]
+    for entry in (accepted, item):
+        assert entry["course_name"] == entry["course_key"] == course
+        assert not entry["remote_practice_enabled"]

@@ -75,7 +75,9 @@ def test_active_assignment_is_one_named_action_with_submission_context(setup):
     assert 'class="ui-assignment-list"' in page.body
     action = next(link for link in TaskLinks(page.body).links if link.get('href') == BASE + '/assignments/cli_one')
     assert action['class'] == 'ui-action' and action['aria-label'].endswith(' 관리')
-    assert '과제 확인·관리' in page.body and '수락 0명 · 제출 0명' in page.body
+    assert '과제 확인·관리' in page.body and '전체 제출 0명 · IDE 수락 0명' in page.body
+    assert '웹 제출에는 IDE 수락이 필요 없습니다.' in page.body
+    assert '전체 제출 0명 · IDE 수락 0명' in browser.get(BASE + '/assignments/cli_one').body
 
 
 def test_optional_assignment_editor_does_not_create_dead_end_action(setup):

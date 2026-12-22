@@ -118,6 +118,9 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
                         assert time.monotonic() < deadline
                         time.sleep(.05)
                     cards = {card['id']: card for card in readiness['checks']}
+                    assert cards['validation']['state'] == 'warning'
+                    assert 'Python 과제를 검증할 수 없습니다' in cards['validation']['summary']
+                    assert 'instructor_runner_image' in ' '.join(cards['validation']['actions'])
                     assert cards['next']['state'] == 'error'
                     assert str(next_port) in '\n'.join(cards['next']['actions'])
                     # A bound but non-listening port is refused on Linux and can

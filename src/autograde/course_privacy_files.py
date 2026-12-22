@@ -21,13 +21,17 @@ def _surviving_text(db, rows):
     return '\n'.join(pieces)
 
 
-def plan_privacy_files(paths, db, course_key, rows):
+def plan_privacy_files(paths, db, course_key, rows, *, deleting=False):
+    """Plan staged erasure while the caller holds the privacy publication fence.
+
+    Full deletion removes the course's entire content namespace. Archiving
+    retains public content, so only that path needs object-by-object selection.
+    """
     baseline = plan_course_files(paths, db, course_key, rows)
     namespace = hashlib.sha256(course_key.encode()).hexdigest()
-    # Keep public teaching content. Private objects and Git history are handled
-    # separately; the general course-deletion plan would remove the whole tree.
-    excluded = {f'content/objects/{namespace}', f'content/git/{namespace}.git'}
-    candidates = {entry['relative'] for entry in baseline.entries} - excluded
+    candidates = {entry['relative'] for entry in baseline.entries}
+    if not deleting:
+        candidates.difference_update({f'content/objects/{namespace}', f'content/git/{namespace}.git'})
     # Older checkpoint indexes predate owner.json. Assignment releases remain
     # public, so they aren't part of the personal row-deletion closure.
     assignments = {row[0] for row in db.execute('SELECT assignment_id FROM bundle_assignment_releases WHERE course_key=?', (course_key,))}
@@ -81,7 +85,7 @@ def plan_privacy_files(paths, db, course_key, rows):
     content_root = paths.root / 'content' / 'objects' / namespace
     if content_root.is_symlink():
         raise PlatformConflict('강의자료 원본 경로가 링크입니다.')
-    if content_root.is_dir():
+    if not deleting and content_root.is_dir():
         for item in content_root.iterdir():
             if re.fullmatch(r'\.pending-[0-9a-f]{32}', item.name):
                 candidates.add(str(item.relative_to(paths.root)))
@@ -123,8 +127,9 @@ def plan_privacy_files(paths, db, course_key, rows):
                     relative = str(Path(*parts[:2]))
                     if str(paths.root / relative) not in surviving:
                         candidates.add(relative)
-    plan = CourseFilePlan(paths, course_key, candidates, shared=shared, purpose='privacy_archive')
-    plan._refresh = lambda: plan_privacy_files(paths, db, course_key, rows)
+    plan = CourseFilePlan(paths, course_key, candidates, shared=shared,
+                          purpose='deletion' if deleting else 'privacy_archive')
+    plan._refresh = lambda: plan_privacy_files(paths, db, course_key, rows, deleting=deleting)
     return plan
 
 

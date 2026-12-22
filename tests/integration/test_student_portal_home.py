@@ -1,6 +1,7 @@
 """Role entry and credential-bound student portal privacy through the web listener."""
 from io import BytesIO
 import re
+import pytest
 
 from autograde.student_portal_data import submission_overview
 from test_course_portal import portal, request, login, cookie, csrf, claim, connect, WEB
@@ -100,6 +101,42 @@ def test_latest_waiting_receipt_stays_current_and_previous_best_is_separate(port
     latest_card = re.search(f'data-submission-id="{second}"(.*?)</article>', request(web, '/courses/come3105/results', cookie=token)[2].decode(), re.S)[1]
     assert '이번 제출 점수</dt><dd class="portal-score">3 / 10점' in latest_card
     assert '이전 제출 중 최고점</dt><dd>9 / 10점' in latest_card
+
+
+@pytest.mark.parametrize('failure_code', ['worker_interrupted', 'sandbox_execution_failed'])
+def test_interrupted_grade_preserves_receipt_and_guides_only_the_affected_attempt(portal, tmp_path, failure_code):
+    web, api, services, _, _ = portal
+    _, auth = connect(api, claim(web, 'come3105'))
+    state = services['come3105'].state
+    credential = state.get_student_password_credential(student_key='20260001', course_key='come3105')
+    submit(portal, tmp_path, number=1, token=auth['access_token'], score=9, published=True)
+    interrupted = submit(portal, tmp_path, number=2, token=auth['access_token'])
+    state.transition_bundle_submission(interrupted, 'running')
+    state.transition_bundle_submission(interrupted, 'infra_failed', failure_code=failure_code,
+                                       failure_message='PRIVATE_DIAGNOSTICS')
+    overview = submission_overview(state, credential)
+    latest = overview['latest'][0]
+    assert latest['submission_id'] == interrupted and latest['grading_interrupted'] is True
+    assert latest['score'] is None and latest['previous_best_score'] == 9
+    assert 'PRIVATE_DIAGNOSTICS' not in str(overview) and failure_code not in str(overview)
+    token, (status, _, body) = portal_login(web, 'results')
+    assert status == 200 and b'PRIVATE_DIAGNOSTICS' not in body
+    card = re.search(f'data-submission-id="{interrupted}"(.*?)</article>', body.decode(), re.S)[1]
+    assert '채점 중단 · 접수 유지' in card and '0점으로 처리되지 않았습니다' in card
+    assert '자동으로 재개되지 않습니다' in card and '교수자에게 접수번호' in card and '9 / 10점' in card
+    home = request(web, '/courses/come3105/portal', cookie=token)[2].decode()
+    assert f'href="/courses/come3105/results#current-{interrupted}"' in home
+    assert f'id="current-{interrupted}"' in body.decode()
+    other = submit(portal, tmp_path, number=3, token=auth['access_token'])
+    state.transition_bundle_submission(other, 'running')
+    state.transition_bundle_submission(other, 'infra_failed', failure_code='workspace_preparation_failed',
+                                       failure_message='PRIVATE_DIAGNOSTICS')
+    overview = submission_overview(state, credential)
+    assert 'grading_interrupted' not in overview['latest'][0]
+    assert [item['submission_id'] for item in overview['history'] if item.get('grading_interrupted')] == [interrupted]
+    text = request(web, '/courses/come3105/results', cookie=token)[2].decode()
+    assert '채점 중단' not in re.search(f'data-submission-id="{other}"(.*?)</article>', text, re.S)[1]
+    assert '채점 중단' in re.search(f'data-submission-id="{interrupted}"(.*?)</article>', text, re.S)[1]
 
 
 def test_score_only_never_selects_private_feedback_or_another_students_results(portal, tmp_path):

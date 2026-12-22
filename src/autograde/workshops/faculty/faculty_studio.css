@@ -1,0 +1,26 @@
+#studio{width:min(765px,95%)}
+#studio-name{margin:.55rem 0}
+#studio .controls{justify-content:flex-start;margin:1rem 0}
+#studio-message,#studio-summary{font-weight:650;line-height:1.5}
+[data-outcome=ok]{color:var(--good)}
+[data-outcome=issue]{color:var(--red)}
+#studio-body:not(:empty){margin:1rem 0}
+.trial-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.trial-metrics>div{padding:.7rem;background:var(--tint);border-radius:8px}
+.trial-metrics strong{display:block;font-size:1.1rem}
+#studio-notices{margin-top:1rem}
+#studio-notices :is(p,div){margin:.6rem}
+#studio pre{white-space:pre-wrap;max-height:13rem;overflow:auto;font-size:.85rem;line-height:1.55;tab-size:4}
+#studio .case{padding:.75rem}
+#studio .case h3{font-size:1rem}
+#studio-body em{font-style:normal;font-weight:650}
+#studio-check{background:var(--tint);border-color:var(--blue);color:var(--blue)}
+#student-export{color:var(--good);border:1px solid var(--good)}
+#student-area{border-top:1px solid var(--line);padding-top:.8rem}
+#export h2{font-size:1.15rem}
+.side{position:static}
+@media(max-width:510px){
+  .trial-metrics{grid-template-columns:1fr}
+  .trial-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+  #studio .controls button{width:100%}
+}

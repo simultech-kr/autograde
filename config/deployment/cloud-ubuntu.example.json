@@ -11,6 +11,7 @@
   "tls_key": "/etc/letsencrypt/live/classroom.example.edu/privkey.pem",
   "allowed_cidrs": [],
   "course_keys": [],
+  "http_server": "builtin-pilot",
   "worker_count": 4,
   "ssh_target": "autograde@cloud.example.edu",
   "ssh_port": 22

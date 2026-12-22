@@ -5,6 +5,11 @@ import re
 
 import pytest
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10, provided by pytest.
+    import tomli as tomllib
+
 from autograde.web_theme import THEME_CSS
 
 
@@ -22,9 +27,9 @@ def test_both_renderers_consume_the_same_packaged_tokens():
     assert len(imported) == 1
     assert (GLOBAL.parent / imported[0]).resolve() == TOKENS
     # CSS is part of the wheel, not a runtime dependency on the repository tree.
-    packaging = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
-    assert '[tool.setuptools.package-data]' in packaging
-    assert re.search(r'autograde\s*=\s*\["web_tokens\.css"\]', packaging)
+    with (ROOT / 'pyproject.toml').open('rb') as config:
+        packaging = tomllib.load(config)
+    assert 'web_tokens.css' in packaging['tool']['setuptools']['package-data']['autograde']
 
 
 def test_component_styles_do_not_redefine_shared_design_tokens():

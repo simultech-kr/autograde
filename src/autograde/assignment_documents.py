@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 
 SCHEMA = """
@@ -54,6 +55,64 @@ def digest(content):
 
 def metadata(document):
     return {key: document[key] for key in ("revision", "sha256", "updated_at", "change_note")}
+
+
+def unique_document_fields(pairs):
+    """Do not let SQLite and Python disagree on duplicate disclosure flags."""
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Ambiguous assignment document")
+    return fields
+
+
+def released_practice_examples(connection, course, assignment_id):
+    """Read only the published draft. An editable README never grants access to a test."""
+    from .assignment_admin import practice_examples
+    rows = connection.execute(
+        "SELECT CASE WHEN length(document_json)<=2097152 THEN document_json END "
+        "FROM instructor_assignment_drafts WHERE course_key=? AND published_assignment_id=? "
+        "AND deleted_at IS NULL LIMIT 2", (course, assignment_id),
+    ).fetchall()
+    if len(rows) != 1 or not isinstance(rows[0][0], str):
+        return []
+    try:
+        return practice_examples(json.loads(rows[0][0], object_pairs_hook=unique_document_fields))
+    except (ValueError, TypeError, RecursionError, OverflowError, AttributeError):
+        return []
+
+
+def _practice_block(text):
+    # Keep literal Markdown, HTML, whitespace and missing final newlines legible.
+    if not text:
+        return "없음 (빈 문자열)"
+    fence = "~" * max(3, 1 + max((len(m[0]) for m in re.finditer(r"~+", text)), default=0))
+    suffix = "" if text.endswith("\n") else "\n"
+    ending = "마지막 줄바꿈 " + ("있음" if text.endswith("\n") else "없음")
+    return f"{fence}text\n{text}{suffix}{fence}\n\n{ending}"
+
+
+def starter_readme(document):
+    """Compose the immutable file without altering the separately versioned explanation."""
+    from .assignment_admin import practice_examples
+    return student_readme(document["description"], practice_examples(document))
+
+
+def student_readme(description, examples):
+    """Render a student explanation with already-authorized public practice examples."""
+    text = description + "\n"
+    if not examples:
+        return text
+    text += ("\n## 제출 전 연습 예제\n\n"
+             "학습 홈에서 로컬 연습을 열고 예제를 선택해 `main.py`를 실행하세요. "
+             "연습 결과는 점수에 반영되지 않습니다. 과제를 마치면 공식 제출하세요.\n")
+    for index, item in enumerate(examples, 1):
+        title = " ".join(item["title"].split())
+        # Escape all ASCII punctuation in a Markdown heading, including HTML and links.
+        heading = re.sub(r"([^\w\s가-힣]|_)", r"\\\1", title)
+        text += (f"\n### 예제 {index} · {heading}\n\n"
+                 f"입력\n\n{_practice_block(item['input'])}\n\n"
+                 f"예상 출력\n\n{_practice_block(item['output'])}\n")
+    return text
 
 
 def current(connection, course, assignment_id, *, with_history=True):

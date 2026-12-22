@@ -23,14 +23,19 @@ from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotF
 from .web_theme import THEME_CSS
 from .instructor_responsive import RESPONSIVE_CSS, result_table
 from .assignment_choice import due_label
+from .assignment_admin import MAX_PRACTICE_EXAMPLES, MAX_PRACTICE_IO_BYTES, _source_filename, practice_examples
 from .instructor_assignment_catalog import (InstructorAssignmentCatalog, assignment_catalog_context,
-                                           assignment_catalog_url, assignment_context_url)
+                                           assignment_catalog_url, assignment_context_url, has_results_view)
 from .instructor_form_recovery import FormRecovery
 from .instructor_page import InstructorPageFragment
 from .instructor_browser import SCRIPT_TAG
+from . import instructor_case_batch
 from .instructor_portal import STYLE as PORTAL_STYLE, navigation, portal_home, course_workflows, course_summary, environment_page
 from .instructor_design import STYLE as DESIGN_STYLE
 from .instructor_assignment_style import STYLE as ASSIGNMENT_STYLE
+from .instructor_assignment_handoff import can_share, student_handoff
+from .instructor_check_feedback import score_breakdown
+from .instructor_student_preview import needs_feedback_check, preview_link, student_preview
 from .instructor_material_style import STYLE as MATERIAL_STYLE
 from .instructor_students_style import STYLE as STUDENTS_STYLE
 from .operations_seats_view import STYLE as SEATS_STYLE
@@ -38,11 +43,16 @@ from .operations_seats_view import STYLE as SEATS_STYLE
 
 _COOKIE = "autograde_instructor_web"
 _COURSE_PATH = re.compile(r"/courses/([a-z0-9_-]{1,96})/instructor(?:/(.*))?")
+_LESSON_PATH = re.compile(r"/courses/([a-z0-9_-]{1,96})/instructor/assignments/([A-Za-z0-9_-]+)/(teach|practice)(?:/(.*))?")
 _STATUS = {"preparation": "준비", "active": "운영", "archived": "보관",
            "queued": "검증 대기", "running": "검증 중", "succeeded": "검증 통과",
            "failed": "검증 실패", "interrupted": "검증 중단"}
 _VISIBILITY = {'draft': '초안 · 비공개', 'inactive': '보관됨', 'deleted': '삭제됨 · 복원 가능', 'hidden': '숨김',
                'scheduled': '공개 · 시작 전', 'closed': '공개 · 마감', 'open': '공개 · 기간 중'}
+_LANGUAGE_LABELS = {'c': 'C17', 'cpp': 'C++17', 'python': 'Python 3.12'}
+_PYTHON_DISABLED = ('Python 3.12 과제를 만들려면 격리 채점 설정이 필요합니다. '
+                    '서버 관리자에게 Docker 또는 Podman과 Python 3.12용 fixed-stdio 채점 이미지'
+                    '(instructor_runner_image) 설정을 요청하세요.')
 _STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:16px/1.6 system-ui,sans-serif}
 [hidden]{display:none!important}
@@ -78,6 +88,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .draft-navigation a{display:block;padding:8px 12px;border:1px solid var(--border);border-radius:6px;text-decoration:none}
 .draft-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;padding:16px;background:var(--soft);border-radius:8px}
 .draft-summary p{margin:0}.draft-summary strong{display:block}section[id]{scroll-margin-top:16px}
+#browser-setup{scroll-margin-top:6rem;overflow-wrap:anywhere}
+#browser-setup form{flex:1 1 20rem;min-width:0;margin:0}
+#browser-setup form label{display:flex;align-items:flex-start;gap:8px;font-size:.94rem;margin:0 0 8px}
+#browser-setup form input[type=checkbox]{flex:none}
+#browser-setup form button{margin:0}
+#browser-setup .actions{margin-top:8px}
 @media(max-width:760px){.course-switch{width:100%}.course-switch select{flex:1 1 180px}.shell nav{gap:4px}.catalog-tools button{width:100%}}
 """
 
@@ -111,7 +127,42 @@ def _field(name, label, value="", *, kind="text", required=False, extra=""):
 
 
 def _textarea(name, label, value=""):
-    return f'<label for="{_e(name)}">{_e(label)}</label><textarea id="{_e(name)}" name="{_e(name)}">{_e(value)}</textarea>'
+    # HTML parsers consume one initial newline immediately after the opening tag.
+    escaped = _e(value)
+    if escaped.startswith(('\n', '\r')):
+        escaped = '\n' + escaped
+    return f'<label for="{_e(name)}">{_e(label)}</label><textarea id="{_e(name)}" name="{_e(name)}">{escaped}</textarea>'
+
+
+def _practice_preview(draft):
+    """Use exactly the approved student fields, including for saved ZIPs and retries."""
+    if draft['language'] != 'python' or draft['mode'] != 'direct':
+        return None
+    examples = practice_examples(draft)
+    lines = []
+    for index, item in enumerate(examples, 1):
+        lines.append(f'예제 {index} · {item["title"]}')
+        for key, label in (('input', '입력'), ('output', '예상 출력')):
+            value = item[key]
+            if not value:
+                lines.append(label + ' · 비어 있음')
+                continue
+            ending = '마지막 줄바꿈 포함' if value.endswith('\n') else '마지막 줄바꿈 없음'
+            lines.extend([f'{label} · {ending}', value])
+        lines.append('')
+    summary = (f'제출 전 연습 예제 {len(examples)}개 · 과제를 받으면 학생용 README와 IDE에 '
+               '선택한 테스트의 제목·입력·예상 출력이 공개됩니다.' if examples else
+               '제출 전 연습 예제 0개 · 테스트를 공개해도 연습 예제로 따로 선택한 항목만 학생용 README와 IDE에 표시됩니다.')
+    return {'summary': summary, 'text': '\n'.join(lines)}
+
+
+def _practice_notice(preview):
+    text = preview['text'] if preview else ''
+    summary = preview['summary'] if preview else ''
+    return (f'<div class="notice" data-practice-saved{"" if preview else " hidden"}>'
+            f'<strong data-practice-summary>{_e(summary)}</strong>'
+            f'<details{"" if text else " hidden"}><summary>학생에게 공개될 연습 예제 미리보기</summary>'
+            f'<pre>{_e(text)}</pre></details></div>')
 
 
 def _grid(*fields):
@@ -133,6 +184,10 @@ def _button(text, *, danger=False):
     return f'<button type="submit" {style}>{_e(text)}</button>'
 
 
+def _participant_counts(item):
+    return f'전체 제출 {item["submitted_students"]}명 · IDE 수락 {item["accepted_students"]}명'
+
+
 def _timestamp(value):
     if not value:
         return ""
@@ -146,6 +201,18 @@ def _utc(value):
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone(timedelta(hours=9)))
     return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _new_deadline(form):
+    deadline = _value(form, 'due_at')
+    if deadline and not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}', deadline):
+        raise ValueError('새 마감 날짜와 시각을 한국 시간으로 입력하세요.')
+    if bool(deadline) == (_value(form, 'no_deadline') == 'yes'):
+        raise ValueError('새 마감 시각과 마감 없음 중 하나만 선택하세요.')
+    try:
+        return _utc(deadline)
+    except (ValueError, OverflowError):
+        raise ValueError('새 마감 날짜와 시각을 다시 확인하세요.') from None
 
 
 class InstructorWeb:
@@ -263,18 +330,76 @@ class InstructorWeb:
                 if response.status == 403 and response.body.get('error', {}).get('code') == 'instructor_mfa_enrollment_required':
                     return self._redirect('/instructor/account')
             return response
+        lesson = _LESSON_PATH.fullmatch(path)
         try:
             scoped = self._scoped(authorization, touch_session=not self._background_read(path))
         except PlatformAPIError as exc:
+            if lesson and method == 'GET' and instructor_account_web.enabled(self) and exc.status in {401, 403}:
+                return self._lesson_unavailable(exc.status)
             background_status = path in {'/instructor/operations/readiness/status', '/instructor/operations/seats/status'}
             if not background_status and instructor_account_web.enabled(self) and method == 'GET' and exc.status == 401:
                 return self._redirect('/instructor/login')
             if not background_status and instructor_account_web.enabled(self) and method == 'GET' and exc.code == 'instructor_mfa_enrollment_required':
                 return self._redirect('/instructor/account')
             raise
+        if lesson:
+            if method != 'GET':
+                raise PlatformAPIError(405, 'method_not_allowed', '수업 설명은 조회만 가능합니다.')
+            return scoped._lesson_page(lesson, form, authorization)
         if method == 'POST' and scoped.principal and scoped.principal.read_only:
             raise PlatformAPIError(403, 'instructor_read_only', '조회 전용 계정은 변경 작업을 할 수 없습니다.')
         return scoped._authenticated_request(method, path, form, cookies, origin, authorization)
+
+    @staticmethod
+    def _lesson_unavailable(status=404):
+        # A projected tab must not fall back to the instructor shell, even on
+        # expiry, a bad URL, or a course/assignment hidden during the lesson.
+        return PlatformResponse(status, (
+            '<!doctype html><html lang="ko"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>수업 설명을 열 수 없습니다</title>'
+            '<main style="max-width:36em;margin:10vh auto;padding:1em;font:1.25rem/1.6 sans-serif">'
+            '<h1>수업 설명을 열 수 없습니다</h1>'
+            '<p>화면 공유를 중지한 뒤 교수자 탭에서 로그인과 과제 공개 상태를 확인하세요. '
+            '과제 상세에서 연습 예제 또는 테스트별 학습 현황을 다시 선택해 주세요.</p></main></html>'
+        ), {'Content-Type': 'text/html; charset=utf-8'})
+
+    def _lesson_page(self, match, form, authorization):
+        from .instructor_case_insights import lesson_content, precheck_available
+        from .instructor_assignment_handoff import practice_content
+        from .instructor_teaching import render_lesson, render_practice, render_python_precheck
+
+        course, assignment, mode, number = match.groups()
+        precheck = mode == 'teach' and number == 'precheck'
+        if (form or not (precheck or re.fullmatch(r'[1-9]|[1-4][0-9]|50', number or ''))
+                or self.assignments is None or self.assignments.state is None):
+            return self._lesson_unavailable()
+        try:
+            self.courses.get_course(course)
+            if precheck:
+                if not precheck_available(self.assignments.state, course, assignment):
+                    return self._lesson_unavailable()
+                document = render_python_precheck()
+            elif mode == 'practice':
+                index = int(number)
+                content = practice_content(self.assignments.state, course, assignment)
+                if content is None or index > len(content[1]):
+                    return self._lesson_unavailable()
+                document = render_practice(*content, index)
+            else:
+                index = int(number)
+                content = lesson_content(self.assignments.state, course, assignment, index)
+                if content is None:
+                    return self._lesson_unavailable()
+                document = render_lesson(*content, index)
+            self._scoped(authorization, touch_session=False).courses.get_course(course)
+        except (PlatformNotFound, PlatformAccessDenied):
+            return self._lesson_unavailable()
+        except PlatformAPIError as exc:
+            if exc.status not in (401, 403, 404):
+                raise
+            return self._lesson_unavailable(exc.status)
+        return PlatformResponse(200, document, {'Content-Type': 'text/html; charset=utf-8'})
 
     @staticmethod
     def _background_read(path):
@@ -285,7 +410,9 @@ class InstructorWeb:
         polling = self._background_read(path)
         if polling and method != 'GET':
             raise PlatformAPIError(405, 'method_not_allowed', '조회만 가능한 경로입니다.')
-        session, cookie = self._session(cookies, required=method == "POST" or polling, touch=not polling)
+        source_read = (method == 'GET' and '/instructor/drafts/' in path
+                       and ('/python-code/' in path or path.endswith('/student-preview')))
+        session, cookie = self._session(cookies, required=method == "POST" or polling or source_read, touch=not polling)
         if polling:
             cookie = None  # Error pages must not refresh a background reader's cookie either.
         if method == "POST":
@@ -335,7 +462,15 @@ class InstructorWeb:
                     title, body = recovered
                     notice = '<div class="notice error" role="alert"><h3>입력 내용을 확인해 주세요</h3>'
                     notice += _e(exc) + '</div><p>일반 입력은 아래에 유지했습니다. 비밀번호·파일은 다시 입력하거나 선택하세요.</p>'
-                    if isinstance(exc, PlatformConflict) and '/rubrics/' not in path:
+                    if not isinstance(exc, PlatformConflict) and self._inline_draft_save(path, {'inline_save': 'yes'}):
+                        notice = '<div data-draft-input-error>' + notice + '</div>'
+                    if path.endswith('/assignments/semester') and form.get('term_stage') == 'validate':
+                        notice = ('<div class="notice error" role="alert"><h3>이 요청에서 추가한 검증이 없습니다</h3>'
+                                  + _e(exc) + '</div>')
+                    elif path.endswith('/assignments/semester'):
+                        notice = ('<div class="notice error" role="alert"><h3>새로 저장한 초안이 없습니다</h3>'
+                                  + _e(exc) + '</div>')
+                    elif isinstance(exc, PlatformConflict) and '/rubrics/' not in path:
                         notice += '<p class="hint">다른 탭의 변경을 덮어쓰지 않도록 이전 버전 번호를 유지했습니다. 입력을 따로 보관한 뒤 최신 화면을 다시 열어 확인하세요.</p>'
                     return self._page(title, notice + body, course=course, cookie=cookie,
                                       status=409 if isinstance(exc, PlatformConflict) else 400, current_path=path, current_query=form)
@@ -362,7 +497,19 @@ class InstructorWeb:
             headers["Set-Cookie"] = f"{_COOKIE}={cookie}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict{secure}"
         account_hint = ('개인 교수자 계정으로 인증되었습니다. 공용 기기에서는 사용 후 로그아웃하세요. '
                         if self.principal else '공유 교수자 계정은 개인별 권한을 제공하지 않습니다. 공용 학생 PC에서 사용하지 마세요. ')
+        runtime = getattr(self.assignments, 'grading_runtime', None)
+        if runtime == 'pilot-local':
+            account_hint += 'pilot-local 실행은 보안 격리가 아닙니다.'
+        elif runtime in ('docker', 'podman'):
+            account_hint += '웹 과제 검증과 채점은 ' + {'docker': 'Docker', 'podman': 'Podman'}[runtime] + ' 격리 환경을 사용합니다.'
         read_only = bool(self.principal and self.principal.read_only)
+        scripts = SCRIPT_TAG
+        if not read_only and current_path.endswith('/assignments/import-term'):
+            from .instructor_term_import import SCRIPT_TAG as TERM_TAG
+            scripts = TERM_TAG + SCRIPT_TAG
+        if not read_only and '<details data-case-batch hidden>' in body:
+            styles += instructor_case_batch.STYLE
+            scripts = instructor_case_batch.SCRIPT_TAG + SCRIPT_TAG
         if read_only:
             body = '<p class="notice">조회 전용 계정입니다. 변경·평가 저장·학생 IDE 요청은 담당 교수자에게 요청하세요.</p>' + body
         identity_caption = identity if self.principal else '공유 운영자 계정'
@@ -371,8 +518,7 @@ class InstructorWeb:
         document = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                     f'<title>{_e(title)} · Autograde</title><style>{_STYLE}{THEME_CSS}{RESPONSIVE_CSS}{PORTAL_STYLE}{DESIGN_STYLE}{STUDENTS_STYLE}{SEATS_STYLE}{ASSIGNMENT_STYLE}{MATERIAL_STYLE}{styles}</style></head><body class="responsive-instructor{" readonly-view" if read_only else ""}"><a class="skip-link" href="#main-content">본문으로 건너뛰기</a><header class="instructor-header"><a class="instructor-brand" href="/instructor"><span class="instructor-brand-mark" aria-hidden="true">A</span><div><h1>Autograde 교수자 포털</h1><small>{_e(identity_caption)}</small></div></a>{switch}</header>'
                     f'<div class="shell"><details class="portal-menu" open><summary>교수자 메뉴 · {_e(title)}</summary><nav class="portal-navigation" aria-label="교수자 메뉴">{nav}</nav></details><main id="main-content" tabindex="-1" data-audience="instructor"><div class="page-heading">{back}<nav class="page-breadcrumb" aria-label="현재 위치">{breadcrumb}</nav><h2>{_e(title)}</h2></div>{body}'
-                    '<p class="hint account-notice">' + account_hint +
-                    'pilot-local 실행은 보안 격리가 아닙니다.</p></main></div>' + SCRIPT_TAG + '</body></html>')
+                    '<p class="hint account-notice">' + account_hint + '</p></main></div>' + scripts + '</body></html>')
         return PlatformResponse(status, document, headers)
 
     @staticmethod
@@ -382,21 +528,27 @@ class InstructorWeb:
     @staticmethod
     def _inline_draft_save(path, form):
         return form.get('inline_save') == 'yes' and bool(re.fullmatch(
-            r'/courses/[a-z0-9_-]+/instructor/drafts/[a-zA-Z0-9_-]+(?:/(?:uploads/(?:starter|solution|negative)|starter-template|grading-template))?', path))
+            r'/courses/[a-z0-9_-]+/instructor/drafts/[a-zA-Z0-9_-]+(?:/(?:uploads/(?:starter|solution|negative)|python-code/(?:starter|grading)|starter-template|grading-template))?', path))
 
     @staticmethod
     def _form(action, session, content, *, multipart=False, form_kind=None):
         enctype = 'enctype="multipart/form-data"' if multipart else ''
-        guarded = bool(re.search(r'/instructor/(?:drafts(?:/[a-zA-Z0-9_-]+(?:/(?:uploads/(?:starter|solution|negative)|starter-template|grading-template))?)?|assignments/[a-zA-Z0-9_-]+/(?:extend|document)|rubrics/preview)$', action))
+        guarded = bool(re.search(r'/instructor/(?:drafts(?:/[a-zA-Z0-9_-]+(?:/(?:uploads/(?:starter|solution|negative)|starter-template|grading-template))?)?|assignments/[a-zA-Z0-9_-]+/(?:extend|document|reuse)|rubrics/preview)$', action))
+        guarded = guarded or form_kind == 'python-code'
         guarded = guarded or bool(re.search(r'/rubrics/versions/[^/]+/[0-9]+/submissions/bsub_[A-Za-z0-9_-]+$', action))
         guarded = guarded or bool(re.search(r'/instructor/exam-papers(?:/[A-Za-z0-9_-]+(?:/upload)?)?$', action))
         guarded = guarded or bool(re.search(r'/instructor/materials(?:/mat_[A-Za-z0-9_-]+(?:/(?:upload(?:-batch)?|revise))?)?$', action))
         guarded = guarded or bool(re.search(r'/instructor/content(?:/cc_[0-9a-f]{32}/(?:upload|metadata))?$', action))
-        guarded = guarded or action.endswith('/instructor/gradebook/import')
+        guarded = guarded or action.endswith(('/instructor/gradebook/import', '/instructor/assignments/import'))
+        # A preset has no editable fields. It must not look like an unsaved form.
+        if form_kind == 'workshop':
+            guarded = False
         guard = 'data-dirty-guard' if guarded else ''
         notice = '<p data-save-status role="status" aria-live="polite">각 영역의 저장 버튼을 눌러야 보존됩니다.</p>' if guarded else ''
         identity = f'data-form-kind="{_e(form_kind)}"' if form_kind else ''
         inline = 'data-inline-draft-save' if InstructorWeb._inline_draft_save(action, {'inline_save': 'yes'}) else ''
+        if form_kind == 'term-import':
+            identity = 'data-term-import'
         return (f'<form method="post" action="{_e(action)}" {enctype} {guard} {identity} {inline}>' + notice +
                 f'<input type="hidden" name="csrf" value="{_e(session["csrf"])}">{content}</form>')
 
@@ -457,7 +609,18 @@ class InstructorWeb:
                     target = route
                 elif self.exam_papers and re.fullmatch(r'exam-papers/[A-Za-z0-9_-]+(?:/(?:upload|publish|archive))?', route):
                     target = '/'.join(route.split('/')[:2])
+                elif route == 'assignments/import':
+                    target = route
+                elif route == 'assignments/semester' and self.assignments and self.assignments.python_enabled:
+                    from .instructor_semester_picker import recover
+                    if (self.principal and self.principal.read_only) or course['status'] == 'archived':
+                        return None
+                    fields = (f'<input type="hidden" name="creation_key" value="{secrets.token_urlsafe(32)}">'
+                              + _assignment_context_fields(form))
+                    return recover(self, course, session, fields, form)
                 elif route == 'drafts':
+                    if 'preset' in form:
+                        return None  # No instructor inputs to recover.
                     target = 'assignments/new'
                 elif route in {'update', 'status'}:
                     target = 'settings'
@@ -473,7 +636,7 @@ class InstructorWeb:
                     target = route.rsplit('/', 1)[0]
                 elif re.fullmatch(r'drafts/[a-zA-Z0-9_-]+/delete', route):
                     target = route.rsplit('/', 1)[0]
-                elif re.fullmatch(r'assignments/[a-zA-Z0-9_-]+/(extend|hide|archive|delete|restore)', route):
+                elif re.fullmatch(r'assignments/[a-zA-Z0-9_-]+/(extend|hide|archive|delete|restore|reuse)', route):
                     target = route.rsplit('/', 1)[0]
                 elif re.fullmatch(r'assignments/[a-zA-Z0-9_-]+/document', route):
                     target = route
@@ -512,7 +675,7 @@ class InstructorWeb:
                 '같은 학번도 분반마다 별도 수강·인증 범위가 적용됩니다.</p>'
                 '<details><summary>현황 집계 기준과 완료 판정 안내</summary><div class="notice">현황은 활성 학생 × 활성 과제 릴리스의 최신 제출 기준입니다. '
                 '재제출 횟수를 합산하지 않습니다. <strong>기준 충족은 공개된 총점이 만점인 제출</strong>이며 '
-                '교수자의 최종 평가·수료 판정이 아닙니다. 비활성 수강과 비활성 과제는 집계에서 제외합니다. '
+                '교수자의 최종 평가·수료 판정이 아닙니다. 수령 시작 전, 비공개·비활성 과제와 비활성 수강은 제외합니다. '
                 '미제출은 아직 접수본이 없다는 뜻이며 마감 위반 판정이 아닙니다.</div></details>')
         if code is None:
             body += (f'<div class="ui-toolbar"><p>교과목 {len(groups)}개 · 분반/수업 {len(courses)}개</p><div class="ui-actions">'
@@ -589,6 +752,9 @@ class InstructorWeb:
     def _course_request(self, method, course, route, form, session, authorization):
         base = self._base(course)
         key = course['course_key']
+        if route == 'settings/results-screen':
+            from .instructor_results_settings import request
+            return request(self, method, course, form, session, authorization)
         if route == 'semester-results' or route.startswith('semester-results/'):
             from .instructor_navigation import can_review_semester
             from .instructor_semester_web import request
@@ -688,6 +854,16 @@ class InstructorWeb:
             reauthorize=lambda: self._scoped(authorization).courses.get_course(key))
         if download is not None:
             return download
+        if self.submission_review and self.assignments is not None:
+            from . import instructor_grading_recovery as recovery
+            interrupted = re.fullmatch(r'submissions/interrupted(?:/page/([1-9][0-9]{0,5}))?', route)
+            if interrupted and method == 'GET':
+                return recovery.interrupted_page(self, course, int(interrupted[1] or '1'), session)
+            if route == 'submissions/interrupted' and method == 'POST':
+                return recovery.request_batch(self, course, form)
+            retry = re.fullmatch(r'submissions/(bsub_[A-Za-z0-9_-]+)/retry', route)
+            if retry and method == 'POST':
+                return recovery.request_retry(self, course, retry[1], form)
         comparison = re.fullmatch(r'submissions/(bsub_[A-Za-z0-9_-]+)/compare/(bsub_[A-Za-z0-9_-]+)(?:/files/([0-9]{1,5}))?', route)
         if comparison and method == 'GET' and self.submission_review:
             return self.submission_review(key, authorization, comparison[1], int(comparison[3]) if comparison[3] else None, compare_id=comparison[2])
@@ -696,12 +872,25 @@ class InstructorWeb:
             return self.submission_review(key, authorization, history[1], None, history_offset=int(history[2]))
         review = re.fullmatch(r'submissions/(bsub_[A-Za-z0-9_-]+)(?:/files/([0-9]{1,5}))?', route)
         if review and method == 'GET' and self.submission_review:
-            return self.submission_review(key, authorization, review[1], int(review[2]) if review[2] else None)
+            result = self.submission_review(key, authorization, review[1], int(review[2]) if review[2] else None)
+            if self.assignments is not None and not review[2]:
+                return recovery.review_panel(self, course, review[1], session, result)
+            return result
         if route == 'submissions' and method == 'GET':
             from .instructor_navigation import results_url
+            if 'case_filter' in form:
+                from .instructor_case_insights import parse_case_filter
+                selected_test = parse_case_filter(form['case_filter'])
+                if not selected_test or not form.get('assignment_id'):
+                    raise ValueError('과제와 테스트 항목을 다시 선택하세요.')
             destination = results_url(self, course, form)
             if destination.startswith('/app'):
                 return self._redirect(destination)
+            if 'case_filter' in form:
+                from .instructor_results import case_review_page
+                if not self.submissions or self.assignments is None or self.assignments.state is None:
+                    raise PlatformNotFound('제출 명단을 확인할 수 없습니다.')
+                return case_review_page(self.assignments.state, key, base, form, selected_test)
             if self.submissions:
                 response = self.submissions(key, authorization)
                 if form.get('legacy') == '1':
@@ -745,6 +934,8 @@ class InstructorWeb:
         body = f'<p>수업 상태: <strong>{_e(_STATUS.get(course["status"], course["status"]))}</strong></p>'
         body += f'<div class="actions"><a class="button" href="{base}/students">학생 등록</a><a class="button" href="{base}/assignments">과제 등록·검증</a></div>'
         body += f'<p>학생 접속: <a href="/courses/{_e(key)}/login">{_e(self.web_url)}/courses/{_e(key)}/login</a></p>'
+        from .instructor_results_settings import panel
+        body += panel(self, course, session)
         if course['status'] != 'archived':
             body += '<section><h3>수업 정보 수정</h3>' + self._form(base + '/update', session, self._course_fields(course) + _button('수업 정보 저장')) + '</section>'
         else:
@@ -765,24 +956,28 @@ class InstructorWeb:
         base = self._base(course)
         body = f'<p>수업 상태: <strong>{_e(_STATUS.get(course["status"], course["status"]))}</strong></p>'
         body += course_summary(self, course)
+        if self.submission_review and self.assignments is not None:
+            from .instructor_grading_recovery import course_notice
+            body += course_notice(self, course)
         if course['status'] != 'archived' and not (self.principal and self.principal.read_only):
             body += ('<div class="ui-task-launcher"><div><h3>다음 실습을 준비하세요</h3>'
                      '<p>학생 명단을 확인하고 문제·채점 자료를 함께 등록하면 수업 준비를 시작할 수 있습니다.</p></div><div class="ui-actions">')
             if self.assignments is not None:
                 body += f'<a class="ui-action primary" href="{base}/assignments/new">새 과제 만들기</a>'
+                body += f'<a class="ui-action" href="{base}/assignments/import">이전 과제 가져오기</a>'
             body += f'<a class="ui-action" href="{base}/students">학생 명단 관리</a></div></div>'
         body += '<div class="portal-section-heading"><h3>수업 업무</h3>'
         body += f'<a href="/courses/{_e(course["course_key"])}">학생용 수업 화면</a></div>'
         body += course_workflows(self, course)
         if self.catalog:
             catalog = self.catalog.list(course['course_key'], visibility='open')
-            body += f'<section><div class="ui-toolbar"><h3>진행 중인 과제 {catalog["count"]}개</h3><a class="ui-action" href="{base}/assignments?visibility=open">진행 과제 전체 보기</a></div><p class="meta">{_e(_timestamp(catalog["generated_at"]))} KST 기준 · 수락·제출 학생 수는 해당 공개본 전체 이력 기준입니다.</p>'
+            body += f'<section><div class="ui-toolbar"><h3>진행 중인 과제 {catalog["count"]}개</h3><a class="ui-action" href="{base}/assignments?visibility=open">진행 과제 전체 보기</a></div><p class="meta">{_e(_timestamp(catalog["generated_at"]))} KST 기준 · 해당 공개본에 웹 또는 IDE로 제출한 학생을 한 번씩 셉니다. 웹 제출에는 IDE 수락이 필요 없습니다.</p>'
             if not catalog['items']:
                 body += '<p>진행 중인 과제가 없습니다. 초안·공개 예약·마감 과제는 과제 관리에서 확인하세요.</p>'
             body += '<ul class="ui-assignment-list">'
             for item in catalog['items'][:5]:
                 body += (f'<li><div><h4>{_e(item["title"])}</h4><p>마감: {_e(_timestamp(item["due_at"]) or "마감 없음")} · '
-                         f'수락 {item["accepted_students"]}명 · 제출 {item["submitted_students"]}명</p></div>'
+                         f'{_participant_counts(item)}</p></div>'
                          f'<a class="ui-action" href="{base}/assignments/{_e(item["assignment_id"])}" aria-label="{_e(item["title"])} 관리">과제 확인·관리 <span aria-hidden="true">→</span></a></li>')
             body += '</ul></section>'
         return '수업 개요', body
@@ -920,11 +1115,21 @@ class InstructorWeb:
     @staticmethod
     def _draft_fields(form):
         fields = {name: _value(form, name) for name in ('title', 'description', 'language', 'mode', 'platform', 'result_policy') if name in form}
+        if 'description' in fields:
+            # Browser form POSTs send CRLF, whereas textarea.value uses LF.
+            fields['description'] = fields['description'].replace('\r\n', '\n').replace('\r', '\n')
+            if len(fields['description']) > 20000:
+                raise ValueError('문제 설명은 줄바꿈을 포함하여 20,000자 이내로 작성하세요.')
         for name in ('opens_at', 'due_at'):
             if name in form:
                 fields[name] = _utc(_value(form, name))
-        if 'due_at' in form and not fields.get('due_at') and _value(form, 'no_deadline') != 'yes':
+        no_deadline = _value(form, 'no_deadline') == 'yes'
+        if no_deadline and fields.get('due_at'):
+            raise ValueError('제출 마감과 마감 없음을 동시에 선택할 수 없습니다. 둘 중 하나만 선택하세요.')
+        if 'due_at' in form and not fields.get('due_at') and not no_deadline:
             raise ValueError('마감 시간을 입력하거나 시험용 마감 없음을 명시적으로 선택해 주세요.')
+        if no_deadline:
+            fields['due_at'] = None
         if 'negative_score' in form:
             fields['negative_score'] = float(_value(form, 'negative_score'))
         if 'tests_present' in form:
@@ -936,14 +1141,282 @@ class InstructorWeb:
                 weight = _value(form, f'test_{index}_weight')
                 hint = _value(form, f'test_{index}_hint')
                 evaluation = _value(form, f'test_{index}_evaluation')
-                if not any((title, incoming, outgoing, weight, hint, evaluation)):
+                practice = _value(form, f'test_{index}_practice')
+                if practice not in ('', 'yes'):
+                    raise ValueError('제출 전 연습 예제 선택을 확인하세요.')
+                if not any((title, incoming, outgoing, weight, hint, evaluation, practice)):
                     continue
+                if practice:
+                    # A native form serializes textarea LF as CRLF. Leave a lone
+                    # CR intact so the document validator rejects it.
+                    incoming = incoming.replace('\r\n', '\n')
+                    outgoing = outgoing.replace('\r\n', '\n')
                 tests.append({'title': title or f'케이스 {index + 1}', 'input': incoming, 'output': outgoing,
                               'weight': float(weight), 'public': _value(form, f'test_{index}_public') == 'yes',
+                              **({'practice': True} if practice else {}),
                               **({'hint': hint} if hint else {}),
                               **({'evaluation': evaluation} if evaluation else {})})
             fields['tests'] = tests
         return fields
+
+    def _authoring_languages(self):
+        return tuple(key for key in self.assignments.languages
+                     if key != 'python' or self.assignments.python_enabled)
+
+    def _disabled_language_message(self, language):
+        if language == 'python' and self.assignments.grading_runtime == 'pilot-local':
+            return _PYTHON_DISABLED
+        return (f'현재 채점 환경에서는 {_LANGUAGE_LABELS[language]} 과제를 작성할 수 없습니다. '
+                '해당 언어를 지원하는 채점 환경을 관리자에게 요청하세요.')
+
+    def _faculty_editor(self, course, session, context, *, importing=False):
+        if (not self.assignments.python_enabled or course['status'] == 'archived'
+                or (self.principal and self.principal.read_only)):
+            return ''
+        from . import python_faculty_studio, python_lab_browser
+        try:
+            studio = python_faculty_studio.available(self.assignments)
+        except (OSError, ValueError, python_lab_browser.LabUnavailable):
+            studio = False
+        base = self._base(course)
+        action = '#assignment-archive' if importing else assignment_context_url(base + '/assignments/import', context)
+        if studio:
+            guide = ('<p><strong>모의 채점 편집기</strong>에서 정답·예시 오답·시작 코드를 실행하고 '
+                     '배점을 확인하세요. 학생에게는 <strong>학생용 연습 ZIP</strong>만 전달하세요.</p>'
+                     '<p><strong>Python 과제 편집기</strong>는 코드 실행 없이 문제와 테스트를 편집하는 경량판입니다.</p>')
+            buttons = ('<div class="ui-actions">'
+                       '<button type="submit" name="studio" value="yes">모의 채점 편집기 받기</button>'
+                       '<button type="submit" class="secondary">Python 과제 편집기 받기</button></div>')
+        else:
+            guide = '<p>이 편집기에서는 코드를 실행하지 않습니다. 포털에서 검증하세요.</p>'
+            buttons = _button('Python 과제 편집기 받기')
+        control = self._form(base + '/assignments/tools/python-editor', session,
+                             _checkbox('private_copy', '정답이 포함된 파일을 교수자 전용 기기에 저장하겠습니다.')
+                             + buttons, form_kind='faculty-editor')
+        return ('<details class="faculty-editor" data-faculty-editor>'
+                '<summary>오프라인에서 Python 과제 만들기</summary>'
+                '<p>Chrome에서 편집기 파일을 열고 예제 12개 중 하나를 수정하거나 새 문제를 만드세요.</p>'
+                + guide +
+                '<p class="hint">화면 공유를 멈추고 사용하세요. 편집기와 교수자용 ZIP에는 정답과 비공개 테스트가 있습니다. '
+                '로그아웃해도 다운로드한 파일은 기기에 남습니다.</p>'
+                + control + '<p>학생용 미리보기를 확인한 후 <strong>교수자용 ZIP 받기</strong>로 저장하고 '
+                f'<a href="{_e(action)}">교수자용 ZIP 가져오기</a>를 선택하세요. '
+                '저장 전 확인 → 비공개 초안 → 검증 → 공개 순으로 진행합니다.</p></details>')
+
+    def _download_faculty_editor(self, method, course, form):
+        from . import python_faculty, python_faculty_studio, python_lab_browser
+        from .platform_service import PlatformBinaryResponse
+        if (course['status'] == 'archived' or not self.assignments.python_enabled
+                or (self.principal and self.principal.read_only)):
+            raise PlatformAccessDenied()
+        if method != 'POST':
+            raise PlatformAPIError(405, 'method_not_allowed', '교수자 화면에서 편집기 받기를 선택하세요.')
+        if set(form) not in ({'csrf', 'private_copy'}, {'csrf', 'private_copy', 'studio'}) or _value(form, 'private_copy') != 'yes':
+            raise ValueError('교수자 전용 기기에 저장하는지 확인하세요.')
+        studio = 'studio' in form
+        if studio and _value(form, 'studio') != 'yes':
+            raise ValueError('다운로드할 편집기를 다시 선택하세요.')
+        try:
+            if studio:
+                if not python_faculty_studio.available(self.assignments):
+                    raise python_lab_browser.LabUnavailable()
+                page = python_faculty_studio.render(self.assignments)
+                filename = 'MAKE-LESSON.html'
+            else:
+                page = python_faculty.render()
+                filename = 'Autograde-Python-Editor.html'
+        except (OSError, ValueError, KeyError, python_lab_browser.LabUnavailable):
+            raise PlatformAPIError(503, 'editor_unavailable',
+                                   '편집기를 준비할 수 없습니다. 운영자에게 설치 파일 점검을 요청하세요.') from None
+        return PlatformBinaryResponse(200, page, {
+            'Content-Type': 'application/octet-stream',
+            'Content-Disposition': f'attachment; filename="{filename}"',
+        })
+
+    def _import_assignment(self, method, course, form, session):
+        from .assignment_admin import MAX_ASSIGNMENT_ARCHIVE_BYTES
+
+        base = self._base(course)
+        if course['status'] == 'archived' or (self.principal and self.principal.read_only):
+            raise PlatformAccessDenied()
+        if method == 'POST':
+            if 'preview' in form:
+                if form.get('preview') != 'yes' or set(form) != {'csrf', 'file', 'preview'}:
+                    return PlatformResponse(400, {'message': '확인할 파일 하나를 다시 선택하세요.'})
+                try:
+                    preview = self.assignments.preview_assignment_archive(course['course_key'], form.get('file'))
+                except ValueError as error:
+                    return PlatformResponse(400, {'message': str(error)})
+                language = _LANGUAGE_LABELS[preview.pop('language')]
+                platform = preview.pop('platform')
+                if platform == 'windows':
+                    language += ' · Visual Studio'
+                policy = {'immediate': '채점 즉시 점수와 피드백 공개', 'score_only': '채점 즉시 점수만 공개',
+                          'after_deadline': '마감 이후 점수와 피드백 공개'}
+                preview.update(language_label=language, policy_label=policy[preview.pop('result_policy')])
+                return PlatformResponse(200, {'preview': preview})
+            draft = self.assignments.import_assignment_archive(
+                course['course_key'], form.get('file'), creation_key=_value(form, 'creation_key'), due_at=_new_deadline(form),
+                review_sha256=form.get('review_sha256'))
+            return self._redirect(assignment_context_url(base + '/drafts/' + draft['draft_id'], form))
+        fields = (f'<input type="hidden" name="creation_key" value="{secrets.token_urlsafe(32)}">'
+                  + _assignment_context_fields(form)
+                  + '<label for="assignment-archive">등록 자료 전체 ZIP 또는 가져오기용 ZIP · 최대 25 MiB</label>'
+                    f'<input id="assignment-archive" name="file" type="file" accept=".zip,application/zip" '
+                    f'data-assignment-archive="{MAX_ASSIGNMENT_ARCHIVE_BYTES}" required>'
+                    '<p class="hint">기존 과제의 다운로드 화면에서 ‘등록 자료 전체’를 받아 압축을 풀지 않고 선택하세요. '
+                    '‘보관 전용’이라면 별도의 ‘가져오기용 ZIP 받기’가 있는지 확인하세요. '
+                    '학생용·정답·오답 코드와 채점 자료가 모두 필요합니다.</p>'
+                    '<div data-import-check hidden>'
+                    '<button type="button" class="secondary" data-import-preview>저장 전 확인</button>'
+                    '<p class="hint">선택한 ZIP을 서버로 보내 과제명·배점·공개 범위를 확인합니다. '
+                    '초안을 만들거나 코드를 실행하지 않습니다.</p>'
+                    '<p data-import-status role="status" aria-live="polite"></p><div data-import-summary hidden></div></div>'
+                    '<div data-draft-schedule>'
+                  + _field('due_at', '새 제출 마감 · 한국 시간', kind='datetime-local')
+                  + '<label><input type="checkbox" name="no_deadline" value="yes"> 마감 없음</label>'
+                    '<p class="hint">마감 후 결과 공개로 설정된 과제는 마감 시각이 필요합니다.</p></div>'
+                  + _button('비공개 초안으로 가져오기'))
+        body = (f'<section><h3>{_e(course["name"])} · {_e(course["course_key"])}</h3>'
+                + (f'<p><a class="ui-action" href="{_e(assignment_context_url(base + "/assignments/import-term", form))}">Python 학기 ZIP 가져오기</a> '
+                   'Mac에서 저장한 여러 과제를 한 번에 선택할 수 있습니다.</p>' if self.assignments.python_enabled else '')
+                + '<p>과제 설명, 코드, 테스트와 결과 공개 방식을 복사합니다. 기존 수업의 일정·학생·성적은 가져오지 않습니다.</p>'
+                + self._faculty_editor(course, session, form, importing=True)
+                + '<div class="notice warning">정답과 비공개 테스트가 포함된 교수자용 파일입니다. 출처를 확인한 후 가져오세요. '
+                '초안에서 내용을 검토하고 검증을 통과한 뒤 직접 공개해야 학생에게 보입니다.</div>'
+                + self._form(base + '/assignments/import', session, fields, multipart=True) + '</section>')
+        return '이전 과제 가져오기', body
+
+    def _cafe_workshops(self, base, session, creation_fields):
+        from .python_workshop import cafe_catalog
+        try:
+            entries = cafe_catalog()
+        except ValueError:
+            return ('<p id="campus-cafe" class="notice warning">캠퍼스 카페 자료를 불러오지 못했습니다. '
+                    '다른 예제와 직접 작성은 사용할 수 있습니다. 관리자에게 서버 설치본 확인을 요청하세요.</p>')
+        cards = []
+        for i, row in enumerate(entries, 1):
+            title = _e(row["title"].partition(" · ")[2])
+            preset = _e(row["preset"])
+            create = self._form(base + '/drafts', session, creation_fields() +
+                                f'<input type="hidden" name="preset" value="{preset}">' +
+                                _button(f'{i:02d} 초안 만들기'), form_kind='workshop')
+            cards.append(
+                f'<article data-cafe-preset="{preset}" aria-labelledby="cafe-title-{i}">'
+                f'<span>{i:02d} · {_e(row["topic"])}</span>'
+                f'<h4 id="cafe-title-{i}" aria-label="{_e(row["title"])}">{title}</h4>'
+                f'<p>{_e(row["introduction"])}</p>'
+                '<details><summary>공개 예제 보기</summary><div class="workshop-example">'
+                f'<div><span>입력</span><pre><code>{_e(row["example_input"])}</code></pre></div>'
+                f'<div><span>출력</span><pre><code>{_e(row["example_output"])}</code></pre></div></div>'
+                f'</details>{create}</article>')
+        return ('<section id="campus-cafe" aria-labelledby="cafe-heading" tabindex="-1">'
+                '<h3 id="cafe-heading">캠퍼스 카페 실습 3회</h3>'
+                '<p>원하는 문제 하나를 비공개 초안으로 시작하세요. 시작 코드와 채점 자료가 함께 들어갑니다.</p>'
+                '<div class="cafe-grid">' + ''.join(cards) + '</div>'
+                '<p>문제당 100점 · 공개 예제 2개와 비공개 테스트 3개로 채점합니다. '
+                '함수나 예외 처리 구문 사용 여부는 제출 코드에서 확인하세요.</p></section>')
+
+    def _workshop_bank(self, course, session, creation_fields, python_only):
+        """Render only the instructor's public exercise summaries, never the private ZIPs."""
+        from .python_workshop import QUICK_START, workshop_catalog
+        from .instructor_semester_picker import picker
+        base = self._base(course)
+
+        quick = self._form(base + '/drafts', session, creation_fields() +
+                           f'<input type="hidden" name="preset" value="{QUICK_START}">' +
+                           _button('덧셈 초안 만들기'), form_kind='workshop')
+        items = []
+        for i, entry in enumerate(workshop_catalog()):
+            label = '시연' if i == 0 else f'{i:02d}'
+            cta = '예제 초안 만들기' if i == 0 else '이 실습으로 초안 만들기'
+            create = self._form(base + '/drafts', session, creation_fields() +
+                                f'<input type="hidden" name="preset" value="{_e(entry["preset"])}">' +
+                                _button(cta), form_kind='workshop')
+            items.append(
+                f'<details class="workshop-item" name="lesson" data-workshop="{_e(entry["preset"])}">'
+                f'<summary><span class="workshop-no">{label}</span><strong>{_e(entry["title"])}</strong>'
+                f'<span class="workshop-topic">{_e(entry["topic"])}</span></summary>'
+                f'<div class="workshop-preview"><p>{_e(entry["introduction"])}</p><div class="workshop-example">'
+                f'<div><span>예제 입력</span><pre><code>{_e(entry["example_input"])}</code></pre></div>'
+                f'<div><span>예상 출력</span><pre><code>{_e(entry["example_output"])}</code></pre></div></div>'
+                '<div class="workshop-action">'
+                f'<p>제출 전 연습 {entry["practice_count"]}개 · 채점 테스트 {entry["test_count"]}개'
+                f' · {entry["max_score"]:g}점</p>{create}</div></div></details>')
+        direct = 'Python 과제 직접 만들기' if python_only else '직접 작성하기'
+        return ('<section class="assignment-workshop" aria-labelledby="workshop-heading">'
+                '<div class="workshop-heading"><h3 id="workshop-heading">Python 실습 선택</h3>'
+                f'<a href="#assignment-author">{direct}</a></div>'
+                '<div data-python-quick-start><div><strong>첫 과제 만들기 · 두 정수의 합</strong>'
+                '<p>공개 연습 60점과 비공개 테스트 40점으로 부분 점수를 확인하세요. '
+                '학생용 코드와 정답·오답이 함께 저장됩니다.</p>'
+                '<small>비공개 초안으로 시작합니다. 내용과 마감을 검토한 뒤 검증하고 공개하세요.</small>'
+                f'</div>{quick}</div>'
+                + self._cafe_workshops(base, session, creation_fields)
+                + picker(self, course, session, creation_fields())
+                + '<p>한 문제만 먼저 살펴보려면 아래 예제를 펼치세요.</p>'
+                + ''.join(items) + '</section>')
+
+    def _new_assignment(self, course, form, session):
+        base = self._base(course)
+        if course['status'] == 'archived':
+            return f'<div class="notice warning">보관된 수업에는 새 과제를 등록할 수 없습니다.</div><p><a href="{base}/assignments">과제 목록으로</a></p>'
+        allowed = self._authoring_languages()
+        if not allowed:
+            return f'<p class="notice warning">{_e(_PYTHON_DISABLED)}</p><a href="{base}/assignments">과제 목록으로</a>'
+
+        def creation_fields():
+            return (f'<input type="hidden" name="creation_key" value="{secrets.token_urlsafe(32)}">'
+                    + _assignment_context_fields(form))
+
+        body = ''
+        if not (self.principal and self.principal.read_only):
+            link = assignment_context_url(base + '/assignments/import', form)
+            body += f'<p class="actions"><a class="button secondary" href="{_e(link)}">이전 과제 가져오기</a>'
+            if self.assignments.python_enabled:
+                body += f'<a class="button secondary" href="{_e(assignment_context_url(base + "/assignments/import-term", form))}">Python 학기 ZIP 가져오기</a>'
+            body += '</p>'
+            body += self._faculty_editor(course, session, form)
+        choices = [('c', 'linux', 'C · Linux/macOS/WSL2'), ('cpp', 'linux', 'C++ · Linux/macOS/WSL2'),
+                   ('c', 'windows', 'C · Visual Studio'), ('cpp', 'windows', 'C++ · Visual Studio')]
+        if self.assignments.python_enabled:
+            choices.append(('python', 'linux', 'Python 3.12 · 모든 OS'))
+            if not (self.principal and self.principal.read_only):
+                body += self._workshop_bank(course, session, creation_fields, allowed == ('python',))
+        elif self.assignments.grading_runtime == 'pilot-local':
+            body += f'<p class="notice">{_e(_PYTHON_DISABLED)}</p>'
+
+        python_only = allowed == ('python',)
+        heading = 'Python 과제 직접 만들기' if python_only else '과제 기본 정보'
+        hint = ('제목과 문제 설명, 일정을 먼저 저장하세요. 다음 화면에서 학생용 코드, 정답·오답, 테스트와 배점을 직접 작성하거나 ZIP으로 등록할 수 있습니다.'
+                if python_only else 'Hello World는 채점 기준이 정해져 있습니다. 직접 만들기에서는 학생용 파일과 채점 자료를 초안에 등록할 수 있습니다.')
+        body += (f'<section class="assignment-create" id="assignment-author" tabindex="-1"><h3>{heading}</h3><p class="hint">{hint}</p>'
+                 + self._form(base + '/drafts', session, creation_fields() + self._basic_draft_fields({}) +
+                              _button('초안 저장 후 코드·테스트 작성' if python_only else '통합 과제·채점 작성 시작')) + '</section>')
+        if python_only and not (self.principal and self.principal.read_only):
+            # Fixed tests cannot be replaced later. Never attach them to the
+            # instructor's own problem statement, even without JavaScript.
+            body += ('<details class="assignment-hello"><summary>환경 점검용 Hello World 과제</summary>'
+                     '<p>입력 없이 한 줄을 출력하는 10점 과제입니다. 채점 기준은 고정됩니다. '
+                     '별도 초안을 열고 공개 전에 마감을 확인하세요.</p>'
+                     + self._form(base + '/drafts', session, creation_fields() +
+                                  '<input type="hidden" name="mode" value="template">'
+                                  '<input type="hidden" name="language" value="python">'
+                                  '<input type="hidden" name="platform" value="linux">' +
+                                  _button('Hello World 초안 만들기'), form_kind='workshop') + '</details>')
+        body += '<div class="assignment-templates">'
+        for route, title, audience, hint in (
+            ('assignment-templates', '과제 기본 템플릿', '학생용', '미완성 코드와 README를 담은 starter ZIP입니다. 초안에서는 문제 설명을 반영해 다시 받을 수 있습니다.'),
+            ('grading-templates', '채점 기본 템플릿', '교수자 전용', '정답·오답 코드와 tests.json이 들어 있는 ZIP입니다. 학생에게 배포하지 마세요.'),
+        ):
+            body += (f'<section class="ui-panel"><h3>{title} <span class="ui-badge">{audience}</span></h3>'
+                     f'<p class="hint">{hint}</p><div class="actions">')
+            body += ''.join(
+                f'<a class="button secondary" href="{base}/{route}/{language}/{platform}.zip" '
+                f'aria-label="{label} {title} ZIP 다운로드">{label}</a>'
+                for language, platform, label in choices if language in allowed)
+            body += '</div></section>'
+        return body + '</div>'
 
     def _assignment_request(self, method, course, route, form, session):
         base = self._base(course)
@@ -952,10 +1425,45 @@ class InstructorWeb:
             return '과제 관리', '<p>현재 서버에서 과제 등록 기능을 사용할 수 없습니다.</p>'
         if method == 'GET' and route == 'assignments':
             return self._assignment_list(course, form, session)
+        if route == 'assignments/semester':
+            from . import instructor_semester_picker as picker
+            return picker.create(self, course, form, session) if method == 'POST' else picker.result(self, course, form, session)
+        if route == 'assignments/import':
+            return self._import_assignment(method, course, form, session)
+        if route == 'assignments/import-term' or route.startswith('assignments/import-term/receipts/'):
+            from .instructor_term_import import handle
+            return handle(self, method, course, route, form, session)
+        if route == 'assignments/tools/python-editor':
+            return self._download_faculty_editor(method, course, form)
         if method == 'POST' and route == 'assignments/bulk/preview':
             return self._assignment_bulk_preview(course, form, session)
         if method == 'POST' and route == 'assignments/bulk/apply':
             return self._assignment_bulk_apply(course, form, session)
+        browser_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]{1,256})/browser-setup', route)
+        if method == 'POST' and browser_match:
+            from .python_web_policy import enable_browser
+            release_path = base + '/assignments/' + browser_match[1]
+            target = assignment_context_url(release_path, form) + '#browser-setup'
+            try:
+                enable_browser(self.assignments, self.bundle_store, key, browser_match[1], form)
+            except (ValueError, PlatformConflict) as exc:
+                # Never reinstate stale revisions or pre-check the two confirmations.
+                return self._page('브라우저 실습 설정을 확인하세요',
+                                  f'<p class="notice error" role="alert">{_e(exc)}</p>'
+                                  f'<a class="ui-action primary" href="{_e(target)}">현재 설정 다시 확인</a>',
+                                  course=course, status=409 if isinstance(exc, PlatformConflict) else 400,
+                                  current_path=release_path, current_query=form)
+            return self._redirect(target)
+        sharing_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]{1,256})/practice-sharing', route)
+        if method == 'POST' and sharing_match:
+            from .python_lab_sharing import change
+            change(self.assignments, self.bundle_store, key, sharing_match[1], form)
+            return self._redirect(assignment_context_url(base + '/assignments/' + sharing_match[1], form) + '#practice-sharing')
+        submit_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]{1,256})/web-submission', route)
+        if method == 'POST' and submit_match:
+            from .python_web_policy import change
+            change(self.assignments, key, submit_match[1], form)
+            return self._redirect(assignment_context_url(base + '/assignments/' + submit_match[1], form) + '#web-submission')
         document_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]+)/document', route)
         if document_match:
             assignment_id = document_match[1]
@@ -985,32 +1493,30 @@ class InstructorWeb:
         if method == 'GET' and release_detail and release_detail[1] != 'new':
             return self._release_detail(course, release_detail[1], session, context=assignment_catalog_context(form))
         if method == 'GET' and route == 'assignments/new':
-            if course['status'] == 'archived':
-                return '새 과제 준비', f'<div class="notice warning">보관된 수업에는 새 과제를 등록할 수 없습니다.</div><p><a href="{base}/assignments">과제 목록으로</a></p>'
-            templates = '<section><h3>과제 기본 템플릿</h3><p>먼저 구조를 확인하거나 직접 수정하려면 학생용 starter ZIP을 내려받으세요. 정답과 비공개 채점 자료는 포함하지 않습니다.</p><div class="actions">' + ''.join(
-                f'<a class="button secondary" href="{base}/assignment-templates/{language}/{platform}.zip">{label}</a>'
-                for language, platform, label in (('c', 'linux', 'C · Linux/macOS/WSL2'), ('cpp', 'linux', 'C++ · Linux/macOS/WSL2'),
-                                                  ('c', 'windows', 'C · Visual Studio'), ('cpp', 'windows', 'C++ · Visual Studio'))) + '</div><p class="hint">초안을 만든 뒤 문제 설명을 반영한 템플릿을 다시 다운로드하거나 서버에 바로 저장할 수 있습니다.</p></section>'
-            grading = '<section><h3>채점 기본 템플릿</h3><p>정답·오답 코드와 tests.json을 함께 작성할 교수자 전용 ZIP입니다. 학생에게 배포하지 마세요.</p><div class="actions">' + ''.join(
-                f'<a class="button secondary" href="{base}/grading-templates/{language}/{platform}.zip">{label}</a>'
-                for language, platform, label in (('c', 'linux', 'C 채점 · Linux'), ('cpp', 'linux', 'C++ 채점 · Linux'),
-                                                  ('c', 'windows', 'C 채점 · Windows'), ('cpp', 'windows', 'C++ 채점 · Windows'))) + '</div></section>'
-            return '새 과제 준비', templates + grading + '<section><p>기본 정보를 저장하면 과제와 채점 자료를 한 화면에서 계속 작성합니다.</p>' + self._form(base + '/drafts', session,
-                f'<input type="hidden" name="creation_key" value="{secrets.token_urlsafe(32)}">' + _assignment_context_fields(form) +
-                _select('mode', '만드는 방법', [('template', 'Hello World 예제에서 만들기'), ('direct', '직접 만들기')], 'template') +
-                self._basic_draft_fields({}) + _button('통합 과제·채점 작성 시작')) + '</section>'
-        template_match = re.fullmatch(r'assignment-templates/(c|cpp)/(linux|windows)\.zip', route)
+            return '새 과제 준비', self._new_assignment(course, form, session)
+        template_match = re.fullmatch(r'(assignment|grading)-templates/(c|cpp|python)/(linux|windows)\.zip', route)
         if method == 'GET' and template_match:
-            language, platform = template_match.groups()
-            return self._template_download(self.assignments.default_starter_template(language, platform),
-                                           f'autograde-starter-{language}-{platform}.zip')
-        grading_template_match = re.fullmatch(r'grading-templates/(c|cpp)/(linux|windows)\.zip', route)
-        if method == 'GET' and grading_template_match:
-            language, platform = grading_template_match.groups()
+            kind, language, platform = template_match.groups()
+            if language not in self._authoring_languages() or (language == 'python' and platform != 'linux'):
+                raise PlatformNotFound()
+            if kind == 'assignment':
+                return self._template_download(self.assignments.default_starter_template(language, platform),
+                                               f'autograde-starter-{language}-{platform}.zip')
             return self._template_download(self.assignments.default_grading_template(language, platform),
                                            f'autograde-grading-{language}-{platform}.zip')
         if method == 'POST' and route == 'drafts':
-            draft = self.assignments.create_draft(key, creation_key=_value(form, 'creation_key') or None, **self._draft_fields(form))
+            creation_key = _value(form, 'creation_key') or None
+            if 'preset' in form:
+                from .python_workshop import DRAFT_PRESETS
+                if not self.assignments.python_enabled:
+                    raise ValueError(self._disabled_language_message('python'))
+                preset = _value(form, 'preset')
+                if (preset not in DRAFT_PRESETS or not creation_key or
+                        set(form) - {'csrf', 'creation_key', 'preset', 'q', 'visibility', 'page'}):
+                    raise ValueError('새 과제 준비 화면을 다시 열고 수업 예제를 선택하세요.')
+                draft = self.assignments.create_python_workshop(key, creation_key=creation_key, preset=preset)
+            else:
+                draft = self.assignments.create_draft(key, creation_key=creation_key, **self._draft_fields(form))
             return self._redirect(assignment_context_url(base + '/drafts/' + draft['draft_id'], form))
         status_match = re.fullmatch(r'checks/([a-zA-Z0-9_-]+)/status', route)
         if method == 'GET' and status_match:
@@ -1025,11 +1531,17 @@ class InstructorWeb:
             job = self.assignments.get_check(key, check_match[1])
             draft = self.assignments.get_draft(key, job['draft_id'])
             return self._draft_page(course, draft, session, job=job, context=assignment_catalog_context(form))
-        release_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]+)/(copy|hide|extend|archive|delete|restore)', route)
+        release_match = re.fullmatch(r'assignments/([a-zA-Z0-9_-]+)/(copy|reuse|hide|extend|archive|delete|restore)', route)
         if method == 'POST' and release_match:
             assignment_id, action = release_match.groups()
             if _value(form, 'confirm') != 'yes':
                 raise ValueError('공개 과제 변경 내용을 확인해 주세요.')
+            if action == 'reuse':
+                if set(form) - {'csrf', 'confirm', 'creation_key', 'due_at', 'no_deadline', 'q', 'visibility', 'page'}:
+                    raise ValueError('원본 과제에서 다시 복사해 주세요.')
+                draft = self.assignments.reuse_release(key, assignment_id, creation_key=_value(form, 'creation_key'),
+                                                      due_at=_new_deadline(form))
+                return self._redirect(assignment_context_url(base + '/drafts/' + draft['draft_id'], form))
             if action == 'copy':
                 draft = self.assignments.copy_release(key, assignment_id)
                 return self._redirect(assignment_context_url(base + '/drafts/' + draft['draft_id'], form))
@@ -1047,11 +1559,42 @@ class InstructorWeb:
             else:
                 self.assignments.extend_deadline(key, assignment_id, _utc(_value(form, 'due_at')), _value(form, 'reason'))
             return self._redirect(assignment_catalog_url(base, form))
-        draft_match = re.fullmatch(r'drafts/([a-zA-Z0-9_-]+)(?:/(uploads/(?:starter|solution|negative)|starter-template(?:\.zip)?|grading-template(?:\.zip)?|save-state|checks|publish|delete))?', route)
+        preview = re.fullmatch(r'drafts/([a-zA-Z0-9_-]+)/student-preview', route)
+        if method == 'GET' and preview:
+            return student_preview(self, course, preview[1], form)
+        draft_match = re.fullmatch(r'drafts/([a-zA-Z0-9_-]+)(?:/(uploads/(?:starter|solution|negative)|python-code/(?:starter|grading)|starter-template(?:\.zip)?|grading-template(?:\.zip)?|save-state|checks|publish|delete))?', route)
         if not draft_match:
             raise PlatformNotFound()
         draft_id, action = draft_match.groups()
         draft = self.assignments.get_draft(key, draft_id)
+        if draft['language'] not in self._authoring_languages():
+            if action in {'starter-template.zip', 'grading-template.zip'} or (action or '').startswith('python-code/'):
+                raise PlatformNotFound()
+            if method == 'POST':
+                raise ValueError(self._disabled_language_message(draft['language']))
+        if action and action.startswith('python-code/'):
+            if self.principal and self.principal.read_only:
+                raise PlatformAccessDenied()
+            if not self.assignments.python_enabled:
+                raise PlatformNotFound()
+            section = action.split('/')[1]
+            revision = int(_value(form, 'revision'))
+            if method == 'GET':
+                try:
+                    sources = self.assignments.python_sources(key, draft_id, revision, section)
+                except (ValueError, PlatformConflict) as exc:
+                    return PlatformResponse(409 if isinstance(exc, PlatformConflict) else 400,
+                        {'ok': False, 'error': {'code': 'editor_unavailable', 'message': str(exc)}})
+                # The HTTP layer enforces no-store for all private responses.
+                return PlatformResponse(200, {'ok': True, 'section': section, 'revision': revision, 'sources': sources})
+            if method != 'POST' or not self._inline_draft_save(base + '/' + route, form):
+                raise PlatformNotFound()
+            if section == 'starter' and _value(form, 'starter_confirm') != 'yes':
+                raise ValueError('학생용 코드에 정답과 비공개 입력이 없는지 확인하세요.')
+            sources = {name: _value(form, name) for name in ('starter','solution','negative') if name in form}
+            saved = self.assignments.save_python_sources(key, draft_id, revision, section, sources,
+                                                         save_request=_value(form, 'save_request'))
+            return self._draft_save_response(base, saved, revision, form, action)
         if method == 'GET' and action == 'save-state':
             previous = int(_value(form, 'revision'))
             request_key = _value(form, 'save_request')
@@ -1106,7 +1649,7 @@ class InstructorWeb:
         if action == 'checks':
             if _value(form, 'trusted_code') != 'yes':
                 raise ValueError('서버에서 실행할 정답·오답 코드를 검토했는지 확인해 주세요.')
-            job = self.assignments.queue_check(key, draft_id, revision, trusted_code_confirmed=True)
+            self.assignments.queue_check(key, draft_id, revision, trusted_code_confirmed=True, refresh_preview=True)
             return self._redirect(assignment_context_url(base + '/drafts/' + draft_id, form))
         if action == 'publish':
             if _value(form, 'confirm') != 'yes':
@@ -1130,6 +1673,7 @@ class InstructorWeb:
         uploads = {item['role']: item for item in draft.get('uploads', [])}
         missing = self.assignments.missing_materials(draft, uploads)
         template = draft['mode'] == 'template'
+        grading_missing = [item for item in missing if item != self.assignments.starter_requirement(draft)]
         material = lambda roles: ('예제 템플릿 준비됨' if template else '서버 등록 완료' if all(role in uploads for role in roles)
             else '미등록: ' + ', '.join({'starter': '학생 코드', 'solution': '정답', 'negative': '오답'}[role] for role in roles if role not in uploads))
         values = {}
@@ -1141,18 +1685,21 @@ class InstructorWeb:
             values['negative_score'] = draft.get('negative_score', 0)
             for index in range(50):
                 test = draft['tests'][index] if index < len(draft['tests']) else {}
-                for name in ('title', 'input', 'output', 'weight', 'evaluation', 'hint', 'public'):
-                    values[f'test_{index}_{name}'] = test.get(name, False if name == 'public' else '')
+                for name in ('title', 'input', 'output', 'weight', 'evaluation', 'hint', 'public', 'practice'):
+                    values[f'test_{index}_{name}'] = test.get(name, False if name in ('public', 'practice') else '')
         return PlatformResponse(200, {'ok': True, 'path': path, 'previous_revision': previous_revision,
             'revision': draft['revision'], 'title': draft['title'], 'language': draft['language'], 'updated_at': _timestamp(draft.get('updated_at')),
+            'language_label': _LANGUAGE_LABELS[draft['language']], 'source_filename': _source_filename(draft['language']),
+            'has_grading_zip': not template and not grading_missing, 'missing_materials': missing,
             'values': values, 'tests_replaced': action == 'grading-template', 'can_check': not missing,
+            'practice_preview': _practice_preview(draft),
             'summary': [(_timestamp(draft.get('due_at')).replace('T', ' ') + ' KST') if draft.get('due_at') else '마감 없음',
                 material(('starter',)), material(('solution', 'negative')) + f' · {draft.get("max_score", 0):g}점 만점',
                 '예제 테스트 준비됨' if template else f'{len(draft.get("tests") or [])}개 서버 등록됨', '자료 변경 · 재검증 필요'],
             'uploads': {role: {'files': item.get('files', []), 'size_bytes': item.get('size_bytes', 0)} for role, item in uploads.items()},
             'grading_status': ('정답 코드 등록됨 · 오답 코드 등록됨 · 테스트 ' + str(len(draft.get('tests') or [])) +
                 f'개 · {draft.get("max_score", 0):g}점 만점 · 자료 저장 확인이며 검증 통과나 학생 공개를 뜻하지 않습니다.')
-                if not missing else '검증 전에 등록할 자료: ' + ', '.join(missing)})
+                if not grading_missing else '채점 자료 미등록 · ' + ', '.join(grading_missing)})
 
     @staticmethod
     def _template_download(template, filename):
@@ -1193,7 +1740,7 @@ class InstructorWeb:
             archived = not item['active'] and not item['ready']
             rows.append((f'{_e(item["title"])}<div class="meta">{_e(due_label(item["due_at"]))} · 과제 구분 {_e(item["assignment_id"])}</div>',
                          '보관됨' if archived else '보관 전',
-                         f'수락 {item["accepted_students"]}명 · 제출 {item["submitted_students"]}명 · 접수 {item["submission_count"]}건'))
+                         f'{_participant_counts(item)} · 접수 {item["submission_count"]}건'))
         body += result_table(('선택한 과제', '현재 상태', '학생 현황'), rows, f'일괄 {label} 대상 {preview["count"]}건')
         body += '<p class="hint">확인은 10분 동안 유효합니다. 과제 상태나 수락·제출 현황이 바뀌면 전체 처리를 중단하므로 목록에서 다시 확인하세요. 표시된 현황은 확인 시점 기준입니다.</p>'
         fields = f'<input type="hidden" name="ticket" value="{_e(ticket)}">'
@@ -1252,6 +1799,10 @@ class InstructorWeb:
             body += f'<a href="{_e(assignment_catalog_url(base, tab_context))}"{selected}>{label}</a>'
         body += '</nav>'
         if course['status'] != 'archived' and not trash and not read_only:
+            if self.assignments.python_enabled:
+                body += f'<a class="ui-action" href="{_e(assignment_context_url(base + "/assignments/semester", context))}">Python 학기 일정</a>'
+                body += f'<a class="ui-action" href="{_e(assignment_context_url(base + "/assignments/import-term", context))}">Python 학기 ZIP 가져오기</a>'
+            body += f'<a class="ui-action" href="{_e(assignment_context_url(base + "/assignments/import", context))}">이전 과제 가져오기</a>'
             body += f'<a class="ui-action primary" href="{_e(assignment_context_url(base + "/assignments/new", context))}">새 과제 등록</a>'
         body += '</div>'
         if course['status'] != 'active':
@@ -1281,6 +1832,10 @@ class InstructorWeb:
             body += '<div class="catalog-active-filters" aria-label="현재 검색 조건">' + ''.join(filter_chips) + '</div>'
         rows = []
         selectable = 0
+        checkable = [item['draft_id'] for item in catalog['items']
+                     if item['visibility'] == 'draft' and item['check_status'] == 'succeeded'
+                     and item['checked_revision'] == item['revision']]
+        outdated = self.assignments.outdated_validations(course['course_key'], checkable) if checkable else set()
         for item in catalog['items']:
             title_context = item['title_context']
             display_name = item['title'] + (' · ' + title_context if title_context else '')
@@ -1291,12 +1846,19 @@ class InstructorWeb:
             check = _STATUS.get(item['check_status'], '검증 통과' if item['check_status'] == 'passed' else '검증 기록 없음')
             if item['origin'] == 'web' and item['checked_revision'] != item['revision']:
                 check = '현재 버전 재검증 필요' if item['checked_revision'] is not None else '미검증'
-            origin = '웹 등록 · ' + {'c': 'C17', 'cpp': 'C++17'}.get(item['language'], '언어 확인 필요') if item['origin'] == 'web' else 'CLI 등록'
-            counts = (f'수락 {item["accepted_students"]}명 · 제출 {item["submitted_students"]}명<br><span class="meta">접수 {item["submission_count"]}건 (재제출 포함)</span>'
+            if item['draft_id'] in outdated:
+                check = '채점 환경 변경 · 재검증 필요'
+            origin = '웹 등록 · ' + _LANGUAGE_LABELS.get(item['language'], '언어 확인 필요') if item['origin'] == 'web' else 'CLI 등록'
+            counts = (f'{_participant_counts(item)}<br><span class="meta">접수 {item["submission_count"]}건 (재제출 포함)</span>'
                       if item['assignment_id'] else '아직 비공개')
-            if item['assignment_id'] and item['active'] and (item['ready'] or item['submission_count']):
+            if has_results_view(item):
                 query = urlencode({'assignment_id': item['assignment_id']})
                 counts += f'<br><a class="ui-action quiet" href="{base}/submissions?{_e(query)}" aria-label="{_e(display_name)} · 제출·미제출 명단">제출 현황 보기</a>'
+            elif item['visibility'] == 'scheduled':
+                counts += '<br><span class="meta">수령 시작 후 집계</span>'
+            if can_share(course, item):
+                counts += (f'<br><a class="ui-action quiet" href="{_e(detail_target)}#student-handoff" '
+                           f'aria-label="{_e(display_name)} · 학생 수령 안내">수령 안내</a>')
             selection = ''
             if not read_only and course['status'] != 'archived' and item['assignment_id'] and item['visibility'] != 'deleted':
                 selectable += 1
@@ -1382,6 +1944,110 @@ class InstructorWeb:
             self._form(path + '/archive', session,
                 context_fields + _checkbox('confirm', '이 과제를 보관하고 학생의 새 접근을 중단합니다.') + _button('과제 보관', danger=True)) + '</details>')
 
+    def _browser_setup(self, path, session, context, submission, revision, shared, availability, size_warning):
+        """Use the same release evidence as both independent permission controls."""
+        if not submission:
+            return ''
+        web_revision, granted, eligible = submission
+        available = availability == 'available'
+        practice_on, web_on = shared and available, granted and eligible
+        count = int(practice_on) + int(web_on)
+        read_only = bool(self.principal and self.principal.read_only)
+        ready = count == 2
+        title = '브라우저 실습 권한' if size_warning else '브라우저 실습 준비 완료' if ready else '브라우저 실습 준비'
+        practice_label = '배포 중' if practice_on else '배포 안 함' if available else '준비 필요'
+        web_label = '허용 중' if web_on else '허용 안 함' if eligible else '준비 필요'
+        anchor = 'practice-sharing' if available or shared else 'offline-practice'
+        body = ('<section id="browser-setup" class="practice-launch" aria-labelledby="browser-setup-heading">'
+                f'<div><h3 id="browser-setup-heading">{title} · {count}/2</h3>')
+        if size_warning:
+            body += (f'<p class="notice warning"><strong>시작 코드 수정 필요</strong> · {_e(size_warning)}</p>'
+                     '<p>학생에게 코드를 줄이도록 안내하거나 시작 코드를 줄인 새 과제를 공개하세요. 연습 ZIP은 그대로 배포할 수 있습니다.</p>')
+        if ready:
+            if not size_warning:
+                body += '<p>학생은 과제 링크에서 ‘브라우저에서 실습’을 선택해 작성·실행하고 공식 제출할 수 있습니다.</p>'
+            body += '<p><a class="ui-action primary" href="#student-handoff">학생 수령 안내 확인</a></p>'
+        elif not available or not eligible:
+            body += '<p>준비가 필요한 항목에서 원인과 해결 방법을 확인하세요. 가능한 기능은 개별 설정할 수 있습니다.</p>'
+        elif read_only:
+            body += '<p>두 항목이 모두 필요합니다. 변경은 편집 권한이 있는 교수자에게 요청하세요.</p>'
+        else:
+            if not size_warning:
+                body += '<p>두 항목을 모두 허용하면 학생이 IDE 설치 없이 작성·실행하고 공식 제출할 수 있습니다.</p>'
+            body += '<p class="hint">지정 좌석이나 IDE에서만 제출해야 하는 시험에는 웹 제출을 허용하지 마세요.</p>'
+        body += ('<div class="actions" role="group" aria-label="개별 설정">'
+                 f'<a class="ui-action secondary" href="#{anchor}">연습 ZIP · {practice_label}</a>'
+                 f'<a class="ui-action secondary" href="#web-submission">웹 공식 제출 · {web_label}</a></div></div>')
+        if available and eligible and not ready and not read_only:
+            body += (f'<form method="post" data-testid="browser-setup" action="{_e(path)}/browser-setup">'
+                     f'<input type="hidden" name="csrf" value="{_e(session["csrf"])}">'
+                     f'<input type="hidden" name="practice_revision" value="{_e(revision)}">'
+                     f'<input type="hidden" name="web_revision" value="{_e(web_revision)}">'
+                     + _assignment_context_fields(context)
+                     + _checkbox('confirm_practice', '시작 코드와 공개 예제를 연습 ZIP으로 공유합니다. 이미 받은 파일은 회수할 수 없습니다.')
+                     + _checkbox('confirm_web', '이 과제의 웹 제출을 성적에 반영합니다.')
+                     + _button('브라우저 실습 허용') + '</form>')
+        return body + '</section>'
+
+    def _practice_sharing(self, path, session, context, revision, granted, enabled):
+        status = '배포 중' if enabled else '허용됨 · 현재 수령 불가' if granted else '배포 안 함'
+        body = ('<section id="practice-sharing" class="practice-launch" aria-label="학생 포털 배포">'
+                f'<div><h3>학생 포털 연습 ZIP · {status}</h3>'
+                '<p>수령 기간에 이 분반의 수강생이 과제 링크에서 바로 받습니다. '
+                '설명을 수정하면 다음 다운로드부터 반영됩니다. 이미 받은 파일은 회수할 수 없습니다.</p></div>')
+        if not (self.principal and self.principal.read_only):
+            action = 'off' if granted else 'on'
+            button = '연습 ZIP 배포 중단' if granted else '학생 포털에 배포'
+            body += (f'<form method="post" data-testid="practice-sharing" action="{_e(path)}/practice-sharing">'
+                     f'<input type="hidden" name="csrf" value="{_e(session["csrf"])}">'
+                     f'<input type="hidden" name="revision" value="{_e(revision)}">'
+                     f'<input type="hidden" name="state" value="{action}">' + _assignment_context_fields(context))
+            if not granted:
+                body += _checkbox('confirm', '시작 코드와 공개 예제를 공유합니다.')
+            body += _button(button) + '</form>'
+        return body + '</section>'
+
+    def _web_submission(self, path, session, context, revision, granted, eligible):
+        status = '허용 중' if granted and eligible else '허용됨 · 현재 제출 불가' if granted else '허용 안 함'
+        body = ('<section id="web-submission" class="practice-launch" aria-label="웹 공식 제출">'
+                f'<div><h3>웹 공식 제출 · {status}</h3>'
+                '<p>이 분반의 학생이 ‘웹에서 공식 제출’로 Python 파일 한 개(.py, BOM 없는 UTF-8, 최대 32 KiB)를 '
+                '제출할 수 있습니다. 서버는 답안을 main.py로 저장합니다. '
+                'IDE 제출과 같은 기준으로 채점하고 제출 이력에 남깁니다. 연습 ZIP 배포는 별도입니다.</p>'
+                '<p class="hint">학생 포털 연습 ZIP과 웹 공식 제출을 모두 허용하면 학생이 ‘브라우저에서 실습’으로 '
+                '코드를 작성하고 공개 예제를 실행한 뒤 파일을 옮기지 않고 제출할 수 있습니다.</p>'
+                '<p class="hint">웹 제출은 실습실 좌석이나 IDE 사용 여부를 확인하지 않습니다. 지정 좌석에서만 제출하는 시험에는 허용하지 마세요.</p>')
+        if granted:
+            body += '<p class="hint">허용을 중단해도 이미 접수된 제출물과 점수는 유지됩니다.</p>'
+        if not eligible:
+            body += '<p class="hint">제출 기간과 Python 3.12 격리 채점 환경, 학생용 main.py를 확인하세요.</p>'
+        body += '</div>'
+        if (eligible or granted) and not (self.principal and self.principal.read_only):
+            action = 'off' if granted else 'on'
+            body += (f'<form method="post" data-testid="web-submission" action="{_e(path)}/web-submission">'
+                     f'<input type="hidden" name="csrf" value="{_e(session["csrf"])}">'
+                     f'<input type="hidden" name="revision" value="{_e(revision)}">'
+                     f'<input type="hidden" name="state" value="{action}">' + _assignment_context_fields(context))
+            if not granted:
+                body += _checkbox('confirm', '이 과제의 웹 제출을 성적에 반영합니다.')
+            body += _button('웹 제출 중단' if granted else '웹 제출 허용') + '</form>'
+        return body + '</section>'
+
+    def _semester_return(self, course, item, context):
+        """Return to this lesson even after validation, publication or a revision."""
+        if (course['status'] == 'archived' or (self.principal and self.principal.read_only)
+                or item['language'] != 'python' or not self.assignments.python_enabled
+                or not item.get('draft_id') or item.get('visibility') == 'deleted'):
+            return ''
+        from .python_semester import STEPS, semester_members
+        with self.assignments.state._connection() as connection:
+            members = semester_members(connection, course['course_key'], draft_id=item['draft_id'])
+            lesson = next((row['lesson'] for row in members if not row['removed']), None)
+        if lesson not in STEPS:
+            return ''
+        target = assignment_context_url(self._base(course) + '/assignments/semester', context)
+        return f'<a class="ui-action secondary" href="{_e(target)}#term-{_e(lesson[:2])}">Python 학기 일정</a>'
+
     def _release_detail(self, course, assignment_id, session, *, context=None):
         item = self.catalog.get_release(course['course_key'], assignment_id)
         base = self._base(course)
@@ -1389,16 +2055,43 @@ class InstructorWeb:
         release_path = base + '/assignments/' + quote(assignment_id, safe='')
         download_url = assignment_context_url(release_path + '/downloads', context)
         document_url = assignment_context_url(release_path + '/document', context)
-        body = f'<p><span class="status-badge">{_e(_VISIBILITY[item["visibility"]])}</span> · {"웹 등록" if item["origin"] == "web" else "CLI 등록"}</p>'
+        origin = '웹 등록 · ' + _LANGUAGE_LABELS.get(item['language'], '언어 확인 필요') if item['origin'] == 'web' else 'CLI 등록'
+        body = f'<p><span class="status-badge">{_e(_VISIBILITY[item["visibility"]])}</span> · {origin}</p>'
         deadline = _timestamp(item['due_at']) + ' KST (UTC+09:00)' if item['due_at'] else '마감 없음'
         body += f'<p>마감: <strong>{_e(deadline)}</strong></p>'
-        body += f'<p>수락 {item["accepted_students"]}명 · 제출 {item["submitted_students"]}명 · 접수 {item["submission_count"]}건 (재제출 포함)</p>'
-        body += f'<p><a class="button" href="{_e(download_url)}">등록 파일·제출물 다운로드</a></p>'
-        body += '<p class="hint">마감은 서버 접수 시각 기준입니다. 업로드 중 마감을 넘으면 새 제출은 거절될 수 있습니다.</p>'
-        body += f'<a class="button" href="{base}/submissions">수업의 학생 제출·결과 확인</a>'
-        if item['active'] and (item['ready'] or item['submission_count']):
+        body += f'<p>{_participant_counts(item)} · 접수 {item["submission_count"]}건 (재제출 포함)</p>'
+        body += '<p class="hint">전체 제출은 웹과 IDE에서 제출한 학생을 중복 없이 셉니다. 웹 제출에는 IDE 수락이 필요 없습니다.</p><p class="hint">마감은 서버 접수 시각 기준입니다. 업로드 중 마감을 넘으면 새 제출은 거절될 수 있습니다.</p>'
+        body += '<div class="actions">'
+        body += self._semester_return(course, item, context)
+        if has_results_view(item):
             query = urlencode({'assignment_id': assignment_id})
-            body += f'<p><a class="button" href="{base}/submissions?{_e(query)}">이 과제의 제출·미제출 명단</a></p>'
+            body += f'<a class="button" href="{base}/submissions?{_e(query)}">이 과제의 제출·미제출 명단</a>'
+        elif item['visibility'] == 'scheduled':
+            body += f'<p>수령 시작 {_e(_timestamp(item["opens_at"]))} KST부터 제출 현황을 집계합니다.</p>'
+        body += (f'<a class="button secondary" href="{_e(download_url)}">등록 파일·제출물 다운로드</a>'
+                 f'<a class="button secondary" href="{base}/submissions">수업의 학생 제출·결과 확인</a></div>')
+        if item['visibility'] != 'deleted':
+            web_submission = None
+            if (item['language'] == 'python' and item['origin'] == 'web'
+                    and item['visibility'] in {'open', 'closed'} and course['status'] == 'active'):
+                from .python_web_policy import status
+                web_submission = status(self.assignments, course['course_key'], assignment_id)
+            body += student_handoff(course, item, self.web_url, state=self.assignments.state,
+                                    admin=self.assignments, store=self.bundle_store,
+                                    web_enabled=bool(web_submission and web_submission[1] and web_submission[2]),
+                                    setup_url='#browser-setup' if web_submission else None,
+                                    read_only=bool(self.principal and self.principal.read_only),
+                                    browser_setup=lambda revision, shared, availability, warning: self._browser_setup(
+                                        release_path, session, context, web_submission, revision, shared, availability, warning),
+                                    sharing_form=lambda revision, granted, enabled: self._practice_sharing(
+                                        release_path, session, context, revision, granted, enabled))
+            if web_submission and (item['visibility'] == 'open' or web_submission[1]):
+                body += self._web_submission(release_path, session, context, *web_submission)
+        if (item['origin'] == 'web' and item['ready'] and item['active'] and item['submission_count']
+                and course['status'] == 'active' and self.assignments.state is not None):
+            from .instructor_case_insights import render_case_insights
+            body += render_case_insights(self.assignments.state, course['course_key'], assignment_id,
+                                         results_path=base + '/submissions' if self.submissions else None)
         document_label = '설명·이력 조회' if item['visibility'] == 'deleted' else '설명 수정·이력'
         document_hint = '보존된 안내문을 조회합니다. 수정은 복원 후 가능합니다.' if item['visibility'] == 'deleted' else '기존 수락·제출·점수를 유지한 안내문 보완'
         body += f'<p><a href="{_e(document_url)}">{document_label}</a> · {document_hint}</p>'
@@ -1417,7 +2110,8 @@ class InstructorWeb:
             path = base + '/drafts/' + draft['draft_id']
             body += f'<p><a href="{_e(assignment_context_url(path, context))}">과제·채점 자료와 검증 결과 확인</a></p>'
             if course['status'] != 'archived':
-                body += self._publish_section(course, draft, draft.get('latest_check') or {}, session, '', path, False, context=context)
+                body += self._publish_section(course, draft, draft.get('latest_check') or {}, session, '', path,
+                                              False, context=context, include_handoff=False)
         else:
             body += '<div class="notice">CLI 등록 공개본입니다. 현재 웹 과제 편집·복제·별도 설명 수정은 지원하지 않습니다. 기존 배포 자료는 유지됩니다. 등록 자료와 운영 변경은 기존 CLI 절차를 사용하세요.</div>'
             body += self._release_lifecycle(course, assignment_id, item['visibility'], session, needs_archive=bool(item['ready']), context=context)
@@ -1474,12 +2168,41 @@ class InstructorWeb:
         return '설명 수정·이력', body + '</section>'
 
     def _basic_draft_fields(self, draft):
-        fields = _field('title', '과제 제목', draft.get('title') or 'Hello World', required=True, extra='maxlength="200"')
-        description = draft.get('description', '요구사항: Hello, World! 한 줄과 줄바꿈을 출력하세요.\n입력: 없음\n출력: Hello, World!\n제출 파일: 선택 언어의 main.c 또는 main.cpp')
+        allowed = self._authoring_languages()
+        python_only = allowed == ('python',)
+        language = draft.get('language', 'cpp' if 'cpp' in allowed else allowed[0])
+        languages = [(key, _LANGUAGE_LABELS[key]) for key in allowed]
+        custom_python = python_only and not draft
+        controls = [] if draft or custom_python else [
+            _select('mode', '만드는 방법', [('template', 'Hello World 예제에서 만들기'), ('direct', '직접 만들기')], 'template')]
+        controls.append(_select('language', '언어', languages, language))
+        if python_only:
+            # The grader stores Python as linux regardless of the student's OS.
+            controls[-1] += '<input type="hidden" name="platform" value="linux">'
+            if custom_python:
+                controls[-1] += '<input type="hidden" name="mode" value="direct">'
+        else:
+            platforms = [('linux', 'VS Code · Linux / WSL2 / macOS'), ('windows', 'Visual Studio · Windows')]
+            controls.append(_select('platform', '학생 개발 환경', platforms, draft.get('platform', 'linux')))
+        fields = f'<div data-language-settings data-saved-language="{_e(language)}">' + _grid(*controls)
+        if self.assignments.python_enabled:
+            fields += (f'<p class="hint" data-python-hint role="status" {"" if language == "python" else "hidden"}>'
+                       'Windows, Linux, macOS에서 Autograde IDE에 내장된 Python 3.12를 사용합니다. '
+                       '학생은 <code>main.py</code> 한 파일에 표준 입출력으로 답안을 작성합니다. '
+                       '브라우저 실습을 제공하려면 공개 연습 예제를 선택하고 과제 공개 후 ‘브라우저 실습 설정’을 확인하세요.</p>')
+            if not python_only:
+                fields += '<noscript><p>Python은 학생 개발 환경 선택과 관계없이 모든 운영체제에서 같은 파일을 사용합니다.</p></noscript>'
+        if draft.get('mode') == 'direct' and len(allowed) > 1:
+            fields += ('<p class="notice warning" role="alert" data-language-warning>'
+                       '언어를 변경해 저장하면 등록한 학생용 파일과 정답·오답 파일이 삭제됩니다. 테스트는 유지됩니다.</p>')
+        fields += '</div>'
+        title = '' if custom_python else draft.get('title') or 'Hello World'
+        fields += _field('title', '과제 제목', title, required=True, extra='maxlength="200"')
+        description = '' if custom_python else draft.get('description', '요구사항: Hello, World! 한 줄과 줄바꿈을 출력하세요.\n입력: 없음\n출력: Hello, World!')
         fields += _textarea('description', '문제 설명 (요구사항 / 입력 / 출력 / 예제 / 제출 파일)', description)
-        fields += _grid(_select('language', '언어', [('c', 'C17'), ('cpp', 'C++17')], draft.get('language', 'cpp')),
-                        _select('platform', '학생 개발 환경', [('linux', 'VS Code · Linux / WSL2 / macOS'), ('windows', 'Visual Studio · Windows')], draft.get('platform', 'linux')))
-        fields += '<p class="hint">직접 만들기는 단일 main.c/main.cpp의 표준 입출력 문제입니다. Windows 전용 API, 다중 파일 빌드, Java, 설계 패턴 구조 자동 평가는 지원하지 않습니다.</p>'
+        fields += '<p id="problem-length" class="hint" data-problem-count>줄바꿈 포함 최대 20,000자</p>'
+        if not python_only:
+            fields += '<p class="hint">한 파일로 실행되는 표준 입출력 문제를 작성하세요. Windows 전용 API와 다중 파일 빌드는 지원하지 않습니다.</p>'
         fields += '<details open><summary>일정·결과 공개 정책을 미리 설정 (KST)</summary>' + self._schedule_fields(draft) + '</details>'
         return fields
 
@@ -1487,9 +2210,42 @@ class InstructorWeb:
         fields = _grid(_field('opens_at', '수령 시작 (KST · 비우면 즉시)', _timestamp(draft.get('opens_at')), kind='datetime-local'),
                        _field('due_at', '제출 마감 (KST)', _timestamp(draft.get('due_at')), kind='datetime-local'))
         checked = 'checked' if draft.get('draft_id') and not draft.get('due_at') else ''
-        fields += f'<label><input type="checkbox" name="no_deadline" value="yes" {checked}> 시험용 마감 없음 (명시적으로 선택)</label>'
-        fields += _select('result_policy', '점수 공개 시점', [('immediate', '채점 완료 즉시'), ('after_deadline', '마감 이후')], draft.get('result_policy', 'immediate'))
-        return fields
+        fields += f'<label><input type="checkbox" name="no_deadline" value="yes" {checked}> 마감 없음</label>'
+        fields += '<p class="hint">마감 없이 공개하면 나중에 마감을 추가할 수 없습니다. 마감 이후 공개를 선택하려면 제출 마감을 입력하세요.</p>'
+        fields += _select('result_policy', '채점 결과 공개 방식', [
+            ('immediate', '채점 완료 즉시 점수와 피드백 공개'),
+            ('score_only', '채점 완료 즉시 점수만 공개'),
+            ('after_deadline', '마감 이후 점수와 피드백 공개')], draft.get('result_policy', 'immediate'))
+        return '<div data-draft-schedule>' + fields + '</div>'
+
+    def _python_editor(self, path, session, revision_field, section):
+        # The first render carries no source code, including in the private editor.
+        starter = section == 'starter'
+        label = '학생용 코드' if starter else '정답·오답 코드'
+        note = ('학생에게 전달할 미완성 코드를 작성하세요. 문제 설명은 배포 시 README.md에 반영됩니다.'
+                if starter else '교수자 전용입니다. 화면 공유를 중지한 뒤 여세요. 두 파일은 함께 저장하며 테스트와 배점은 유지됩니다.')
+        controls = revision_field + '<div class="python-code-columns">'
+        roles = [('starter', '학생용', '학생이 직접 채울 부분은 주석으로 표시하세요.')] if starter else [
+            ('solution', '정답', '모든 테스트를 통과하는 코드입니다.'),
+            ('negative', '오답', '정상 실행되지만 일부 테스트가 실패해야 합니다. 아무것도 출력하지 않으려면 pass를 입력하세요.')]
+        for role, title, hint in roles:
+            controls += (f'<div><label for="code-{role}">{title} · main.py</label>'
+                         f'<p class="hint" id="code-{role}-hint">{hint}</p>'
+                         f'<textarea id="code-{role}" name="{role}" data-python-source="{role}" rows="8" '
+                         f'aria-describedby="code-{role}-hint code-{role}-size" required autocomplete="off" '
+                         'spellcheck="false" autocapitalize="none" autocorrect="off" wrap="off"></textarea>'
+                         f'<span class="meta" id="code-{role}-size" data-code-size="{role}"></span></div>')
+        controls += '</div>'
+        if starter:
+            controls += _checkbox('starter_confirm', '학생용 코드에 정답·비공개 입력이 없는지 확인했습니다.')
+        controls += _button(label + ' 저장')
+        return (f'<div data-python-editor="{section}" hidden><p>{note}</p>'
+                f'<button type="button" class="secondary" data-open-code aria-controls="edit-{section}" aria-expanded="false">'
+                f'{label} 직접 편집</button><span role="status" data-editor-message></span>'
+                f'<div id="edit-{section}" hidden>'
+                '<p class="hint">파일당 UTF-8 32 KiB까지 작성할 수 있습니다. ZIP에 들어 있던 다른 파일은 유지됩니다.</p>'
+                + self._form(f'{path}/python-code/{section}', session, controls, form_kind='python-code') +
+                '</div></div>')
 
     def _draft_page(self, course, draft, session, *, job=None, context=None):
         base = self._base(course)
@@ -1497,10 +2253,15 @@ class InstructorWeb:
         revision_field = f'<input type="hidden" name="revision" value="{draft["revision"]}">' + _assignment_context_fields(context)
         latest_job = draft.get('latest_check') or {}
         job = job or latest_job
-        locked = latest_job.get('status') in {'queued', 'running'} or bool(draft.get('published_assignment_id')) or course['status'] == 'archived'
-        current_check = latest_job.get('status') == 'succeeded' and latest_job.get('revision') == draft['revision']
+        unavailable = draft['language'] not in self._authoring_languages()
+        locked = (latest_job.get('status') in {'queued', 'running'} or bool(draft.get('published_assignment_id'))
+                  or course['status'] == 'archived' or unavailable)
+        current_check = (latest_job.get('status') == 'succeeded' and latest_job.get('revision') == draft['revision']
+                         and not draft.get('validation_outdated'))
+        filename = _source_filename(draft["language"])
+        source = f'<code data-source-filename>{filename}</code>'
         body = '<div class="draft-overview">'
-        body += f'<p><strong data-draft-title>{_e(draft["title"])}</strong> · 저장 버전 <span data-draft-revision>{draft["revision"]}</span> · <span data-draft-language>{_e(draft["language"])}</span> · {"예제" if draft["mode"] == "template" else "직접 만들기"}</p>'
+        body += f'<p><strong data-draft-title>{_e(draft["title"])}</strong> · 저장 버전 <span data-draft-revision>{draft["revision"]}</span> · <span data-draft-language>{_e(_LANGUAGE_LABELS[draft["language"]])}</span> · {source} · {"예제" if draft["mode"] == "template" else "직접 만들기"}</p>'
         body += f'<p class="meta">마지막 저장: <span data-draft-updated>{_e(_timestamp(draft.get("updated_at")))}</span> KST · 각 영역의 저장 버튼을 누른 내용만 보존됩니다.</p>'
         body += '<p data-draft-save-overview role="status" aria-live="polite">서버 저장 상태는 각 영역에서 확인하세요.</p>'
         body += ('<div data-draft-recovery hidden><button type="button" class="secondary" data-draft-recover>저장 상태 다시 확인</button>'
@@ -1512,16 +2273,26 @@ class InstructorWeb:
         download_path = base + ('/assignments/' + draft['published_assignment_id'] if draft.get('published_assignment_id') else '/drafts/' + draft['draft_id'])
         download_url = assignment_context_url(download_path + '/downloads', context)
         draft_url = assignment_context_url(path, context)
-        body += f'<div class="ui-actions"><a class="ui-action secondary" href="{_e(download_url)}">등록 파일·제출물 다운로드</a><a class="ui-action quiet" href="{_e(draft_url)}" target="_blank" rel="noopener">서버에 저장된 초안을 새 탭에서 확인</a></div>'
+        body += '<div class="ui-actions">' + self._semester_return(course, draft, context)
+        if (draft.get('published_assignment_id') and draft['language'] == 'python'
+                and course['status'] == 'active' and draft.get('visibility') == 'open' and draft.get('release_ready')):
+            setup_url = assignment_context_url(download_path, context) + '#browser-setup'
+            label = '브라우저 실습 상태 확인' if self.principal and self.principal.read_only else '브라우저 실습 설정'
+            body += f'<a class="ui-action primary" data-testid="browser-setup-link" href="{_e(setup_url)}">{label}</a>'
+        body += f'<a class="ui-action secondary" href="{_e(download_url)}">등록 파일·제출물 다운로드</a><a class="ui-action quiet" href="{_e(draft_url)}" target="_blank" rel="noopener">서버에 저장된 초안을 새 탭에서 확인</a></div>'
         body += '<details><summary>작성·저장 안내</summary><p><strong>통합 과제·채점 작성</strong> · 각 영역의 저장 버튼으로 서버에 저장합니다. 저장 중에도 다른 영역의 입력과 파일 선택을 유지합니다. 저장 완료를 확인한 뒤 검증·공개를 진행하세요.</p></details></div>'
         uploads = {item['role']: item for item in draft.get('uploads', [])}
         template = draft['mode'] == 'template'
         missing_materials = self.assignments.missing_materials(draft, uploads)
+        starter_requirement = self.assignments.starter_requirement(draft)
         material_status = lambda roles: ('예제 템플릿 준비됨' if template else
             '서버 등록 완료' if all(role in uploads for role in roles) else
             '미등록: ' + ', '.join({'starter': '학생 코드', 'solution': '정답', 'negative': '오답'}[role] for role in roles if role not in uploads))
         deadline = draft.get('release_due_at') if draft.get('published_assignment_id') else draft.get('due_at')
-        verification = ('현재 버전 검증 통과' if current_check else '자료 변경 · 재검증 필요' if latest_job and latest_job.get('revision') != draft['revision'] else _STATUS.get(latest_job.get('status'), '아직 검증하지 않음'))
+        verification = ('채점 환경 변경 · 재검증 필요' if draft.get('validation_outdated') else
+                        '현재 버전 검증 통과' if current_check else
+                        '자료 변경 · 재검증 필요' if latest_job and latest_job.get('revision') != draft['revision'] else
+                        _STATUS.get(latest_job.get('status'), '아직 검증하지 않음'))
         body += '<div class="draft-summary" aria-label="과제 준비 현황">' + ''.join(
             f'<p><strong>{_e(label)}</strong><span data-draft-summary-value>{_e(value)}</span></p>' for label, value in (
                 ('제출 마감 (한국 시간)', (_timestamp(deadline).replace('T', ' ') + ' KST') if deadline else '마감 없음'),
@@ -1537,6 +2308,13 @@ class InstructorWeb:
             body += '<div class="notice warning">이미 지난 마감입니다. 초안은 유지되지만 학생에게 새로 공개할 수 없습니다. 일정을 수정한 뒤 다시 검증하세요.</div>'
         if not draft.get('published_assignment_id'):
             body += '<div class="notice">등록 중인 과제는 학생에게 보이지 않습니다. 자료를 변경하면 다시 검증해야 합니다.</div>'
+            if draft.get('validation_outdated') and not unavailable:
+                body += ('<div class="notice warning">검증 후 서버의 채점 환경이 바뀌었습니다. '
+                         '저장된 자료는 그대로 사용할 수 있습니다. '
+                         '<a href="#draft-validation">현재 저장 버전 검증 시작</a>을 눌러 새 환경에서 다시 검증하세요.</div>')
+            if draft.get('blocking_version'):
+                body += ('<div class="notice warning">같은 과제의 다른 버전이 공개 중입니다. '
+                         '<a href="#draft-publish">새 버전 공개 조건 확인</a></div>')
         elif draft.get('visibility') == 'deleted':
             body += '<div class="notice warning">삭제된 과제입니다. 아래 자료는 이력 확인용이며 변경할 수 없습니다. 공개본 운영 영역에서 보관 상태로 복원할 수 있습니다.</div>'
         else:
@@ -1544,6 +2322,9 @@ class InstructorWeb:
             body += f'<div class="notice">채점 자료와 최초 공개본은 덮어쓰지 않습니다. 오탈자·안내 보완은 <a href="{document_path}">설명 수정·이력</a>에서 기존 학생 이력을 유지한 채 처리하세요. 별도 과제 버전은 초안 복제, 일정 변경은 마감 연장을 사용합니다.</div>'
         if course['status'] == 'archived':
             body += '<div class="notice warning">보관된 수업입니다. 자료와 검증 이력을 조회할 수 있으며 편집·검증·공개는 차단됩니다.</div>'
+        elif unavailable:
+            message = self._disabled_language_message(draft['language'])
+            body += f'<div class="notice warning">{_e(message)} 기존 자료와 검증 이력은 계속 확인할 수 있습니다.</div>'
         elif locked and not draft.get('published_assignment_id'):
             body += '<div class="notice warning">검증 대기·실행 중에는 편집할 수 없습니다. 아래 검증 상태를 확인하세요.</div>'
 
@@ -1556,16 +2337,27 @@ class InstructorWeb:
             label = '아래는 최초 공개 시 저장한 설명입니다. 최신 학생 안내문은 설명 수정·이력에서 확인하세요.' if draft.get('published_assignment_id') else '편집이 잠겨 있습니다.'
             body += '<section id="draft-problem"><h3>1. 문제·일정</h3><p>' + label + '</p><pre>' + _e(draft.get('description')) + '</pre></section>'
 
-        body += '<section id="draft-starter"><h3>2. 학생 배포 자료</h3><p>학생에게 내려줄 미완성 코드만 등록하세요.</p>'
-        body += f'<p><a class="button secondary" href="{path}/starter-template.zip">현재 설정의 기본 starter ZIP 다운로드</a></p>'
-        body += '<p class="hint">이 다운로드는 작성용 기본 템플릿입니다. 업로드한 학생 코드의 백업이 아니며, 다운로드만으로 서버에 등록되지 않습니다.</p>'
+        has_editor = (not template and not locked and self.assignments.python_enabled
+                      and not (self.principal and self.principal.read_only))
+        body += f'<section id="draft-starter"><h3>2. 학생 배포 자료</h3><p>학생에게 배포할 미완성 코드 {source}와 문제 설명을 준비하세요.</p>'
+        if not template:
+            body += (f'<a class="ui-action secondary" download data-registered-starter {"" if "starter" in uploads else "hidden"} '
+                     f'href="{download_path}/downloads/starter.zip">등록한 학생용 ZIP 다운로드</a>')
+        if has_editor:
+            body += self._python_editor(path, session, revision_field, 'starter')
+            body += '<details open data-zip-options><summary>학생용 ZIP으로 등록하거나 기본 템플릿 사용</summary>'
+        if not unavailable:
+            body += f'<p><a class="button secondary" href="{path}/starter-template.zip">현재 설정의 기본 starter ZIP 다운로드</a></p>'
+            if not template:
+                body += '<p class="hint">기본 템플릿에는 미완성 예제와 저장한 문제 설명이 들어 있습니다. 다운로드 후 수정하거나 서버에 바로 등록하세요.</p>'
         if draft['mode'] == 'direct' and not locked:
             replacement = '현재 등록된 학생용 ZIP을 교체합니다.' if any(item['role'] == 'starter' for item in draft.get('uploads', [])) else '생성한 ZIP을 학생용 파일로 등록합니다.'
             body += self._form(path + '/starter-template', session, revision_field +
                 f'<p>{replacement} 문제 설명은 README.md에 저장됩니다.</p>' +
                 _checkbox('template_confirm', '기본 템플릿에는 정답·비공개 입력이 없음을 확인했으며 학생용 파일로 저장합니다.') +
                 _button('기본 템플릿을 서버에 저장'))
-        body += self._upload_section(path, draft, 'starter', session, revision_field, locked) + '</section>'
+        body += self._upload_section(path, draft, 'starter', session, revision_field, locked)
+        body += ('</details>' if has_editor else '') + '</section>'
 
         body += '<section id="draft-grading"><h3>3. 교수자 채점 자료</h3><div class="notice warning">정답·오답·비공개 테스트는 교수자 전용이며 학생용 starter에 포함되지 않습니다.</div>'
         if not template:
@@ -1577,16 +2369,32 @@ class InstructorWeb:
                          f'<p>현재 저장 버전 {draft["revision"]} 기준입니다. 아래 파일 선택란이 비어 있어도 서버에 저장된 자료는 유지됩니다. '
                          '이 표시는 자료 저장 확인이며 검증 통과나 학생 공개를 뜻하지 않습니다.</p></div>')
             else:
-                grading_missing = [label for label in missing_materials if label != '학생용 starter ZIP']
+                grading_missing = [label for label in missing_materials if label != starter_requirement]
                 body += ('<div class="notice warning" data-grading-receipt role="status"><strong>채점 자료 등록 미완료</strong>'
                          f'<p>미등록: {_e(", ".join(grading_missing))}</p></div>')
-            body += ('<p class="hint">grading-private.zip은 정답·오답·테스트를 함께 저장하는 파일입니다. '
-                     '학생용 starter.zip은 <a href="#draft-starter">2. 학생 배포 자료</a>에 별도로 등록하세요.</p>')
-        body += '<p>자동채점은 입력에 대한 출력 결과를 확인합니다. Observer·Decorator 등 설계 패턴의 역할 분리와 구조는 제출 코드를 열어 별도로 평가하세요.</p>'
-        body += '<p class="hint">학생에게 실패 단계와 수정 가이드를 제공하며, 작성한 평가 요소는 통과·실패·미검사 모두에 표시합니다. 학생 공개 평가 요소와 수정 가이드에는 정답·비공개 입력을 적지 마세요. 원시 컴파일 로그나 실행 출력은 학생에게 전송하지 않습니다.</p>'
-        body += f'<p><a class="button secondary" href="{path}/grading-template.zip">현재 설정의 채점 템플릿 ZIP 다운로드</a></p>'
-        body += '<p class="hint">작성용 정답·오답 예제와 현재 테스트 설정을 담은 템플릿입니다. 업로드한 정답·오답 코드의 백업이 아닙니다.</p>'
+            body += (f'<p class="hint" data-starter-needed {"hidden" if "starter" in uploads or locked else ""}>'
+                     '<span data-python-validation ' + ('' if draft['language'] == 'python' else 'hidden') +
+                     '>정답·오답을 저장해도 학생용 코드는 별도로 작성해야 합니다. '
+                     '<a href="#draft-starter">2. 학생 배포 자료</a>에서 직접 편집하거나 ZIP을 등록하세요.</span>'
+                     '<span data-zip-validation ' + ('hidden' if draft['language'] == 'python' else '') +
+                     '>grading-private.zip은 정답·오답·테스트를 함께 저장하는 파일입니다. '
+                     '학생용 starter.zip은 <a href="#draft-starter">2. 학생 배포 자료</a>에 별도로 등록하세요.</span></p>')
+            body += (f'<a class="ui-action secondary" download data-registered-grading {"" if roles_ready and tests_count else "hidden"} '
+                     f'href="{download_path}/downloads/grading.zip">등록한 채점 ZIP 다운로드</a>')
+        body += '<p>자동채점은 입력에 대한 출력 결과를 확인합니다. 코드 가독성이나 설계 패턴의 역할 분리와 구조는 제출 코드를 열어 별도로 평가하세요.</p>'
+        body += '<p class="hint">학생에게 실패 단계와 수정 가이드를 제공하며, 작성한 평가 요소는 통과·실패·미검사 모두에 표시합니다. 학생 공개 평가 요소와 수정 가이드에는 정답·비공개 입력을 적지 마세요. 원시 로그나 실행 출력은 학생에게 전송하지 않습니다.</p>'
+        if has_editor:
+            body += self._python_editor(path, session, revision_field, 'grading')
+            body += '<details open data-zip-options><summary>채점 ZIP으로 등록하거나 기본 템플릿 사용</summary>'
+        if not unavailable:
+            body += f'<p><a class="button secondary" href="{path}/grading-template.zip">현재 설정의 채점 템플릿 ZIP 다운로드</a></p>'
+            body += '<p class="hint">템플릿에는 Hello World 예시와 현재 테스트 설정이 들어 있습니다. 업로드한 정답·오답 코드의 백업이 아닙니다.</p>'
         if draft['mode'] == 'direct' and not locked:
+            body += ('<div class="grading-package"><strong>채점 ZIP 구성</strong><ul>'
+                     f'<li>정답 <code data-source-filename="solution/">solution/{filename}</code></li>'
+                     f'<li>오답 <code data-source-filename="negative/">negative/{filename}</code></li>'
+                     '<li>테스트와 오답 기대 점수 <code>tests.json</code></li></ul>'
+                     '<p>상위 폴더 없이 압축하세요. <code>README.md</code>는 선택 사항입니다. ZIP은 5 MiB까지 등록할 수 있습니다.</p></div>')
             body += ('<p>파일 선택만으로 등록되지 않습니다. 아래 검토 확인란을 체크한 뒤 '
                      '<strong>채점 템플릿 한 번에 저장</strong>을 누르세요. 저장 후 위의 등록 상태와 테스트 개수를 확인하세요.</p>')
             fields = revision_field + _field('file', '수정한 채점 템플릿 ZIP', kind='file', required=True, extra='accept=".zip,application/zip"')
@@ -1595,7 +2403,10 @@ class InstructorWeb:
             body += '<details><summary>정답·오답 ZIP을 각각 등록</summary>'
             for role in ('solution', 'negative'):
                 body += self._upload_section(path, draft, role, session, revision_field, locked)
-            body += '</details><details' + (' open' if not draft.get('tests') else '') + '><summary>테스트·배점 직접 편집</summary>' + self._test_case_editor(path, draft, session, revision_field) + '</details>'
+            body += '</details>' + ('</details>' if has_editor else '')
+            body += '<details' + (' open' if not draft.get('tests') else '') + '><summary>테스트·배점 직접 편집</summary>' + self._test_case_editor(path, draft, session, revision_field) + '</details>'
+        elif template and unavailable:
+            body += '<p>예제 모드의 정답·오답·테스트와 점수는 고정되어 있습니다.</p>'
         elif template:
             body += '<p>예제 모드는 정답·오답·테스트와 점수가 고정되어 있으며 현재 설정의 채점 템플릿을 검토용으로 받을 수 있습니다.</p>'
         else:
@@ -1606,26 +2417,41 @@ class InstructorWeb:
         body += '</section>'
 
         body += '<section id="draft-validation"><h3>4. 서버 검증</h3><p data-draft-check-status role="status"></p>'
+        if draft['mode'] == 'direct' and (self.assignments.python_enabled or draft['language'] == 'python'):
+            body += _practice_notice(_practice_preview(draft))
+        if self.assignments.python_enabled and not unavailable:
+            body += (f'<p class="hint" data-python-validation {"" if draft["language"] == "python" else "hidden"}>'
+                     '격리된 Python 3.12 환경에서 <code>main.py</code>의 문법을 확인하고 실행합니다. '
+                     '정답은 만점, 오답은 설정한 기대 점수를 받아야 통과합니다. '
+                     '입력 안내 문구나 추가 공백도 출력에 포함되므로 마지막 줄바꿈까지 확인하세요.</p>')
         if missing_materials and not locked:
             body += ('<div class="notice warning" id="missing-validation-materials"><strong>검증 전에 등록할 자료</strong><ul>'
-                     + ''.join(f'<li><a href="#draft-{"starter" if label == "학생용 starter ZIP" else "grading"}">{_e(label)}</a></li>'
+                     + ''.join(f'<li><a href="#draft-{"starter" if label == starter_requirement else "grading"}">{_e(label)}</a></li>'
                                for label in missing_materials)
                      + '</ul><p>파일을 선택한 상태와 서버에 저장된 상태는 다릅니다. 각 영역의 저장 버튼을 누른 뒤 다시 확인하세요.</p></div>')
+        body += '<div data-saved-check>'
         if job.get('job_id') != latest_job.get('job_id'):
             body += f'<div class="notice warning">이전 검증 작업을 보고 있습니다. 공개 여부는 최신 작업으로 판단합니다. <a href="{_e(draft_url)}#draft-validation">최신 검증 확인</a></div>'
         if job:
-            body += self._check_result(job, draft, path, context=context)
+            body += self._check_result(job, draft, path, context=context, editable=not locked)
         else:
             body += '<p>아직 서버 검증을 실행하지 않았습니다.</p>'
+        refresh_feedback = not locked and current_check and needs_feedback_check(draft)
+        if refresh_feedback:
+            body += ('<p class="hint">이전 검증 기록에 학생용 피드백이 없습니다. '
+                     '미리보기에서 실제 오답 결과를 확인하려면 현재 버전을 다시 검증하세요.</p>')
+        body += '</div>'
         if not locked:
             check_button = _button('현재 저장 버전 검증 시작')
             if missing_materials:
                 check_button = check_button.replace('<button ', '<button disabled aria-describedby="missing-validation-materials" ')
-            elif current_check:
-                check_button = check_button.replace('<button ', '<button disabled ')
+            if current_check and not refresh_feedback:
+                body += '<div data-recheck hidden>'
             body += self._form(path + '/checks', session, revision_field +
                 _checkbox('trusted_code', '정답·오답 코드를 직접 검토했으며 서버 실행을 승인합니다.') +
                 check_button)
+            if current_check and not refresh_feedback:
+                body += '</div>'
         body += '</section><div id="draft-publish"><h3>5. 학생 공개</h3>'
         body += self._publish_section(course, draft, latest_job, session, revision_field, path, current_check, context=context)
         body += '</div>'
@@ -1634,7 +2460,9 @@ class InstructorWeb:
             delete_revision = f'<input type="hidden" name="delete_revision" value="{draft["revision"]}">' + _assignment_context_fields(context)
             body += self._form(path + '/delete', session, delete_revision +
                 _checkbox('confirm', '이 미공개 초안을 삭제합니다.') + _button('초안 삭제', danger=True)) + '</details>'
-        body += f'<div class="actions"><a class="button secondary" href="{_e(assignment_catalog_url(base, context))}">과제 목록으로</a></div><p class="hint">각 영역의 저장 완료를 확인한 뒤 검증을 시작하세요. 브라우저를 닫으면 미저장 입력은 사라집니다. 파일은 선택만으로 저장되지 않습니다.</p>'
+        body += f'<div class="actions"><a class="button secondary" href="{_e(assignment_catalog_url(base, context))}">과제 목록으로</a></div>'
+        if not locked:
+            body += '<p class="hint">각 영역의 저장 완료를 확인한 뒤 검증을 시작하세요. 브라우저를 닫으면 미저장 입력은 사라집니다. 파일은 선택만으로 저장되지 않습니다.</p>'
         return '과제·채점 통합 작성', body
 
     def _test_case_editor(self, path, draft, session, revision_field):
@@ -1642,17 +2470,43 @@ class InstructorWeb:
         body += '<p class="hint">학생 공개 평가 요소는 선택 입력(2048자 이하)입니다. 비공개 케이스도 통과·실패·미검사 모두에서 이 문구는 학생에게 공개되므로 평가할 개념과 요구사항만 적고 정답·비공개 입력·예상 출력은 넣지 마세요.</p>'
         body += '<p class="hint">학생용 수정 가이드는 선택 입력(2048자 이하)입니다. 비공개 케이스도 실패 시 이 문구는 학생에게 공개되므로 점검할 개념만 적고 정답·비공개 데이터는 넣지 마세요.</p>'
         fields = revision_field + '<input type="hidden" name="tests_present" value="yes">'
-        fields += '<div data-case-editor><p data-case-total role="status" aria-live="polite">저장 전 각 케이스의 배점을 확인하세요.</p><div data-case-list>'
+        python = draft['language'] == 'python' and draft['mode'] == 'direct'
+        fields += '<div data-case-editor>'
+        fields += instructor_case_batch.PANEL
+        if self.assignments.python_enabled:
+            fields += (f'<div class="notice" data-practice-guide data-practice-limit="{MAX_PRACTICE_EXAMPLES}" '
+                       f'data-practice-bytes="{MAX_PRACTICE_IO_BYTES}"{"" if python else " hidden"}>'
+                       '<strong>제출 전 연습 예제</strong><p>학생에게 공개할 테스트에서만 별도로 선택하세요. '
+                       '과제를 받는 즉시 학생용 README와 IDE에 제목·입력·예상 출력이 보입니다. '
+                       '선택하지 않은 테스트의 입출력은 연습 예제에 포함되지 않습니다.</p>'
+                       f'<p>최대 {MAX_PRACTICE_EXAMPLES}개 · 입력과 예상 출력은 각각 UTF-8 {MAX_PRACTICE_IO_BYTES:,}바이트 이내입니다. '
+                       '빈 값도 허용합니다. 줄바꿈은 LF를 사용하고 NUL 문자는 제거하세요.</p>'
+                       '<strong data-practice-total role="status" aria-live="polite"></strong></div>')
+        fields += ('<p data-case-total role="status" aria-live="polite">저장 전 각 케이스의 배점을 확인하세요.</p>'
+                   '<div class="case-tools" data-case-tools hidden>'
+                   '<button type="button" data-case-save>테스트·배점 저장</button>'
+                   '<button type="button" class="secondary" data-case-collapse>모두 접기</button>'
+                   '<button type="button" class="secondary" data-case-expand>모두 펼치기</button>'
+                   '<a href="#negative_score">오답 기대 점수로 이동</a></div><div data-case-list>')
         tests = draft.get('tests') or []
         for index in range(50):
             test = tests[index] if index < len(tests) else {}
             fields += f'<details data-case {"open" if index < max(1, len(tests)) else ""}><summary>케이스 {index + 1}{" · 등록됨" if test else " · 미입력"}</summary>'
             fields += _field(f'test_{index}_title', '케이스 제목', test.get('title')) + _textarea(f'test_{index}_input', '입력', test.get('input'))
-            fields += _textarea(f'test_{index}_output', '예상 출력', test.get('output')) + _field(f'test_{index}_weight', '배점', test.get('weight'), kind='number', extra='min="0" step="any"')
+            fields += _textarea(f'test_{index}_output', '예상 출력', test.get('output'))
+            fields += ('<div class="output-ending" data-output-ending hidden><span class="hint"></span>'
+                       '<button type="button" class="secondary" data-append-newline>마지막 줄바꿈 추가</button></div>')
+            fields += _field(f'test_{index}_weight', '배점', test.get('weight'), kind='number', extra='min="0" step="any"')
             fields += _textarea(f'test_{index}_evaluation', '학생 공개 평가 요소 (선택 · 항상 공개)', test.get('evaluation'))
             fields += _textarea(f'test_{index}_hint', '학생용 수정 가이드 (선택 · 실패 시 공개)', test.get('hint'))
             checked = 'checked' if test.get('public') else ''
             fields += f'<label><input type="checkbox" name="test_{index}_public" value="yes" {checked}> 학생에게 이 케이스 공개</label>'
+            if self.assignments.python_enabled:
+                selected = python and test.get('public') is True and test.get('practice') is True
+                attrs = f'name="test_{index}_practice"' if python else 'disabled'
+                fields += (f'<label data-practice-option{"" if python else " hidden"}>'
+                           f'<input type="checkbox" data-case-practice {attrs} value="yes"{" checked" if selected else ""}> '
+                           '제출 전 연습 예제로 제공 · 제목·입력·예상 출력 공개</label>')
             fields += '<div class="actions"><button type="button" class="secondary" data-case-control data-case-copy hidden>복제</button><button type="button" class="secondary" data-case-control data-case-remove hidden>삭제</button></div></details>'
         fields += '</div><button type="button" class="secondary" data-case-control data-case-add hidden>케이스 추가</button></div>'
         fields += _field('negative_score', '오답 기대 점수 (만점보다 낮게)', draft.get('negative_score', 0), kind='number', required=True, extra='min="0" step="any"') + _button('테스트·배점 저장')
@@ -1672,7 +2526,12 @@ class InstructorWeb:
         if draft['mode'] == 'template':
             body += '<p>예제 자료는 서버 템플릿에서 준비합니다. 위 목록과 같은 생성 규칙으로 검증·공개 자료를 만듭니다. 학생에게는 학생용 starter 파일만 배포합니다.</p>'
         elif not locked:
-            body += '<p>ZIP 5 MiB 이하, 해제 후 20 MiB·1000개 이하. main.c 또는 main.cpp는 ZIP 최상위에 두세요.</p>'
+            limit = '' if role == 'starter' and self._authoring_languages() == ('python',) else '소스 1 MiB, '
+            body += (f'<p>ZIP 최상위에 <code data-source-filename>{_source_filename(draft["language"])}</code> '
+                     f'파일을 두세요. {limit}ZIP 5 MiB, 해제 후 20 MiB·1000개 이하입니다.</p>')
+            if role == 'starter' and self.assignments.python_enabled:
+                body += (f'<p class="hint" data-python-validation {"" if draft["language"] == "python" else "hidden"}>'
+                         'Python 학생용 ZIP에는 UTF-8로 저장한 main.py 한 개(512 KiB 이하)와 문서(.md, .txt)만 넣으세요.</p>')
             file_field = _field('file', titles[role], kind='file', required=True, extra='accept=".zip,application/zip"')
             fields = revision_field + file_field.replace('id="file"', f'id="{role}_file"').replace('for="file"', f'for="{role}_file"')
             if role == 'starter':
@@ -1680,9 +2539,11 @@ class InstructorWeb:
             body += self._form(path + '/uploads/' + role, session, fields + _button('자료 등록'), multipart=True)
         return body + '</section>'
 
-    def _check_result(self, job, draft, path, *, context=None):
+    def _check_result(self, job, draft, path, *, context=None, editable=False):
         status = job.get('status')
-        body = '<section><h3>' + _e(_STATUS.get(status, '아직 검증하지 않았습니다')) + '</h3>'
+        outdated = draft.get('validation_outdated') and job.get('job_id') == draft['latest_check']['job_id']
+        label = '이전 채점 환경의 검증 기록' if outdated else _STATUS.get(status, '아직 검증하지 않았습니다')
+        body = '<section><h3>' + _e(label) + '</h3>'
         if not status:
             return body + '<p>아직 서버 검증을 실행하지 않았습니다.</p></section>'
         body += f'<p>작업 {_e(job.get("job_id"))} · 검증 버전 {_e(job.get("revision"))} / 현재 {_e(draft["revision"])}</p>'
@@ -1695,7 +2556,9 @@ class InstructorWeb:
                      '<p data-check-time class="hint">아직 자동 확인하지 않았습니다.</p>'
                      '<button type="button" class="secondary" data-check-toggle hidden>자동 확인 일시 중지</button></div>'
                      '<p>탭을 닫아도 서버 검증은 계속됩니다. 완료 시 결과 화면을 다시 불러오며 자동 공개하지 않습니다. 세부 실행 단계는 아직 보고되지 않았습니다.</p>')
-        if status == 'succeeded' and job.get('revision') == draft['revision']:
+        if outdated:
+            body += '<p>아래 점수는 이전 환경에서 확인한 결과입니다. 아래 확인란을 선택한 뒤 다시 검증하세요.</p>'
+        elif status == 'succeeded' and job.get('revision') == draft['revision']:
             body += '<p>등록한 정답·오답 예제의 검증을 통과했습니다.</p>'
             if draft.get('published_assignment_id'):
                 body += f'<p>공개본 등록 완료 · 현재 {_e(_VISIBILITY.get(draft.get("visibility"), "상태 확인 필요"))}. 실제 수령 가능 여부는 수업 상태와 일정에 따라 달라집니다.</p>'
@@ -1708,32 +2571,93 @@ class InstructorWeb:
             body += '<table><thead><tr><th>검증 항목</th><th>기대 점수</th><th>실제 점수</th><th>결과</th></tr></thead><tbody>' + ''.join(
                 '<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in ({'solution': '정답', 'negative': '오답'}.get(case.get('case'), case.get('case')), case.get('expected_score'), case.get('score'), '통과' if case.get('passed') else '수정 필요')) + '</tr>' for case in details['cases']) + '</tbody></table>'
         if status in {'failed', 'interrupted'}:
+            python_failures = {'python_runtime_error': '실행 중 오류가 발생했습니다',
+                               'python_time_limit': '실행 시간 제한을 초과했습니다',
+                               'python_output_limit': '출력량 제한을 초과했습니다'}
+            for case in details.get('cases', ()):
+                role = '오답' if case.get('case') == 'negative' else '정답'
+                if case.get('reason') == 'python_syntax_check':
+                    line = f' {case["line"]}행' if case.get("line") else ''
+                    body += (f'<p class="notice error">{role} main.py{_e(line)}에서 문법 검사를 통과하지 못했습니다. '
+                             '예상 점수가 0점이어도 문법 오류를 수정하고 테스트를 실행해야 합니다.</p>')
+                elif case.get('reason') in python_failures:
+                    number = _e(case.get('test_number'))
+                    body += (f'<p class="notice error">{role} main.py의 테스트 {number}에서 {python_failures[case["reason"]]}. '
+                             '정답과 오답 모두 모든 테스트에서 정상 종료해야 합니다. 오답은 출력 비교로 기대 점수를 받도록 수정하세요.</p>')
+                elif case.get('reason') == 'incomplete_tests':
+                    body += f'<p class="notice error">{role} 코드에서 실행하지 못한 테스트가 있습니다. 실행 시간과 테스트 수를 확인하세요.</p>'
             error = details.get('error_type') or status
-            body += f'<div class="notice error">오류 분류: {_e(error)}. 점수 불일치는 정답·오답·테스트를 확인하세요. 컴파일러 부재나 실행 환경 장애·중단은 서버 운영자가 확인한 뒤 재검증하세요.</div>'
+            guide = ('정답·오답의 main.py 문법과 들여쓰기, 입력 형식, 출력 줄바꿈, 오답 기대 점수를 확인하세요. '
+                     '실행 환경 오류는 서버 관리자에게 Python 3.12 채점 이미지 확인을 요청한 뒤 다시 검증하세요.'
+                     if draft['language'] == 'python' else
+                     '점수 불일치는 정답·오답·테스트를 확인하세요. 컴파일러 부재나 실행 환경 장애·중단은 서버 운영자가 확인한 뒤 재검증하세요.')
+            if error == 'authoring_language_disabled':
+                guide = '검증 당시 이 언어의 과제를 실행할 수 없었습니다. 지원하는 채점 환경에서 다시 검증하세요.'
+            breakdown = score_breakdown(draft, job) if editable else ''
+            if error == 'fixed_stdio_budget_exhausted':
+                body += ('<div class="notice error">서버의 전체 채점 시간이 부족해 검증을 완료하지 못했습니다. '
+                         '개별 테스트의 시간 제한과 구분됩니다. 채점 대기열과 서버 부하를 확인하고 '
+                         '부하가 줄면 다시 검증하세요. 반복되면 테스트 수와 입력 크기를 점검하세요.</div>')
+            elif breakdown:
+                body += breakdown
+            elif not any(case.get('reason') in {*python_failures, 'python_syntax_check', 'incomplete_tests'}
+                         for case in details.get('cases', ())):
+                body += f'<div class="notice error">오류 분류: {_e(error)}. {guide}</div>'
         refresh_url = assignment_context_url(path, context)
         body += f'<a class="button secondary" href="{_e(refresh_url)}">검증 상태 새로고침</a></section>'
         return body
 
-    def _publish_section(self, course, draft, job, session, revision_field, path, current_check, *, context=None):
+    def _copy_options(self, draft, release_path, session, context_fields):
+        delayed = draft['result_policy'] == 'after_deadline'
+        deadline = ('<label for="reuse-deadline">새 제출 마감 · 한국 시간</label>'
+                    '<input type="datetime-local" id="reuse-deadline" name="due_at" required>')
+        if delayed:
+            deadline += '<p class="hint">마감 후 결과를 공개하는 과제이므로 새 마감 시각이 필요합니다.</p>'
+        else:
+            deadline = ('<div data-draft-schedule>' + deadline +
+                        '<label><input type="checkbox" name="no_deadline" value="yes"> 마감 없음</label></div>')
+        fields = (context_fields + f'<input type="hidden" name="creation_key" value="{secrets.token_urlsafe(32)}">'
+                  + deadline + _checkbox('confirm', '원본과 별도로 운영할 비공개 초안을 만듭니다.')
+                  + _button('독립 과제로 복사'))
+        return ('<details><summary id="reuse-assignment">독립 과제로 복사 · 다음 실습 만들기</summary>'
+                '<p>최신 설명, 코드, 테스트와 결과 공개 방식을 복사합니다. 원본은 그대로 운영되며 '
+                '기존 일정, 학생의 수락·제출 이력과 점수는 복사하지 않습니다.</p>'
+                '<p>초안에서 제목과 일정을 수정하고 검증한 뒤 직접 공개하세요.</p>'
+                + self._form(release_path + '/reuse', session, fields)
+                + '</details><details><summary>새 버전으로 교체 준비</summary>'
+                '<p>기존 과제의 일정을 이어받습니다. 같은 과제의 두 버전을 동시에 공개할 수 없습니다. '
+                '두 과제를 함께 운영하려면 독립 과제로 복사하세요.</p>'
+                + self._form(release_path + '/copy', session, context_fields
+                             + _checkbox('confirm', '공개본을 보존하고 별도 초안을 만듭니다.') + _button('새 버전 초안으로 복제'))
+                + '</details>')
+
+    def _publish_section(self, course, draft, job, session, revision_field, path, current_check, *, context=None,
+                         include_handoff=True):
         base = self._base(course)
         assignment_id = draft.get('published_assignment_id')
+        unavailable = draft['language'] not in self._authoring_languages()
         deadline = draft.get('release_due_at') if assignment_id else draft.get('due_at')
         body = f'<section><h3>{"공개본 운영" if assignment_id else "학생 공개 전 확인"}</h3><p>수업 상태: {_e(_STATUS.get(course["status"],course["status"]))} · 시작 (KST): {_e(_timestamp(draft.get("opens_at")) or "즉시")} · 마감 (KST): {_e(_timestamp(deadline) or "없음")}</p>'
         if assignment_id:
-            visibility = draft.get('visibility', 'open')
+            visibility = draft.get('visibility', 'inactive')
             if visibility == 'deleted':
                 return body + self._release_lifecycle(course, assignment_id, visibility, session, draft.get('deletion_at'), context=context) + '</section>'
             if visibility in {'hidden', 'inactive'}:
                 body += f'<div class="notice warning">현재 {_e(_VISIBILITY[visibility])} 상태입니다. 학생 목록에 표시되지 않습니다. 공개본 자료와 이력은 보존됩니다.</div>'
             else:
                 body += f'<div class="notice">공개 완료 · {_e(_VISIBILITY.get(visibility, "상태 확인 필요"))}. 실제 학생 수령은 수업 운영 상태와 시작·마감 시각을 함께 만족해야 합니다.</div>'
-            if visibility != 'inactive':
-                body += f'<p><a href="/app/student?course_key={_e(quote(course["course_key"], safe=""))}">학생용 과제 화면</a> (학생 인증 필요)</p>'
+            release_path = base + '/assignments/' + quote(assignment_id, safe='')
+            if include_handoff:
+                body += student_handoff(course, dict(assignment_id=assignment_id, title=draft['title'], language=draft['language'],
+                    visibility=visibility, active=visibility != 'inactive', ready=draft.get('release_ready'),
+                    opens_at=draft.get('opens_at'), due_at=deadline), self.web_url, state=self.assignments.state,
+                    admin=self.assignments, store=self.bundle_store, read_only=bool(self.principal and self.principal.read_only),
+                    setup_url=assignment_context_url(release_path, context) + '#browser-setup' if draft['language'] == 'python' else None)
             if course['status'] == 'archived':
                 return body + '<p>보관된 수업에서는 공개본을 변경할 수 없습니다.</p></section>'
-            release_path = base + '/assignments/' + quote(assignment_id, safe='')
             context_fields = _assignment_context_fields(context)
-            body += self._form(release_path + '/copy', session, context_fields + _checkbox('confirm', '공개본을 보존하고 별도 초안을 만듭니다.') + _button('새 버전 초안으로 복제'))
+            if not unavailable and not (self.principal and self.principal.read_only):
+                body += self._copy_options(draft, release_path, session, context_fields)
             if visibility == 'inactive':
                 return body + self._release_lifecycle(course, assignment_id, visibility, session,
                     needs_archive=bool(draft.get('release_ready')), context=context) + '</section>'
@@ -1750,10 +2674,29 @@ class InstructorWeb:
             body += '</details>'
             body += self._release_lifecycle(course, assignment_id, visibility, session, context=context)
         else:
+            if unavailable:
+                return body + '<p>이 언어를 지원하는 채점 환경에서 다시 검증하고 공개하세요.</p></section>'
             if course['status'] != 'active':
                 body += '<p>학생 공개 전에 수업을 운영 상태로 전환하세요.</p>'
             expired = bool(deadline and deadline <= utc_iso())
-            if current_check and course['status'] == 'active' and not expired:
+            blocker = draft.get('blocking_version')
+            if blocker:
+                target = assignment_context_url(base + '/assignments/' + quote(blocker['assignment_id'], safe=''), context)
+                guide = ('학생이 수락하거나 제출한 이력이 있어 기존 버전을 숨길 수 없습니다. 운영을 마친 뒤 보관하세요.'
+                         if blocker['has_activity'] else '기존 버전을 숨기거나 운영을 마친 뒤 보관하세요.')
+                body += ('<div class="notice warning"><strong>새 버전 공개 보류</strong>'
+                         f'<p>기존 버전이 공개 중입니다. <a href="{_e(target)}">{_e(blocker["title"])} 운영 화면</a></p>')
+                if course['status'] != 'archived' and not (self.principal and self.principal.read_only):
+                    body += (f'<p>{guide} 그런 다음 이 초안을 다시 열어 공개하세요.</p>'
+                             '<p>두 과제를 함께 운영하려면 '
+                             f'<a href="{_e(target)}#reuse-assignment">공개본을 독립 과제로 복사</a>하세요. '
+                             '현재 초안에서 수정한 내용은 별도로 반영해야 합니다.</p>')
+                body += '</div>'
+            elif current_check and course['status'] == 'active' and not expired:
+                if draft['language'] == 'python' and draft['mode'] == 'direct':
+                    body += _practice_notice(_practice_preview(draft))
+                if not (self.principal and self.principal.read_only):
+                    body += preview_link(draft, path, context)
                 body += self._form(path + '/publish', session, revision_field + _checkbox('confirm', '현재 검증된 자료를 이 수업의 학생에게 공개합니다.') + _button('학생에게 과제 공개'))
             else:
                 body += '<p>현재 버전의 검증 성공, 수업 운영 상태, 마감 시각을 확인해야 공개할 수 있습니다.</p>'

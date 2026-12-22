@@ -34,6 +34,10 @@ def results_url(web, course, query=None):
         if isinstance(value, str) and value in allowed:
             params[key] = value
     page = query.get('page', '')
+    if 'assignment_id' in params and 'case_filter' in query:
+        from .instructor_case_insights import parse_case_filter
+        if parse_case_filter(query['case_filter']):
+            params['case_filter'] = query['case_filter']
     if isinstance(page, str) and re.fullmatch(r'[1-9][0-9]{0,5}|1000000', page):
         params['page'] = page
     return '/app?' + urlencode(params)
@@ -125,7 +129,10 @@ def page_ancestors(web, course, path, *, query=None, course_label=None):
         if item and base + '/' + mapped != path:
             ancestors.append((item['href'], item['label']))
         # Only known detail pages may be parents; POST actions are never links.
-        if len(parts) > 2 and parts[1] not in {'bulk', 'new', 'import'} and re.fullmatch(r'[A-Za-z0-9_-]+', parts[1]):
+        if parts[:3] == ['assignments', 'import-term', 'receipts']:
+            from .instructor_assignment_catalog import assignment_context_url
+            ancestors.append((assignment_context_url(base + '/assignments/import-term', query or {}), 'Python 학기 ZIP 가져오기'))
+        elif len(parts) > 2 and parts[1] not in {'bulk', 'new', 'import'} and re.fullmatch(r'[A-Za-z0-9_-]+', parts[1]):
             labels = {'drafts': '과제 작성', 'assignments': '과제 상세', 'materials': '자료 배포 상세',
                       'exam-papers': '시험지 상세', 'content': '강의자료 상세',
                       'submissions': '제출 이력', 'gradebook': '성적표 검토'}

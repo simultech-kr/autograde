@@ -237,6 +237,61 @@ def test_diagnostics_remove_seat_labels_ids_and_credentials(operations):
     assert str(operations.paths.root) not in diagnostics
 
 
+def _listener_totals():
+    return dict(active=4, limit=32, waiting=3, wait_limit=32, rejected=1, slow=7,
+                completed=1083, timeouts=2)
+
+
+def test_listener_counters_read_outside_cache_and_limited_to_shareable_values(operations):
+    operations.cache_seconds = 300
+    baseline = operations.diagnostics()
+    assert 'http' not in baseline
+    counters = _listener_totals()
+    raw = {'transport': 'builtin-pilot', 'web': counters,
+           'api': {**counters, 'waiting': 0, 'wait_limit': 0, 'secret': 'private-sentinel'},
+           'user': 'private-sentinel'}
+    operations.http_overview = lambda: raw
+    first = operations.snapshot()
+    assert first['http'] == {'transport': 'builtin-pilot', 'web': _listener_totals(),
+                             'api': {**_listener_totals(), 'waiting': 0, 'wait_limit': 0}}
+    counters['rejected'] += 1
+    assert first['http']['web']['rejected'] == 1
+    refreshed = operations.diagnostics()
+    assert first['observed_at'] == refreshed['observed_at']
+    assert refreshed['http']['web']['rejected'] == 2
+    assert 'private-sentinel' not in json.dumps(refreshed)
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=operations)
+    page = request(web, 'GET', '/instructor/operations', {}, {})[1]
+    assert '내장 파일럿 서버' in page and '대기 허용 안 함' in page
+    assert 'private-sentinel' not in page
+    operations.http_overview = None
+    assert set(operations.diagnostics()) == set(baseline)
+    assert 'id="operations-http"' not in request(web, 'GET', '/instructor/operations', {}, {})[1]
+
+
+@pytest.mark.parametrize('bad', [
+    {'active': True}, {'active': 33}, {'limit': 0}, {'waiting': 33}, {'completed': -1},
+    {'slow': 2**63}, {'slow': 1.5}, {'timeouts': 'private-sentinel'}, {'rejected': None},
+])
+def test_invalid_http_statistics_cannot_damage_or_leak_into_operations(healthy_operations, bad):
+    service = healthy_operations
+    service.http_overview = lambda: {'transport': 'uvicorn-asgi', 'web': _listener_totals(),
+                                     'api': {**_listener_totals(), **bad}}
+    result = service.diagnostics()
+    assert 'http' not in result and 'private-sentinel' not in json.dumps(result)
+    assert result['status'] == 'ok' and result['grading']['queued'] == 0
+
+
+def test_faulty_http_observer_is_optional_and_never_serializes_its_error(operations):
+    def broken():
+        raise RuntimeError('private-sentinel')
+    for provider in (broken, lambda: {}, lambda: {'transport': 'private-sentinel',
+                                                 'web': _listener_totals(), 'api': _listener_totals()}):
+        operations.http_overview = provider
+        assert 'http' not in operations.snapshot()
+        assert 'private-sentinel' not in json.dumps(operations.diagnostics())
+
+
 def test_admin_view_escapes_labels_and_limits_download_access(operations):
     operations.seats.register('lab-01','<script>alert(1)</script>')
     web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=operations)

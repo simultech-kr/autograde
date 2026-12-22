@@ -55,6 +55,27 @@ def test_actual_multipart_filename_fallback_and_relative_path(content_http, logi
     assert not collection['current_release_id']  # Upload does not publish.
 
 
+def test_python_reference_upload_is_utf8_text(content_http):
+    env = content_http
+    assert b'Python(.py)' in env.admin.get(env.path)[2]
+    data = '# 반복문 예시\nfor i in range(3):\n    print(i)\n'.encode()
+    response = submit(env, filename='example.py', data=data)
+    assert response[0] == 303, response[2]
+    collection = env.content.get(COURSE, env.collection_id)
+    assert collection['files'] == [dict(path='example.py', sha256=hashlib.sha256(data).hexdigest(),
+                                        size_bytes=len(data), media_type='text/plain')]
+    assert env.content._read_object(COURSE, collection['files'][0]) == data
+    assert not collection['current_release_id']
+
+
+@pytest.mark.parametrize('filename,data', [('bad.py', b'\xff'), ('bad.py', b'x\x00y'),
+                                           ('bad.pyc', b'x'), ('bad.pyw', b'x')])
+def test_invalid_python_reference_is_not_stored(content_http, filename, data):
+    env = content_http
+    assert submit(env, filename=filename, data=data)[0] == 400
+    assert env.content.get(COURSE, env.collection_id)['files'] == []
+
+
 def test_actual_multipart_forged_csrf_does_not_store_bytes(content_http, monkeypatch):
     env = content_http
     calls = []

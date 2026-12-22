@@ -266,7 +266,10 @@ def test_current_authorization_rechecked_on_every_student_request(setup, inactiv
         with pytest.raises(PlatformAccessDenied):
             operation()
     with state._connection() as db:
-        assert db.execute("SELECT request_count FROM exam_paper_requests").fetchone()[0] == 1
+        requests = db.execute("SELECT request_count FROM exam_paper_requests").fetchall()
+        # Course archival purges personally attributable downloads. Disabling
+        # one enrollment or account preserves its prior, authorized receipt.
+        assert [row[0] for row in requests] == ([] if inactive == "course" else [1])
 
 
 def test_cross_course_and_nonstudent_access_isolation(setup):

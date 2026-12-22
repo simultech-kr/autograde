@@ -78,8 +78,13 @@ def serve(handler, path, query):
         frame("snapshot", response.body, version)
         deadline = time.monotonic() + STREAM_SECONDS
         last_heartbeat = time.monotonic()
+        disconnected = getattr(handler, "peer_disconnected", None)
         while not server._closing and time.monotonic() < deadline:
-            time.sleep(min(POLL_SECONDS, max(0, deadline - time.monotonic())))
+            delay = min(POLL_SECONDS, max(0, deadline - time.monotonic()))
+            if disconnected is None:
+                time.sleep(delay)
+            elif disconnected.wait(delay):
+                break
             if server._closing or time.monotonic() >= deadline:
                 break
             response = read()

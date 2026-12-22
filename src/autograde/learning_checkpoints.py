@@ -213,6 +213,11 @@ class LearningCheckpointStore:
 
     @staticmethod
     def _git(repo, *args, data=None, date=None):
+        from .request_lifetime import drain_expired
+        # Finish the current subprocess, then avoid starting another one
+        # after the HTTP drain deadline. The ledger remains authoritative.
+        if drain_expired():
+            raise BundleStorageError("checkpoint interrupted by portal shutdown")
         env = {"PATH": os.environ.get("PATH", os.defpath), "LC_ALL": "C",
                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
                "GIT_CONFIG_SYSTEM": os.devnull, "GIT_ATTR_NOSYSTEM": "1",

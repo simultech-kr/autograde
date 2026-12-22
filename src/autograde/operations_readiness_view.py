@@ -11,7 +11,7 @@ OVERALL_LABELS = {
     'not_checked': '아직 연결 점검을 실행하지 않았습니다.',
     'checking': '연결을 점검하고 있습니다. 완료되면 결과가 갱신됩니다.',
     'attention': '확인이 필요한 항목이 있습니다.',
-    'ready': '점검한 연결·작업자·백업 항목이 정상입니다.',
+    'ready': '점검한 항목이 모두 정상입니다.',
     'stale': '이전 점검 결과입니다. 수업 시작 전에 다시 확인하세요.',
 }
 CHECK_STATES = {
@@ -21,7 +21,7 @@ CHECK_STATES = {
     'unknown': ('미확인', 'neutral'),
     'checking': ('점검 중', 'info'),
 }
-CHECK_IDS = ('next', 'external', 'workers', 'backup')
+CHECK_IDS = ('next', 'external', 'workers', 'backup', 'validation')
 
 
 def _e(value):
@@ -54,11 +54,16 @@ def render(readiness, csrf):
             'data-readiness-fresh-for="' + str(readiness.get('fresh_for_seconds', 0)) + '" '
             'data-readiness-retry-after="' + str(retry) + '" aria-labelledby="readiness-heading">'
             '<div class="readiness-heading"><div><h2 id="readiness-heading">수업 시작 준비 점검</h2>'
-            '<p class="ui-muted">수업 전에 화면 연결, 채점 작업자와 최근 백업을 확인하세요.</p></div>')
+            '<p class="ui-muted">수업 전에 화면 연결, 채점 환경과 최근 백업을 확인하세요.</p></div>')
     if csrf:
+        python_option = (
+            '<div class="readiness-python"><label><input type="checkbox" name="python_check" value="yes" '
+            'autocomplete="off" aria-describedby="python-check-note"> Python 3.12 예제 채점 포함</label>'
+            '<p class="ui-muted" id="python-check-note">격리 채점기로 정답·오답을 실행합니다. 학생 기록은 남지 않습니다.</p></div>'
+            if readiness.get('python_available') else '')
         body += ('<form method="post" action="/instructor/operations/readiness" class="readiness-check-form">'
                  '<input type="hidden" name="csrf" value="' + _e(csrf) + '">'
-                 '<button type="submit" data-readiness-submit aria-describedby="readiness-retry"'
+                 + python_option + '<button type="submit" data-readiness-submit aria-describedby="readiness-retry"'
                  + (' disabled' if disabled else '') + '>' + ('점검 중…' if checking else '준비 상태 점검')
                  + '</button></form>')
     body += ('</div><div class="readiness-status-line"><p class="readiness-overall" data-readiness-overall '
@@ -88,6 +93,6 @@ def render(readiness, csrf):
         body += ''.join('<li>' + _e(action) + '</li>' for action in check.get('actions', []))
         body += '</ol></details></article>'
     body += ('</div><p class="readiness-boundary ui-muted">외부 주소는 이 서버에서 접속해 확인합니다. '
-             '실습실 PC에서도 학생 포털을 직접 열어 연결을 확인하세요. 이 점검은 기관 인수·실제 채점 시험을 대신하지 않습니다.</p>'
+             '실습실 PC에서도 학생 포털을 열고 실제 수업 과제의 수령·제출과 결과 조회를 확인하세요. 기관 인수 시험은 별도로 진행합니다.</p>'
              '<noscript><p class="ui-muted">점검을 요청한 뒤 결과 새로고침을 누르면 처리 결과를 확인할 수 있습니다.</p></noscript></section>')
     return body

@@ -59,6 +59,77 @@ def legacy_results_links(body, course_base, query):
                         f'data-results-refresh href="{_e(target + "?" + urlencode(refresh))}"')
 
 
+def case_review_page(state, course_key, base, form, selection):
+    """Server-rendered drill-down for a course without a Next process."""
+    from .instructor_case_insights import FILTER_LABELS, precheck_guidance, precheck_link, teaching_link
+    from .instructor_results_query import CourseResultsQuery
+    from .platform_service import PlatformAPIError
+    from .platform_state import PlatformNotFound
+
+    kind, index = selection
+    title = '실행 전 점검 실패 학생' if kind == 'precheck' else f'테스트 {index} · {FILTER_LABELS[kind]} 학생'
+    query = {k: form[k] for k in ('assignment_id', 'case_filter', 'page', 'student', 'sort', 'status') if k in form}
+    assignment = query['assignment_id']
+    try:
+        data = CourseResultsQuery(state).read(course_key, query)
+    except PlatformAPIError as exc:
+        if exc.status == 404:
+            raise PlatformNotFound() from exc
+        raise ValueError(exc.safe_message) from exc
+    label = assignment_labels(data['assignments'])[assignment]
+    detail = base + '/assignments/' + quote(assignment, safe='') + '#case-insights'
+    case = next((c for c in data.get('case_insights', {}).get('cases', []) if c['index'] == index), None)
+    display = case['evaluation'] if case else ''
+    teach = teaching_link(course_key, assignment, index) if case and (case['passed'] or case['failed']) else ''
+    if kind == 'precheck':
+        language = data.get('case_insights', {}).get('precheck_language')
+        teach = precheck_link(course_key, assignment, data.get('case_insights', {}))
+        guidance = (precheck_guidance(language) if language else '현재 실행 전 점검 실패로 분류된 공개 결과가 없습니다.')
+    elif not case:
+        guidance = '선택한 테스트가 없거나 확인할 수 있는 공개 결과가 없습니다.'
+    elif kind == 'blocked':
+        guidance = '문법·컴파일 오류나 앞선 테스트의 실행 시간 초과로 이 테스트를 실행하지 못했습니다.'
+    elif kind == 'failed':
+        guidance = '재제출 후 채점 중인 학생은 공개가 끝나면 반영됩니다.'
+    else:
+        guidance = ('이 테스트의 직전 제출과 최신 제출을 비교합니다. 아래 이전 최고점은 과제 전체의 점수로, '
+                    '직전 제출 점수와 다를 수 있습니다. 코드·이력 보기에서 두 제출을 확인하세요.')
+    clear = base + '/submissions?' + urlencode({'assignment_id': assignment, 'legacy': '1'})
+    body = (f'<section class="ui-panel" id="case-review"><h3>{_e(label)}</h3>'
+            + (f'<p>{_e(display)}</p>' if display else '')
+            + f'<p>최신 공개 결과 기준 · {data["total"]}명</p>'
+              f'<p class="hint">{guidance}</p>'
+              f'<div class="actions"><a class="button secondary" href="{_e(detail)}">테스트별 현황으로</a>'
+              f'<a class="button secondary" href="{_e(clear)}">과제 전체 명단</a>{teach}</div>')
+    rows = []
+    for row in data['rows']:
+        name = _e(row['student_name'] or row['student_key'])
+        student = name + (f'<div class="meta">{_e(row["student_key"])}</div>' if row['student_name'] else '')
+        prior = row['previous_best']
+        previous = _e(score_pair(prior['score'], prior['max_score'])) if prior else '없음'
+        focus = f'#review-case-{index}' if case else ''
+        link = (f'<a class="button secondary" href="{_e(row["detail_url"] + focus)}" '
+                f'aria-label="{name} 제출 코드와 이력 보기">코드·이력 보기</a>')
+        rows.append((student, f'{row["submission_count"]}회', _e(score_pair(row['score'], row['max_score'])),
+                     previous, link))
+    if rows:
+        body += result_table(('학생', '제출 횟수', '이번 점수', '이전 최고점', '검토'), rows,
+                             '표시된 제출 당시의 코드와 점수를 확인합니다.')
+    else:
+        body += '<p role="status">이 조건에 해당하는 공개 결과가 없습니다. 과제 전체 명단에서 제출 상태를 확인하세요.</p>'
+    page = data['page']
+    pages = (data['total'] + data['page_size'] - 1) // data['page_size']
+    if pages > 1 or page > 1:
+        body += '<nav class="actions" aria-label="학생 명단 페이지">'
+        for offset, text in ((-1, '이전 학생'), (1, '다음 학생')):
+            if (offset < 0 and page > 1) or (offset > 0 and page < pages):
+                new_page = min(max(1, pages), page + offset)
+                href = base + '/submissions?' + urlencode({**query, 'page': new_page, 'legacy': '1'})
+                body += f'<a class="button secondary" href="{_e(href)}">{text}</a>'
+        body += '</nav>'
+    return title, body + '</section>'
+
+
 def _time(value):
     try:
         parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))

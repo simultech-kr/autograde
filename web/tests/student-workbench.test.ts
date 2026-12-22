@@ -27,6 +27,13 @@ test("material catalog binds file metadata and download endpoint to the current 
   assert.throws(()=>parseMaterialCatalog({items:[material(),material()],truncated:false},course),StudentContractError);
 });
 
+test("learner-facing feedback keeps instructor titles and humanizes generated test IDs",()=>{
+  const value = feedback();
+  const rubric = {case_4:{}, case_1:{title:"case_1"}, case_7:{title:"빈 입력 처리"}, compile:{}, execution:{}, 출력형식:{}};
+  const result = parseFeedback({ok:true,result:{...value.result,result:{...value.result.result,rubric}}});
+  assert.deepEqual(result.criteria.map(row=>row.title),["평가 항목 4","평가 항목 1","빈 입력 처리","컴파일","프로그램 실행","출력형식"]);
+});
+
 test("feedback rejects mismatched students, submissions, assignments and unpublished payloads",()=>{
   const result=parseFeedback(feedback());
   assert.equal(result.criteria.length,2);assert.equal(result.criteria[1].location,"main.cpp:12");
@@ -112,6 +119,89 @@ test("React: queued latest result cannot show previous feedback or provisional s
   try{const card=app.document.querySelector('[data-score-assignment="a1"]')!;assert.match(card.textContent!,/점수 미확정/);assert.match(card.textContent!,/9 \/ 10점/);assert.doesNotMatch(card.textContent!,/8 \/ 10점/);assert.equal(card.querySelector('[aria-controls^="feedback-"]'),null);}finally{await app.dispose();}
 });
 
+test("React: an in-flight receipt uses server time, separates queue, grading and publication, and never predicts a deadline outcome", async () => {
+  const active = data();
+  const checked = "2026-11-15T02:00:38Z";
+  active.server_time = checked;
+  active.overview.latest = [{...receipt,state:"queued",published_at:null,score:8}];
+  active.overview.assignments[0].due_at = "2026-11-15T02:00:20Z";
+  const app = await mount("StudentScores",active,async()=>{throw new Error("no extra requests");});
+  try {
+    const card = app.document.querySelector('[data-score-assignment="a1"]')!;
+    assert.match(card.textContent!, /마감 전 공식 제출 접수 완료 · 버전 2.*접수 후 38초.*채점 순서/);
+    assert.equal(card.querySelector("time")?.dateTime, stamp);
+    assert.match(card.textContent!, /11:00:00 KST.*접수번호 bsub_one/);
+    assert.equal(card.querySelector('[role="status"]')?.textContent, "채점 대기");
+    for (const due_at of [null, stamp, "2026-11-15T01:59:00Z", "2026-11-15T02:01:00Z"]) {
+      active.overview.assignments[0].due_at = due_at;
+      await app.render(active);
+      assert.doesNotMatch(card.textContent!, /마감 전|마감됨|지각/);
+    }
+    active.overview.assignments = [];
+    for (const [state, wording] of [["received","채점을 준비"],["accepted","채점을 준비"],["running","답안을 채점"],["graded","결과를 공개"],["result_pending","결과를 공개"]]) {
+      active.overview.latest[0].state = state;
+      await app.render(active);
+      assert.match(card.textContent!, new RegExp(wording + ".*다시 제출할 필요는 없습니다"));
+      assert.doesNotMatch(card.textContent!, /마감 전|8 \/ 10점|공식 제출하세요/);
+      if (state === "graded" || state === "result_pending") assert.doesNotMatch(card.textContent!, /접수 후/);
+    }
+    active.overview.latest[0].state = "queued";
+    await app.render({...active,server_time:"2026-11-15T01:59:50Z"});
+    assert.doesNotMatch(card.textContent!, /접수 후/);
+  } finally { await app.dispose(); }
+});
+
+test("React: the deadline changes even expanded feedback to review, and unavailable releases have no retry link", async()=>{
+  const active=data();
+  active.overview.assignments[0].due_at="2026-11-15T02:00:01Z";
+  const app=await mount("StudentScores",active,async()=>Response.json(feedback()));
+  try {
+    const card=app.document.querySelector('[data-score-assignment="a1"]')!;
+    const retry=()=>card.querySelector('a[href*="assignment=a1"]');
+    await app.click("평가 항목·수정 힌트 보기");
+    assert.equal(retry()?.getAttribute("href"),"/app/student?course_key=come2201&assignment=a1");
+    assert.match(card.textContent!,/수정하고 저장한 뒤 공식 제출/);
+    await app.render({...active,server_time:"2026-11-15T02:00:01Z"});
+    assert.match(card.textContent!,/제출이 마감되었습니다/);
+    assert.match(card.textContent!,/마지막 개행을 추가하세요/);
+    assert.doesNotMatch(card.textContent!,/공식 제출하세요|과제로 돌아가기/);
+    assert.equal(retry(),null);
+    await app.render({...active,overview:{...active.overview,assignments:[],assignments_truncated:true}});
+    assert.match(card.textContent!,/제출 가능 여부를 확인할 수 없습니다/);
+    assert.equal(retry(),null);
+  }finally{await app.dispose();}
+});
+
+test("React: a perfect current submission gets a completion message without a resubmission instruction",async()=>{
+  const perfect=data(), payload=feedback();
+  perfect.overview.latest[0].score=10;
+  payload.result.result.score=10;
+  Object.assign(payload.result.result.rubric.output,{score:7,status:"passed",hint:"",feedback:"출력 통과"});
+  const app=await mount("StudentScores",perfect,async()=>Response.json(payload));
+  try {
+    await app.click("평가 항목 보기");
+    const card=app.document.querySelector('[data-score-assignment="a1"]')!;
+    assert.match(card.textContent!,/자동채점 만점/);
+    assert.doesNotMatch(card.textContent!,/공식 제출하세요|과제로 돌아가기/);
+    assert.equal(card.querySelector('a[href*="assignment=a1"]'),null);
+  }finally{await app.dispose();}
+});
+
+test("React: interrupted grading exposes the receipt on the score card and clears the notice after recovery",async()=>{
+  const value = data();
+  value.overview.latest[0] = {...receipt, state:"infra_failed", grading_interrupted:true, score:null, published_at:null};
+  value.overview.history = [];
+  const app = await mount("StudentScores", value, async()=>{throw new Error("unexpected detail request");});
+  try {
+    const card = app.document.querySelector('[data-score-assignment="a1"]')!;
+    assert.match(card.textContent!, /채점 중단 · 접수 유지.*점수 미확정.*9 \/ 10점.*접수번호 bsub_one.*교수자에게 접수번호/);
+    assert.equal(card.querySelector('[aria-controls^="feedback-"]'), null);
+    await app.render(data());
+    assert.match(card.textContent!, /3 \/ 10점/);
+    assert.doesNotMatch(card.textContent!, /채점 중단/);
+  } finally {await app.dispose();}
+});
+
 test("React: score-only publication shows its scope without a feedback request", async () => {
   const value = data();
   value.overview.latest[0].feedback_policy = "score_only";
@@ -135,6 +225,22 @@ test("React: a late feedback response cannot replace a newly queued submission",
     assert.match(app.document.body.textContent!,/채점 대기/);assert.doesNotMatch(app.document.body.textContent!,/마지막 개행을 추가하세요|줄바꿈이 다릅니다/);
     assert.equal(app.document.querySelector('[id="feedback-bsub_one"]'),null);
   }finally{await app.dispose();}
+});
+
+test("React: changed login or source digest cannot reuse the same submission's previous feedback",async()=>{
+  const response=feedback();
+  const value=data();
+  const app=await mount("StudentScores",value,async()=>Response.json(response));
+  try {
+    await app.click("평가 항목·수정 힌트 보기");
+    assert.match(app.document.body.textContent!,/마지막 개행을 추가하세요/);
+    await app.render({...value,csrf:"new-session"});
+    assert.doesNotMatch(app.document.body.textContent!,/마지막 개행을 추가하세요/);
+    Object.assign(response.result.result,{source_sha256:"e".repeat(64)});
+    await app.click("평가 항목·수정 힌트 보기");
+    assert.doesNotMatch(app.document.body.textContent!,/마지막 개행을 추가하세요/);
+    assert.match(app.document.body.textContent!,/채점 결과가 갱신/);
+  } finally {await app.dispose();}
 });
 
 test("React: changed published feedback asks for refresh instead of mixing two result versions",async()=>{

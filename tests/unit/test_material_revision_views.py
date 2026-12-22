@@ -24,10 +24,21 @@ class Elements(HTMLParser):
     def __init__(self, document):
         super().__init__()
         self.tags = []
+        self.form = None
         self.feed(document)
 
     def handle_starttag(self, tag, attrs):
-        self.tags.append((tag, dict(attrs)))
+        fields = dict(attrs)
+        self.tags.append((tag, fields))
+        if tag == 'form':
+            self.form = fields
+            self.form['inputs'] = []
+        elif tag == 'input' and self.form is not None:
+            self.form['inputs'].append(fields)
+
+    def handle_endtag(self, tag):
+        if tag == 'form':
+            self.form = None
 
     def all(self, tag):
         return [attrs for name, attrs in self.tags if name == tag]
@@ -48,6 +59,7 @@ def ui_for(row, *, history=None):
     recipients = [dict(student_id=1, student_key='001', name='학생', active=True,
                        filename='001.pdf', format='pdf', size_bytes=42, request_count=0)]
     service = SimpleNamespace(get=lambda *args: row, recipients=lambda *args: recipients,
+                              pending_batches=lambda course_key, material_id, *, actor: None,
                               list_for_instructor=lambda *args: [row])
     if history is not None:
         service.history = lambda *args: history
@@ -60,16 +72,19 @@ def test_current_published_material_has_confirmed_revision_form_and_distinct_ver
     row = material()
     _, html = instructor.detail(ui_for(row), COURSE, row, SESSION)
     elements = Elements(html)
-    assert any(form['action'] == BASE + '/' + FIRST + '/revise' and form['method'] == 'post'
-               for form in elements.all('form'))
+    revision_form, = [form for form in elements.all('form') if form['action'] == BASE + '/' + FIRST + '/revise']
+    assert revision_form['method'] == 'post'
     assert any(field.get('name') == 'csrf' and field.get('value') == SESSION['csrf']
-               for field in elements.all('input'))
-    assert any(field.get('name') == 'revision' and field.get('value') == '7'
-               for field in elements.all('input'))
+               for field in revision_form['inputs'])
+    assert any(field.get('name') == 'revision' and field.get('type') == 'hidden' and field.get('value') == '7'
+               for field in revision_form['inputs'])
+    assert any(field.get('name') == 'confirm' and field.get('type') == 'checkbox' and 'required' in field
+               for field in revision_form['inputs'])
     assert any(field.get('name') == 'change_note' and field.get('maxlength') == '1000' and 'required' in field
                for field in elements.all('textarea'))
     assert '학생에게 표시할 변경 내용' in html
-    assert '수정본 만들기' in html and '배포본 v1' in html and '편집 번호 7' in html
+    assert '수정본 만들기' in html and '배포본 v1' in html and '배포본 v7' not in html
+    assert '편집 번호는 저장 충돌 방지용이며, 배포 버전·학생별 파일 버전과 다릅니다.' in html
     assert '수정본 공개 전까지 기존 파일은 원래 배포 기간에 계속 제공됩니다.' in html
     assert '공개 후에는 안내·파일·배포 기간·배정 대상을 변경할 수 없습니다.' not in html
 
@@ -102,7 +117,10 @@ def test_replaced_edition_keeps_version_history_links_without_mutation_controls(
     assert '이전 배포본 · 수정본으로 대체됨' in html
     assert f'href="{BASE}/{SECOND}">대체한 수정본 보기</a>' in html
     assert '배포본 v2 · 파일·요청 기록 보기' in html
-    assert '이 배포본의 학생별 파일 요청 현황' in html
+    assert '<summary>학생별 요청 기록 상세</summary>' in html
+    assert '<caption>배정 학생별 승인된 자료 요청 기록</caption>' in html
+    assert f'href="{BASE}/{FIRST}/download/1"' in html
+    assert all(form['method'] == 'get' for form in Elements(html).all('form'))
     assert f'action="{BASE}/{FIRST}/revise"' not in html
     assert f'action="{BASE}/{FIRST}/archive"' not in html
 

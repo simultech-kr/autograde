@@ -1,0 +1,167 @@
+.panel {
+  scroll-margin-top: 4.5rem;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+.panel :is(h3, p) { margin: 0; }
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.intro > div { flex: 1; min-width: 0; }
+
+.teach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  color: var(--link);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.teach svg { flex-shrink: 0; }
+.teach:hover { border-color: currentColor; text-decoration: underline; }
+
+.heading,
+.selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.heading h3 { font-size: 1rem; }
+.heading strong { color: var(--text); }
+.heading p, .note, .counts { color: var(--muted); }
+.panel .note { margin-top: var(--space-1); }
+.panel .success { margin-top: var(--space-2); color: var(--success); }
+.precheck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.precheck p { flex: 1 1 20rem; min-width: 0; }
+.precheck button { min-height: var(--control-target); max-width: 100%; }
+
+.row, .comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 52%, 32rem);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.row { padding-block: var(--space-2); }
+.comparison { grid-column: 1 / -1; border-top: 1px dashed var(--border); padding-top: var(--space-2); }
+.comparison span { color: var(--muted); }
+
+.criterion strong { font-weight: 650; }
+.reason { color: var(--muted); }
+.longCriterion summary span { color: var(--text); font-weight: 400; }
+.longCriterion[open] summary span { display: none; }
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: center;
+  text-align: center;
+}
+
+.panel button {
+  padding: var(--space-1) var(--space-2);
+  font-size: inherit;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--link);
+}
+
+.counts button[data-case-filter^="failed:"] {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: currentColor;
+}
+.counts button[data-case-filter^="resolved:"] { color: var(--success); }
+
+.panel button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.panel summary {
+  min-height: var(--control-target);
+  width: fit-content;
+  max-width: 100%;
+  padding-block: var(--space-2);
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel summary:hover { text-decoration: underline; }
+.more[open] > summary { margin-bottom: var(--space-1); }
+
+.list {
+  max-height: min(44vh, 26rem);
+  overflow-y: auto;
+  padding-inline: var(--space-2);
+  overscroll-behavior: contain;
+}
+
+.list .row { border-top: 1px solid var(--border); }
+
+.selection {
+  margin-top: var(--space-2);
+  background: var(--soft);
+  color: var(--link);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+}
+
+@container (max-width: 44rem) {
+  .intro { flex-direction: column; align-items: stretch; }
+  .intro > div { flex: auto; }
+  .row, .comparison { grid-template-columns: minmax(0, 1fr); }
+  .counts button { padding-inline: var(--space-1); }
+}
+
+@container (max-width: 19rem) {
+  .counts { gap: var(--space-1); }
+  .counts button { padding-inline: 2px; }
+  .selection button { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .counts button, .selection { border: 1px solid ButtonText; }
+  .panel button[aria-pressed="true"] { border: 3px double Highlight; }
+}

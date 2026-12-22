@@ -9,6 +9,7 @@ import tarfile
 
 import pytest
 
+from autograde.backup_integrity import SnapshotCheckError
 from autograde.deployment_backup import create_snapshot, verify_snapshot, restore_snapshot, prune_snapshots
 from autograde.platform_cli import _exclusive_course_service_lock
 from autograde.platform_state import PlatformStateStore
@@ -51,8 +52,18 @@ def test_full_backup_restore_is_verifiable_and_preserves_all_databases_and_files
         restore_snapshot(archive, paths.root.parent / 'different-root')
     previous = paths.root.with_name('previous-data')
     paths.root.rename(previous)
-    restored = restore_snapshot(archive, paths.root)
+    # A failed manual review must never activate data or publish the bundled config.
+    with pytest.raises(SnapshotCheckError) as refused:
+        restore_snapshot(archive, paths.root, sha256=result['sha256'],
+                         confirm_external_closure_review=True, confirm_access_review='another-snapshot')
+    assert refused.value.code == 'access_review_mismatch'
+    assert not paths.root.exists() and not list(paths.root.parent.glob('data.restored-config-*'))
+    assert (previous / 'content' / 'lesson.txt').read_text() == '수업자료'
+    restored = restore_snapshot(archive, paths.root, sha256=result['sha256'],
+                                confirm_external_closure_review=True, confirm_access_review=result['snapshot_id'])
     assert restored['restored']
+    assert restored['checks']['external_digest_checked']
+    assert restored['access_review_required'] and restored['access_review_confirmed']
     assert paths.platform_auth_secret.read_bytes() == b'synthetic-secret'
     assert (paths.root / 'instructor-mfa.key').read_bytes() == b'synthetic-encryption-key'
     assert (paths.root / 'content' / 'lesson.txt').read_text() == '수업자료'

@@ -7,7 +7,7 @@ import hmac
 import re
 
 from .platform_service import PlatformAPIError, PlatformResponse
-from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
+from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 from .student_portal_data import submission_overview
 
 _PATH = re.compile(r'/student/api/course/([a-z0-9_-]{1,96})(?:(/claims)|/assignments/([A-Za-z0-9_-]{1,256}))?')
@@ -20,10 +20,45 @@ def _json(status, result=None, *, code=None, message=None):
 
 
 def request(portal, method, path, form, cookies, origin):
+    from . import python_lab_sharing, python_web_policy, python_web_submission
+    submission = python_web_submission.API.fullmatch(path)
+    if submission:
+        if method != 'POST':
+            return _json(405, code='method_not_allowed', message='과제 화면에서 제출하세요.')
+        if origin != portal.web_url:
+            return _json(403, code='invalid_origin', message='학생 포털 주소에서 다시 시도하세요.')
+        try:
+            if form.get('action') == 'lookup':
+                return _json(200, python_web_submission.lookup(portal, *submission.groups(), cookies, form))
+            return _json(202, python_web_submission.submit(portal, *submission.groups(), cookies, form))
+        except PlatformAPIError as exc:
+            return _json(exc.status, code=exc.code, message=exc.safe_message)
+        except PlatformNotFound:
+            return _json(404, code='not_found', message='수업 또는 과제를 찾을 수 없습니다.')
+        except PlatformAccessDenied:
+            return _json(403, code='course_access_denied', message='로그인과 수강 상태를 확인하세요.')
+        except PlatformConflict:
+            return _json(409, code='submission_changed', message='과제 설정이 바뀌었습니다. 과제를 다시 열어 확인하세요.')
     from .student_workbench_api import material_catalog, request as workbench_request
     response = workbench_request(portal, method, path, form, cookies, origin)
     if response is not None:
         return response
+    practice = python_lab_sharing.API.fullmatch(path)
+    if practice:
+        if method != 'POST':
+            return _json(405, code='method_not_allowed', message='과제 화면에서 연습 ZIP을 요청하세요.')
+        if origin != portal.web_url:
+            return _json(403, code='invalid_origin', message='학생 포털 주소에서 다시 시도하세요.')
+        try:
+            return python_lab_sharing.download(portal, *practice.groups(), cookies, form, member_only=True)
+        except PlatformAPIError as exc:
+            return _json(exc.status, code=exc.code, message=exc.safe_message)
+        except PlatformNotFound:
+            return _json(404, code='practice_not_available', message='연습 ZIP 배포가 중단되었거나 수령 기간이 끝났습니다.')
+        except PlatformAccessDenied:
+            return _json(403, code='course_access_denied', message='학생 로그인과 수강 상태를 확인하세요.')
+        except PlatformConflict:
+            return _json(409, code='practice_changed', message='과제가 변경되었습니다. 과제 화면을 새로 열고 다시 받으세요.')
     match = _PATH.fullmatch(path)
     if match is None:
         return None
@@ -67,6 +102,13 @@ def request(portal, method, path, form, cookies, origin):
             if form:
                 return _json(400, code='invalid_request', message='불필요한 조회 조건이 있습니다.')
             overview = submission_overview(service.state, session.credential, assignment_id=target)
+            shared = python_lab_sharing.shared_ids(portal, course, overview['assignments'])
+            revisions = python_web_policy.available_revisions(portal, course, overview['assignments'])
+            for item in overview['assignments']:
+                if item['assignment_id'] in revisions:
+                    item['web_submission_revision'] = revisions[item['assignment_id']]
+                if item['assignment_id'] in shared:
+                    item['practice_zip'] = True
             gradebook = portal.gradebook.student_view(course, session.credential,
                 member_verifier=member.member_verifier) if portal.gradebook and target is None else None
             details = portal.courses.get_course(course) if portal.courses else {}

@@ -902,7 +902,7 @@ class StudentPlatformService:
         except PlatformAccessDenied as exc:
             raise PlatformAPIError(403, "access_denied", "course enrollment is inactive") from exc
         projected = []
-        remote_practice_enabled = self.state.remote_practice_enabled(self.course_key)
+        course_name, remote_practice_enabled = self.state.assignment_course_context(self.course_key)
         for assignment in assignments:
             if assignment_scope is not None and assignment_scope != (
                 "git",
@@ -910,6 +910,7 @@ class StudentPlatformService:
             ):
                 continue
             item = dict(self._assignment_projection(assignment))
+            item["course_name"] = course_name
             latest = self.state.get_latest_owned_submission(
                 access_token_hash=verifier,
                 course_key=self.course_key,
@@ -937,7 +938,9 @@ class StudentPlatformService:
                 assignment.assignment_id,
             ):
                 continue
-            item = dict(self._bundle_assignment_projection(assignment, remote_practice_enabled))
+            item = dict(self._bundle_assignment_projection(
+                assignment, remote_practice_enabled, accepted=assignment_scope is not None))
+            item["course_name"] = course_name
             latest = self.state.get_latest_owned_bundle_submission(
                 access_token_hash=verifier,
                 course_key=self.course_key,
@@ -1095,8 +1098,13 @@ class StudentPlatformService:
                 upload=upload,
                 content_length=content_length,
             )
-        if self.notify_bundle_submission is not None and not bool(response["replayed"]):
-            submission_id = response["submission"]["submission_id"]
+        if not response["replayed"]:
+            self._notify_accepted_bundle(response["submission"]["submission_id"])
+        return response
+
+    def _notify_accepted_bundle(self, submission_id: str) -> None:
+        """Wake up the worker only after a new official receipt has committed."""
+        if self.notify_bundle_submission is not None:
             try:
                 notified = self.notify_bundle_submission(str(submission_id))
                 if notified is False:
@@ -1112,7 +1120,6 @@ class StudentPlatformService:
                     exception=exc,
                     submission_id=submission_id,
                 )
-        return response
 
     def _submit_bundle_unlocked(
         self,
@@ -1601,7 +1608,8 @@ class StudentPlatformService:
         """Return a credential-free operational roster/assignment matrix."""
 
         self._authorize_instructor(authorization)
-        rows = self.state.list_bundle_dashboard_rows(course_key=self.course_key)
+        now = utc_iso(self._aware_now())
+        rows = self.state.list_bundle_dashboard_rows(course_key=self.course_key, at=now)
         try:
             course_summary = self.state.get_course_summary(course_key=self.course_key)
         except PlatformNotFound:
@@ -1623,12 +1631,12 @@ class StudentPlatformService:
             attempts = [r for r in reports if r['student_key'] == row['student_key'] and r['assignment_id'] == row['assignment_id']]
             row['download_status'] = status_label(attempts[0] if attempts else None, self._aware_now())
             row['download_attempts'] = attempts
-        claim_assignments = self.state.list_operator_bundle_assignments(
+        claim_assignments = [item for item in self.state.list_operator_bundle_assignments(
             course_key=self.course_key,
             ready_only=True,
             active_only=True,
             limit=10_000,
-        )
+        ) if item.opens_at is None or item.opens_at <= now]
         # Result grouping includes closed assignments, unlike the claim links.
         # Hidden releases retain submitted rows but have no missing-work census.
         catalog = {item.assignment_id: {'assignment_id': item.assignment_id, 'title': item.title, 'due_at': item.due_at}
@@ -1643,7 +1651,6 @@ class StudentPlatformService:
             context = catalog[row['assignment_id']].get('title_context')
             if context:
                 row['title_context'] = context
-        now = utc_iso(self._aware_now())
         assignments = [
             {
                 "assignment_id": assignment.assignment_id,
@@ -1653,14 +1660,11 @@ class StudentPlatformService:
                 "claim_url": self._assignment_claim_url(assignment.assignment_id),
             }
             for assignment in claim_assignments
-            if (
-                assignment.opens_at is None or assignment.opens_at <= now
-            )
-            and (assignment.due_at is None or assignment.due_at > now)
+            if assignment.due_at is None or assignment.due_at > now
         ]
         return {
             "course_key": self.course_key,
-            "generated_at": utc_iso(self._aware_now()),
+            "generated_at": now,
             "course": course_summary,
             "students": student_summaries,
             "assignments": assignments,
@@ -2858,16 +2862,19 @@ class StudentPlatformService:
         }
 
     def _bundle_assignment_projection(
-        self, assignment: BundleAssignmentRelease, remote_practice_enabled: bool
+        self, assignment: BundleAssignmentRelease, remote_practice_enabled: bool, *, accepted: bool = False
     ) -> Mapping[str, Any]:
         encoded_id = quote(assignment.assignment_id, safe="")
         starter_url = f"{self.public_base_url}/v1/assignments/{encoded_id}/starter"
         submission_url = (
             f"{self.public_base_url}/v1/assignments/{encoded_id}/submissions"
         )
-        from .assignment_documents import current, metadata
+        from .assignment_documents import current, metadata, released_practice_examples
+        examples = []
         with self.state._connection() as connection:
             document = current(connection, assignment.course_key, assignment.assignment_id, with_history=False)
+            if accepted and assignment.environment_package == "python-3.12":
+                examples = released_practice_examples(connection, assignment.course_key, assignment.assignment_id)
         return {
             "assignment_id": assignment.assignment_id,
             "assignment_key": assignment.assignment_key,
@@ -2883,6 +2890,7 @@ class StudentPlatformService:
             "due_at": assignment.due_at,
             "max_score": assignment.max_score,
             "environment_package": assignment.environment_package,
+            **({"practice_examples": examples} if examples else {}),
             "remote_practice_enabled": remote_practice_enabled,
             "starter_url": starter_url,
             "document": metadata(document) if document is not None else None,

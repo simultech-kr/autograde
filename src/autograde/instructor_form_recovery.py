@@ -26,11 +26,17 @@ class FormRecovery(HTMLParser):
                 attributes['data-recovered'] = ''
         name = attributes.get('name', '')
         value = self.values.get(name)
-        if self.values.get('tests_present') == 'yes' and re.fullmatch(r'test_\d+_(title|input|output|weight|public|hint|evaluation)', name):
+        if self.values.get('tests_present') == 'yes' and re.fullmatch(r'test_\d+_(title|input|output|weight|public|practice|hint|evaluation)', name):
             # Disabled/removed case controls are absent from enhanced submissions.
             # Do not resurrect their old database values after a failed save.
             value = self.values.get(name, '')
-        safe = isinstance(value, str) and name not in {'password', 'csrf', 'token', 'secret', 'expected_name'}
+            if name.endswith('_practice') and self.values.get(name.removesuffix('_practice') + '_public') != 'yes':
+                value = ''
+        # A replacement ZIP must be reviewed again. An approval for a file
+        # that the browser cannot restore does not apply to its replacement.
+        safe = isinstance(value, str) and name not in {
+            'password', 'csrf', 'token', 'secret', 'expected_name', 'starter_confirm', 'grading_confirm',
+        }
         if self.active and tag == 'input':
             kind = attributes.get('type', 'text')
             if kind in {'checkbox', 'radio'}:
@@ -50,6 +56,9 @@ class FormRecovery(HTMLParser):
                 attributes['selected'] = None
         self.output.append('<' + tag + ''.join(' ' + key + ('' if val is None else '="' + escape(val, quote=True) + '"') for key, val in attributes.items()) + '>')
         if self.active and tag == 'textarea' and safe:
+            # HTML consumes one newline at the start of a textarea.
+            if value.startswith(('\n', '\r')):
+                self.output.append('\n')
             self.output.append(escape(value))
             self.skip_text = True
 

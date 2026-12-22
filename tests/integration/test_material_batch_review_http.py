@@ -1,4 +1,7 @@
 """Batch file review never changes a publication until a confirmed CSRF-safe POST."""
+import io
+import zipfile
+
 from test_student_material_http import (
     COURSE, PDF, OTHER_PDF, ZIP, apply_batch_review, assert_file, download_path,
     material_http, publish_material, revision, student_login, zip_bytes,
@@ -72,9 +75,11 @@ def test_large_review_file_download_and_file_work_admission(material_http):
     path = publish_material(env)
     data = b'%PDF-1.4\n' + b'p' * (2 * 1024 * 1024) + b'\n%%EOF\n'
     # Stored compression avoids the deliberate anti-ZIP-bomb ratio boundary.
-    from test_student_materials import zip_bytes as stored_zip
+    stored_zip = io.BytesIO()
+    with zipfile.ZipFile(stored_zip, 'w', compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr('20260001.pdf', data)
     response = env.admin.upload(path + '/upload-batch', revision=revision(env, path), filename='class.zip',
-        content=stored_zip([('20260001.pdf', data)]))
+        content=stored_zip.getvalue())
     assert response[0] == 303, response[2]
     review_path = response[1]['Location']
     sid = env.students.get_student(COURSE, '20260001')['student_id']

@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import json
 import ipaddress
+import math
 import os
 import re
 import socket
@@ -49,6 +50,8 @@ import stat
 import sys
 import tempfile
 import threading
+import time
+from collections import deque
 from dataclasses import dataclass, field
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,6 +108,7 @@ _OVERLOAD_BODY = (
     b'"message":"The service is busy; try again later"}}'
 )
 _OVERLOAD_SEND_TIMEOUT_SECONDS = 0.25
+_PENDING_TIMEOUT_SECONDS = 3.0
 _OVERLOAD_RESPONSE = (
     "HTTP/1.1 503 Service Unavailable\r\n"
     "Server: Autograde\r\n"
@@ -177,6 +181,108 @@ class _DuplicateJSONKey(ValueError):
     pass
 
 
+class HTTPActivity:
+    """In-memory counts only. No student, target, session or payload data."""
+
+    def __init__(self, limit, wait_limit):
+        self._lock = threading.Lock()
+        self._counts = dict(limit=limit, wait_limit=wait_limit, active=0, waiting=0,
+                            rejected=0, slow=0, completed=0, timeouts=0)
+
+    def admission(self, *, active=0, waiting=0, rejected=0):
+        with self._lock:
+            self._counts["active"] += active
+            self._counts["waiting"] += waiting
+            self._counts["rejected"] += rejected
+
+    def finish(self, duration, stream, timed_out):
+        with self._lock:
+            self._counts["completed"] += 1
+            if not stream and duration >= 2.0:
+                self._counts["slow"] += 1
+            if timed_out:
+                self._counts["timeouts"] += 1
+
+    def snapshot(self):
+        with self._lock:
+            return self._counts.copy()
+
+
+def configure_http_application(
+    server: Any,
+    facade: Any,
+    *,
+    public_base_url: Optional[str] = None,
+    external_access_mode: str = "disabled",
+    max_request_bytes: int = DEFAULT_MAX_REQUEST_BYTES,
+    max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+    max_bundle_request_bytes: int = DEFAULT_MAX_BUNDLE_REQUEST_BYTES,
+    max_file_response_bytes: int = DEFAULT_MAX_FILE_RESPONSE_BYTES,
+    max_query_bytes: int = DEFAULT_MAX_QUERY_BYTES,
+    max_form_bytes: int = DEFAULT_MAX_FORM_BYTES,
+    max_concurrent_requests: int = DEFAULT_MAX_CONCURRENT_REQUESTS,
+    max_pending_requests: int = 0,
+    request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
+    readiness_check: Optional[Callable[[], bool]] = None,
+) -> None:
+    """One set of application limits and route gates for both transports."""
+    _positive_limit(max_request_bytes, "max_request_bytes")
+    _positive_limit(max_response_bytes, "max_response_bytes")
+    _positive_limit(max_bundle_request_bytes, "max_bundle_request_bytes")
+    _positive_limit(max_file_response_bytes, "max_file_response_bytes")
+    _positive_limit(max_query_bytes, "max_query_bytes")
+    _positive_limit(max_form_bytes, "max_form_bytes")
+    _positive_limit(max_concurrent_requests, "max_concurrent_requests")
+    if (
+        isinstance(max_pending_requests, bool)
+        or not isinstance(max_pending_requests, int)
+        or not 0 <= max_pending_requests <= max_concurrent_requests
+    ):
+        raise ValueError("max_pending_requests must be an integer from 0 to max_concurrent_requests")
+    if not math.isfinite(request_timeout_seconds) or request_timeout_seconds <= 0:
+        raise ValueError("request_timeout_seconds must be positive")
+
+    server.facade = facade
+    server.readiness_check = readiness_check
+    server.max_request_bytes = max_request_bytes
+    # The runtime accepts 64 KiB UTF-8 stdin; JSON escaping can expand it
+    # sixfold. Keep this protocol budget separate from ordinary API JSON.
+    server.max_runtime_request_bytes = min(DEFAULT_MAX_RUNTIME_REQUEST_BYTES, max_bundle_request_bytes)
+    server.max_response_bytes = max_response_bytes
+    server.max_bundle_request_bytes = max_bundle_request_bytes
+    server.max_file_response_bytes = max_file_response_bytes
+    server.max_query_bytes = max_query_bytes
+    server.max_form_bytes = max_form_bytes
+    server.request_timeout_seconds = float(request_timeout_seconds)
+    # Keep large CMS object validation/streams from exhausting all API handlers.
+    server.content_download_slots = threading.BoundedSemaphore(8)
+    # Long-lived instructor readers must leave capacity for student uploads
+    # and heartbeats. Deployments with fewer than four handlers fail closed.
+    server.classroom_stream_slots = threading.BoundedSemaphore(min(8, max_concurrent_requests // 4))
+    server.max_concurrent_requests = max_concurrent_requests
+    server.max_pending_requests = max_pending_requests
+    server.http_activity = HTTPActivity(max_concurrent_requests, max_pending_requests)
+    server.screen_sharing = None
+    server.external_access_mode = external_access_mode
+
+    if public_base_url is None:
+        host, port = server.server_address[:2]
+        display_host = f"[{host}]" if ":" in host else host
+        server.public_base_url = f"http://{display_host}:{port}"
+    else:
+        parsed = urlsplit(public_base_url)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("public_base_url must be an absolute HTTP(S) origin")
+        server.public_base_url = public_base_url.rstrip("/")
+
+
 class PlatformHTTPServer(ThreadingHTTPServer):
     """Threading server with bounded active handlers and socket timeouts."""
 
@@ -199,41 +305,38 @@ class PlatformHTTPServer(ThreadingHTTPServer):
         max_form_bytes: int,
         max_concurrent_requests: int,
         request_timeout_seconds: float,
+        max_pending_requests: int = 0,
         readiness_check: Optional[Callable[[], bool]] = None,
     ) -> None:
-        _positive_limit(max_request_bytes, "max_request_bytes")
-        _positive_limit(max_response_bytes, "max_response_bytes")
-        _positive_limit(max_bundle_request_bytes, "max_bundle_request_bytes")
-        _positive_limit(max_file_response_bytes, "max_file_response_bytes")
-        _positive_limit(max_query_bytes, "max_query_bytes")
-        _positive_limit(max_form_bytes, "max_form_bytes")
-        _positive_limit(max_concurrent_requests, "max_concurrent_requests")
-        if request_timeout_seconds <= 0:
-            raise ValueError("request_timeout_seconds must be positive")
-
-        self.facade = facade
-        self.readiness_check = readiness_check
-        self.max_request_bytes = max_request_bytes
-        # The runtime accepts 64 KiB UTF-8 stdin; JSON escaping can expand it
-        # sixfold. Keep this protocol budget separate from ordinary API JSON.
-        self.max_runtime_request_bytes = min(DEFAULT_MAX_RUNTIME_REQUEST_BYTES, max_bundle_request_bytes)
-        self.max_response_bytes = max_response_bytes
-        self.max_bundle_request_bytes = max_bundle_request_bytes
-        self.max_file_response_bytes = max_file_response_bytes
-        self.max_query_bytes = max_query_bytes
-        self.max_form_bytes = max_form_bytes
-        self.request_timeout_seconds = float(request_timeout_seconds)
+        self.server_address = server_address
+        configure_http_application(
+            self,
+            facade,
+            public_base_url=public_base_url,
+            external_access_mode=external_access_mode,
+            max_request_bytes=max_request_bytes,
+            max_response_bytes=max_response_bytes,
+            max_bundle_request_bytes=max_bundle_request_bytes,
+            max_file_response_bytes=max_file_response_bytes,
+            max_query_bytes=max_query_bytes,
+            max_form_bytes=max_form_bytes,
+            max_concurrent_requests=max_concurrent_requests,
+            max_pending_requests=max_pending_requests,
+            request_timeout_seconds=request_timeout_seconds,
+            readiness_check=readiness_check,
+        )
         # Let a class connect together before process_request admits each handler.
         # Older Python TCPServer versions otherwise ask the OS for just five pending connections.
-        self.request_queue_size = max(self.request_queue_size, min(socket.SOMAXCONN, max_concurrent_requests))
+        self.request_queue_size = max(
+            self.request_queue_size, min(socket.SOMAXCONN, max_concurrent_requests + max_pending_requests)
+        )
         self._request_slots = threading.BoundedSemaphore(max_concurrent_requests)
-        # Keep large CMS object validation/streams from exhausting all API handlers.
-        self.content_download_slots = threading.BoundedSemaphore(8)
-        # Long-lived instructor readers must leave capacity for student uploads
-        # and heartbeats. Deployments with fewer than four handlers fail closed.
-        self.classroom_stream_slots = threading.BoundedSemaphore(min(8, max_concurrent_requests // 4))
         self._active_requests_lock = threading.Lock()
         self._active_requests: set[socket.socket] = set()
+        self._max_pending_requests = max_pending_requests
+        self._pending = threading.Condition(self._active_requests_lock)
+        self._pending_requests: deque[tuple[float, socket.socket, Any]] = deque()
+        self._dispatcher: threading.Thread | None = None
         self._closing = False
         if external_access_mode not in {"disabled", "insecure-http"}:
             raise ValueError(
@@ -247,25 +350,11 @@ class PlatformHTTPServer(ThreadingHTTPServer):
                     "plain HTTP in disabled mode may only listen on a loopback interface"
                 )
         super().__init__(server_address, PlatformRequestHandler)
-        self.external_access_mode = external_access_mode
-
         if public_base_url is None:
+            # Port zero is assigned at bind time.
             host, port = self.server_address[:2]
             display_host = f"[{host}]" if ":" in host else host
             self.public_base_url = f"http://{display_host}:{port}"
-        else:
-            parsed = urlsplit(public_base_url)
-            if (
-                parsed.scheme not in {"http", "https"}
-                or not parsed.netloc
-                or parsed.username is not None
-                or parsed.password is not None
-                or parsed.query
-                or parsed.fragment
-            ):
-                self.server_close()
-                raise ValueError("public_base_url must be an absolute HTTP(S) origin")
-            self.public_base_url = public_base_url.rstrip("/")
 
     def get_request(self) -> tuple[socket.socket, Any]:
         request, client_address = super().get_request()
@@ -284,13 +373,66 @@ class PlatformHTTPServer(ThreadingHTTPServer):
         # Never wait for a handler slot on the serve_forever thread.  A blocking
         # acquire here prevents BaseServer.shutdown() from observing its stop
         # flag when existing clients deliberately keep request reads alive.
-        if not self._request_slots.acquire(blocking=False):
+        with self._pending:
+            admitted = (
+                not self._closing
+                and not self._pending_requests
+                and self._request_slots.acquire(blocking=False)
+            )
+            if not admitted and not self._closing and len(self._pending_requests) < self._max_pending_requests:
+                # One temporary dispatcher per burst. No handler thread or body
+                # read for a queued socket, and no new arrivals skip the FIFO.
+                if self._dispatcher is None:
+                    dispatcher = threading.Thread(target=self._dispatch_pending, daemon=True)
+                    try:
+                        dispatcher.start()
+                    except (OSError, RuntimeError) as exc:
+                        emit_operator_event("http_dispatcher_start_failed", component="http", exception=exc)
+                    else:
+                        self._dispatcher = dispatcher
+                if self._dispatcher is not None:
+                    deadline = time.monotonic() + _PENDING_TIMEOUT_SECONDS
+                    self._pending_requests.append((deadline, request, client_address))
+                    self.http_activity.admission(waiting=1)
+                    return
+        if admitted:
+            self._start_handler(request, client_address)
+        else:
             self._reject_overloaded_request(request)
-            return
+
+    def _dispatch_pending(self) -> None:
+        while True:
+            with self._pending:
+                if not self._pending_requests:
+                    self._dispatcher = None
+                    return
+                deadline, request, client_address = self._pending_requests[0]
+                remaining = deadline - time.monotonic()
+                if remaining > 0 and not self._request_slots.acquire(blocking=False):
+                    self._pending.wait(remaining)
+                    continue
+                self._pending_requests.popleft()
+                self.http_activity.admission(waiting=-1)
+            try:
+                if remaining > 0:
+                    self._start_handler(request, client_address)
+                else:
+                    self._reject_overloaded_request(request)
+            except Exception:
+                self.handle_error(request, client_address)
+
+    def _release_slot(self) -> None:
+        with self._pending:
+            self.http_activity.admission(active=-1)
+            self._request_slots.release()
+            self._pending.notify()
+
+    def _start_handler(self, request: socket.socket, client_address: Any) -> None:
+        self.http_activity.admission(active=1)
         try:
             super().process_request(request, client_address)
         except BaseException:
-            self._request_slots.release()
+            self._release_slot()
             try:
                 self.shutdown_request(request)
             except BaseException as cleanup_error:
@@ -304,6 +446,7 @@ class PlatformHTTPServer(ThreadingHTTPServer):
             raise
 
     def _reject_overloaded_request(self, request: socket.socket) -> None:
+        self.http_activity.admission(rejected=1)
         try:
             request.settimeout(
                 min(self.request_timeout_seconds, _OVERLOAD_SEND_TIMEOUT_SECONDS)
@@ -318,7 +461,7 @@ class PlatformHTTPServer(ThreadingHTTPServer):
         try:
             super().process_request_thread(request, client_address)
         finally:
-            self._request_slots.release()
+            self._release_slot()
 
     def shutdown_request(self, request: socket.socket) -> None:
         try:
@@ -327,13 +470,28 @@ class PlatformHTTPServer(ThreadingHTTPServer):
             with self._active_requests_lock:
                 self._active_requests.discard(request)
 
+    def _stop_admission(self) -> None:
+        with self._pending:
+            self._closing = True
+            queued = tuple(self._pending_requests)
+            self._pending_requests.clear()
+            self.http_activity.admission(waiting=-len(queued), rejected=len(queued))
+            self._pending.notify()
+        for _, request, _ in queued:
+            self.shutdown_request(request)
+
+    def shutdown(self) -> None:
+        if self._max_pending_requests:
+            self._stop_admission()
+        super().shutdown()
+
     def server_close(self) -> None:
         # Closing accepted sockets interrupts slow request reads without waiting
         # for daemon handlers.  A handler already inside a synchronous facade
         # call keeps running: submission admission remains exact-SHA + durable,
         # and a missed worker notification is recovered from SQLite on restart.
+        self._stop_admission()
         with self._active_requests_lock:
-            self._closing = True
             active_requests = tuple(self._active_requests)
         super().server_close()
         for request in active_requests:
@@ -357,53 +515,8 @@ class PlatformHTTPServer(ThreadingHTTPServer):
         )
 
 
-class PlatformRequestHandler(BaseHTTPRequestHandler):
-    """HTTP/1.1 route adapter with deliberately quiet request handling."""
-
-    protocol_version = "HTTP/1.1"
-    server_version = "Autograde"
-    sys_version = ""
-
-    # BaseHTTPRequestHandler otherwise prints the request line and may expose
-    # query parameters or implementation exception text to stderr.
-    def log_message(self, _format: str, *args: Any) -> None:
-        return
-
-    def log_error(self, _format: str, *args: Any) -> None:
-        return
-
-    def handle_expect_100(self) -> bool:
-        self._send_error_result(
-            PlatformHTTPError(417, "expectation_failed", "Expect is not supported")
-        )
-        return False
-
-    def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler contract
-        self._dispatch("GET")
-
-    def do_POST(self) -> None:  # noqa: N802
-        self._dispatch("POST")
-
-    def do_DELETE(self) -> None:  # noqa: N802
-        self._dispatch("DELETE")
-
-    def do_HEAD(self) -> None:  # noqa: N802
-        self._dispatch("HEAD")
-
-    def do_PUT(self) -> None:  # noqa: N802
-        self._dispatch("PUT")
-
-    def do_PATCH(self) -> None:  # noqa: N802
-        self._dispatch("PATCH")
-
-    def do_OPTIONS(self) -> None:  # noqa: N802
-        self._dispatch("OPTIONS")
-
-    def do_TRACE(self) -> None:  # noqa: N802
-        self._dispatch("TRACE")
-
-    def do_CONNECT(self) -> None:  # noqa: N802
-        self._dispatch("CONNECT")
+class PlatformRequest:
+    """Shared routing, authorization, streaming and response policy for HTTP transports."""
 
     @property
     def platform_server(self) -> PlatformHTTPServer:
@@ -411,6 +524,8 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
 
     def _dispatch(self, method: str) -> None:
         import secrets
+        started = time.monotonic()
+        stream = timed_out = False
         self.operation_request_id = secrets.token_hex(16)
         self.close_connection = True
         content_slot = False
@@ -429,6 +544,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                 )
             if route == "classroom_stream":
                 from .classroom_stream import serve
+                stream = True
                 serve(self, parameters["path"], query)
                 return
             if route in {"content_object", "ide_extension_package"}:
@@ -443,8 +559,11 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             )
             self._send_result(_normalize_result(result, default_status))
         except PlatformHTTPError as exc:
+            timed_out = exc.code == "request_timeout" or isinstance(exc.__cause__, TimeoutError)
             self._send_error_result(exc)
         except Exception as exc:
+            if isinstance(exc, ConnectionAbortedError) and getattr(self, "peer_disconnected", None) is not None:
+                return
             mapped = _duck_typed_application_error(exc)
             if mapped is None:
                 emit_operator_event(
@@ -462,6 +581,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         finally:
             if content_slot:
                 self.platform_server.content_download_slots.release()
+            self.platform_server.http_activity.finish(time.monotonic() - started, stream, timed_out)
 
     def _validate_insecure_http_host(self) -> None:
         if self.platform_server.external_access_mode != "insecure-http":
@@ -527,6 +647,8 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         if seat_policy and callable(getattr(facade, 'get_seat_policy', None)):
             return 'seat_policy', {'seat_id': seat_policy[1]}, frozenset({'GET'})
         if callable(getattr(facade, "portal_request", None)) and path not in {"/healthz", "/readyz"}:
+            if path == "/app/student":
+                return "portal", {"path": path}, frozenset({"GET"})
             if path in {"/", "/student", "/courses"} or path.startswith(("/courses/", "/student/")) or (
                 getattr(facade, "instructor", None) is not None
                 and (path == "/instructor" or path.startswith("/instructor/"))
@@ -548,6 +670,9 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             return None, {}, frozenset()
         exact: Mapping[str, tuple[str, frozenset[str], Optional[str]]] = {
             "/readyz": ("readiness", frozenset({"GET"}), None),
+            # Deliberately below the portal route guard. Only the IDE API
+            # listener can confirm that the reverse proxy forwards /v1.
+            "/v1/healthz": ("ide_api_health", frozenset({"GET"}), None),
             "/healthz": (
                 "health",
                 frozenset({"GET"}),
@@ -825,7 +950,7 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         portal_path = parameters.get('path', '') if route == 'portal' else ''
         if getattr(facade, 'instructor', None) is not None and re.fullmatch(
                 r'/courses/[a-z0-9_-]{1,96}/instructor/submissions', portal_path):
-            participation_fields |= {'status', 'student', 'sort', 'page', 'legacy'}
+            participation_fields |= {'status', 'student', 'sort', 'page', 'legacy', 'case_filter'}
         participation_page = route == 'instructor_page' or bool(
             re.fullmatch(r'/courses/[A-Za-z0-9][A-Za-z0-9._~-]{0,127}/instructor/submissions', portal_path)
             or (getattr(facade, 'instructor', None) is None and
@@ -841,22 +966,30 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             raise PlatformHTTPError(400, "invalid_request", "Unexpected query parameter")
         if route == "portal":
             path = parameters['path']
+            term_import = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/assignments/import-term", path)
             next_api = path == '/instructor/api/v1' or path.startswith('/instructor/api/v1/')
             query_fields = ({'screen', 'course_key', 'assignment_id', 'student', 'status',
-                             'sort', 'page', 'page_size', 'version'} if next_api else
+                             'sort', 'page', 'page_size', 'version', 'case_filter', 'progress_only'} if next_api else
                             participation_fields if participation_page else
+                            {'course_key', 'view', 'tab', 'assignment'} if path == '/app/student' else
                             {'course_key'} if path == '/instructor/switch' else
                             {'q', 'status'} if path == '/instructor' else
+                            {'q', 'visibility', 'page'} if term_import or re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/import-term/receipts/[0-9a-f]{64}', path) else
                             {'q', 'status', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/students', path) else
                             {'student_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations', path) else
                             {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
-                            {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip))?', path) else
+                            {'plan', 'checks', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/semester', path) else
+                            {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip|check\.html))?', path) else
+                            {'revision'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/python-code/(starter|grading)', path) else
+                            {'revision', 'check', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/student-preview', path) else
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else
                             {'q', 'page', 'change', 'view', 'columns', 'cell'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/gradebook/gbook_[A-Za-z0-9_-]+', path) else
                             {'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+(?:/batch-review/mbatch_[0-9a-f]{32})?', path) else
                             {'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/(?:assignments(?:/[A-Za-z0-9_-]+(?:/(?:document|downloads))?)?|drafts/[A-Za-z0-9_-]+(?:/downloads)?|checks/[A-Za-z0-9_-]+)', path) else set())
             if query and (self.command != 'GET' or
-                          (getattr(facade, 'instructor', None) is None and not participation_page) or
+                          (getattr(facade, 'instructor', None) is None and not participation_page and path != '/app/student') or
+                          ('checks' in query and (query['checks'] != 'review' or 'plan' in query)) or
                           not set(query) <= query_fields):
                 raise PlatformHTTPError(400, "invalid_request", "Unexpected query parameter")
             if self.command == "POST":
@@ -877,20 +1010,22 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                     content_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/content/cc_[0-9a-f]{32}/upload", path)
                     extension_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/extensions", path)
                     gradebook_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/gradebook/import", path)
+                    assignment_import = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/assignments/import", path)
                     classroom_command = re.fullmatch(r'/instructor/api/v1/courses/[a-z0-9_-]{1,96}/classroom/students/[^/]{1,128}/commands', path)
                     if classroom_command:
                         # Narrow JSON mutation route; all other instructor API
                         # routes remain GET-only. CSRF checked by the facade.
                         form = self._read_json_object(max_bytes=8192)
                     elif path == '/instructor/operations/readiness':
-                        form = self._read_form(max_bytes=1024, max_fields=1)
-                        if set(form) != {'csrf'}:
+                        form = self._read_form(max_bytes=1024, max_fields=2)
+                        if set(form) not in ({'csrf'}, {'csrf', 'python_check'}) or form.get('python_check', 'yes') != 'yes':
                             raise PlatformHTTPError(400, 'invalid_request', 'Unexpected readiness parameter')
                     elif re.fullmatch(r'/instructor/operations/seats/[a-z0-9][a-z0-9_-]{0,63}/policy', path):
                         form = self._read_form(max_bytes=1024, max_fields=2)
                         if set(form) != {'csrf', 'cleanup_mode'}:
                             raise PlatformHTTPError(400, 'invalid_request', 'Unexpected seat policy parameter')
-                    elif upload or csv_upload or membership_roster_upload or exam_upload or material_upload or content_upload or extension_upload or gradebook_upload:
+                    elif (upload or csv_upload or membership_roster_upload or exam_upload or material_upload
+                          or content_upload or extension_upload or gradebook_upload or assignment_import or term_import):
                         if not facade.admin_upload_slots.acquire(blocking=False):
                             raise PlatformHTTPError(503, "upload_busy", "파일 처리 중입니다. 잠시 후 다시 시도하세요.")
                         try:
@@ -907,6 +1042,12 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                                 limit = MAX_VSIX_BYTES
                             if gradebook_upload:
                                 limit = 5 * 1024 * 1024
+                            if assignment_import:
+                                from .assignment_admin import MAX_ASSIGNMENT_ARCHIVE_BYTES
+                                limit = MAX_ASSIGNMENT_ARCHIVE_BYTES
+                            if term_import:
+                                from .python_term_archive import MAX_TERM_BYTES
+                                limit = MAX_TERM_BYTES
                             body = self._read_body(expected_media_type="multipart/form-data", max_bytes=limit + 64 * 1024)
                             try:
                                 form = parse_instructor_upload(self.headers.get("Content-Type", ""), body, file_limit=limit,
@@ -915,13 +1056,16 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                                                                allow_roster_mode=bool(membership_roster_upload),
                                                                allow_gradebook=bool(gradebook_upload),
                                                                allow_assignment_filters=bool(upload),
+                                                               allow_assignment_import=bool(assignment_import),
+                                                               allow_term_import=bool(term_import),
                                                                allow_material_filters=bool(material_upload))
                             except InstructorUploadUnavailable as exc:
                                 emit_operator_event("instructor_upload_unavailable", component="http", exception=exc.__cause__ or exc)
                                 raise PlatformHTTPError(503, "upload_unavailable", str(exc)) from exc
                             except ValueError as exc:
                                 raise PlatformHTTPError(400, "invalid_upload", str(exc)) from exc
-                            if material_upload or content_upload or extension_upload or gradebook_upload:
+                            if (material_upload or content_upload or extension_upload or gradebook_upload
+                                    or assignment_import or term_import):
                                 # Keep admission bounded through ZIP validation and storage,
                                 # not just parsing: each batch may retain up to 100 MiB.
                                 return facade.portal_request(
@@ -932,7 +1076,15 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                             facade.admin_upload_slots.release()
                     else:
                         document_edit = re.fullmatch(r"/courses/[^/]+/instructor/assignments/[^/]+/document", path)
-                        form = self._read_form(max_bytes=(256 if document_edit else 64) * 1024, max_fields=400, multiline=True)
+                        # Two 32 KiB Python sources plus percent-encoding and small form fields.
+                        python_edit = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts/[a-zA-Z0-9_-]+/python-code/(starter|grading)", path)
+                        draft = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts(?:/[a-zA-Z0-9_-]+)?", path)
+                        form = self._read_form(max_bytes=(256 if document_edit or python_edit or draft else 64) * 1024,
+                                               max_fields=24 if python_edit else 400, multiline=True,
+                                               draft_description=bool(draft))
+                elif re.fullmatch(r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/submissions", path):
+                    # Up to 32 KiB of UTF-8 in base64url plus the form envelope.
+                    form = self._read_form(max_bytes=48 * 1024, max_fields=4, multiline=True)
                 else:
                     form = self._read_form()
             else:
@@ -955,6 +1107,11 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
         if route == "health":
             self._ensure_no_body()
             return {"status": "ok"}, 200
+        if route == "ide_api_health":
+            if query:
+                raise PlatformHTTPError(400, "invalid_query", "Unexpected query parameter")
+            self._ensure_no_body()
+            return {"status": "ok", "service": "autograde-ide-api", "contract_version": "1"}, 200
         if route == 'seat_report':
             if query:
                 raise PlatformHTTPError(400, 'invalid_query', 'Unexpected query parameter')
@@ -1280,12 +1437,21 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
             )
         return decoded
 
-    def _read_form(self, *, max_bytes=None, max_fields=_MAX_FORM_FIELDS, multiline=False) -> Mapping[str, str]:
+    def _read_form(self, *, max_bytes=None, max_fields=_MAX_FORM_FIELDS, multiline=False,
+                   draft_description=False) -> Mapping[str, str]:
         limit = self.platform_server.max_form_bytes if max_bytes is None else max_bytes
         body = self._read_body(
             expected_media_type="application/x-www-form-urlencoded",
             max_bytes=limit,
         )
+        if draft_description and len(body) > 64 * 1024:
+            # A Hangul syllable takes 9 bytes in a URL-encoded form. A 20,000
+            # character problem fits within 256 KiB. Keep the original 64 KiB
+            # limit on everything else, including tests saved to the same URL.
+            parts = body.split(b"&", max_fields)
+            others = [part for part in parts if not part.startswith(b"description=")]
+            if len(parts) - len(others) != 1 or len(b"&".join(others)) > 64 * 1024:
+                raise PlatformHTTPError(413, "payload_too_large", "Request body is too large")
         try:
             text = body.decode("utf-8", "strict")
         except UnicodeDecodeError as exc:
@@ -1543,7 +1709,13 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                 instructor = getattr(self.platform_server.facade, 'instructor', None)
                 if instructor is not None and instructor.matches(urlsplit(self.path).path) and content_type.startswith('text/html'):
                     from .instructor_browser import SCRIPT_CSP
-                    if b'data-classroom-enhancement' in body:
+                    if b'<script data-instructor-term-import>' in body:
+                        from .instructor_term_import import SCRIPT_CSP as TERM_IMPORT_CSP
+                        value += TERM_IMPORT_CSP
+                    elif b'<script data-instructor-case-table>' in body:
+                        from .instructor_case_batch import SCRIPT_CSP as CASE_TABLE_CSP
+                        value += CASE_TABLE_CSP
+                    elif b'data-classroom-enhancement' in body:
                         from .instructor_classroom import SCRIPT_CSP as CLASSROOM_CSP
                         # One script-src directive: the browser ignores a second
                         # directive with the same name instead of merging hashes.
@@ -1660,6 +1832,55 @@ class PlatformRequestHandler(BaseHTTPRequestHandler):
                 os.close(descriptor)
 
 
+class PlatformRequestHandler(PlatformRequest, BaseHTTPRequestHandler):
+    """HTTP/1.1 route adapter with deliberately quiet request handling."""
+
+    protocol_version = "HTTP/1.1"
+    server_version = "Autograde"
+    sys_version = ""
+
+    # BaseHTTPRequestHandler otherwise prints the request line and may expose
+    # query parameters or implementation exception text to stderr.
+    def log_message(self, _format: str, *args: Any) -> None:
+        return
+
+    def log_error(self, _format: str, *args: Any) -> None:
+        return
+
+    def handle_expect_100(self) -> bool:
+        self._send_error_result(
+            PlatformHTTPError(417, "expectation_failed", "Expect is not supported")
+        )
+        return False
+
+    def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler contract
+        self._dispatch("GET")
+
+    def do_POST(self) -> None:  # noqa: N802
+        self._dispatch("POST")
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        self._dispatch("DELETE")
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self._dispatch("HEAD")
+
+    def do_PUT(self) -> None:  # noqa: N802
+        self._dispatch("PUT")
+
+    def do_PATCH(self) -> None:  # noqa: N802
+        self._dispatch("PATCH")
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self._dispatch("OPTIONS")
+
+    def do_TRACE(self) -> None:  # noqa: N802
+        self._dispatch("TRACE")
+
+    def do_CONNECT(self) -> None:  # noqa: N802
+        self._dispatch("CONNECT")
+
+
 def create_server(
     address: Tuple[str, int],
     facade: Any,
@@ -1673,10 +1894,15 @@ def create_server(
     max_query_bytes: int = DEFAULT_MAX_QUERY_BYTES,
     max_form_bytes: int = DEFAULT_MAX_FORM_BYTES,
     max_concurrent_requests: int = DEFAULT_MAX_CONCURRENT_REQUESTS,
+    max_pending_requests: int = 0,
     request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
     readiness_check: Optional[Callable[[], bool]] = None,
 ) -> PlatformHTTPServer:
-    """Create, but do not start, a configured platform HTTP server."""
+    """Create the server. By default excess requests receive an immediate 503.
+
+    Set max_pending_requests to allow one short FIFO burst of unread sockets,
+    limited to at most max_concurrent_requests in addition to active handlers.
+    """
 
     return PlatformHTTPServer(
         address,
@@ -1690,6 +1916,7 @@ def create_server(
         max_query_bytes=max_query_bytes,
         max_form_bytes=max_form_bytes,
         max_concurrent_requests=max_concurrent_requests,
+        max_pending_requests=max_pending_requests,
         request_timeout_seconds=request_timeout_seconds,
         readiness_check=readiness_check,
     )

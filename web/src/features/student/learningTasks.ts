@@ -1,4 +1,5 @@
 import {submissionState, type Course, type LearningHome, type Assignment, type Receipt} from "./model.ts";
+import {scoreFollowUp} from "./scoreboard.ts";
 
 export type LearningTask = {course:Course; assignment:Assignment; receipt?:Receipt; receiptOnly:boolean; category:"work"|"results"|"pending"|"closed"; label:string; action:string; destination:"course"|"scores"; priority:number; tone?:"error"|"warning"|"info"};
 export function learningTasks(home: LearningHome, courses: Course[], now: number): LearningTask[] {
@@ -16,10 +17,13 @@ export function learningTasks(home: LearningHome, courses: Course[], now: number
       const item = {course, assignment, receipt, receiptOnly:!knownAssignments.has(assignment.assignment_id)};
       if (!receipt && (assignment.has_submission ?? entry.overview.latest_truncated)) tasks.push({...item,category:"results",label:"제출 기록 추가 확인 필요",action:"제출 기록 확인",destination:"scores",priority:4});
       else if (state.tone === "error") tasks.push({...item,category:"results",label:state.label,action:"처리 상태 확인",destination:"scores",priority:2,tone:"error"});
-      else if (state.scored) {
-        const partial = receipt!.score! < receipt!.max_score!;
-        const label = receipt!.feedback_policy === "score_only" ? "총점만 공개" : partial ? "수정할 부분 확인" : "평가 완료";
-        tasks.push({...item,category:"results",label,action:"평가 결과 보기",destination:"scores",priority:partial ? 3 : 6});
+      else if (receipt && state.scored) {
+        const next = scoreFollowUp(item.receiptOnly ? undefined : assignment, receipt, now);
+        const scoreOnly = receipt.feedback_policy === "score_only";
+        const label = next === "closed" ? scoreOnly ? "마감됨 · 총점만 공개" : "마감됨 · 결과 복습"
+          : scoreOnly ? "총점만 공개" : next === "retry" ? "수정할 부분 확인"
+          : next === "unavailable" ? "공개 결과 확인" : "평가 완료";
+        tasks.push({...item,category:"results",label,action:"평가 결과 보기",destination:"scores",priority:next === "retry" ? 3 : 6});
       }
       else if (receipt) tasks.push({...item,category:"pending",label:state.label,action:"채점 상태 보기",destination:"scores",priority:5,tone:"info"});
       else if (due <= now) tasks.push({...item,category:"closed",label:"미제출 · 마감됨",action:"과제 상태 확인",destination:"course",priority:7});

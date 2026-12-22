@@ -11,6 +11,7 @@ import time
 import pytest
 
 import autograde.platform_bundle_worker as platform_bundle_worker
+from autograde.grading_recovery import retry_interrupted
 from autograde.platform_bundle_worker import (
     BundleSubmissionProcessor,
     BundleSubmissionWorker,
@@ -360,6 +361,36 @@ def test_grading_failures_are_terminal_without_zero_score(
             submission_id=harness.submission_id,
             at=NOW + timedelta(minutes=3),
         )
+
+
+def test_budget_exhaustion_keeps_the_same_receipt_for_explicit_retry(tmp_path, monkeypatch):
+    events = []
+    harness = make_harness(tmp_path, grader_error=InfrastructureGradingError(
+        "fixed_stdio_budget_exhausted", "private grading details"))
+    state, sid = harness.state, harness.submission_id
+    with state._write() as db:
+        db.execute("INSERT INTO admin_courses(course_key,code,status,created_at,updated_at) VALUES(?,?,'active',?,?)",
+                   (COURSE, COURSE, NOW.isoformat(), NOW.isoformat()))
+    monkeypatch.setattr(platform_bundle_worker, "emit_operator_event",
+                        lambda event, **fields: events.append((event, fields)))
+
+    assert harness.processor.process(sid).state == BundleSubmissionState.INFRA_FAILED
+    failed = state.get_bundle_submission(sid)
+    assert failed.failure_code == "sandbox_execution_failed"
+    assert failed.failure_message == platform_bundle_worker.GRADING_BUDGET_MESSAGE
+    assert events == [("bundle_fixed_stdio_budget_exhausted", {"component": "worker", "submission_id": sid})]
+    assert harness.processor.process(sid).changed is False
+    assert harness.grader.calls == 1
+    with state._connection() as db:
+        assert not db.execute("SELECT 1 FROM bundle_submission_results WHERE submission_id=?", (sid,)).fetchone()
+
+    retry_interrupted(state, course_key=COURSE, submission_id=sid, failure_at=failed.updated_at, actor_id="teacher")
+    harness.grader.error = None
+    assert harness.processor.process(sid).state == BundleSubmissionState.PUBLISHED
+    retried = state.get_bundle_submission(sid)
+    assert retried.received_at == failed.received_at and retried.source_digest == failed.source_digest
+    assert retried.failure_message is None and retried.failure_code is None
+    assert harness.grader.calls == 2
 
 
 def test_unexpected_grader_exception_is_safely_classified(

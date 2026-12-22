@@ -268,6 +268,8 @@ def test_queue_limit_and_interrupted_recovery(admin, monkeypatch):
             jobs.append(admin.queue_check("come2201", draft["draft_id"], 1, True))
     with admin.state._write() as connection:
         connection.execute("UPDATE instructor_assignment_jobs SET status='running' WHERE job_id=?", (jobs[0]["job_id"],))
+    assert admin.queue_check("come2201", jobs[0]["draft_id"], 1, True)["job_id"] == jobs[0]["job_id"]
+    assert admin.queue_check("come2201", jobs[1]["draft_id"], 1, True)["job_id"] == jobs[1]["job_id"]
     monkeypatch.setattr(admin, "_run", lambda: admin._stop.wait(1))
     admin.start()
     assert admin.healthy
@@ -423,8 +425,51 @@ def test_copy_uses_extended_release_deadline_and_respects_course_limit(admin):
     copied = admin.copy_release("come2201", release.assignment_id)
     assert copied["due_at"] == extended.due_at
     assert copied["due_at"] != draft["due_at"]
-    for index in range(98):
+    # The published source and 100 unpublished drafts coexist.
+    for index in range(99):
         admin.create_draft("come2201", title=f"limit fixture {index}")
     with pytest.raises(PlatformConflict, match="한도"):
         admin.copy_release("come2201", release.assignment_id)
-    assert len(admin.list_drafts("come2201")) == 100
+    assert len(admin.list_drafts("come2201")) == 101
+
+
+def test_validation_history_does_not_permanently_fill_the_queue(admin):
+    from concurrent.futures import ThreadPoolExecutor
+
+    current = admin.create_draft("come2201")
+    other = admin.create_draft("come3105")
+    with admin.state._write() as connection:
+        connection.executemany(
+            "INSERT INTO instructor_assignment_jobs(job_id,draft_id,course_key,revision,status,created_at) "
+            "VALUES (?,?,?,1,?,'2026-01-01T00:00:00Z')",
+            [(f"past-{n}", other["draft_id"], "come3105", "failed") for n in range(1000)]
+            + [(f"own-{n}", current["draft_id"], "come2201", "interrupted") for n in range(50)],
+        )
+    admin.delete_draft("come3105", other["draft_id"], 1)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        queued = list(pool.map(lambda _: admin.queue_check("come2201", current["draft_id"], 1, True), range(4)))
+    assert len({item["job_id"] for item in queued}) == 1
+    assert queued[0]["status"] == "queued"
+    with admin.state._connection() as connection:
+        counts = dict(connection.execute("SELECT status,COUNT(*) FROM instructor_assignment_jobs GROUP BY status"))
+    assert counts == {"failed": 1000, "interrupted": 50, "queued": 1}
+
+
+def test_draft_limit_across_courses_preserves_archived_evidence(admin):
+    template = admin.create_draft("come2201")
+    with admin.state._write() as connection:
+        connection.execute("INSERT INTO admin_courses(course_key,code,status,created_at,updated_at) "
+                           "VALUES('past','past','archived','2026-01-01','2026-01-01')")
+        connection.executemany(
+            "INSERT INTO instructor_assignment_drafts(draft_id,course_key,revision,document_json,created_at,updated_at) "
+            "SELECT ?,?,1,document_json,created_at,updated_at FROM instructor_assignment_drafts WHERE draft_id=?",
+            [(f"draft-{n}", f"section{n // 100}", template["draft_id"]) for n in range(498)]
+            + [("old-draft", "past", template["draft_id"])],
+        )
+    added = admin.create_draft("come2201", creation_key="unique-draft-at-capacity")
+    assert admin.create_draft("come2201", creation_key="unique-draft-at-capacity")["draft_id"] == added["draft_id"]
+    with pytest.raises(PlatformConflict, match="한도"):
+        admin.create_draft("come3105")
+    admin.delete_draft("come2201", added["draft_id"], 1)
+    assert admin.create_draft("come3105")["revision"] == 1
+    assert admin.get_draft("past", "old-draft")["revision"] == 1

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 실습실 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--surface)" stroke-width="3"/></svg>Autograde</strong>
+    <span class="product">Python 실습실</span>
+    <span class="local"><span aria-hidden="true">●</span> 오프라인 연습 · 성적 미반영</span>
+    <button id="guide">사용 안내</button><button id="clear">실습 종료</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>이 파일은 JavaScript와 WebAssembly를 지원하는 브라우저에서 열어 주세요.</noscript>
+  <nav id="lessons" aria-label="연습할 주제"></nav>
+  <div class="heading">
+    <h1 id="title">Python 실습 준비 중</h1>
+    <button id="rules">입출력 규칙 보기 <span aria-hidden="true">↗</span></button>
+  </div>
+  <p id="task"></p>
+  <div class="panels">
+    <section class="editor" aria-label="코드 편집">
+      <div class="toolbar">
+        <h2><span class="file-icon" aria-hidden="true">&lt;/&gt;</span> main.py</h2>
+        <button id="replace" title="예제 코드, 시작 코드 또는 저장한 Python 파일 열기" aria-haspopup="dialog">코드 선택</button>
+        <button id="export">저장 <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="code">
+        <pre id="lines" aria-hidden="true"></pre>
+        <textarea id="source" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" wrap="off" maxlength="24000" aria-label="main.py Python 코드" aria-describedby="shortcut"></textarea>
+      </div>
+      <div class="actions">
+        <button class="solid" id="run"><span aria-hidden="true">▶</span> <span id="run-text">예제 실행</span></button>
+        <button id="stop" hidden>실행 중지</button>
+        <span id="shortcut">Ctrl + Enter</span>
+        <button id="custom">직접 입력</button>
+      </div>
+    </section>
+    <section class="examples" aria-labelledby="result-title">
+      <div class="toolbar">
+        <h2 id="result-title">연습 결과</h2>
+        <span id="count"></span>
+        <button id="history" disabled>실행 기록</button>
+      </div>
+      <div class="inner">
+        <p id="status" role="status" aria-live="polite"></p>
+        <div id="cases" role="group" aria-label="예제 선택"></div>
+        <div class="case-top"><h3 id="case-title"></h3><button id="trace" hidden>변수 흐름 보기 ↗</button></div>
+        <div id="plot" hidden></div>
+        <div class="io">
+          <div><h4>입력</h4><pre id="given"></pre><small id="given-end" hidden></small></div>
+          <div><h4>기대 출력</h4><pre id="expected"></pre><small id="expected-end" hidden></small></div>
+          <div><h4>내 출력</h4><pre id="actual"></pre><small id="actual-end" hidden></small></div>
+        </div>
+        <div id="issue" hidden><pre id="error"></pre><button id="jump">오류 줄로 이동</button></div>
+        <p id="feedback"></p>
+        <details id="tips"><summary>구현 힌트</summary><p id="hint"></p></details>
+      </div>
+    </section>
+  </div>
+  <footer>Python <span id="version"></span> · 이 탭에서만 실행합니다. 새로고침하거나 창을 닫으면 작성한 코드와 실행 기록이 사라집니다.</footer>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <div class="toolbar"><h2 id="dialog-title"></h2><button value="cancel" aria-label="닫기" id="close" formnovalidate>✕</button></div>
+    <div id="body"></div>
+    <div class="buttons" id="buttons"></div>
+  </form>
+</dialog>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@APP@@</script>
+</body>
+</html>

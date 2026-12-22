@@ -13,11 +13,12 @@ export type Bootstrap = {
   navigation_scope?: string;
   student: { student_key: string; verified: boolean } | null; courses: Course[]; api_base_url: string; message?: string;
 };
-export type Assignment = { title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
+export type Assignment = { web_submission_revision?: string; environment_package?: "python-3.12"; practice_zip?: boolean; title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
 export type Receipt = {
   submission_id: string; assignment_id: string; title: string; assignment_key: string; received_at: string;
   state: string; code_version: string; score: number | null; max_score: number | null; published_at: string | null; version: number;
   feedback_policy?: "score_only" | "details_allowed";
+  grading_interrupted?: boolean;
   previous_best_id?: string | null; previous_best_score?: number | null; previous_best_max_score?: number | null; previous_best_at?: string | null;
 };
 export type CourseData = {
@@ -71,6 +72,14 @@ export function apiAddress(value: unknown): string {
   return url.origin;
 }
 export function coursePath(key: string): string { return `/student/api/course/${courseKey(key)}`; }
+export type StudentView = "home" | "catalog" | "course" | "scores" | "materials" | "account" | "privacy";
+export function studentAddress(view: StudentView, key = "", assignment: string | null = null) {
+  const params = new URLSearchParams();
+  if (key) params.set("course_key", key);
+  if (view !== "home" && view !== "course") params.set("view", view);
+  if (assignment !== null) params.set("assignment", assignment);
+  return "/app/student" + (params.size ? "?" + params.toString() : "");
+}
 export function courseLink(key: string, value: unknown, suffix: string): string {
   const path = str(value, 256);
   if (path !== `/courses/${courseKey(key)}/${suffix}`) throw new StudentContractError();
@@ -114,11 +123,12 @@ function scalar(value: unknown): number | string | undefined {
 function identifier(value: unknown): string { const result = str(value, 256); if (!/^[A-Za-z0-9_-]+$/.test(result)) throw new StudentContractError(); return result; }
 function receipt(value: unknown): Receipt {
   const item = object(value), version = numeric(item.version);
-  if (version === null || !Number.isInteger(version) || version < 1) throw new StudentContractError();
+  if (version === null || !Number.isSafeInteger(version) || version < 1) throw new StudentContractError();
   const policy = item.feedback_policy;
   if (policy != null && policy !== "score_only" && policy !== "details_allowed") throw new StudentContractError();
   return { submission_id: identifier(item.submission_id), assignment_id: identifier(item.assignment_id), title: str(item.title), assignment_key: str(item.assignment_key),
     feedback_policy: policy ?? undefined,
+    ...(item.state === "infra_failed" && item.grading_interrupted === true ? {grading_interrupted: true} : {}),
     received_at: date(item.received_at), state: str(item.state, 80), code_version: str(item.code_version, 128), score: numeric(item.score), max_score: numeric(item.max_score),
     published_at: dateOrNull(item.published_at), version, previous_best_id: nullableString(item.previous_best_id), previous_best_score: numeric(item.previous_best_score),
     previous_best_max_score: numeric(item.previous_best_max_score), previous_best_at: dateOrNull(item.previous_best_at) };
@@ -126,8 +136,20 @@ function receipt(value: unknown): Receipt {
 function assignment(value: unknown): Assignment {
   const item = object(value);
   return {assignment_id: identifier(item.assignment_id), assignment_key: str(item.assignment_key), title: str(item.title),
+    ...(item.environment_package === "python-3.12" ? {environment_package: "python-3.12"} : {}),
+    ...(item.environment_package === "python-3.12" && typeof item.web_submission_revision === "string" && /^[0-9a-f]{64}$/.test(item.web_submission_revision)
+      ? {web_submission_revision:item.web_submission_revision} : {}),
+    ...(item.practice_zip === undefined ? {} : {practice_zip: bool(item.practice_zip)}),
     ...(item.has_submission === undefined ? {} : {has_submission: bool(item.has_submission)}),
     ...(item.title_context ? {title_context: str(item.title_context, 512)} : {}), opens_at: dateOrNull(item.opens_at), due_at: dateOrNull(item.due_at), accepted_at: dateOrNull(item.accepted_at)};
+}
+function latestByAssignment(overview: Record<string,unknown>) {
+  const assignments = list(overview.assignments).map(assignment), latest = list(overview.latest).map(receipt);
+  // Never let map insertion order decide which of two conflicting attempts is current.
+  if (new Set(assignments.map(row => row.assignment_id)).size !== assignments.length ||
+      new Set(latest.map(row => row.assignment_id)).size !== latest.length ||
+      new Set(latest.map(row => row.submission_id)).size !== latest.length) throw new StudentContractError();
+  return {assignments, latest};
 }
 export function parseLearningHome(value: unknown, expectedStudent: string, allowedCourses: string[]): LearningHome {
   const body = object(unwrap(value)), seen = new Set<string>();
@@ -138,8 +160,8 @@ export function parseLearningHome(value: unknown, expectedStudent: string, allow
     const item = object(value), key = courseKey(item.course_key), overview = object(item.overview);
     if (!allowedCourses.includes(key) || seen.has(key)) throw new StudentContractError();
     seen.add(key);
-    const assignments = list(overview.assignments).map(assignment), latest = list(overview.latest).map(receipt);
-    if (assignments.length > 100 || latest.length > 100 || new Set(assignments.map(item => item.assignment_id)).size !== assignments.length || new Set(latest.map(item => item.assignment_id)).size !== latest.length) throw new StudentContractError();
+    const {assignments, latest} = latestByAssignment(overview);
+    if (assignments.length > 100 || latest.length > 100) throw new StudentContractError();
     return {course_key:key, overview:{assignments, latest, assignments_truncated:bool(overview.assignments_truncated), latest_truncated:bool(overview.latest_truncated), limit:numeric(overview.limit) ?? 100}};
   })};
 }
@@ -151,9 +173,13 @@ export function parseCourse(value: unknown, expected: string, expectedStudent: s
   if (expectedAssignment !== null && (body.gradebook != null || body.materials != null ||
       ["assignments", "latest", "history"].some(field => !Array.isArray(overview[field]) ||
         overview[field].some((row: unknown) => object(row).assignment_id !== expectedAssignment)))) throw new StudentContractError();
+  const {assignments, latest} = latestByAssignment(overview);
+  const history = list(overview.history).map(receipt);
+  // Anchors identify one receipt, and a version is unique within its assignment.
+  if (new Set(history.map(row => row.submission_id)).size !== history.length ||
+      new Set(history.map(row => row.assignment_id + ":" + row.version)).size !== history.length) throw new StudentContractError();
   return { assignment_scope: expectedAssignment, student_key: str(body.student_key, 20), gradebook: parseGradebook(body.gradebook), materials: body.materials == null ? undefined : parseMaterialCatalog(body.materials, key), course: { course_key: key, name: str(raw.name ?? ""), code: str(raw.code ?? key), section: str(raw.section ?? ""), year: scalar(raw.year), semester: scalar(raw.semester), term: str(raw.term ?? "") },
-    overview: { assignments: list(overview.assignments).map(assignment),
-      latest: list(overview.latest).map(receipt), history: list(overview.history).map(receipt), history_truncated: bool(overview.history_truncated), latest_truncated: bool(overview.latest_truncated), assignments_truncated: bool(overview.assignments_truncated), limit: numeric(overview.limit) ?? 100 },
+    overview: { assignments, latest, history, history_truncated: bool(overview.history_truncated), latest_truncated: bool(overview.latest_truncated), assignments_truncated: bool(overview.assignments_truncated), limit: numeric(overview.limit) ?? 100 },
     links: { assignments: courseLink(key, links.assignments, "assignments"), ...(links.materials ? { materials: courseLink(key, links.materials, "materials") } : {}), ...(links.exam_papers ? { exam_papers: courseLink(key, links.exam_papers, "exam-papers") } : {}) },
     csrf: str(body.csrf, 256), server_time: date(body.server_time), api_base_url: apiAddress(body.api_base_url) };
 }
@@ -176,13 +202,18 @@ export function parseClaim(value: unknown, expectedAssignment: string, expectedS
   return { code: str(item.code, 128), expires_at: date(item.expires_at), api_url: apiAddress(item.api_url), assignment_id, title: str(item.title) };
 }
 export const stages = ["제출 접수", "채점 대기", "채점 중", "채점 완료 · 공개 대기", "결과 공개"];
-export function submissionState(row?: Pick<Receipt, "state" | "score" | "max_score" | "published_at">) {
+export function submissionState(row?: Pick<Receipt, "state" | "score" | "max_score" | "published_at" | "grading_interrupted">) {
   const unscored = { scored: false, tone: "info", stage: -1 };
   if (!row) return { ...unscored, label: "공식 제출 전", hint: "IDE에서 실습을 작성하고 공식 제출하세요." };
+  if (row.state === "infra_failed" && row.grading_interrupted) return { ...unscored, tone: "error", label: "채점 중단 · 접수 유지",
+    hint: "답안은 접수됐으며 0점으로 처리되지 않았습니다. 채점은 자동으로 재개되지 않습니다. 교수자에게 접수번호를 알려 같은 답안의 채점을 다시 시작할 수 있는지 문의하세요. 이후 ‘상태 새로고침’을 눌러 확인하세요." };
   const failed: Record<string, string> = { rejected: "제출 확인 필요", infra_failed: "서버 처리 오류", assessment_failed: "채점 설정 확인 필요", failed: "처리 오류" };
   if (failed[row.state]) return { ...unscored, tone: "error", label: failed[row.state], hint: "접수번호와 함께 교수자에게 확인을 요청하세요. 이전 점수는 이번 제출의 결과가 아닙니다." };
   const stage = ["received", "accepted"].includes(row.state) ? 0 : row.state === "queued" ? 1 : row.state === "running" ? 2 : -1;
-  if (stage >= 0) return { ...unscored, stage, label: stages[stage], hint: "이 제출을 처리하고 있습니다. 결과가 공개되면 점수를 확인할 수 있습니다." };
+  if (stage >= 0) {
+    const detail = ["서버가 답안을 받아 채점을 준비하고 있습니다.", "채점 순서를 기다리고 있습니다.", "서버에서 답안을 채점하고 있습니다."][stage];
+    return { ...unscored, stage, label: stages[stage], hint: detail + " 같은 답안을 다시 제출할 필요는 없습니다." };
+  }
   if (row.state === "graded" || row.state === "result_pending") return { ...unscored, stage: 3, label: stages[3],
     hint: "교수자가 결과를 공개한 뒤 다시 확인하세요. 다시 제출할 필요는 없습니다." };
   if (row.state === "published" && row.published_at && validScore(row.score, row.max_score)) return { scored: true, tone: row.score! < row.max_score! ? "warning" : "success", stage: 4,

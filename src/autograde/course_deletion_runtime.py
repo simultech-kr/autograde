@@ -2,14 +2,15 @@
 import json
 import hashlib
 
-from .course_deletion_files import plan_course_files, recover_course_files
+from .course_deletion import finish_deletion
+from .course_deletion_files import recover_course_files
 from .platform_state import PlatformConflict
 from .privacy_file_guard import privacy_file_guard
 
 
 def configure_course_deletion(paths, courses, registry, socket_path=None):
-    courses.file_planner = lambda db, key, rows: plan_course_files(paths, db, key, rows)
     from .course_privacy_files import plan_privacy_files, cleanup_extra
+    courses.file_planner = lambda db, key, rows: plan_privacy_files(paths, db, key, rows, deleting=True)
     courses.privacy_file_planner = lambda db, key, rows: plan_privacy_files(paths, db, key, rows)
     courses.privacy_recover = lambda: recover_course_files(paths, courses.state)
     courses.privacy_after_archive = lambda key: cleanup_extra(paths, courses.state, key)
@@ -45,26 +46,15 @@ def configure_course_deletion(paths, courses, registry, socket_path=None):
     courses.after_delete = after_delete
     courses.cleanup_context = cleanup_context
     courses.after_delete_context = cleanup_remote
+    from .course_privacy_archive import finish_cleanup
     with privacy_file_guard(paths.root, exclusive=True):
         recover_course_files(paths, courses.state)
-    from .course_privacy_archive import finish_cleanup
-    with courses.state._connection() as db:
-        privacy_pending = [row[0] for row in db.execute(
-            "SELECT course_key FROM admin_course_privacy_archives WHERE cleanup_status='pending'")]
-    for key in privacy_pending:
-        finish_cleanup(courses, key)
-    with courses.state._connection() as db:
-        pending = [dict(row) for row in db.execute(
-            "SELECT job_id,course_key,counts_json FROM admin_course_deletions WHERE cleanup_status='pending'")]
-    for job in pending:
-        context = json.loads(job['counts_json'])
-        if context.get('remote_cleanup_required') and not socket_path:
-            continue  # Never claim remote cleanup just because its setting disappeared.
-        try:
-            after_delete(job['course_key'])
-            cleanup_remote(job['course_key'], context.get('remote_cleanup_context') or
-                           ({'required': False} if not context.get('remote_cleanup_required') else None))
-        except Exception:
-            continue  # Keep the visible durable pending status; retry next startup.
-        with courses.state._write() as db:
-            db.execute("UPDATE admin_course_deletions SET cleanup_status='complete' WHERE job_id=?", (job['job_id'],))
+        with courses.state._connection() as db:
+            privacy_pending = [row[0] for row in db.execute(
+                "SELECT course_key FROM admin_course_privacy_archives WHERE cleanup_status='pending'")]
+            pending = [dict(row) for row in db.execute(
+                "SELECT job_id,course_key,counts_json FROM admin_course_deletions WHERE cleanup_status='pending'")]
+        for key in privacy_pending:
+            finish_cleanup(courses, key)
+        for job in pending:
+            finish_deletion(courses, job['course_key'], job['job_id'], json.loads(job['counts_json']))

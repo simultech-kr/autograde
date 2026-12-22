@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import multiprocessing
 import os
 import stat
 import tarfile
@@ -19,6 +20,7 @@ from autograde.workspace import (
     WorkspaceError,
     WorkspaceExistsError,
     WorkspaceLimitError,
+    workspace_staging_name,
 )
 
 
@@ -57,6 +59,64 @@ def _archive(path: Path, members) -> Path:
 
 def _staging_entries(root: Path):
     return [item for item in root.iterdir() if item.name.startswith(".staging-")]
+
+
+def _exit_before_publication(root, archive):
+    # Isolated subprocess only. Simulate death after extraction and before the
+    # final atomic rename, bypassing WorkspaceBuilder's normal cleanup.
+    def interrupted(*_args):
+        os._exit(19)
+    os.rename = interrupted
+    WorkspaceBuilder(root).prepare("interrupted", archive)
+
+
+def test_interrupted_extraction_remains_course_addressable_without_reuse(tmp_path):
+    root = tmp_path / "workspaces"
+    archive = _archive(tmp_path / "source.tar.gz", [("file", "main.py", "student")])
+    child = multiprocessing.get_context("spawn").Process(
+        target=_exit_before_publication, args=(root, archive))
+    child.start()
+    try:
+        child.join(20)
+        assert child.exitcode == 19
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join()
+        child.close()
+    stage = root / workspace_staging_name("interrupted")
+    assert stage.name == ".staging-" + hashlib.sha256(b"interrupted").hexdigest()
+    assert _staging_entries(root) == [stage]
+    assert not (root / "interrupted").exists()
+    builder = WorkspaceBuilder(root)
+    with pytest.raises(WorkspaceExistsError):
+        builder.prepare("interrupted", archive)
+    with pytest.raises(ValueError):
+        builder.prepare(workspace_staging_name("other"), archive)
+    builder.prepare("other", archive)
+    assert (stage / "submission/main.py").read_text() == "student"
+
+
+def test_reserved_staging_and_lock_paths_never_mutate_external_files(tmp_path):
+    archive = _archive(tmp_path / "source.tar.gz", [("file", "main.py", "student")])
+    root = tmp_path / "workspaces"
+    root.mkdir()
+    external = tmp_path / "other"
+    external.mkdir()
+    secret = external / "private"
+    secret.write_text("untouched")
+    secret.chmod(0o640)
+    (root / workspace_staging_name("linked")).symlink_to(external, target_is_directory=True)
+    builder = WorkspaceBuilder(root)
+    with pytest.raises(WorkspaceExistsError):
+        builder.prepare("linked", archive)
+    lock_name = hashlib.sha256(b"hardlinked").hexdigest()
+    os.link(secret, root / f".prepare-{lock_name}.lock")
+    with pytest.raises(WorkspaceError, match="unsafe workspace preparation lock"):
+        builder.prepare("hardlinked", archive)
+    assert list(external.iterdir()) == [secret]
+    assert secret.read_text() == "untouched"
+    assert stat.S_IMODE(secret.stat().st_mode) == 0o640
 
 
 def test_instructor_tree_digest_matches_workspace_manifest(tmp_path: Path) -> None:

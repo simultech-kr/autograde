@@ -12,6 +12,8 @@ import re
 from urllib.parse import quote
 
 from .assignment_choice import add_choice_contexts
+from .domain import utc_iso
+from .instructor_case_insights import parse_case_filter, read_case_insights
 from .submission_presentation import VALID_SCORE_SQL, instructor_stage
 from .platform_service import PlatformAPIError
 
@@ -20,7 +22,8 @@ from .platform_service import PlatformAPIError
 # Existing course-availability and student-assignment indexes serve these joins.
 _ROWS = """
 WITH releases AS (
-    SELECT assignment_id,assignment_key,release_id,title,ready,due_at
+    SELECT assignment_id,assignment_key,release_id,title,due_at,
+      (ready=1 AND (opens_at IS NULL OR opens_at<=:as_of)) AS ready
     FROM bundle_assignment_releases WHERE course_key=:course AND active=1
 ), roster AS (
     SELECT p.id,p.student_key,COALESCE(profile.name,'') AS student_name
@@ -61,6 +64,24 @@ WITH releases AS (
 )
 """.replace('VALID_SCORE', VALID_SCORE_SQL)
 
+# Same latest receipt and same roster as the table, never an estimate of
+# global worker load. A previous attempt in flight cannot count twice.
+_PROGRESS = """
+    COUNT(submission_id) AS submitted,
+    COALESCE(SUM(pending),0) AS pending,
+    COALESCE(SUM(completed),0) AS completed,
+    COUNT(*) FILTER (WHERE state='running') AS running,
+    COUNT(*) FILTER (WHERE state='graded' AND completed=1) AS awaiting_publication,
+    MIN(received_at) FILTER (WHERE pending=1) AS oldest_pending_at
+"""
+
+
+def _progress(row, assignment):
+    return dict(assignment_id=assignment, submitted=row['submitted'], completed=row['completed'],
+                waiting=row['pending'] - row['running'], running=row['running'],
+                awaiting_publication=row['awaiting_publication'], oldest_pending_at=row['oldest_pending_at'])
+
+
 _STATUS = {
     'all': '1', 'submitted': 'submission_id IS NOT NULL',
     'unsubmitted': 'submission_id IS NULL', 'pending': 'pending=1',
@@ -98,11 +119,13 @@ class CourseResultsQuery:
         self.state = state
 
     @staticmethod
-    def _version(db, course_key):
+    def _version(db, course_key, as_of):
         """Hash observable source facts, without materializing the roster matrix.
 
         Include inactive records and publication timestamps: removal, restoration,
         a new grade, and a visibility change all invalidate an open result set.
+        Include the opening boundary, not wall-clock time. A scheduled lesson
+        starts contributing rows even when there has been no database write.
         Ordered, streamed rows bound additional memory to one source record.
         """
         queries = (
@@ -112,8 +135,9 @@ class CourseResultsQuery:
                 LEFT JOIN admin_student_profiles profile ON profile.student_id=p.id
                 WHERE e.course_key=? ORDER BY p.id'''),
             ('assignments', '''SELECT assignment_id,assignment_key,release_id,title,active,ready,
-                max_score,due_at,updated_at FROM bundle_assignment_releases
-                WHERE course_key=? ORDER BY assignment_id'''),
+                max_score,due_at,updated_at,opens_at,
+                (active=1 AND ready=1 AND (opens_at IS NULL OR opens_at<=?2))
+                FROM bundle_assignment_releases WHERE course_key=?1 ORDER BY assignment_id'''),
             ('submissions', '''SELECT r.submission_id,r.rowid,r.student_id,r.assignment_id,
                 r.state,r.received_at,g.score,g.max_score,g.published_at
                 FROM bundle_assignment_releases a
@@ -124,15 +148,24 @@ class CourseResultsQuery:
         digest = hashlib.sha256(b'instructor-results-v1\n')
         for name, sql in queries:
             digest.update(name.encode() + b'\n')
-            for row in db.execute(sql, (course_key,)):
+            params = (course_key, as_of) if name == 'assignments' else (course_key,)
+            for row in db.execute(sql, params):
                 digest.update(json.dumps(list(row), ensure_ascii=True, separators=(',', ':')).encode() + b'\n')
         return digest.hexdigest()
 
     def read(self, course_key, query):
-        allowed = {'assignment_id', 'student', 'status', 'sort', 'page', 'page_size', 'version'}
+        allowed = {'assignment_id', 'student', 'status', 'sort', 'page', 'page_size', 'version', 'case_filter'}
+        progress_only = 'progress_only' in query
+        if progress_only:
+            if query['progress_only'] != '1':
+                raise _invalid()
+            allowed = {'assignment_id', 'progress_only'}
         if set(query) - allowed:
             raise _invalid()
         assignment_id = _text(query, 'assignment_id')
+        case_filter = parse_case_filter(query.get('case_filter'))
+        if 'case_filter' in query and (not assignment_id or not case_filter):
+            raise _invalid()
         student = _text(query, 'student', limit=100).strip()
         status = _text(query, 'status', 'all')
         sort = _text(query, 'sort', 'recent')
@@ -151,9 +184,29 @@ class CourseResultsQuery:
         filtered += " AND (:student='' OR instr(lower(student_key),lower(:student))>0 OR instr(lower(student_name),lower(:student))>0)"
         with self.state._connection() as db:
             db.execute('BEGIN')
-            version = self._version(db, course_key)
+            parameters['as_of'] = utc_iso()
+            version = self._version(db, course_key, parameters['as_of'])
+            insights = read_case_insights(db, course_key, assignment_id, case_filter) if assignment_id else None
+            if insights:
+                version = hashlib.sha256(version.encode('ascii') + insights.revision).hexdigest()
             if expected_version and expected_version != version:
                 raise PlatformAPIError(409, 'result_set_changed', '결과가 변경되었습니다. 첫 페이지에서 다시 조회해 주세요.')
+            if progress_only:
+                # An open table owns its version. Check the new version and
+                # counters only, without resending grades or student details.
+                counts = db.execute(_ROWS + 'SELECT ' + _PROGRESS + ' FROM result_rows WHERE ' +
+                                    selected + ' AND submission_id IS NOT NULL', parameters).fetchone()
+                if assignment_id and not counts['submitted'] and not db.execute(
+                        '''SELECT 1 FROM bundle_assignment_releases WHERE course_key=? AND assignment_id=?
+                           AND active=1 AND ready=1 AND (opens_at IS NULL OR opens_at<=?)''',
+                        (course_key, assignment_id, parameters['as_of'])).fetchone():
+                    raise PlatformAPIError(404, 'not_found', '현재 수업에 해당 과제가 없습니다.')
+                return dict(course_key=course_key, version=version, grading_progress=_progress(counts, assignment_id))
+            if case_filter:
+                # Match a bounded list of rowids from this same read snapshot.
+                # An absent or embargoed cohort is an empty set, never "all".
+                parameters['matches'] = json.dumps(insights.matches if insights else [])
+                filtered += ' AND receipt_order IN (SELECT value FROM json_each(:matches))'
             assignments = [dict(row) for row in db.execute(_ROWS + '''
                 SELECT a.assignment_id,a.assignment_key,a.release_id,a.title,a.ready,a.due_at,
                   COUNT(r.student_id) AS students,
@@ -171,14 +224,16 @@ class CourseResultsQuery:
                 assignment['ready'] = bool(assignment['ready'])
             summary = dict(db.execute(_ROWS + '''
                 SELECT COUNT(DISTINCT CASE WHEN submission_id IS NOT NULL THEN student_id END) AS submitted_students,
-                  COUNT(submission_id) AS submitted,
+                  ''' + _PROGRESS + ''',
                   COUNT(*)-COUNT(submission_id) AS unsubmitted,
-                  COALESCE(SUM(pending),0) AS pending,COALESCE(SUM(completed),0) AS completed,
                   COALESCE(SUM(attention),0) AS attention,
                   COALESCE(SUM(submission_count),0) AS submission_attempts,
                   COALESCE(SUM(CASE WHEN ''' + filtered + ''' THEN 1 ELSE 0 END),0) AS filtered_total
                 FROM result_rows WHERE ''' + selected, parameters).fetchone())
             total = summary.pop('filtered_total')
+            progress = _progress(summary, assignment_id)
+            for field in ('running', 'awaiting_publication', 'oldest_pending_at'):
+                summary.pop(field)
             summary['active_students'] = db.execute('''SELECT COUNT(*) FROM platform_enrollments e
                 JOIN platform_students p ON p.id=e.student_id AND p.active=1
                 WHERE e.course_key=? AND e.active=1''', (course_key,)).fetchone()[0]
@@ -186,8 +241,11 @@ class CourseResultsQuery:
             page_rows = db.execute(_ROWS + 'SELECT * FROM result_rows WHERE ' + filtered +
                                    ' ORDER BY ' + _SORT[sort] + ' LIMIT :limit OFFSET :offset', parameters).fetchall()
             rows = [self._row(db, course_key, dict(row)) for row in page_rows]
-        return dict(course_key=course_key, version=version, page=page, page_size=page_size,
-                    total=total, summary=summary, assignments=assignments, rows=rows)
+        result = dict(course_key=course_key, version=version, page=page, page_size=page_size,
+                      total=total, summary=summary, assignments=assignments, rows=rows, grading_progress=progress)
+        if insights:
+            result['case_insights'] = insights.public
+        return result
 
     @staticmethod
     def _row(db, course_key, row):

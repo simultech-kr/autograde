@@ -6,6 +6,7 @@ members are streamed without extraction, with BundleStore validation plus hashes
 """
 from __future__ import annotations
 
+from collections import Counter
 from contextlib import contextmanager
 import hashlib
 import json
@@ -39,6 +40,7 @@ class InstructorDownloadLimitError(ValueError):
 _UNAVAILABLE = '제출 원본을 내려받을 수 없습니다. 보관 상태를 확인하고 다시 시도하세요.'
 _LIMIT = '다운로드 한도를 초과했습니다. 학생별 제출을 개별적으로 내려받으세요.'
 _CHUNK = 1024 * 1024
+_RECEIPT_QUERY_BATCH = 500  # One extra bind for the course, under SQLite's legacy 999 limit.
 
 
 def _component(value):
@@ -77,6 +79,7 @@ def _open_regular(path):
 
 class InstructorSubmissionDownloads:
     MAX_BATCH_SUBMISSIONS = 500
+    MAX_SEMESTER_SUBMISSIONS = 2_000
     MAX_FILES = 10_000  # Includes explicit directories and batch grouping entries.
     MAX_EXPANDED_BYTES = 128 * 1024 * 1024
     MAX_COMPRESSED_BYTES = 128 * 1024 * 1024
@@ -146,6 +149,7 @@ class InstructorSubmissionDownloads:
     def _semester_guarded(self, course_key, report):
         from .semester_results import semester_csv
         sources, directories, students = {}, [], []
+        by_assignment = Counter()
         for student in report['students']:
             directory = 'students/' + _component(student['student_key'])
             directories.append(directory)
@@ -169,31 +173,44 @@ class InstructorSubmissionDownloads:
                 item['directory'] = directory + '/' + _component(cell['assignment_key']) + f"-v{cell['version']:d}"
                 directories.append(item['directory'])
                 sources[submission] = (student['student_id'], item)
-                if len(sources) > self.MAX_BATCH_SUBMISSIONS:
+                by_assignment[item['assignment_key']] += 1
+                if (by_assignment[item['assignment_key']] > self.MAX_BATCH_SUBMISSIONS
+                        or len(sources) > self.MAX_SEMESTER_SUBMISSIONS):
                     raise InstructorDownloadLimitError(_LIMIT)
         receipts = self._semester_receipts(course_key, report['students'], sources)
-        manifest = {key: report[key] for key in ('course_key', 'snapshot_id', 'as_of', 'policy', 'assignments',
-                                                'review_count', 'review_students')}
-        manifest.update(schema='autograde.semester-submissions.v1', students=students)
-        content = (json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
         grades = semester_csv(report)
-        expanded, members = len(content) + len(grades), len(directories) + 2
+        expanded, members = len(grades), len(directories) + 2
         compressed = sum(row['source_size_bytes'] for row in receipts.values())
         self._check_limits(expanded, members, compressed)
+        # The receipt digest authenticates a tar.gz, not its individual exported
+        # files. Bind the paths to the same metadata _copy_member checks when
+        # writing each source. No extra source pass or student code in the manifest.
+        artifacts, inventory = [], []
+        for submission, (_, item) in sources.items():
+            artifact = self._artifact(item['source_digest'])
+            if artifact.compressed_bytes != receipts[submission]['source_size_bytes']:
+                raise BundleStorageError('source size differs from receipt')
+            expanded += artifact.metadata.expanded_bytes
+            members += artifact.metadata.member_count
+            self._check_limits(expanded, members, compressed)
+            prefix = item['directory'] + '/'
+            artifacts.append((artifact, prefix))
+            inventory.extend({'path': prefix + file.path, 'size': file.size, 'sha256': file.sha256}
+                             for file in artifact.metadata.files)
+        manifest = {key: report[key] for key in ('course_key', 'snapshot_id', 'as_of', 'policy', 'assignments',
+                                                'review_count', 'review_students')}
+        manifest.update(schema='autograde.semester-submissions.v1', students=students,
+                        file_inventory={'schema': 'autograde.semester-files.v1', 'files': inventory})
+        content = (json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
+        self._check_limits(expanded + len(content), members, compressed)
         with self._cache_build('.zip') as temporary:
             with zipfile.ZipFile(temporary, 'w') as target:
                 target.writestr(self._zip_info('manifest.json'), content)
                 target.writestr(self._zip_info('grades.csv'), grades)
                 for directory in directories:
                     target.writestr(self._zip_info(directory + '/', directory=True), b'')
-                for submission, (_, item) in sources.items():
-                    artifact = self._artifact(item['source_digest'])
-                    if artifact.compressed_bytes != receipts[submission]['source_size_bytes']:
-                        raise BundleStorageError('source size differs from receipt')
-                    expanded += artifact.metadata.expanded_bytes
-                    members += artifact.metadata.member_count
-                    self._check_limits(expanded, members, compressed)
-                    self._write_bundle(target, artifact, item['directory'] + '/')
+                for artifact, prefix in artifacts:
+                    self._write_bundle(target, artifact, prefix)
             return self._publish(temporary, _component(course_key) + '-semester.zip', 'application/zip')
 
     def _semester_receipts(self, course_key, students, sources):
@@ -205,21 +222,24 @@ class InstructorSubmissionDownloads:
                 JOIN platform_students p ON p.id=e.student_id WHERE e.course_key=?''', (course_key,)))
             if any(roster.get(student['student_id']) != student['student_key'] for student in students):
                 raise PlatformNotFound('enrollment not found in this course')
-            if not sources:
-                return {}
-            parameters = ','.join('?' for _ in sources)
-            rows = db.execute(f'''SELECT c.submission_id,c.student_id,c.assignment_id,c.receipt_id,
-                    c.source_digest,c.source_size_bytes
-                FROM bundle_submission_receipts c
-                JOIN bundle_submission_requests r ON r.submission_id=c.submission_id
-                    AND r.student_id=c.student_id AND r.assignment_id=c.assignment_id
-                JOIN bundle_assignment_releases a ON a.assignment_id=c.assignment_id AND a.course_key=c.course_key
-                WHERE c.course_key=? AND c.submission_id IN ({parameters})''', (course_key, *sources))
-            receipts = {row['submission_id']: row for row in rows}
+            # Keep every batch in the roster's read transaction. Authorize the
+            # entire selection before the first bundle or cache lookup.
+            receipts, ids = {}, tuple(sources)
+            for offset in range(0, len(ids), _RECEIPT_QUERY_BATCH):
+                batch = ids[offset:offset + _RECEIPT_QUERY_BATCH]
+                parameters = ','.join('?' for _ in batch)
+                rows = db.execute(f'''SELECT c.submission_id,c.student_id,c.assignment_id,a.assignment_key,c.receipt_id,
+                        c.source_digest,c.source_size_bytes
+                    FROM bundle_submission_receipts c
+                    JOIN bundle_submission_requests r ON r.submission_id=c.submission_id
+                        AND r.student_id=c.student_id AND r.assignment_id=c.assignment_id
+                    JOIN bundle_assignment_releases a ON a.assignment_id=c.assignment_id AND a.course_key=c.course_key
+                    WHERE c.course_key=? AND c.submission_id IN ({parameters})''', (course_key, *batch))
+                receipts.update((row['submission_id'], row) for row in rows)
         for submission, (student_id, item) in sources.items():
             row = receipts.get(submission)
             if (row is None or row['student_id'] != student_id
-                    or any(row[key] != item[key] for key in ('assignment_id', 'receipt_id', 'source_digest'))):
+                    or any(row[key] != item[key] for key in ('assignment_id', 'assignment_key', 'receipt_id', 'source_digest'))):
                 raise BundleStorageError('selected source differs from course receipt')
         return receipts
 

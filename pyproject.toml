@@ -17,6 +17,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+server = [
+  "uvicorn==0.54.0",
+  "h11==0.16.0",
+]
 discovery = [
   "zeroconf==0.151.5",
 ]
@@ -39,9 +43,36 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["autograde", "autograde.*"]
 
 [tool.setuptools.package-data]
-autograde = ["web_tokens.css"]
+autograde = [
+  "web_tokens.css",
+  "workshops/python_lessons.json",
+  "workshops/python_cafe.json",
+  "workshops/python_semester.json",
+  "workshops/faculty/editor.html",
+  "workshops/faculty/author_archive.js",
+  "workshops/faculty/author_assessment.js",
+  "workshops/faculty/author_read.js",
+  "workshops/faculty/author_draft.js",
+  "workshops/faculty/faculty_student_export.js",
+  "workshops/faculty/faculty_studio.js",
+  "workshops/faculty/faculty_studio.css",
+  "workshops/faculty/faculty_studio.html",
+  "workshops/faculty/studio_runner.js",
+  "workshops/faculty/studio_notices.json",
+  "workshops/semester/check.html",
+  "workshops/semester/check.css",
+  "workshops/semester/check.js",
+  "workshops/semester/worker.js",
+  "workshops/semester/zip.js",
+  "workshops/semester/reconcile.js",
+  "workshops/python_bicycle/starter/*.md",
+  "workshops/python_bicycle/starter/*.py",
+  "workshops/python_bicycle/instructor/*.py",
+  "workshops/python_bicycle/instructor/*.json",
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra"

@@ -89,6 +89,8 @@ def test_registered_originals_and_download_hub_are_distinct_from_templates(porta
     root = BASE + '/drafts/' + draft['draft_id']
     status, _, page = request(portal[0], root + '/downloads', authorization=AUTH)
     assert status == 200 and '실습 &lt;원본&gt;'.encode() in page
+    assert b'delivery.zip' not in page
+    assert request(portal[0], root + '/downloads/delivery.zip', authorization=AUTH)[0] == 404
     assert b'secret-input' not in page and str(admin.paths.root).encode() not in page
     for role, expected in originals.items():
         path = root + '/downloads/' + role + '.zip'
@@ -111,6 +113,83 @@ def test_registered_originals_and_download_hub_are_distinct_from_templates(porta
     status, _, detail = request(portal[0], root, authorization=AUTH)
     assert status == 200 and (root + '/downloads').encode() in detail
     (tmp_path / 'teacher-registered-downloads.html').write_bytes(page)
+
+
+def test_delivery_uses_student_bundle_not_teacher_upload_and_reports_later_notice(portal, tmp_path):
+    _, admin = attach_admin(portal, tmp_path)
+    course, identity = 'come3105', 'released_demo'
+    draft = admin.create_draft(course, mode='direct', language='cpp', title='배포본 확인',
+        description='처음 설명', tests=[dict(title='검증', input='private case', output='answer', weight=10)],
+        negative_score=0)
+    draft_id = draft['draft_id']
+    originals = {'starter': zipped({'main.cpp': b'// student', 'README.md': b'old upload notes'}),
+                 'solution': zipped({'main.cpp': b'// private solution'}),
+                 'negative': zipped({'main.cpp': b'// private negative'})}
+    for role, data in originals.items():
+        draft = admin.upload_zip(course, draft_id, draft['revision'], role, data)
+    files = {'main.cpp': b'// student', 'README.md': '처음 설명\n'.encode()}
+    directory = tmp_path / 'published'
+    directory.mkdir()
+    for name, data in files.items():
+        (directory / name).write_bytes(data)
+    bundle = portal[4].create_from_directory(directory, kind='starter')
+    admin.state.register_bundle_assignment_release(assignment_id=identity, course_key=course,
+        assignment_key=identity, release_id='v1', title='배포본 확인', starter_path=str(bundle.path),
+        starter_digest=bundle.digest, starter_size_bytes=bundle.compressed_bytes, ready=True,
+        assessment_path='/unused', assessment_digest='a' * 64, runner_image='pilot-local:v1',
+        rubric_version='v1', max_score=10, result_policy='immediate')
+    with admin.state._write() as connection:
+        connection.execute('UPDATE instructor_assignment_drafts SET published_assignment_id=? WHERE draft_id=?',
+                           (identity, draft_id))
+    root = BASE + '/assignments/' + identity
+    delivery = root + '/downloads/delivery.zip'
+    def read(url):
+        return request(portal[0], url, authorization=AUTH)
+    def counts():
+        row, = admin.state.list_bundle_dashboard_rows(course_key=course, assignment_id=identity)
+        return row.download_count, row.acceptance_count, row.submission_count
+    assert counts() == (0, 0, 0)
+    assert request(portal[0], delivery)[0] == 401
+    assert read(delivery.replace('come3105', 'come2201'))[0] == 404
+    assert read(BASE + '/drafts/' + draft_id + '/downloads/delivery.zip')[0] == 404
+    status, _, page = read(root + '/downloads')
+    assert status == 200 and delivery.encode() in page and b'private case' not in page
+    assert '학생 배포본 ZIP 받기'.encode() in page and b'/document' not in page
+    status, headers, first = read(delivery)
+    check_file(status, headers, first)
+    assert read_zip(first) == files and 'delivery.zip' in headers['Content-Disposition']
+    assert read(root + '/downloads/starter.zip')[2] == originals['starter']
+    admin.update_assignment_document(course, identity, 0, '수정된 설명', '오탈자')
+    status, _, page = read(root + '/downloads')
+    assert status == 200 and '수정 1회'.encode() in page and (root + '/document').encode() in page
+    assert read(delivery)[2] == first
+    archive = read_zip(read(root + '/downloads/all.zip')[2])
+    assert 'delivery.zip' not in archive and archive['starter.zip'] == originals['starter']
+    assert json.loads(archive['document.json'])['description'] == '수정된 설명'
+    # Damaged private originals do not prevent access to the independent student tree.
+    with admin.state._write() as connection:
+        connection.execute('UPDATE instructor_assignment_uploads SET archive=? WHERE draft_id=?',
+                           (b'corrupt', draft_id))
+    assert delivery.encode() in read(root + '/downloads')[2] and read(delivery)[2] == first
+    assert counts() == (0, 0, 0)
+    # Even a cached copy must not be served when the student artifact is lost.
+    bundle.path.chmod(0o600)
+    bundle.path.write_bytes(b'corrupted source')
+    status, headers, error = read(delivery)
+    assert status == 503 and 'application/zip' not in headers['Content-Type']
+    assert str(bundle.path).encode() not in error and b'corrupted source' not in error
+    assert b'delivery.zip' not in read(root + '/downloads')[2]
+
+
+def test_delivery_does_not_offer_hidden_release_or_student_token(portal, tmp_path):
+    _, admin = attach_admin(portal, tmp_path)
+    _, token, _ = submit(portal, tmp_path)
+    root = BASE + '/assignments/asn_come3105/downloads'
+    assert request(portal[0], root + '/delivery.zip', token=token)[0] == 401
+    admin.archive_release('come3105', 'asn_come3105')
+    assert b'delivery.zip' not in request(portal[0], root, authorization=AUTH)[2]
+    assert request(portal[0], root + '/delivery.zip', authorization=AUTH)[0] == 404
+    assert request(portal[0], root + '/starter.zip', authorization=AUTH)[0] == 200
 
 
 def test_latest_and_all_receipts_preserve_history_and_fail_without_partial_zip(portal, tmp_path, monkeypatch):
@@ -145,7 +224,8 @@ def test_latest_and_all_receipts_preserve_history_and_fail_without_partial_zip(p
     assert original.path.read_bytes() != b'broken'
 
 
-def test_teacher_grants_are_required_and_rechecked_before_attachment(portal, tmp_path, monkeypatch):
+@pytest.mark.parametrize('delivery', [False, True])
+def test_teacher_grants_are_required_and_rechecked_before_attachment(portal, tmp_path, monkeypatch, delivery):
     ui, admin = attach_admin(portal, tmp_path)
     sid, _, _ = submit(portal, tmp_path)
     identities = InstructorIdentityStore(tmp_path / 'teachers.sqlite3')
@@ -155,16 +235,20 @@ def test_teacher_grants_are_required_and_rechecked_before_attachment(portal, tmp
     identities.set_grant('teacher','come3105',allowed=True)
     ui.identities = identities
     auth = 'Basic ' + base64.b64encode(('teacher:'+password).encode()).decode()
-    path = BASE + '/submissions/' + sid + '/download.zip'
+    if delivery:
+        from autograde.instructor_assignment_downloads import InstructorAssignmentDownloads as Downloads
+        path = BASE + '/assignments/asn_come3105/downloads/delivery.zip'
+    else:
+        from autograde.instructor_submission_downloads import InstructorSubmissionDownloads as Downloads
+        path = BASE + '/submissions/' + sid + '/download.zip'
     assert request(portal[0], path, authorization=auth)[0] == 200
     assert request(portal[0], path.replace('come3105','come2201'), authorization=auth)[0] == 404
-    from autograde.instructor_submission_downloads import InstructorSubmissionDownloads
-    original = InstructorSubmissionDownloads.download
+    original = Downloads.download
     def revoked(*args, **kwargs):
         result = original(*args, **kwargs)
         identities.set_grant('teacher','come3105',allowed=False)
         return result
-    monkeypatch.setattr(InstructorSubmissionDownloads, 'download', revoked)
+    monkeypatch.setattr(Downloads, 'download', revoked)
     assert request(portal[0], path, authorization=auth)[0] == 404
     assert request(portal[0], BASE + '/assignments/asn_come3105/downloads', authorization=auth)[0] == 404
 

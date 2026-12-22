@@ -79,7 +79,16 @@ def receipt(setup, identifier, sid, assignment, *, score=76, digest='sha256:' + 
             (identifier + '-result',identifier,sid,digest,score,100,'{}','[]','now','now'))
 
 
-def test_orphan_identity_password_events_and_consent_erased_shared_course_preserved(setup):
+def close_course(courses, operation):
+    if operation == 'delete':
+        review = courses.deletion_preview('come2201')
+        return courses.delete_course('come2201', confirm_course='come2201', expected_state=review['expected_state'])
+    courses.set_status('come2201', 'archived')
+    return courses.archive_status('come2201')
+
+
+@pytest.mark.parametrize('operation', ['archive', 'delete'])
+def test_orphan_identity_password_events_and_consent_erased_shared_course_preserved(setup, operation):
     _, state, courses, _ = setup
     own = student(setup, 'private-001')
     shared = student(setup, 'shared-002')
@@ -90,7 +99,7 @@ def test_orphan_identity_password_events_and_consent_erased_shared_course_preser
             db.execute("INSERT INTO student_membership_events(student_key,actor,action,detail,created_at) VALUES(?,'student','password-change','changed','now')", (key,))
             db.execute("INSERT INTO student_privacy_consents VALUES('come2201',?,'granted',?,1,'now')", (sid, POLICY_VERSION))
             db.execute("INSERT INTO student_privacy_events(course_key,student_id,decision,policy_version,revision,created_at) VALUES('come2201',?,'granted',?,1,'now')", (sid, POLICY_VERSION))
-    courses.set_status('come2201', 'archived')
+    result = close_course(courses, operation)
     with pytest.raises(PlatformNotFound):
         state.get_student_by_key('private-001')
     assert state.get_student_by_key('shared-002').id == shared
@@ -100,10 +109,14 @@ def test_orphan_identity_password_events_and_consent_erased_shared_course_preser
         assert [r[0] for r in db.execute('SELECT student_key FROM student_accounts')] == ['shared-002']
         assert [r[0] for r in db.execute('SELECT student_key FROM student_membership_events')] == ['shared-002']
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-    assert courses.archive_status('come2201')['cleanup_status'] == 'complete'
-    with pytest.raises(PlatformConflict):
-        courses.set_status('come2201', 'active')
-    courses.set_status('come2201', 'archived')
+    assert result['cleanup_status'] == 'complete'
+    if operation == 'delete':
+        with pytest.raises(PlatformNotFound):
+            courses.get_course('come2201')
+    else:
+        with pytest.raises(PlatformConflict):
+            courses.set_status('come2201', 'active')
+        courses.set_status('come2201', 'archived')
 
 
 def test_current_consent_only_coarse_minimum_five_aggregate_and_no_individual_payload(setup):
@@ -192,7 +205,8 @@ def test_retry_without_managed_cleanup_hook_keeps_durable_pending(setup, monkeyp
     assert result['cleanup_status'] == 'pending' and 'managed_files' in result['pending_tasks']
 
 
-def test_real_cas_checkpoint_material_cache_and_private_git_removed_public_shared_survive(setup, tmp_path):
+@pytest.mark.parametrize('operation', ['archive', 'delete'])
+def test_real_cas_checkpoint_material_cache_and_private_git_removed_public_shared_survive(setup, tmp_path, operation):
     paths, state, courses, _ = setup
     own = student(setup, 'private-001')
     other = student(setup, 'other-002', 'come3105')
@@ -225,16 +239,23 @@ def test_real_cas_checkpoint_material_cache_and_private_git_removed_public_share
         collection = content.create('come2201',title=label,student_ids=audience,actor='teacher')
         collection = content.upload('come2201',collection['collection_id'],revision=collection['revision'],path=label+'.txt',data=label.encode(),actor='teacher')
         releases.append(content.publish('come2201',collection['collection_id'],revision=collection['revision'],idempotency_key='publish-'+label,actor='teacher'))
-    courses.set_status('come2201', 'archived')
-    assert courses.archive_status('come2201')['cleanup_status'] == 'complete'
+    repository = content.git_repository_path('come2201')
+    result = close_course(courses, operation)
+    assert result['cleanup_status'] == 'complete'
     assert not private.path.exists() and shared.path.exists() and public.path.exists()
     assert all(not p.exists() for p in [checkpoint,code,material,cached,*incomplete])
-    repository = content.git_repository_path('come2201')
-    assert content._git(repository,'show',releases[0]['git_commit']+':content/public.txt') == b'public'
-    with pytest.raises(Exception):
-        content._git(repository,'cat-file','-e',releases[1]['git_commit'])
+    if operation == 'archive':
+        assert content._git(repository,'show',releases[0]['git_commit']+':content/public.txt') == b'public'
+        with pytest.raises(Exception):
+            content._git(repository,'cat-file','-e',releases[1]['git_commit'])
+    else:
+        assert not repository.exists()
+        assert not (paths.root / 'content' / 'objects' / hashlib.sha256(b'come2201').hexdigest()).exists()
+        with pytest.raises(PlatformNotFound):
+            state.get_student_by_key('private-001')
+        assert state.get_student_by_key('other-002').id == other
     with state._connection() as db:
-        assert db.execute('SELECT COUNT(*) FROM content_collections').fetchone()[0] == 1
+        assert db.execute('SELECT COUNT(*) FROM content_collections').fetchone()[0] == int(operation == 'archive')
         assert db.execute('SELECT COUNT(*) FROM bundle_submission_results').fetchone()[0] == 1
 
 
@@ -256,6 +277,8 @@ def test_stale_preview_and_active_publication_do_not_delete_data(setup):
         try:
             with pytest.raises(PlatformConflict):
                 courses.set_status('come2201','archived')
+            with pytest.raises(PlatformConflict):
+                close_course(courses, 'delete')
             assert courses.is_active('come2201')
         finally:
             end.set()

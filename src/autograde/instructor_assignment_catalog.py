@@ -1,4 +1,5 @@
 """Read-only, course-scoped assignment view model (no private grading material)."""
+import json
 from urllib.parse import urlencode
 
 from .assignment_choice import choice_context
@@ -6,6 +7,12 @@ from .platform_state import PlatformNotFound, utc_iso
 
 
 _VISIBILITIES = {'all', 'draft', 'open', 'closed', 'scheduled', 'hidden', 'inactive', 'deleted'}
+
+
+def has_results_view(item):
+    """Offer the roster only after opening, retaining links to existing submissions."""
+    return bool(item['assignment_id'] and item['active'] and item['visibility'] != 'deleted'
+                and (item['visibility'] in {'open', 'closed'} or item['submission_count']))
 
 
 def assignment_catalog_context(form):
@@ -80,6 +87,35 @@ class InstructorAssignmentCatalog:
       FROM classified
     )
     """
+
+    def semester(self, course, admin):
+        """All batches for the selected section, in the same snapshot as validation freshness."""
+        from .python_semester import semester_members
+
+        with self.state._connection() as connection:
+            connection.execute('BEGIN')
+            now = utc_iso()
+            visible, published = {}, set()
+            for item in semester_members(connection, course):
+                if item["removed"]:
+                    continue
+                if item["published_assignment_id"]:
+                    if item["request_key"] in published:
+                        continue
+                    published.add(item["request_key"])
+                visible[item["draft_id"]] = item
+            if not visible:
+                return now, []
+            rows = connection.execute(self._QUERY + """
+                SELECT * FROM classified WHERE visibility<>'deleted'
+                AND draft_id IN (SELECT value FROM json_each(:ids))
+            """, dict(course=course, now=now, ids=json.dumps(list(visible)))).fetchall()
+            passed = [r['draft_id'] for r in rows if r['visibility'] == 'draft' and
+                      r['check_status'] == 'succeeded' and r['revision'] == r['checked_revision']]
+            stale = admin.outdated_validations(course, passed, _connection=connection)
+        return now, [dict(r, lesson=visible[r['draft_id']]['lesson'],
+                          replacement=visible[r['draft_id']]['root_id'] != r['draft_id'],
+                          stale=r['draft_id'] in stale) for r in rows]
 
     def list(self, course, *, search='', visibility='all', page=1, assignment_id=None, include_deleted=False):
         if not isinstance(search, str) or len(search) > 200:

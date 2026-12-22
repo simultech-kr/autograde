@@ -7,6 +7,7 @@ immutable submission receipts contain absolute artifact paths.
 from __future__ import annotations
 
 from contextlib import ExitStack, closing
+import csv
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -20,6 +21,7 @@ import tarfile
 import tempfile
 import uuid
 
+from .backup_integrity import SnapshotCheckError, inspect_snapshot
 from .platform_cli import _exclusive_course_service_lock
 from .settings import AppPaths
 
@@ -81,6 +83,41 @@ def _is_database(path):
         return source.read(16) == b'SQLite format 3\x00'
 
 
+def _bootstrap_files(root, config):
+    # One-time import credentials are not operational state. Do not touch
+    # files with the same name inside unrelated lesson/submission folders.
+    excluded = {"student_roster.csv"}
+    if config:
+        config = Path(config).absolute()
+        if config.name == 'student_roster.csv':
+            raise ValueError("roster is not a server configuration")
+        if config.is_relative_to(root):
+            excluded.add((config.parent / 'student_roster.csv').relative_to(root).as_posix())
+    return excluded
+
+
+def _omit_legacy_roster(stage, manifest):
+    """Remove a legacy import file only in a private, verified staging copy."""
+    files = manifest["files"]
+    omitted = False
+    for name in ("config/student_roster.csv", "data/student_roster.csv"):
+        if name in files:
+            (stage / name).unlink()
+            omitted = True
+    # Older backups included both the original nested config folder and
+    # config/pilot.csv. Match both records rather than guessing by basename.
+    pilot = files.get("config/pilot.csv")
+    roster = files.get("config/student_roster.csv")
+    if pilot and roster:
+        for rel, entry in files.items():
+            if not rel.startswith("data/") or entry["sha256"] != pilot["sha256"]:
+                continue
+            adjacent = PurePosixPath(rel).with_name("student_roster.csv").as_posix()
+            if adjacent != "data/student_roster.csv" and files.get(adjacent, {}).get("sha256") == roster["sha256"]:
+                (stage / adjacent).unlink(missing_ok=True)
+    return omitted
+
+
 def _database_check(connection):
     if connection.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
         raise ValueError('snapshot database integrity check failed')
@@ -100,11 +137,11 @@ def _check_artifact_roots(connection, root):
                 continue  # Repository-relative student source selection, not a host artifact.
             for (value,) in connection.execute(f'SELECT DISTINCT "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL'):
                 path = Path(value)
-                if not value or not path.is_absolute() or not path.is_relative_to(root) or not path.exists():
+                if not value or '..' in path.parts or not path.is_absolute() or not path.is_relative_to(root) or not path.exists():
                     raise ValueError('artifact outside data_root or missing; consolidate assets before backup')
 
 
-def record_backup_status(root, status, *, snapshot_id=None, error_code=None):
+def record_backup_status(root, status, *, snapshot_id=None, error_code=None, snapshot_time=None):
     directory = Path(root) / '.operations'
     if directory.is_symlink():
         raise ValueError('unsafe operations directory')
@@ -119,7 +156,7 @@ def record_backup_status(root, status, *, snapshot_id=None, error_code=None):
     payload = {'status': status, 'attempted_at': _now(), 'error_code': error_code,
                'snapshot_id': snapshot_id, 'last_success_at': previous.get('last_success_at')}
     if status == 'verified':
-        payload['last_success_at'] = payload['attempted_at']
+        payload['last_success_at'] = snapshot_time or payload['attempted_at']
     fd, name = tempfile.mkstemp(prefix='.backup-status-', dir=directory)
     try:
         with os.fdopen(fd, 'w') as stream:
@@ -153,7 +190,8 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
             for course in sorted(courses):
                 stack.enter_context(_exclusive_course_service_lock(paths, course))
             before = _inventory(root)
-            databases = {rel for rel in before if _is_database(root / rel)}
+            excluded = _bootstrap_files(root, config)
+            databases = {rel for rel in before if rel not in excluded and _is_database(root / rel)}
             if 'state.sqlite3' not in databases:
                 raise ValueError('platform database missing')
             for rel in sorted(databases):
@@ -172,7 +210,7 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                     for name in dirs:
                         (data / (Path(directory) / name).relative_to(root)).mkdir(parents=True, exist_ok=True, mode=0o700)
                 for rel in sorted(before):
-                    if rel in sidecars:
+                    if rel in sidecars or rel in excluded:
                         continue
                     target = data / rel
                     target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -192,11 +230,8 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                     config = Path(config).absolute()
                     _regular(config)
                     (stage / 'config').mkdir(mode=0o700)
-                    for source, name in ((config, 'pilot.csv'), (config.parent / 'student_roster.csv', 'student_roster.csv')):
-                        if source.exists():
-                            _regular(source)
-                            shutil.copyfile(source, stage / 'config' / name)
-                            (stage / 'config' / name).chmod(0o600)
+                    shutil.copyfile(config, stage / 'config/pilot.csv')
+                    (stage / 'config/pilot.csv').chmod(0o600)
                 files = {}
                 for rel in _inventory(stage):
                     path = stage / rel
@@ -226,10 +261,26 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
         raise
 
 
-def _unpack(archive, destination):
+def _unpack(archive, destination, *, sha256=None, compare_data_root=None,
+            closure_history=None, closure_sha256=None):
+    if (closure_history is None) != (closure_sha256 is None) or (
+            compare_data_root is not None and closure_history is not None):
+        raise SnapshotCheckError('closure_history_arguments', '기존 데이터 사본 또는 파기 이력 파일과 SHA-256 쌍을 지정하세요.')
     _directory(archive.parent)
-    _regular(archive)
-    with tarfile.open(archive, 'r:gz') as source:
+    expected = _regular(archive)
+    previous = _directory(compare_data_root) if compare_data_root is not None else None
+    with ExitStack() as stack:
+        stream = stack.enter_context(archive.open("rb"))
+        if not os.path.samestat(expected, os.fstat(stream.fileno())):
+            raise ValueError("snapshot changed while opening")
+        if sha256 is not None:
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+            if not re.fullmatch('[a-fA-F0-9]{64}', sha256) or digest.hexdigest() != sha256.lower():
+                raise SnapshotCheckError('backup_digest_mismatch', '별도로 보관한 SHA-256과 백업 파일이 일치하지 않습니다.')
+            stream.seek(0)
+        source = stack.enter_context(tarfile.open(fileobj=stream, mode='r:gz'))
         seen = set()
         total = 0
         for item in source:
@@ -254,6 +305,11 @@ def _unpack(archive, destination):
         raise ValueError('unsupported snapshot manifest')
     if not isinstance(manifest.get('snapshot_id'), str) or not re.fullmatch(r'\d{8}T\d{6}Z-[0-9a-f]{12}', manifest['snapshot_id']):
         raise ValueError('invalid snapshot identifier')
+    if not isinstance(manifest.get('created_at'), str) or not isinstance(manifest.get('release_id'), str):
+        raise ValueError('invalid snapshot metadata')
+    created = datetime.fromisoformat(manifest['created_at'].replace('Z', '+00:00'))
+    if created.tzinfo is None or created > datetime.now(timezone.utc):
+        raise ValueError('invalid snapshot creation time')
     directories = manifest.get('directories', [])
     if not isinstance(directories, list) or any(not isinstance(d, str) or not (d in {'data','config'} or d.startswith(('data/','config/'))) for d in directories):
         raise ValueError('invalid directory inventory')
@@ -277,40 +333,199 @@ def _unpack(archive, destination):
     for rel in databases:
         if rel not in manifest['files'] or not rel.startswith('data/'):
             raise ValueError('snapshot database inventory mismatch')
-        with closing(sqlite3.connect((destination / rel).as_uri() + '?mode=ro', uri=True)) as db:
+        with closing(sqlite3.connect((destination / rel).as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
+            db.execute('PRAGMA trusted_schema=OFF')
             _database_check(db)
-    return manifest
+    checks = inspect_snapshot(destination / 'data', manifest, previous,
+                              closure_history=closure_history, closure_sha256=closure_sha256)
+    checks['external_digest_checked'] = sha256 is not None
+    return manifest, checks
 
 
-def verify_snapshot(archive):
+def verify_snapshot(archive, *, sha256=None):
     archive = Path(archive).absolute()
     with tempfile.TemporaryDirectory(prefix='.verify-', dir=archive.parent) as temporary:
-        manifest = _unpack(archive, Path(temporary))
-    return {key: manifest[key] for key in ('schema', 'snapshot_id', 'created_at', 'source_root', 'release_id')}
+        manifest, checks = _unpack(archive, Path(temporary), sha256=sha256)
+    return {**{key: manifest[key] for key in ('schema', 'snapshot_id', 'created_at', 'source_root', 'release_id')},
+            'checks': checks}
 
 
-def restore_snapshot(archive, target):
+def _prepare_restore(archive, stage, **options):
+    from .restore_identity import check_identities
+
+    manifest, checks = _unpack(archive, stage, **options)
+    previous = options.get('compare_data_root')
+    counters = check_identities(stage / 'data', _directory(previous) if previous is not None else None)
+    checks['identity_history_compared'] = previous is not None
+    checks['legacy_roster_omitted'] = _omit_legacy_roster(stage, manifest)
+    _expire_restored_sessions(stage / 'data', counters)
+    return manifest, checks
+
+
+def rehearse_restore(archive, *, sha256, compare_data_root=None, closure_history=None, closure_sha256=None):
+    """Inspect a private throwaway restore without running services or returning user data."""
+    if not sha256:
+        raise ValueError('expected archive SHA-256 required')
+    archive = Path(archive).absolute()
+    with tempfile.TemporaryDirectory(prefix='.rehearse-') as temporary:
+        stage = Path(temporary).resolve()
+        manifest, checks = _prepare_restore(archive, stage, sha256=sha256, compare_data_root=compare_data_root,
+                                            closure_history=closure_history, closure_sha256=closure_sha256)
+    return {'offline_checks_passed': True, 'restored': False, 'services_started': False, 'checks': checks,
+            'snapshot_id': manifest['snapshot_id'], 'access_review_required': compare_data_root is None,
+            'access_review_confirmed': False}
+
+
+def _expire_restored_sessions(root, counters):
+    """Invalidate transient access only in the private copy before it can be served."""
+    now = _now()
+    for database in (root / 'state.sqlite3', root / 'instructor-identities.sqlite3'):
+        if not database.exists():
+            continue
+        with closing(sqlite3.connect(database.as_uri() + '?mode=rw', uri=True)) as db, db:
+            db.execute('PRAGMA trusted_schema=OFF')
+            db.execute('PRAGMA foreign_keys=ON')
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if database.name == 'instructor-identities.sqlite3':
+                from .restore_identity import expire_pending
+                expire_pending(db, counters)
+                if 'instructor_browser_sessions' in tables:
+                    db.execute('DELETE FROM instructor_browser_sessions')
+            else:
+                for table in ('platform_sessions', 'platform_token_families'):
+                    if table in tables:
+                        db.execute(f'UPDATE {table} SET revoked_at=?, updated_at=? WHERE revoked_at IS NULL', (now, now))
+                if 'platform_refresh_tokens' in tables:
+                    db.execute("UPDATE platform_refresh_tokens SET state='revoked' WHERE state='active'")
+                if 'device_authorizations' in tables:
+                    db.execute("UPDATE device_authorizations SET state='denied', denied_at=?, updated_at=? "
+                               "WHERE state IN ('pending', 'approved')", (now, now))
+                for table in ('platform_student_activations', 'platform_assignment_grants'):
+                    if table in tables:
+                        db.execute(f"UPDATE {table} SET state='revoked', revoked_at=?, updated_at=? WHERE state='issued'",
+                                   (now, now))
+                if 'student_membership_tokens' in tables:
+                    db.execute("UPDATE student_membership_tokens SET used_at=? WHERE used_at IS NULL", (now,))
+            _database_check(db)
+
+
+def _replacement_portal(stage, target):
+    """Carry over only explicitly enabled, active classes. Keep the new host's settings."""
+    from .pilot_config import load_pilot_config
+
+    pilot = target.parent / 'pilot.csv'
+    original = _regular(pilot)
+    current = load_pilot_config(pilot).values
+    if Path(current['data_root']) != target:
+        raise SnapshotCheckError('restore_config_root', '새 서버의 데이터 경로와 복원 대상이 다릅니다.')
+    previous = load_pilot_config(stage / 'config/pilot.csv').values
+    allowed = current['instructor_next_course_keys']
+    selected = previous['instructor_next_course_keys'] if previous['instructor_next_results_enabled'] else ()
+    with closing(sqlite3.connect((stage / 'data/state.sqlite3').as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
+        db.execute('PRAGMA trusted_schema=OFF')
+        active = {key for key, in db.execute("SELECT course_key FROM admin_courses WHERE status='active'")}
+    courses = [key for key in selected if key in active and (not allowed or key in allowed)]
+    scope = {'instructor_next_results_enabled', 'instructor_next_course_keys'}
+    candidate = stage / 'portal.csv'
+    with pilot.open(encoding='utf-8-sig', newline='') as src, candidate.open('x', encoding='utf-8', newline='') as out:
+        writer = csv.writer(out, lineterminator='\n')
+        writer.writerows(row for row in csv.reader(src) if not row or row[0].strip() not in scope)
+        writer.writerow(('instructor_next_results_enabled', 'true' if courses else 'false'))
+        if courses:
+            writer.writerow(('instructor_next_course_keys', ';'.join(courses)))
+    candidate.chmod(0o600)
+    updated = dict(load_pilot_config(candidate).values)
+    # The candidate is validated in the private stage, where data_root is relative.
+    if Path(updated['data_root']) != stage / 'data':
+        raise SnapshotCheckError('restore_config_root', '새 서버의 설치 설정을 확인하세요.')
+    updated['data_root'] = current['data_root']
+    if updated != {**current, 'instructor_next_results_enabled': bool(courses),
+                   'instructor_next_course_keys': tuple(courses)}:
+        raise SnapshotCheckError('restore_config_changed', '분반 허용 범위를 제외한 변경은 적용할 수 없습니다.')
+    return pilot, original, candidate, len(courses)
+
+
+def restore_snapshot(archive, target, *, sha256=None, compare_data_root=None, closure_history=None, closure_sha256=None,
+                     installation_release=None, confirm_external_closure_review=False, confirm_access_review=None):
     """Restore on a replacement host at the original path; never edit receipts."""
     archive = Path(archive).absolute()
     target = Path(target).absolute()
     _directory(target.parent)
-    if os.path.lexists(target):
+    if installation_release is not None:
+        if not installation_release or not sha256 or (compare_data_root is None and closure_history is None):
+            raise ValueError('replacement installation requires a verified release, digest and closure comparison')
+        _directory(target)
+        if any(target.iterdir()):
+            raise ValueError('replacement installation requires an empty data directory')
+    elif os.path.lexists(target):
         raise ValueError('restore target must not exist; preserve the previous installation first')
     with tempfile.TemporaryDirectory(prefix='.restore-', dir=target.parent) as temporary:
         stage = Path(temporary)
-        manifest = _unpack(archive, stage)
+        manifest, checks = _prepare_restore(archive, stage, sha256=sha256, compare_data_root=compare_data_root,
+                                            closure_history=closure_history, closure_sha256=closure_sha256)
+        # Bind a manual attestation to this exact verified stage. Do not count it
+        # as a successful automated comparison or let it skip any prior check.
         if str(target) != manifest.get('source_root'):
             raise ValueError('immutable receipts require restoring the original absolute data_root')
+        manual = compare_data_root is None
+        if (type(confirm_external_closure_review) is not bool
+                or confirm_external_closure_review and (not manual or closure_history is not None)
+                or not manual and confirm_access_review is not None):
+            raise SnapshotCheckError('access_review_arguments',
+                                     '최신 데이터 사본과 대조할 때는 수동 확인 옵션을 사용하지 마세요.')
+        if not checks['external_digest_checked']:
+            raise SnapshotCheckError('backup_digest_required', '복원 전에 별도 보관한 백업 SHA-256을 대조하세요.')
+        if manual:
+            if closure_history is None and not confirm_external_closure_review:
+                raise SnapshotCheckError('closure_history_required',
+                                         '최신 데이터 사본 또는 수업 파기 이력 검토가 필요합니다.')
+            if not confirm_access_review:
+                raise SnapshotCheckError('access_review_required',
+                    '백업 검사값으로 rehearse-restore를 실행하세요. 최신 별도 기록으로 교수자 권한·인증 수단, '
+                    '수강·동의, 공개를 철회한 성적과 학생별 자료, 좌석 토큰·정리 정책을 직접 대조한 뒤 '
+                    '--confirm-access-review에 '
+                    '해당 시험 결과의 snapshot_id를 지정하세요. 대조할 수 없으면 복원을 중지하세요.')
+            if confirm_access_review != manifest['snapshot_id']:
+                raise SnapshotCheckError('access_review_mismatch',
+                    '확인한 백업과 복원할 백업이 다릅니다. 같은 백업으로 복원 시험과 권한 검토를 다시 진행하세요.')
+        if installation_release is not None:
+            if installation_release != manifest['release_id']:
+                raise SnapshotCheckError('restore_release_mismatch', '백업을 생성한 서버와 동일한 설치본과 기관 ID를 사용하세요.')
+            pilot, original, candidate, count = _replacement_portal(stage, target)
         config_target = target.parent / (target.name + '.restored-config-' + manifest['snapshot_id'])
-        if (stage / 'config').exists() and os.path.lexists(config_target):
+        has_config = (stage / 'config').exists()
+        if has_config and os.path.lexists(config_target):
             raise ValueError('restored configuration destination already exists')
+        record_backup_status(stage / 'data', 'verified', snapshot_id=manifest['snapshot_id'], snapshot_time=manifest['created_at'])
         # Directory rename is on the same filesystem and leaves no half-restored root.
-        os.rename(stage / 'data', target)
-        if (stage / 'config').exists():
+        if has_config:
             os.rename(stage / 'config', config_target)
-    record_backup_status(target, 'verified', snapshot_id=manifest['snapshot_id'])
+        try:
+            os.rename(stage / 'data', target)
+            if installation_release is not None:
+                try:
+                    # Replace only after both trees are ready. A concurrent operator
+                    # edit or a failed write leaves the empty installation retryable.
+                    now = _regular(pilot)
+                    if not os.path.samestat(original, now) or original.st_mtime_ns != now.st_mtime_ns:
+                        raise SnapshotCheckError('restore_config_changed', '복원 중 설치 설정이 변경되었습니다.')
+                    os.replace(candidate, pilot)
+                except (OSError, ValueError):
+                    os.rename(target, stage / 'data')
+                    target.mkdir(mode=0o700)
+                    raise
+        except (OSError, ValueError):
+            if has_config:
+                os.rename(config_target, stage / 'config')
+            raise
     return {'restored': True, 'snapshot_id': manifest['snapshot_id'], 'data_root': str(target),
-            'release_id': manifest['release_id'], 'configuration': str(config_target) if config_target.exists() else None,
+            'access_review_required': compare_data_root is None, 'access_review_confirmed': manual,
+            **({'warning': '권한 검토는 담당자가 직접 확인했습니다. 최신 데이터 사본과 자동 대조하지 않았습니다. '
+                           '서비스 재개 전 성적·학생별 자료 공개 철회, 권한 회수와 인증 수단 교체가 '
+                           '모두 반영됐는지 확인하세요.'} if manual else {}),
+            **({'restored_course_count': count} if installation_release is not None else {}),
+            'release_id': manifest['release_id'], 'checks': checks,
+            'configuration': str(config_target) if has_config else None,
             'activation': 'stopped; verify release, runtime image digests and representative grading before serving'}
 
 

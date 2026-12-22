@@ -179,10 +179,21 @@ def test_unified_template_validation_publish_real_grader(setup):
     assert published.status == 303
     draft = assignments.get_draft('come2201', draft_id)
     assert state.get_bundle_assignment(draft['published_assignment_id']).ready
-    assert '공개 완료' in browser.get(published.headers['Location']).body
+    published_page = browser.get(published.headers['Location']).body
+    assert '공개 완료' in published_page
+    release = BASE + '/assignments/' + draft['published_assignment_id']
+    share_url = WEB + '/app/student?course_key=come2201&amp;assignment=' + draft['published_assignment_id']
+    for page in (published_page, browser.get(release).body):
+        assert page.count('id="student-handoff"') == 1
+        assert 'data-handoff-url readonly dir="ltr" value="' + share_url + '"' in page
+        assert '<a href="' + share_url + '" target="_blank" rel="noopener noreferrer">' in page
+    shortcut = release + '?q=&amp;visibility=all&amp;page=1#student-handoff'
+    assert shortcut in browser.get(BASE + '/assignments').body
     hidden = browser.post(BASE + '/assignments/' + draft['published_assignment_id'] + '/hide', confirm='yes')
     assert hidden.status == 303
     assert '현재 숨김 상태입니다' in browser.get(published.headers['Location']).body
+    assert share_url not in browser.get(release).body and share_url not in browser.get(draft_path).body
+    assert '#student-handoff"' not in browser.get(BASE + '/assignments').body
     assert re.search(r'<span class="[^"]*ui-badge[^"]*"[^>]*>숨김</span>', browser.get(BASE + '/assignments').body)
     archived = browser.post(BASE + '/assignments/' + draft['published_assignment_id'] + '/archive', confirm='yes')
     assert archived.status == 303

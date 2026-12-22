@@ -13,6 +13,7 @@ import tempfile
 import time
 
 from .learning_runtime_worker import MAX_MESSAGE, MAX_SOURCE, RuntimeFault, fault
+from .request_lifetime import drain_expired
 
 
 def rpc(socket_path, payload, *, authorize=None):
@@ -31,6 +32,10 @@ def rpc(socket_path, payload, *, authorize=None):
             connection.settimeout(0.25)
             deadline, result = time.monotonic() + 75, bytearray()
             while not result.endswith(b"\n"):
+                if drain_expired():
+                    # Closing this socket releases the broker wait. The worker
+                    # still owns its bounded lease and execution timeout.
+                    raise OSError("portal drain deadline")
                 if authorize:
                     authorize()
                 if time.monotonic() > deadline or len(result) > MAX_MESSAGE:
