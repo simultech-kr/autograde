@@ -83,6 +83,14 @@ test("malformed score, maximum, timestamp, version, and duplicate rows are rejec
   assert.throws(() => parseResults({ ...sampleResults, version: "old" }), ContractError);
   assert.throws(() => parseResults({ ...sampleResults, rows: [sampleResults.rows[0], sampleResults.rows[0]] }), ContractError);
 });
+test("cross-assignment result links use an optional positive integer and never parse a supplied URL", () => {
+  const parse = (patch: object) => parseResults({ ...sampleResults, rows: [{ ...sampleResults.rows[0], ...patch }] }).rows[0];
+  assert.equal(parse({}).semester_student_id, undefined);
+  assert.equal(parse({ semester_student_id: 123 }).semester_student_id, 123);
+  for (const id of [null, false, 0, -1, 0.3, Number.MAX_SAFE_INTEGER + 1, "123", "//other.test", "1&scope=all"]) {
+    assert.throws(() => parse({ semester_student_id: id }), ContractError);
+  }
+});
 test("only scoped existing instructor detail links are accepted", () => {
   for (const detail_url of ["https://evil.example/", "//evil.example/", "/courses/other/instructor/submissions", "/courses/come2201/instructor/../login", "/courses/come2201/instructor/%2e%2e/login", "/courses/come2201/instructor/\\evil"]) {
     assert.throws(() => parseResults({ ...sampleResults, rows: [{ ...sampleResults.rows[0], detail_url }] }), ContractError);

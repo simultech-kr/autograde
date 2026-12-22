@@ -48,7 +48,7 @@ COURSE_GROUPS = (
     ('과제·평가', (('assignments', 'assignments', '과제 관리', 'assignments'),
                  ('reports', 'reports', '실습 보고서', 'assignments'),
                  ('results', 'submissions', '제출·채점 현황', None),
-                 ('semester-results', 'semester-results', '학기 과제 정산', 'assignments'),
+                 ('semester-results', 'semester-results', '학생별 결과·학기 정산', 'assignments'),
                  ('gradebook', 'gradebook', '성적표 관리', 'gradebook'),
                  ('rubrics', 'rubrics', '평가 기준·루브릭', 'rubrics'))),
     ('학습자료', (('content', 'content', '강의자료', 'content_service'),
@@ -70,6 +70,28 @@ def can_review_semester(web):
     return not web.principal or web.principal.role in {'admin', 'instructor'}
 
 
+def can_view_student_results(web, course):
+    return (getattr(web, 'assignments', None) is not None and course['status'] != 'archived'
+            and can_review_semester(web) and (not web.principal or web.principal.allows(course['course_key'])))
+
+
+def student_results_url(base, query=None, *, student_id=None):
+    """Return to the filtered roster, independently of the assignment page."""
+    query = query or {}
+    params = {'view': 'students'}
+    if query.get('policy') == 'best':
+        params['policy'] = 'best'
+    if query.get('q'):
+        params['q'] = query['q'][:100]
+    if student_id is not None:
+        if type(student_id) is not int or student_id < 1:
+            raise ValueError('학생을 다시 선택하세요.')
+        params['student'] = student_id
+    if re.fullmatch(r'[1-9][0-9]{0,4}', str(query.get('list_page', ''))):
+        params['list_page' if student_id is not None else 'page'] = query['list_page']
+    return base + '/semester-results?' + urlencode(params)
+
+
 def can_manage_reports(web, course):
     """Draft writing is only available to a teacher of the current live course."""
     if course['status'] != 'active' or getattr(web, 'assignments', None) is None:
@@ -86,7 +108,7 @@ def course_groups(web, course):
         items = [dict(id=key, label=title, href=base + ('/' + segment if segment else ''))
                  for key, segment, title, capability in definitions
                  if key != 'reports' or can_manage_reports(web, course)
-                 if key != 'semester-results' or (can_review_semester(web) and course['status'] != 'archived')
+                 if key != 'semester-results' or can_view_student_results(web, course)
                  if capability is None or getattr(web, capability, None) is not None]
         for item in items:
             if item['id'] == 'results':
@@ -167,6 +189,9 @@ def _page_targets(web, course, path, query, course_label):
         section = course_section(base, path)
         key = 'results' if section == 'submissions' else section
         item = next((i for group in course_groups(web, course) for i in group['items'] if i['id'] == key), None)
+        if item and section == 'semester-results' and query.get('view') == 'students' and 'student' in query:
+            feature = (student_results_url(base, query), '학생별 과제 결과')
+            return [root, feature], feature
         if not item or path == base + '/' + section:
             return [root], root
         target = item['href']

@@ -221,7 +221,8 @@ class InstructorWeb:
     def __init__(self, course_admin, enrollment_admin, assignment_admin, *, authorize,
                  secret, web_url, submissions=None, submission_review=None, submission_updates=None, rubrics=None, identities=None,
                  next_ui_policy=None, exam_papers=None, student_materials=None, content_service=None,
-                 extension_distribution=None, bundle_store=None, learning_runtime_overview=None, operations=None):
+                 extension_distribution=None, bundle_store=None, learning_runtime_overview=None, operations=None,
+                 dashboard_service=None):
         self.courses = course_admin
         self.students = enrollment_admin
         self.assignments = assignment_admin
@@ -229,6 +230,7 @@ class InstructorWeb:
         self.secret = secret
         self.web_url = web_url.rstrip("/")
         self.submissions = submissions
+        self.dashboard_service = dashboard_service
         self.submission_review = submission_review
         self.submission_updates = submission_updates
         self.rubrics = rubrics
@@ -877,7 +879,7 @@ class InstructorWeb:
                 return recovery.review_panel(self, course, review[1], session, result)
             return result
         if route == 'submissions' and method == 'GET':
-            from .instructor_navigation import results_url
+            from .instructor_navigation import can_view_student_results, results_url
             if 'case_filter' in form:
                 from .instructor_case_insights import parse_case_filter
                 selected_test = parse_case_filter(form['case_filter'])
@@ -886,13 +888,19 @@ class InstructorWeb:
             destination = results_url(self, course, form)
             if destination.startswith('/app'):
                 return self._redirect(destination)
+            show_student_results = can_view_student_results(self, course)
             if 'case_filter' in form:
                 from .instructor_results import case_review_page
-                if not self.submissions or self.assignments is None or self.assignments.state is None:
+                if not (self.dashboard_service or self.submissions) or self.assignments is None or self.assignments.state is None:
                     raise PlatformNotFound('제출 명단을 확인할 수 없습니다.')
-                return case_review_page(self.assignments.state, key, base, form, selected_test)
-            if self.submissions:
-                response = self.submissions(key, authorization)
+                return case_review_page(self.assignments.state, key, base, form, selected_test,
+                                        include_semester_student=show_student_results)
+            if self.dashboard_service or self.submissions:
+                if self.dashboard_service:
+                    response = self.dashboard_service(key).instructor_dashboard_page(
+                        authorization, portal=True, fragment=True, include_semester_student=show_student_results)
+                else:
+                    response = self.submissions(key, authorization)
                 if form.get('legacy') == '1':
                     from .instructor_results import legacy_results_links
                     if isinstance(response, (InstructorPageFragment, PlatformResponse)) and isinstance(response.body, str):
@@ -901,6 +909,10 @@ class InstructorWeb:
                         response = (response[0], legacy_results_links(response[1], base, form))
                 return response
             return '제출·채점 현황', '<p>현재 서버에서 제출 현황 연결이 제공되지 않습니다.</p>'
+        if route == 'submissions/live' and method == 'GET' and self.dashboard_service:
+            from .instructor_navigation import can_view_student_results
+            return self.dashboard_service(key).instructor_dashboard_updates(
+                authorization, portal=True, include_semester_student=can_view_student_results(self, course))
         if route == 'submissions/live' and method == 'GET' and self.submission_updates:
             return self.submission_updates(key, authorization)
         if route.startswith('students'):
@@ -1077,7 +1089,7 @@ class InstructorWeb:
             if method != 'GET' or action:
                 raise PlatformNotFound()
             link = base + '/students/entry/' + str(student['enrollment_id'])
-            from .instructor_students import access_status
+            from .instructor_students import access_status, student_result_targets
             from .student_registration import StudentRegistration
             snapshot = next((row for row in StudentRegistration(self.students.state).roster_overview(key)
                              if row['enrollment_id'] == student['enrollment_id']), None)
@@ -1089,6 +1101,10 @@ class InstructorWeb:
             body += f'<p role="status"><strong>{_e(status["label"])}</strong> · {_e(status["reason"])}</p>'
             if course['status'] == 'archived':
                 return '학생 상세', body + '<p>보관된 수업에서는 학생 정보를 변경할 수 없습니다.</p>'
+            results = student_result_targets(self, course, [snapshot]).get(snapshot['student_id'])
+            if results:
+                body += (f'<div class="actions"><a class="ui-action secondary" href="{_e(results)}">'
+                         '전체 과제 결과 보기</a><span class="ui-muted">과제별 점수와 제출물을 한 번에 받습니다.</span></div>')
             if self.principal and self.principal.role != 'admin':
                 body += '<p class="notice">학생 이름은 여러 수업이 공유하는 정보입니다. 이름 변경은 관리자에게 요청하세요.</p>'
             else:
@@ -2101,7 +2117,7 @@ class InstructorWeb:
                 and course['status'] == 'active' and self.assignments.state is not None):
             from .instructor_case_insights import render_case_insights
             body += render_case_insights(self.assignments.state, course['course_key'], assignment_id,
-                                         results_path=base + '/submissions' if self.submissions else None)
+                                         results_path=base + '/submissions' if self.dashboard_service or self.submissions else None)
         document_label = '설명·이력 조회' if item['visibility'] == 'deleted' else '설명 수정·이력'
         document_hint = '보존된 안내문을 조회합니다. 수정은 복원 후 가능합니다.' if item['visibility'] == 'deleted' else '기존 수락·제출·점수를 유지한 안내문 보완'
         body += f'<p><a href="{_e(document_url)}">{document_label}</a> · {document_hint}</p>'

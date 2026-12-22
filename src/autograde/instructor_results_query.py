@@ -115,8 +115,9 @@ def _integer(query, name, default, maximum):
 
 
 class CourseResultsQuery:
-    def __init__(self, state):
+    def __init__(self, state, *, include_semester_student=False):
         self.state = state
+        self.include_semester_student = include_semester_student
 
     @staticmethod
     def _version(db, course_key, as_of):
@@ -247,8 +248,7 @@ class CourseResultsQuery:
             result['case_insights'] = insights.public
         return result
 
-    @staticmethod
-    def _row(db, course_key, row):
+    def _row(self, db, course_key, row):
         previous = None
         if row['submission_id']:
             prior = db.execute('''SELECT r.submission_id,r.received_at,g.score,g.max_score
@@ -269,6 +269,7 @@ class CourseResultsQuery:
         fields = ('student_key', 'student_name', 'assignment_id', 'assignment_key', 'release_id',
                   'title', 'submission_id', 'received_at', 'state', 'score', 'max_score', 'submission_count')
         return {**{name: row[name] for name in fields}, 'row_key': row_key,
+                **({'semester_student_id': row['student_id']} if self.include_semester_student else {}),
                 'assignment_ready': bool(row['assignment_ready']), 'attention': bool(row['attention']),
                 'status_label': '미제출' if not row['submission_id'] else instructor_stage(
                     row['state'], valid_score=row['score'] is not None, published_at=row['published_at'],

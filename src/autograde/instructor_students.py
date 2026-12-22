@@ -2,6 +2,7 @@
 from html import escape
 from urllib.parse import urlencode
 
+from .instructor_navigation import can_view_student_results, student_results_url
 from .instructor_responsive import result_table
 from .platform_state import utc_iso
 from .portal_runtime_view import time_label
@@ -99,6 +100,17 @@ def _action(base, row, status, *, read_only=False):
     return '<span class="ui-muted roster-row-note">운영자에게 계정 상태 확인 요청</span>'
 
 
+def student_result_targets(web, course, visible, *, query=''):
+    """Keep inactive students with past work, but skip applicants without an enrollment."""
+    if not can_view_student_results(web, course):
+        return {}
+    from .semester_results import semester_student_ids
+    ids = (row['student_id'] for row in visible if row['enrollment_id'] is not None)
+    eligible = semester_student_ids(web.students.state, course['course_key'], ids)
+    params = {'q': query} if len(query) <= 100 else None
+    return {sid: student_results_url(web._base(course), params, student_id=sid) for sid in eligible}
+
+
 def overview(web, course, values):
     query, selected, page_value = values.get('q', ''), values.get('status', 'all'), values.get('page', '1')
     if (not isinstance(query, str) or len(query) > 200 or not isinstance(selected, str)
@@ -115,6 +127,7 @@ def overview(web, course, values):
     page = min(int(page_value), max(1, (len(filtered) + 49) // 50))
     read_only = bool(web.principal and web.principal.read_only)
     editable = course['status'] != 'archived' and not read_only
+    show_results = can_view_student_results(web, course)
     ready = sum(not status['needs_action'] for _, status in statuses)
     member_ready = sum(status['member_ready'] for _, status in statuses)
     legacy_only = sum(status['legacy_ready'] and not status['member_ready'] for _, status in statuses)
@@ -123,7 +136,11 @@ def overview(web, course, values):
     body += '<div class="ui-toolbar roster-primary-actions" aria-label="수강생 관리 작업">'
     body += (f'<a class="ui-action {"primary" if editable else "secondary"}" href="{base}/registrations#roster-management">'
              f'{"수강 명단 등록" if editable else "등록 명단 보기"}</a>'
-             f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 관리</a></div></div>')
+             f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 관리</a>')
+    if show_results:
+        target = student_results_url(base, {'q': query} if len(query) <= 100 else None)
+        body += f'<a class="ui-action secondary" href="{escape(target, quote=True)}">학생별 과제 결과</a>'
+    body += '</div></div>'
     body += '<dl class="ui-metrics roster-metrics" aria-label="수강생 현황">'
     body += (f'<div><dt>전체 학생</dt><dd>{len(rows)}<span>명</span><small>명단·신청·수강 기록 기준</small></dd></div>'
              f'<div><dt>수령 준비 완료</dt><dd>{ready}<span>명</span><small>회원 {member_ready}명 · 기존 수업 로그인 {legacy_only}명</small></dd></div>'
@@ -136,10 +153,16 @@ def overview(web, course, values):
         f'<option value="{value}"' + (' selected' if value == selected else '') + f'>{label}</option>' for value, label in FILTERS) + '</select></label></div>'
     body += f'<button type="submit" class="secondary">검색</button><a class="ui-action quiet" href="{base}/students">초기화</a></form>'
     display = []
-    for row, status in filtered[(page - 1) * 50:page * 50]:
+    visible = filtered[(page - 1) * 50:page * 50]
+    targets = student_result_targets(web, course, (row for row, _ in visible), query=query)
+    for row, status in visible:
         identity = '<strong>' + escape(row['student_key']) + '</strong>'
         if row['name']:
             identity += '<span class="roster-student-name">' + escape(row['name']) + '</span>'
+        if row['student_id'] in targets:
+            target = targets[row['student_id']]
+            identity += (f'<a href="{escape(target, quote=True)}" '
+                         f'aria-label="{escape(row["student_key"], quote=True)} 전체 과제 보기">전체 과제 보기</a>')
         member = ('미가입' if row['account_active'] is None else '계정 중지' if not row['account_active']
                   else '본인 확인 완료' if row['verified'] else '본인 확인 대기')
         enrollment = ('미수강' if row['enrollment_id'] is None else '수강 중지' if not row['enrollment_active']

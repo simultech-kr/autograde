@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+from datetime import datetime, timedelta, timezone
 from itertools import groupby
 from math import fsum
 
@@ -14,6 +15,7 @@ MAX_STUDENTS = 5000
 MAX_ASSIGNMENTS = 1000
 MAX_CELLS = 100000
 SEMESTER_POLICIES = {'latest': '최신 제출', 'best': '공개 최고점'}
+_KST = timezone(timedelta(hours=9))
 _LIMIT = '수업의 학생·과제 수가 학기말 성적표 생성 한도를 초과합니다.'
 
 # Publishing can precede opening. Filter scheduled releases before choosing a
@@ -53,7 +55,7 @@ _ROSTER = '''
       (e.active=1 AND p.active=1) AS active
     FROM platform_enrollments e JOIN platform_students p ON p.id=e.student_id
     LEFT JOIN admin_student_profiles profile ON profile.student_id=p.id
-    WHERE e.course_key=:course AND ((e.active=1 AND p.active=1) OR EXISTS (
+    WHERE e.course_key=:course {student_filter} AND ((e.active=1 AND p.active=1) OR EXISTS (
         SELECT 1 FROM bundle_submission_requests r
         JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
         WHERE r.student_id=e.student_id AND a.course_key=e.course_key))
@@ -74,7 +76,8 @@ _ATTEMPTS = '''
       AND c.source_digest=r.source_digest AND c.received_at=r.received_at
     LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
       AND g.student_id=r.student_id AND g.source_digest=c.source_digest
-    WHERE a.course_key=:course AND (a.opens_at IS NULL OR a.opens_at<=:as_of OR c.receipt_id IS NOT NULL)
+    WHERE a.course_key=:course {student_filter}
+      AND (a.opens_at IS NULL OR a.opens_at<=:as_of OR c.receipt_id IS NOT NULL)
     ORDER BY r.student_id,a.assignment_key,r.received_at,r.rowid
 '''
 
@@ -82,6 +85,7 @@ _ATTEMPTS = '''
 def _blank(assignment, state='unsubmitted', status='미제출'):
     return {**assignment, 'state': state, 'status': status, 'submission_id': None, 'version': None,
             'received_at': None, 'receipt_id': None, 'source_digest': None, 'source_size_bytes': None,
+            'submission_count': 0, 'selected_attempt': None, 'latest_score': None, 'latest_max_score': None,
             'has_receipt': False, 'score': None, 'latest': None, 'needs_review': False}
 
 
@@ -108,8 +112,11 @@ def _select_cell(assignment, attempts, policy):
     best = None
     grading_basis = None
     incomparable = False
-    for row in attempts:
+    for count, row in enumerate(attempts, 1):
         latest = _attempt_cell(row)
+        # The receipt version restarts at each release. Count across releases
+        # of this assignment so the chosen attempt and total use the same axis.
+        latest['selected_attempt'] = count
         if policy == 'best' and latest['state'] == 'published' and latest['score'] is not None:
             # Web-authored releases can share a rubric identifier while testing
             # different programs or datasets. These private inputs stay in this query.
@@ -131,7 +138,9 @@ def _select_cell(assignment, attempts, policy):
     # attempt still changes the preview and invalidates its former download URL.
     current = {key: latest[key] for key in
                ('submission_id', 'received_at', 'state', 'status', 'has_receipt')}
-    return dict(selected, latest=current,
+    # Keep the ZIP manifest's nested latest-receipt schema unchanged.
+    return dict(selected, latest=current, submission_count=count,
+                latest_score=latest['score'], latest_max_score=latest['max_score'],
                 needs_review=incomparable or latest['state'] != 'published' or latest['score'] is None)
 
 
@@ -155,6 +164,14 @@ def _snapshot(report):
         digest.update(json.dumps(record, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8'))
         digest.update(b'\n')
     return _summarize(dict(report, snapshot_id=digest.hexdigest()))
+
+
+def student_snapshot(report, student):
+    """Bind a download to the authorized row independently of classmates' new grades."""
+    for row in report['students']:
+        if row['student_id'] == student['student_id']:
+            return _snapshot({**report, 'students': [row]})
+    raise PlatformNotFound('수업에서 학생을 찾을 수 없습니다.')
 
 
 def select_assignments(report, assignment_keys):
@@ -186,10 +203,27 @@ def select_students(report, student_keys):
     return _summarize({**report, 'students': [s for s in report['students'] if s['student_key'] in selected]})
 
 
-def semester_report(state, course_key, *, policy='latest', student_keys=None):
-    """Read a complete offering in one transaction after the caller authorizes the course."""
+def semester_student_ids(state, course_key, ids) -> set[int]:
+    """Resolve available result links for a roster page without loading any grades."""
+    requested = [sid for sid in ids if type(sid) is int and 1 <= sid < 2**63]
+    if not requested:
+        return set()
+    query = _ROSTER.format(student_filter="""
+        AND e.student_id IN (SELECT value FROM json_each(:ids))
+        AND EXISTS (SELECT 1 FROM admin_courses WHERE course_key=:course AND status<>'archived')
+    """)
+    with state._connection() as db:
+        return {row['student_id'] for row in db.execute(query, {
+            'course': course_key, 'ids': json.dumps(requested), 'limit': len(requested),
+        })}
+
+
+def semester_report(state, course_key, *, policy='latest', student_keys=None, student_id=None):
+    """Read one authorized offering, optionally binding the snapshot to only one student."""
     if policy not in SEMESTER_POLICIES:
         raise ValueError('성적 반영 기준을 확인하세요.')
+    if student_id is not None and (type(student_id) is not int or not 1 <= student_id < 2**63):
+        raise PlatformNotFound('수업에서 학생을 찾을 수 없습니다.')
     with state._connection() as db:
         db.execute('BEGIN')
         course = db.execute('SELECT course_key,code,name,year,semester,section,status FROM admin_courses WHERE course_key=?',
@@ -201,15 +235,24 @@ def semester_report(state, course_key, *, policy='latest', student_keys=None):
         as_of = utc_iso()
         scope = {'course': course_key, 'as_of': as_of}
         assignments = [dict(row) for row in db.execute(_RELEASES, {**scope, 'limit': MAX_ASSIGNMENTS + 1})]
-        students = [dict(row) for row in db.execute(_ROSTER, {'course': course_key, 'limit': MAX_STUDENTS + 1})]
+        # Restrict both scans before materializing cells, but keep the course
+        # catalogue (including unsubmitted assignments) equal to the roster view.
+        student_filter = ''
+        if student_id is not None:
+            student_filter = 'AND e.student_id=:student_id'
+            scope['student_id'] = student_id
+        students = [dict(row) for row in db.execute(_ROSTER.format(student_filter=student_filter),
+                                                    {**scope, 'limit': MAX_STUDENTS + 1})]
+        if student_id is not None and not students:
+            raise PlatformNotFound('수업에서 학생을 찾을 수 없습니다.')
         if len(students) > MAX_STUDENTS or len(assignments) > MAX_ASSIGNMENTS or len(students) * len(assignments) > MAX_CELLS:
             raise ValueError(_LIMIT)
         columns = {a['assignment_key']: a for a in assignments}
         chosen = {}
-        attempts = db.execute(_ATTEMPTS, scope)
-        for (student_id, key), rows in groupby(attempts, key=lambda row: (row['student_id'], row['assignment_key'])):
+        attempts = db.execute(_ATTEMPTS.format(student_filter=student_filter), scope)
+        for (owner_id, key), rows in groupby(attempts, key=lambda row: (row['student_id'], row['assignment_key'])):
             if key in columns:
-                chosen[student_id, key] = _select_cell(columns[key], rows, policy)
+                chosen[owner_id, key] = _select_cell(columns[key], rows, policy)
     for i, student in enumerate(students):
         cells = [chosen.get((student['student_id'], a['assignment_key'])) or _blank(a) for a in assignments]
         students[i] = _student_row(student, cells)
@@ -243,5 +286,32 @@ def semester_csv(report):
             latest = cell['latest'] or cell
             row.extend((latest['status'], latest['submission_id'], '예' if cell['needs_review'] else ''))
         row.extend((student['review_count'], student['total'], student['total_max']))
+        writer.writerow(map(_csv_text, row))
+    return output.getvalue().encode('utf-8-sig')
+
+
+def _kst_time(value):
+    if not value:
+        return ''
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(_KST).strftime('%Y-%m-%d %H:%M:%S')
+
+
+def student_results_csv(scoped) -> bytes:
+    """Export one student's selected assignments, one row per assignment."""
+    if len(scoped['students']) != 1:
+        raise ValueError('과제 결과를 받을 학생 한 명을 선택하세요.')
+    student = scoped['students'][0]
+    output = io.StringIO(newline='')
+    writer = csv.writer(output)
+    writer.writerow(('학번', '이름', '과제명', '반영 기준', '상태', '점수', '배점', '제출 횟수', '반영 회차',
+                     '반영 제출 시각 (KST)', '최신 접수 상태', '최신 점수', '최신 배점', '최신 제출 시각 (KST)',
+                     '점검 필요', '과제 키'))
+    policy = SEMESTER_POLICIES[scoped['policy']]
+    for cell in student['cells']:
+        latest = cell['latest'] or cell
+        row = (student['student_key'], student['name'], cell['title'], policy, cell['status'],
+               cell['score'], cell['max_score'], cell['submission_count'], cell['selected_attempt'],
+               _kst_time(cell['received_at']), latest['status'], cell['latest_score'], cell['latest_max_score'],
+               _kst_time(latest['received_at']), '예' if cell['needs_review'] else '', cell['assignment_key'])
         writer.writerow(map(_csv_text, row))
     return output.getvalue().encode('utf-8-sig')

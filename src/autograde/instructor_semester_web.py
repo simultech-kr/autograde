@@ -5,7 +5,7 @@ import re
 from urllib.parse import quote, urlencode
 
 from .instructor_download_web import _services, file_response
-from .instructor_navigation import can_review_semester
+from .instructor_navigation import can_review_semester, student_results_url
 from .instructor_page import InstructorPageFragment
 from .instructor_responsive import result_table
 from .instructor_submission_downloads import InstructorDownloadLimitError, InstructorDownloadUnavailable
@@ -15,12 +15,14 @@ from .platform_bundle import BundleStorageError
 from .platform_service import PlatformAPIError, PlatformBinaryResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
 from .privacy_file_guard import privacy_file_guard
-from .semester_results import SEMESTER_POLICIES, select_assignments, select_students, semester_csv, semester_report
+from .semester_results import (SEMESTER_POLICIES, select_assignments, select_students, semester_csv,
+                               semester_report, student_results_csv, student_snapshot)
 
 
 PAGE_SIZE = 20
 _TITLE = '학기 과제 정산'
 _PURPOSE = 'semester-assignment-report'
+_STUDENT_PURPOSE = 'student-assignment-results'
 _SELECTION_PURPOSE = 'semester-assignment-selection'
 _CSV_LIMIT = 25 * 1024 * 1024
 
@@ -89,8 +91,10 @@ def _actions(base, common, scope, label, **selector):
 
 
 def _score(value, maximum, *, missing='미확정'):
-    score = missing if value is None else _e(value)
-    return score + (' / ' + _e(maximum) if maximum is not None else '')
+    def display(number):
+        return _e(int(number) if isinstance(number, float) and number.is_integer() else number)
+    score = missing if value is None else display(value)
+    return score + (' / ' + display(maximum) if maximum is not None else '')
 
 
 class _Selection:
@@ -173,6 +177,11 @@ def _student_detail(base, report, student, common, query):
     body += '<section><h3>' + _e(student['student_key']) + ' ' + _e(student['name']) + '</h3>'
     body += '<p>과제 합계 ' + _score(student['total'], student['total_max']) + _review_notice(student['review_count']) + '</p>'
     body += _actions(base, common, 'student', '이 학생', student=student['student_id'])
+    return body + _assignment_rows(base, cells, page, last, params) + '</section>'
+
+
+def _assignment_rows(base, cells, page, last, params):
+    body = ''
     rows = []
     course_base = base.rsplit('/', 1)[0]
     for cell in cells:
@@ -181,22 +190,138 @@ def _student_detail(base, report, student, common, query):
             receipt = course_base + '/submissions/' + quote(cell['submission_id'], safe='')
             source = _link(receipt, '접수 이력') + ' · ' + _link(receipt + '/download.zip', '이 제출 ZIP', download=True)
         status = _e(cell['status'])
+        if cell['submission_count']:
+            status += f'<div class="meta">총 {cell["submission_count"]}회 제출'
+            if cell['selected_attempt']:
+                status += f' · {cell["selected_attempt"]}차 반영'
+            status += '</div>'
         latest = cell['latest']
         if latest and latest['submission_id'] != cell['submission_id']:
-            status += '<div>최신 접수 · ' + _e(latest['status']) + '</div>'
+            status += '<div>최신 접수 · ' + _e(latest['status'])
+            if cell['latest_score'] is not None:
+                status += ' · ' + _score(cell['latest_score'], cell['latest_max_score'])
+            status += '</div>'
             if latest['has_receipt']:
                 url = course_base + '/submissions/' + quote(latest['submission_id'], safe='')
                 status += _link(url, '최신 접수 확인')
         if cell['needs_review']:
             status += '<strong> · 점검 필요</strong>'
         rows.append((_e(cell['title']), status, _score(cell['score'], cell['max_score'], missing='—'),
-                     _e(_timestamp(cell['received_at'])), source))
+                     _e(_timestamp(cell['received_at']).replace('T', ' ')) or '—', source))
     if rows:
         body += result_table(('과제', '상태', '점수 / 배점', '접수 시각 (KST)', '제출 원본'), rows, '선택한 산정 기준의 과제별 결과')
         body += _pagination(base, page, last, params)
     else:
         body += '<p>이 학생의 정산 대상 과제가 없습니다.</p>'
-    return body + '</section>'
+    return body
+
+
+def _view_link(url, label, active):
+    attrs = ' class="primary" aria-current="true"' if active else ''
+    return f'<a href="{_e(url)}"{attrs}>{_e(label)}</a>'
+
+
+def _switch_view(base, policy, *, students):
+    return ('<div class="actions" role="group" aria-label="결과 조회 방식">' +
+            _view_link(_url(base, view='students', policy=policy), '학생별 과제 결과', students) +
+            _view_link(_url(base, policy=policy), '분반 전체 정산', not students) + '</div>')
+
+
+def _student_files(ui, base, report, student):
+    if not student['cells']:
+        return ''
+    # A classmate's new submission must not invalidate this student's links.
+    scoped = report if len(report['students']) == 1 else student_snapshot(report, student)
+    ticket = sign_browser_value(ui.secret, _STUDENT_PURPOSE,
+        {key: scoped[key] for key in ('course_key', 'policy', 'snapshot_id', 'as_of')}, lifetime_seconds=3600)
+    params = dict(view='students', scope='student', student=student['student_id'],
+                  policy=report['policy'], snapshot=ticket)
+    def file(route, label):
+        url = _url(base + '/' + route, **params)
+        return f'<a class="ui-action" href="{_e(url)}" aria-label="{_e(student["student_key"])} {label}">{label}</a>'
+    links = file('grades.csv', '결과 CSV')
+    if any(cell['has_receipt'] for cell in student['cells']):
+        links += file('submissions.zip', '제출물 ZIP')
+    return '<div class="student-result-files">' + links + '</div>'
+
+
+def _student_summary(student):
+    cells = student['cells']
+    submitted = sum(bool(cell['submission_count']) for cell in cells)
+    scored = sum(cell['score'] is not None for cell in cells)
+    return submitted, len(cells) - submitted, scored
+
+
+def _students_view(ui, base, report, query):
+    policy = report['policy']
+    q = query.get('q', '').strip()
+    if len(q) > 100:
+        raise ValueError('검색어는 100자 이내로 입력하세요.')
+    params = dict(view='students', policy=policy)
+    if q:
+        params['q'] = q
+    course_base = base.rsplit('/', 1)[0]
+    count = len(report['assignments'])
+    tip = ('마지막으로 접수한 제출본을 반영합니다. 채점 중이면 이전 점수로 대체하지 않습니다.' if policy == 'latest'
+           else '같은 채점 기준으로 공개된 점수 중 가장 높은 점수와 해당 제출본을 선택합니다. 동점이면 최근 제출을 반영합니다.')
+    hint = (f'<p class="hint">{tip} 미제출이나 미확정 점수가 있으면 합계는 미확정으로 표시합니다.</p>')
+    if 'student' in query:
+        student = report['students'][0]
+        params['student'] = student['student_id']
+        if 'list_page' in query:
+            params['list_page'] = _number(query['list_page'], '학생 목록 페이지')
+        cells, page, last = _page_of(student['cells'], query)
+        submitted, missing, scored = _student_summary(student)
+        name = _e(student['student_key']) + ' ' + _e(student['name'])
+        body = (f'<section class="student-overview"><div class="portal-section-heading"><h3>{name}</h3>' +
+                _student_files(ui, base, report, student) + '</div>')
+        if not count:
+            return '개인 과제 결과', body + '<p>수령이 시작된 과제가 없습니다.</p></section>'
+        metrics = (('제출 과제', f'{submitted} / {count}'), ('미제출', f'{missing}개'),
+                   ('점수 반영', f'{scored}개'), ('과제 합계', _score(student['total'], student['total_max'])))
+        body += '<dl class="portal-metrics">' + ''.join(
+            f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in metrics) + '</dl>'
+        body += '<div class="actions" role="group" aria-label="점수 산정 기준">'
+        for key, label in SEMESTER_POLICIES.items():
+            url = _url(base, **{**params, 'policy': key})
+            body += _view_link(url, label, key == policy)
+        body += '</div>' + hint
+        body += f'<p>전체 {count}개 과제를 CSV에 한 행씩 기록합니다. ZIP에는 반영한 제출 원본과 정산표가 들어갑니다.</p>'
+        if not any(cell['has_receipt'] for cell in student['cells']):
+            body += '<p class="hint">현재 기준으로 내려받을 제출 원본이 없습니다.</p>'
+        return '개인 과제 결과', body + _assignment_rows(base, cells, page, last, params) + '</section>'
+
+    title = '학생별 과제 결과'
+    body = _switch_view(base, policy, students=True)
+    if not count:
+        return title, body + '<p class="portal-empty">수령이 시작된 과제가 없습니다. 과제의 공개 상태와 수령 시작일을 확인하세요.</p>'
+    matches = _roster(report, query)
+    visible, page, last = _page_of(matches, query)
+    reset = _link(_url(base, view='students', policy=policy), '검색 초기화') if q else ''
+    body += (f'<p>수령이 시작된 과제 {count}개를 학생별로 모았습니다. 결과 CSV에는 미제출 과제도 한 행씩 표시합니다.</p>'
+             f'<form class="portal-tools" method="get" role="search" action="{_e(base)}">'
+             '<input type="hidden" name="view" value="students">'
+             '<div><label for="student-result-q">학생 검색</label><input type="search" name="q" id="student-result-q" '
+             f'maxlength="100" placeholder="학번 또는 이름" value="{_e(q)}"></div><div>' +
+             _select('policy', '점수 산정 기준', SEMESTER_POLICIES.items(), policy) +
+             '</div><button type="submit">조회</button>' + reset + '</form>' + hint)
+    if not visible:
+        return title, body + '<p class="portal-empty">조건에 맞는 학생이 없습니다. 학번이나 이름을 확인하세요.</p>'
+    rows = []
+    for student in visible:
+        detail = student_results_url(course_base, dict(params, list_page=page), student_id=student['student_id'])
+        submitted, missing, scored = _student_summary(student)
+        label = _e(student['student_key']) + ' ' + _e(student['name'])
+        inactive = '' if student['active'] else '<div class="meta">수강 중지</div>'
+        rows.append((f'<a href="{_e(detail)}">{label}</a>' + inactive,
+                     f'{submitted} / {count}<div class="meta">미제출 {missing}개</div>',
+                     _score(student['total'], student['total_max']) + f'<div class="meta">점수 반영 {scored}개</div>',
+                     f'<a href="{_e(detail)}" aria-label="{label} 전체 과제 보기">전체 과제 보기</a>',
+                     _student_files(ui, base, report, student)))
+    stamp = _timestamp(report['as_of']).replace('T', ' ')
+    body += result_table(('학번 · 이름', '제출 / 과제', '합계 / 배점', '상세 결과', '학생별 다운로드'),
+                         rows, f'{len(matches)}명 · {SEMESTER_POLICIES[policy]} · {stamp} KST')
+    return title, body + _pagination(base, page, last, params)
 
 
 def _preview(ui, base, report, query, selection):
@@ -206,7 +331,8 @@ def _preview(ui, base, report, query, selection):
     common = {'policy': policy, 'snapshot': ticket}
     if 'selection' in query:
         common['selection'] = query['selection']
-    body = ('<p>기준 시각 ' + _e(_timestamp(report['as_of'])) + ' (KST) · 학생 ' + str(len(report['students'])) +
+    body = _switch_view(base, policy, students=False)
+    body += ('<p>기준 시각 ' + _e(_timestamp(report['as_of'])) + ' (KST) · 학생 ' + str(len(report['students'])) +
             '명 · 과제 ' + str(len(report['assignments'])) + '개 · ' + SEMESTER_POLICIES[policy] + '</p>')
     body += ('<p>IDE와 학생 포털에서 접수한 공식 제출을 집계합니다. 예제 실행, 직접 입력 연습과 자동 저장은 제외합니다. '
              '미제출·채점 대기 등 점수가 없는 항목이 있으면 과제 합계는 미확정입니다. '
@@ -253,6 +379,10 @@ def _preview(ui, base, report, query, selection):
 
 def _download_scope(report, query):
     scope = query.get('scope')
+    if query.get('view') == 'students':
+        if scope != 'student' or len(report['students']) != 1:
+            raise ValueError('학생 한 명을 선택하세요.')
+        return report
     shared = {'policy', 'snapshot', 'scope', 'selection'}
     fields = {'all': set(), 'page': {'q', 'page'}, 'student': {'student'}}
     if scope not in fields or set(query) - shared - fields[scope]:
@@ -270,7 +400,8 @@ def _download_scope(report, query):
 
 def _preview_snapshot(ui, report, query):
     try:
-        ticket = verify_browser_value(ui.secret, _PURPOSE, query.get('snapshot', ''))
+        purpose = _STUDENT_PURPOSE if query.get('view') == 'students' else _PURPOSE
+        ticket = verify_browser_value(ui.secret, purpose, query.get('snapshot', ''))
     except (InvalidSignedValue, TypeError, UnicodeError):
         ticket = {}
     if not all(ticket.get(key) == report[key] for key in ('course_key', 'policy', 'snapshot_id')):
@@ -298,10 +429,13 @@ def _filename_stem(scoped, query):
 def _download(ui, base, course, route, report, query):
     scoped = _download_scope(report, query)
     filename = _filename_stem(scoped, query)
+    individual = query.get('view') == 'students'
     try:
         check = route.endswith('/check.html')
         if check or route.endswith('.csv'):
-            data = semester_csv(scoped)
+            data = student_results_csv(scoped) if individual else semester_csv(scoped)
+            if individual:
+                filename += '-detail'
             if len(data) > _CSV_LIMIT:
                 raise InstructorDownloadLimitError('점수 CSV가 다운로드 한도를 초과했습니다.')
         if route.endswith('.csv'):
@@ -328,6 +462,11 @@ def _download(ui, base, course, route, report, query):
         return file_response({**artifact, 'filename': filename + '.zip'})
     except (InstructorDownloadLimitError, InstructorDownloadUnavailable) as exc:
         limit = isinstance(exc, InstructorDownloadLimitError)
+        if individual:
+            url = _url(base, view='students', student=query['student'], policy=report['policy'])
+            return InstructorPageFragment('다운로드 범위 확인' if limit else '제출 원본 확인 필요',
+                f'<p role="alert">{_e(exc)}</p><p>개인 과제 결과에서 과제별 제출 원본을 확인하세요.</p>' +
+                _link(url, '개인 과제 결과로 돌아가기'), status=413 if limit else 503)
         target = {'policy': report['policy'], 'snapshot': query['snapshot']}
         if 'selection' in query:
             target['selection'] = query['selection']
@@ -336,6 +475,35 @@ def _download(ui, base, course, route, report, query):
         return InstructorPageFragment('다운로드 범위 확인' if limit else '제출 원본 확인 필요',
             f'<p role="alert">{_e(exc)}</p><p>목록에서 페이지나 학생 단위로 받거나, 학생의 과제별 결과에서 개별 제출 ZIP을 받을 수 있습니다.</p>' +
             _link(_url(base, **target), '정산 결과로 돌아가기'), status=413 if limit else 503)
+
+
+def _student_request(ui, base, course, route, query, policy):
+    if query['view'] != 'students':
+        raise ValueError('조회 방식을 다시 선택하세요.')
+    download = route != 'semester-results'
+    allowed = {'view', 'policy', 'student'}
+    if download:
+        if (route.endswith('/check.html') or query.get('scope') != 'student'
+                or 'student' not in query):
+            raise ValueError('학생 한 명의 결과 CSV 또는 제출물 ZIP을 선택하세요.')
+        allowed.update(('scope', 'snapshot'))
+    else:
+        allowed.update(('q', 'page'))
+        if 'student' in query:
+            allowed.add('list_page')
+    if set(query) - allowed:
+        raise ValueError('조회 조건을 다시 선택하세요.')
+    student_id = _number(query['student'], '학생') if 'student' in query else None
+    report = semester_report(ui.assignments.state, course['course_key'], policy=policy, student_id=student_id)
+    if not download:
+        return _students_view(ui, base, report, query)
+    scoped = _preview_snapshot(ui, report, query)
+    if scoped is None:
+        target = _url(base, view='students', policy=policy, student=student_id)
+        return InstructorPageFragment('학생 결과를 다시 확인하세요',
+            '<p role="alert">링크가 만료되었거나 선택한 학생의 결과 또는 과제 목록이 변경되었습니다.</p>' +
+            _link(target, '최신 개인 과제 결과 열기'), status=409)
+    return _download(ui, base, course, route, scoped, query)
 
 
 def request(ui, method, course, route, query, *, reauthorize):
@@ -354,6 +522,11 @@ def request(ui, method, course, route, query, *, reauthorize):
     with privacy_file_guard(state.database.parent):
         if course['status'] == 'archived':
             raise PlatformConflict('보관된 수업의 개별 정산 자료는 조회할 수 없습니다.')
+        if 'view' in query:
+            result = _student_request(ui, base, course, route, query, policy)
+            if reauthorize()['status'] == 'archived':
+                raise PlatformConflict('보관된 수업의 개별 정산 자료는 조회할 수 없습니다.')
+            return result
         report = semester_report(state, course['course_key'], policy=policy)
         try:
             selection = _Selection(ui, report, query)

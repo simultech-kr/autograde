@@ -1,5 +1,6 @@
 """Real HTTPS portal, Python browser execution, worker, and personal Git history."""
-from io import BytesIO
+import csv
+from io import BytesIO, StringIO
 import re
 import shutil
 import subprocess
@@ -212,4 +213,25 @@ def test_lab_report_classroom(classroom_tls, request, tmp_path):
             check_location(teacher, 2)
             link.click()
             expect(catalog).to_contain_text("1명")
+        # Follow the same graded submission through the cross-assignment instructor view.
+        assert teacher.goto(f"{origin}/app?course_key={course}").ok
+        expect(teacher.get_by_test_id("student-results")).to_have_attribute(
+            "href", f"{base}/semester-results?view=students")
+        teacher.get_by_test_id("result-row").filter(has_text="990003").first.get_by_test_id(
+            "student-all-assignments").click()
+        check_location(teacher, 3, "학생별 결과·학기 정산")
+        expect(teacher.locator(".student-overview h3")).to_contain_text("990003")
+        with teacher.expect_download() as results:
+            teacher.get_by_role("link", name="990003 결과 CSV").click()
+        rows = list(csv.DictReader(StringIO(results.value.path().read_text(encoding="utf-8-sig"))))
+        assert {row["학번"] for row in rows} == {"990003"}
+        assert any(row["점수"] and float(row["점수"]) == 100 for row in rows)
+        with teacher.expect_download() as submissions:
+            teacher.get_by_role("link", name="990003 제출물 ZIP").click()
+        with ZipFile(submissions.value.path()) as archive:
+            assert any(answer.strip() in archive.read(name).decode() for name in archive.namelist()
+                       if name.endswith("/main.py"))
+        teacher.locator("[data-parent-link]").click()
+        check_location(teacher, 2, "학생별 결과·학기 정산")
+        expect(teacher.locator("#student-result-q")).to_be_visible()
         assert not errors and not failed

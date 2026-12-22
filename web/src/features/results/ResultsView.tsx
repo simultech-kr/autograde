@@ -116,9 +116,9 @@ export function AssignmentDownloadsLink({ courseKey, assignment }: { courseKey: 
 }
 
 // A course is omitted in the synthetic preview so sample receipts stay inert.
-export function ResultsTable({ rows, courseKey = "", assignments = rows, caseIndex }: {
+export function ResultsTable({ rows, courseKey = "", assignments = rows, caseIndex, studentResultsHref }: {
   rows: ResultRow[]; courseKey?: string; assignments?: Pick<Assignment, "assignment_id" | "title">[];
-  caseIndex?: number | null;
+  caseIndex?: number | null; studentResultsHref?: string | null;
 }) {
   const labels = assignmentLabels(assignments);
   const caseAnchor = caseIndex != null && Number.isInteger(caseIndex) && caseIndex >= 1 && caseIndex <= 50
@@ -159,6 +159,12 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows, caseInd
             <th scope="row" role="rowheader" data-label="학생">
               <strong>{row.student_name || row.student_key}</strong>
               {row.student_name && <span className={styles.secondaryLine}>{row.student_key}</span>}
+              {studentResultsHref && row.semester_student_id !== undefined && (
+                <a className={styles.studentResultsLink} href={`${studentResultsHref}&student=${row.semester_student_id}`}
+                  data-testid="student-all-assignments">
+                  전체 과제 보기<span className="sr-only">: {row.student_key}</span>
+                </a>
+              )}
             </th>
             <td role="cell" data-label="실습 과제">
               <strong className={styles.assignmentTitle}>{title}</strong>

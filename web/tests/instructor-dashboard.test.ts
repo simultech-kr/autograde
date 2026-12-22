@@ -31,7 +31,7 @@ function loadDashboard(): ComponentType {
   return (load(resolve(sourceRoot, "features/results/InstructorDashboard.tsx")) as { InstructorDashboard: ComponentType }).InstructorDashboard;
 }
 
-async function mount(query = "", respondToResults?: (url: URL) => Response) {
+async function mount(query = "", respondToResults?: (url: URL) => Response, bootstrap = sampleBootstrap) {
   const dom = new JSDOM("<!doctype html><div id='root'></div>", { url: "https://example.test/app?course_key=come2201" + (query ? "&" + query : ""), pretendToBeVisual: true });
   const originals = new Map<string, PropertyDescriptor | undefined>();
   const bind = (key: string, value: unknown) => { originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key)); Object.defineProperty(globalThis, key, { configurable: true, writable: true, value }); };
@@ -43,8 +43,8 @@ async function mount(query = "", respondToResults?: (url: URL) => Response) {
     assert.equal(options?.method, "GET");
     assert.equal(options?.credentials, "same-origin");
     const url = new URL(String(input), dom.window.location.href); requests.push(url);
-    if (url.pathname.endsWith("/bootstrap")) return Response.json(sampleBootstrap);
-    assert.equal(url.pathname, "/instructor/api/v1/courses/come2201/results");
+    if (url.pathname.endsWith("/bootstrap")) return Response.json(bootstrap);
+    assert.ok(bootstrap.courses.some(course => url.pathname === `/instructor/api/v1/courses/${course.course_key}/results`));
     if (hold) { hold = false; await new Promise<void>(resolve => { release = resolve; }); }
     if (respondToResults) return respondToResults(url);
     return Response.json({ ...sampleResults, page: Number(url.searchParams.get("page")) });
@@ -73,6 +73,30 @@ async function mount(query = "", respondToResults?: (url: URL) => Response) {
     },
   };
 }
+
+test("React: student results open the whole course or a single student and disappear on a restricted section", async () => {
+  const path = "/courses/come2201/instructor/semester-results";
+  const navigation = [{ label: "과제·평가", items: [{ id: "semester-results", label: "학기 과제 정산", href: path }] }];
+  const course = sampleBootstrap.courses[0];
+  const courses = [{ ...course, navigation }, { ...course, course_key: "other", section: "02", navigation: [] }];
+  const rows = sampleResults.rows.map((row, index) => index === 1 ? row : { ...row, semester_student_id: index + 34 });
+  const app = await mount("assignment_id=observer&student=SAMPLE", url => Response.json({
+    ...sampleResults, rows, course_key: url.pathname.includes("/other/") ? "other" : course.course_key,
+  }), { ...sampleBootstrap, courses });
+  try {
+    const { document } = app.dom.window;
+    const list = path + "?view=students";
+    assert.equal(app.get("student-results").getAttribute("href"), list);
+    const links = () => [...document.querySelectorAll('[data-testid="student-all-assignments"]')];
+    assert.deepEqual(links().map(link => link.getAttribute("href")), [34, 36, 37].map(id => list + "&student=" + id));
+    assert.ok(links().at(-1)?.textContent?.includes("SAMPLE-004"), "an unsubmitted student can be reviewed");
+    assert.equal(app.requests.length, 2, "the dashboard does not fetch every student's semester records");
+    await app.select("course-select", "other");
+    assert.equal(document.querySelector('[data-testid="student-results"]'), null);
+    assert.equal(links().length, 0);
+    assert.ok(app.get("result-row"));
+  } finally { await app.dispose(); }
+});
 
 test("React: a failed manual refresh keeps the confirmed page until the instructor applies a changed result set", async () => {
   let status = 200;

@@ -11,6 +11,7 @@ export type Bootstrap = Metadata & {
 export type PreviousBest = { submission_id: string; received_at: string; score: number; max_score: number };
 export type ResultRow = {
   row_key: string; student_key: string; student_name: string;
+  semester_student_id?: number;
   assignment_id: string; assignment_key: string; release_id: string; title: string;
   assignment_ready: boolean; submission_id: string | null; received_at: string | null;
   state: string; status_label: string; score: number | null; max_score: number | null;
@@ -129,11 +130,14 @@ function detailURL(value: unknown, key: string): string | null {
 }
 function row(value: unknown, key: string): ResultRow {
   const r = object(value);
+  const semesterStudentId = r.semester_student_id === undefined ? undefined : count(r.semester_student_id);
+  if (semesterStudentId === 0) throw new ContractError();
   const score = nullable(r.score, number); const maxScore = nullable(r.max_score, number);
   if ((score === null) !== (maxScore === null)) throw new ContractError();
   if (score !== null && maxScore !== null && (maxScore <= 0 || score > maxScore)) throw new ContractError();
   return {
     row_key: str(r.row_key), student_key: str(r.student_key), student_name: str(r.student_name),
+    ...(semesterStudentId === undefined ? {} : { semester_student_id: semesterStudentId }),
     assignment_id: str(r.assignment_id), assignment_key: str(r.assignment_key), release_id: str(r.release_id), title: str(r.title),
     assignment_ready: bool(r.assignment_ready), submission_id: nullable(r.submission_id, str), received_at: nullable(r.received_at, timestamp),
     state: str(r.state), status_label: str(r.status_label), score, max_score: maxScore,

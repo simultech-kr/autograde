@@ -12,7 +12,7 @@ from .instructor_results_query import CourseResultsQuery
 from .classroom_state import ClassroomState
 from .platform_service import PlatformAPIError, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformNotFound, PlatformConflict, utc_iso
-from .instructor_navigation import course_groups, portal_groups
+from .instructor_navigation import can_view_student_results, course_groups, portal_groups
 
 
 PREFIX = '/instructor/api/v1'
@@ -153,11 +153,12 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
         match = _RESULTS.fullmatch(path)
         if match:
             course_key = match[1]
-            scoped.courses.get_course(course_key)
+            course = scoped.courses.get_course(course_key)
             if course_key not in enabled:
                 raise PlatformAPIError(404, 'next_ui_disabled', '이 수업은 기존 교수자 화면을 이용해 주세요.')
             # Use the original service's store only after request-local ACL checks.
-            payload = CourseResultsQuery(web.courses.state).read(course_key, query)
+            reader = CourseResultsQuery(web.courses.state, include_semester_student=can_view_student_results(scoped, course))
+            payload = reader.read(course_key, query)
             return PlatformResponse(200, {**metadata, **payload}, headers)
         raise PlatformAPIError(404, 'not_found', '조회 경로를 찾을 수 없습니다.')
     except PlatformNotFound:

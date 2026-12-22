@@ -29,7 +29,7 @@ def icon(name):
 def navigation_icon(url):
     segment = urlsplit(url).path.rstrip('/').split('/')[-1]
     name = {'students': 'students', 'registrations': 'students', 'assignments': 'assignments', 'reports': 'reports',
-            'submissions': 'results', 'rubrics': 'results', 'classroom': 'classroom',
+            'submissions': 'results', 'semester-results': 'results', 'rubrics': 'results', 'classroom': 'classroom',
             'environments': 'classroom', 'operations': 'classroom', 'settings': 'settings',
             'content': 'folder', 'materials': 'folder', 'exam-papers': 'folder', 'gradebook': 'results',
             'extensions': 'folder', 'instructor': 'home', 'student': 'students', 'app': 'results'}.get(segment, 'grid')
@@ -83,6 +83,10 @@ STYLE = """
 .responsive-instructor .ui-action.primary:hover{background:var(--accent);color:var(--on-accent)}
 .responsive-instructor .button, .responsive-instructor button{font-size:14px;border:1px solid transparent;min-height:44px;font-weight:600}
 .responsive-instructor button.secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
+.student-result-files{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.responsive-instructor .student-result-files .ui-action{margin:0;padding:8px 10px;white-space:normal}
+.student-overview .portal-metrics dd{font-size:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.student-overview .portal-section-heading{margin-top:0;align-items:center}
 .responsive-instructor input:not([type=checkbox]):not([type=radio]),.responsive-instructor select,.responsive-instructor textarea{font-size:var(--field-text-size);min-height:var(--control-target);padding:10px 12px}
 .responsive-instructor select{line-height:1.4}
 .responsive-instructor :is(button,input,select,textarea):disabled{color:var(--muted);background:var(--secondary);border-color:var(--control-border);opacity:1;cursor:not-allowed}

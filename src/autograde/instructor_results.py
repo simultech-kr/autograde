@@ -5,6 +5,7 @@ import hashlib
 import json
 from urllib.parse import quote, urlencode
 
+from .instructor_navigation import student_results_url
 from .instructor_responsive import result_table
 from .submission_presentation import SUBMISSION_LABELS as LABELS, instructor_stage, score_pair, valid_score
 
@@ -59,7 +60,17 @@ def legacy_results_links(body, course_base, query):
                         f'data-results-refresh href="{_e(target + "?" + urlencode(refresh))}"')
 
 
-def case_review_page(state, course_key, base, form, selection):
+def _student_results_link(base, row, *, focus_key=None):
+    student_id = row.get('semester_student_id')
+    if not student_id:
+        return ''
+    target = student_results_url(base, student_id=student_id)
+    focus = f' data-focus-key="{_e(focus_key)}-semester"' if focus_key else ''
+    return (f'<div><a{focus} href="{_e(target)}" '
+            f'aria-label="{_e(row["student_key"])} 전체 과제 보기">전체 과제 보기</a></div>')
+
+
+def case_review_page(state, course_key, base, form, selection, *, include_semester_student=False):
     """Server-rendered drill-down for a course without a Next process."""
     from .instructor_case_insights import FILTER_LABELS, precheck_guidance, precheck_link, teaching_link
     from .instructor_results_query import CourseResultsQuery
@@ -71,7 +82,8 @@ def case_review_page(state, course_key, base, form, selection):
     query = {k: form[k] for k in ('assignment_id', 'case_filter', 'page', 'student', 'sort', 'status') if k in form}
     assignment = query['assignment_id']
     try:
-        data = CourseResultsQuery(state).read(course_key, query)
+        reader = CourseResultsQuery(state, include_semester_student=include_semester_student)
+        data = reader.read(course_key, query)
     except PlatformAPIError as exc:
         if exc.status == 404:
             raise PlatformNotFound() from exc
@@ -105,6 +117,7 @@ def case_review_page(state, course_key, base, form, selection):
     for row in data['rows']:
         name = _e(row['student_name'] or row['student_key'])
         student = name + (f'<div class="meta">{_e(row["student_key"])}</div>' if row['student_name'] else '')
+        student += _student_results_link(base, row)
         prior = row['previous_best']
         previous = _e(score_pair(prior['score'], prior['max_score'])) if prior else '없음'
         focus = f'#review-case-{index}' if case else ''
@@ -260,7 +273,10 @@ def fragment(dashboard, *, portal, diagnostics):
                   + diagnostics(row['download_attempts']) + '</details>')
         stamp = row.get('latest_received_at') if has_submission else None
         formatted = _time(stamp).astimezone(timezone(timedelta(hours=9))).strftime('%m-%d %H:%M:%S') if stamp else '—'
-        cells.append((_e(row['student_key']),
+        identity = _e(row['student_key'])
+        if portal:
+            identity += _student_results_link(course_base, row, focus_key=key)
+        cells.append((identity,
             _e(labels[row['assignment_id']]),
             _score_cell(row, has_submission=has_submission, waiting=waiting, valid=valid),
             f'<span class="result-status {tone}">{_e(label)}</span>',

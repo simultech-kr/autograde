@@ -14,6 +14,15 @@ export function selectedCourse(courses: readonly Course[] | undefined, key: stri
   return validCourseKey(key) ? courses?.find(course => course.course_key === key) : undefined;
 }
 
+// Only a matching entry from the authenticated menu enables cross-assignment review.
+export function studentResultsURL(course: Course | undefined): string | null {
+  if (!course || course.status === "archived" || !validCourseKey(course.course_key)) return null;
+  const path = `/courses/${course.course_key}/instructor/semester-results`;
+  const permitted = course.navigation?.some(group => group.items.some(item =>
+    item.id === "semester-results" && item.href === path));
+  return permitted ? `${path}?view=students` : null;
+}
+
 export function courseNavigation(
   course: Course | undefined,
   section: InstructorSection | undefined,

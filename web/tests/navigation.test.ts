@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { courseNavigation, courseNavigationGroups, selectedCourse } from "../src/features/navigation.ts";
+import { courseNavigation, courseNavigationGroups, selectedCourse, studentResultsURL } from "../src/features/navigation.ts";
 import { parseBootstrap } from "../src/lib/contracts/instructor.ts";
 import { sampleBootstrap } from "./fixtures.ts";
 
@@ -27,8 +27,15 @@ test("semester results stay in the authorized course and require the advertised 
   const payload = (target: string) => ({ ...sampleBootstrap, courses: [{...course, navigation: [
     {label: "과제·평가", items: [{...item, href: target}]}
   ]}] });
-  const groups = courseNavigationGroups(parseBootstrap(payload(href)).courses[0], "results", true);
+  const allowed = parseBootstrap(payload(href)).courses[0];
+  const groups = courseNavigationGroups(allowed, "results", true);
   assert.deepEqual(groups[0].items[0], {...item, current: false});
+  assert.equal(studentResultsURL(allowed), href + "?view=students");
+  assert.equal(studentResultsURL(undefined), null);
+  assert.equal(studentResultsURL(course), null);
+  assert.equal(studentResultsURL({ ...allowed, status: "archived" }), null);
+  assert.equal(studentResultsURL({ ...allowed, course_key: "other" }), null);
+  assert.equal(studentResultsURL(parseBootstrap(payload("/courses/come2201/instructor/assignments")).courses[0]), null);
   assert.throws(() => parseBootstrap(payload("/courses/other/instructor/semester-results")));
   assert.equal(courseNavigation(course, "results").some(link => link.id === item.id), false);
 });

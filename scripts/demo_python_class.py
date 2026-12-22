@@ -133,8 +133,7 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
             content_service=content, student_materials=materials, identities=identities,
             next_ui_policy=(lambda: frozenset({key})) if proxy else None,
             authorize=services[key]._authorize_instructor, bundle_store=bundles,
-            submissions=lambda k, auth: services[k].instructor_dashboard_page(auth, portal=True, fragment=True),
-            submission_updates=lambda k, auth: services[k].instructor_dashboard_updates(auth, portal=True),
+            dashboard_service=lambda k: services[k],
             submission_review=lambda k, auth, sid, index, **kw:
                 services[k].instructor_submission_page(auth, sid, index, fragment=True, **kw))
         web.facade = CoursePortal(services, secret, web.public_base_url, api.public_base_url,

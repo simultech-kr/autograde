@@ -6,7 +6,7 @@ import { AppShell, PageHeading } from "../../components/InstructorUI";
 import { ApiError, bootstrap, entryURL, progress, results, terminalError } from "../../lib/api/client";
 import { ContractError, type Bootstrap, type ProgressSnapshot, type Results } from "../../lib/contracts/instructor";
 import { availableModules } from "../registry";
-import { selectedCourse } from "../navigation";
+import { selectedCourse, studentResultsURL } from "../navigation";
 import { caseSelection, defaultQuery, filterKey, formatTime, pageURL, parseQuery, pollDelay, statusNames, statuses, type ResultsQuery, type Sort, type Status } from "./query";
 import { AssignmentDownloadsLink, refreshPresentation, ResultsOverview, ResultsTable } from "./ResultsView";
 import { CaseInsights } from "./CaseInsights";
@@ -227,8 +227,10 @@ export function InstructorDashboard() {
     query.student !== defaultQuery.student || query.sort !== defaultQuery.sort || query.page !== defaultQuery.page;
 
   const courseLabels = courseLocationLabels(identity?.courses || []);
+  const currentCourse = selectedCourse(identity?.courses, course);
+  const studentResultsHref = studentResultsURL(currentCourse);
   return (
-    <AppShell testId="dashboard" course={selectedCourse(identity?.courses, course)} courseLabel={courseLabels.get(course)} section="results" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
+    <AppShell testId="dashboard" course={currentCourse} courseLabel={courseLabels.get(course)} section="results" portalNavigation={identity?.portal_navigation} resultsEnabled={identity?.capabilities.includes("results.read")}>
       <PageHeading
         title="제출·채점 현황"
         description="학생별 최신 제출 점수와 이전 최고점을 구분해 확인합니다."
@@ -313,8 +315,13 @@ export function InstructorDashboard() {
 
               <section className={styles.results} aria-label="학생 결과" ref={resultsPanel}>
                 <div className={styles.sectionHeading}>
-                  <h2>학생별 제출 결과</h2>
+                  <h2>과제별 제출 현황</h2>
                   <p>접수·채점 대기는 0점이 아닙니다.</p>
+                  {studentResultsHref && (
+                    <a className={styles.button} href={studentResultsHref} data-testid="student-results">
+                      학생별 과제 결과
+                    </a>
+                  )}
                 </div>
                 <form data-testid="filter-form" aria-label="학생 결과 필터" className={styles.filters} onSubmit={search}>
                   <label>
@@ -446,7 +453,7 @@ export function InstructorDashboard() {
                     <p role="status" className={styles.loading}>제출 결과를 불러오고 있습니다…</p>
                   ) : visibleData ? (
                     <ResultsTable rows={visibleData.rows} assignments={visibleData.assignments}
-                      courseKey={visibleData.course_key} caseIndex={selectedCase?.index} />
+                      courseKey={visibleData.course_key} studentResultsHref={studentResultsHref} caseIndex={selectedCase?.index} />
                   ) : !error && !changed ? (
                     <p className={styles.loading}>연결되면 결과를 표시합니다.</p>
                   ) : null}

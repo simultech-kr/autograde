@@ -1606,7 +1606,9 @@ class StudentPlatformService:
 
     def instructor_dashboard(self, authorization: str) -> Mapping[str, Any]:
         """Return a credential-free operational roster/assignment matrix."""
+        return self._dashboard_data(authorization, include_semester_student=False)
 
+    def _dashboard_data(self, authorization, *, include_semester_student):
         self._authorize_instructor(authorization)
         now = utc_iso(self._aware_now())
         rows = self.state.list_bundle_dashboard_rows(course_key=self.course_key, at=now)
@@ -1627,6 +1629,9 @@ class StudentPlatformService:
         from .download_diagnostics import list_reports, status_label
         reports = list_reports(self.state, self.course_key)
         projected_rows = [self._dashboard_projection(row) for row in rows]
+        if include_semester_student:
+            for projected, original in zip(projected_rows, rows):
+                projected['semester_student_id'] = original.student_id
         for row in projected_rows:
             attempts = [r for r in reports if r['student_key'] == row['student_key'] and r['assignment_id'] == row['assignment_id']]
             row['download_status'] = status_label(attempts[0] if attempts else None, self._aware_now())
@@ -1677,17 +1682,22 @@ class StudentPlatformService:
         return fragment(dashboard, portal=portal,
                         diagnostics=lambda attempts: self._download_diagnostic_details(attempts, self._aware_now()))
 
-    def instructor_dashboard_updates(self, authorization: str, *, portal: bool = True) -> PlatformResponse:
-        dashboard = self.instructor_dashboard(authorization)
+    def instructor_dashboard_updates(self, authorization: str, *, portal: bool = True,
+                                     include_semester_student=False) -> PlatformResponse:
+        dashboard = (self._dashboard_data(authorization, include_semester_student=True)
+                     if portal and include_semester_student else self.instructor_dashboard(authorization))
         return PlatformResponse(200, {
             'course_key': self.course_key, 'generated_at': dashboard['generated_at'],
             'html': self._instructor_results_fragment(dashboard, portal=portal),
         }, {'Content-Type': 'application/json; charset=utf-8'})
 
-    def instructor_dashboard_page(self, authorization: str, *, portal: bool = False, fragment: bool = False) -> PlatformResponse | InstructorPageFragment:
+    def instructor_dashboard_page(self, authorization: str, *, portal: bool = False, fragment: bool = False,
+                                  include_semester_student=False) -> PlatformResponse | InstructorPageFragment:
+        from .instructor_navigation import student_results_url
         from .instructor_results import STYLE, checked_time
         from .instructor_results_browser import SCRIPT_TAG
-        dashboard = self.instructor_dashboard(authorization)
+        dashboard = (self._dashboard_data(authorization, include_semester_student=True)
+                     if portal and include_semester_student else self.instructor_dashboard(authorization))
         course = dashboard["course"]
         student_management_rows = []
         for student in dashboard["students"]:
@@ -1719,6 +1729,8 @@ class StudentPlatformService:
         dashboard_url = course_base + '/submissions' if portal else '/instructor'
         updates_url = dashboard_url + '/live' if portal else '/v1/instructor/dashboard/live'
         management_url = course_base if portal else '/instructor'
+        student_results = (f'<a href="{html.escape(student_results_url(course_base))}">학생별 과제 결과</a>'
+                           if portal and include_semester_student else '')
         document_start = (
             "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
@@ -1742,7 +1754,7 @@ class StudentPlatformService:
             '<p class="result-hint">학생별 최신 제출을 확인하고, 수정이 필요한 코드와 제출 이력을 검토합니다.</p>'
             '</div>'
             f'<nav class="page-actions" aria-label="결과 화면 이동"><a href="{management_url}">수업 관리</a>'
-            '<a href="#student-results">학생별 결과</a><a href="#student-management">수강·접속 정보</a></nav></header>'
+            f'{student_results}<a href="#student-results">과제별 제출 목록</a><a href="#student-management">수강·접속 정보</a></nav></header>'
             f'<p class="results-page-context">수업 <strong>{html.escape(self.course_key)}</strong> · '
             f"활성 학생 {int(course['active_students'])}명 / 등록 학생 {int(course['enrolled_students'])}명 · 모든 시각 KST</p>"
             f'<section data-live-results="{updates_url}" data-course-key="{html.escape(self.course_key, quote=True)}">'
