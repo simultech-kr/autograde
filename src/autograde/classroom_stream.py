@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import selectors
 import time
 
 from .platform_events import emit_operator_event
@@ -15,6 +16,23 @@ from .platform_events import emit_operator_event
 STREAM_SECONDS = 30.0
 POLL_SECONDS = 2.0
 HEARTBEAT_SECONDS = 10.0
+
+
+def _left_page(handler, delay):
+    disconnected = getattr(handler, "peer_disconnected", None)
+    if disconnected is not None:
+        return disconnected.wait(delay)
+    # The built-in server handles exactly one bodyless GET on this
+    # Connection: close socket. Readability now signals EOF or unexpected
+    # client input. Stop before another database read or the next heartbeat.
+    with selectors.DefaultSelector() as listener:
+        try:
+            listener.register(handler.connection, selectors.EVENT_READ)
+        except ValueError:
+            if handler.connection.fileno() < 0:
+                return True
+            raise
+        return bool(listener.select(delay))
 
 
 def serve(handler, path, query):
@@ -78,12 +96,9 @@ def serve(handler, path, query):
         frame("snapshot", response.body, version)
         deadline = time.monotonic() + STREAM_SECONDS
         last_heartbeat = time.monotonic()
-        disconnected = getattr(handler, "peer_disconnected", None)
         while not server._closing and time.monotonic() < deadline:
             delay = min(POLL_SECONDS, max(0, deadline - time.monotonic()))
-            if disconnected is None:
-                time.sleep(delay)
-            elif disconnected.wait(delay):
+            if _left_page(handler, delay):
                 break
             if server._closing or time.monotonic() >= deadline:
                 break

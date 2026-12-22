@@ -243,7 +243,22 @@ def test_draft_upgrade_pairs_shared_pc_files_with_each_server_and_checks_rollbac
 
 
 @pytest.fixture
-def receipt_ui(monkeypatch):
+def r1047_ui():
+    """Reviewed R10.47 sources from 2faf7b91b626e0e998918b09a47a8465c6dddc54.
+
+    The current report editor is a newer product. Verify the historical files
+    against the actual release pins independently of the checkout under test.
+    """
+    pins = module['_R1047_UI']
+    with zipfile.ZipFile(ROOT / 'tests/fixtures/upgrade/r1047-student-ui.zip') as archive:
+        assert sorted(archive.namelist()) == sorted(pins)
+        sources = {name: archive.read(name) for name in pins}
+    assert {name: module['_sha'](raw) for name, raw in sources.items()} == pins
+    return sources
+
+
+@pytest.fixture
+def receipt_ui(monkeypatch, r1047_ui):
     """Model the earlier versions of UI files edited since R10.44."""
     historic = {}
     for group, names in (
@@ -259,7 +274,7 @@ def receipt_ui(monkeypatch):
                 assert pinned == module['_R1045_UI'][name]
             historic[name] = ('R10.44 fixture ' + name).encode()
             monkeypatch.setitem(module[group], name, (old, module['_sha'](historic[name])))
-    return lambda key: historic[key] if key in historic else (ROOT / 'web/src/features/student' / key).read_bytes()
+    return lambda key: historic[key] if key in historic else r1047_ui[key]
 
 
 def test_receipt_recovery_requires_the_matching_student_portal_in_both_directions(pair, monkeypatch, receipt_ui):
@@ -350,14 +365,14 @@ def test_term_schedule_preserves_dates_and_requires_matching_portal_without_prox
 
 
 @pytest.fixture
-def r1046_ui(monkeypatch):
+def r1046_ui(monkeypatch, r1047_ui):
     """Only StudentPortal has changed since the reviewed R10.46 web build."""
     previous = module['_R1046_UI']
     current = module['_R1047_UI']
     assert current.keys() == previous.keys()
     assert [key for key in current if current[key] != previous[key]] == ['StudentPortal.tsx']
     assert previous['StudentPortal.tsx'] == '770b62e95b5941ff6bfffb275cf39938aae0a209e26ad9ffcc445f50dd475a1b'
-    source = {name: (ROOT / 'web/src/features/student' / name).read_bytes() for name in current}
+    source = r1047_ui.copy()
     assert {name: module['_sha'](raw) for name, raw in source.items()} == current
     source['StudentPortal.tsx'] = b'R10.46 student portal fixture'
     monkeypatch.setitem(previous, 'StudentPortal.tsx', module['_sha'](source['StudentPortal.tsx']))
@@ -405,12 +420,12 @@ def test_practice_guidance_requires_matching_editors_for_upgrade_and_rollback(pa
             check(*paths)
 
 
-def test_grade_continuity_binds_both_portals_and_warns_only_on_rollback(pair, monkeypatch, r1046_ui):
+def test_grade_continuity_binds_both_portals_and_warns_only_on_rollback(pair, monkeypatch, r1046_ui, r1047_ui):
     previous, current = pair
     prefix = 'web/src/features/student/'
     for name, raw in r1046_ui.items():
         _put(previous, prefix + name, raw)
-        _put(current, prefix + name, (ROOT / prefix / name).read_bytes())
+        _put(current, prefix + name, r1047_ui[name])
     grader = 'src/autograde/platform_grader.py'
     _put(current, grader, (ROOT / grader).read_bytes())
     _pack(current)
@@ -446,12 +461,12 @@ def test_grade_continuity_binds_both_portals_and_warns_only_on_rollback(pair, mo
             check(*paths)
 
 
-def test_grading_budget_transition_requires_current_portals_and_directional_recipe_review(pair, monkeypatch):
+def test_grading_budget_transition_requires_reviewed_portals_and_directional_recipe_review(pair, monkeypatch, r1047_ui):
     previous, current = pair
     prefix = 'web/src/features/student/'
     for root in pair:
         for name in module['_R1047_UI']:
-            _put(root, prefix + name, (ROOT / prefix / name).read_bytes())
+            _put(root, prefix + name, r1047_ui[name])
     worker = 'src/autograde/platform_bundle_worker.py'
     _put(current, worker, (ROOT / worker).read_bytes())
     _pack(current)
@@ -480,6 +495,15 @@ def test_grading_budget_transition_requires_current_portals_and_directional_reci
             with pytest.raises(ValueError, match='학생 포털 버전'):
                 check(a, b)
             page.write_bytes(original)
+    # Installing a new portal on an older approved server pair is still denied,
+    # in either direction. This test does not authorize a new upgrade path.
+    for name in r1047_ui:
+        _put(current, prefix + name, (ROOT / prefix / name).read_bytes())
+    for a, b in (pair, pair[::-1]):
+        with pytest.raises(ValueError, match='학생 포털 버전'):
+            check(a, b)
+    for name, raw in r1047_ui.items():
+        _put(current, prefix + name, raw)
     _put(current, worker, b'unreviewed worker')
     _pack(current)
     for paths in (pair, pair[::-1]):

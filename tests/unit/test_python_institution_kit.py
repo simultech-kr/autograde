@@ -43,6 +43,20 @@ GUIDANCE = {f"web/src/features/student/{name}" for name in (
     "SubmissionDeadline.tsx", "PracticeEditor.tsx", "PracticeLaunch.tsx", "PythonSubmission.tsx",
     "StudentPortal.tsx", "student.module.css",
 )} | {"src/autograde/instructor_browser.py", "src/autograde/instructor_check_feedback.py"}
+REPORT_ASSETS = {f"src/autograde/{name}.py" for name in ("instructor_reports", "lab_reports", "report_git")} | {
+    f"web/src/features/student/{name}" for name in ("LabReport.tsx", "report.ts", "report.module.css")
+}
+REPORT_MARKERS = {f"src/autograde/{name}.py" for name in (
+    "course_admin", "course_privacy_archive", "instructor_web", "student_portal_api", "platform_http",
+    "instructor_navigation", "instructor_portal",
+)} | {f"web/src/features/student/{name}" for name in ("StudentPortal.tsx", "StudentScores.tsx", "model.ts", "client.ts")}
+REPORT_MARKERS.add("web/src/lib/contracts/instructor.ts")
+REPORTS = REPORT_ASSETS | REPORT_MARKERS | {f"src/autograde/{name}.py" for name in (
+    "platform_state", "student_portal_data", "student_portal", "student_attempt_view", "published_grade",
+    "instructor_web_api", "instructor_design",
+)} | {"web/src/features/student/PracticeEditor.tsx", "web/src/features/student/student.module.css",
+      "web/src/components/InstructorUI.tsx", "web/src/features/navigation.ts"}
+REPORT_SERVER = {name for name in REPORTS if name.startswith("src/")}
 
 
 @pytest.fixture
@@ -74,7 +88,7 @@ def checkout(tmp_path, monkeypatch, kit):
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     root = tmp_path.resolve() / "checkout"
     root.mkdir()
-    inputs = FACULTY | STUDIO | CHECK_FILES | IMPORT_FILES | GUIDANCE | kit.deploy.REQUIRED_RELEASE_FILES | kit.deploy.UPGRADE_FILES | kit.deploy.WEB_SUBMISSION_FILES | kit.deploy.BROWSER_PRACTICE_FILES | {
+    inputs = REPORTS | FACULTY | STUDIO | CHECK_FILES | IMPORT_FILES | GUIDANCE | kit.deploy.REQUIRED_RELEASE_FILES | kit.deploy.UPGRADE_FILES | kit.deploy.WEB_SUBMISSION_FILES | kit.deploy.BROWSER_PRACTICE_FILES | {
         "src/autograde/student_portal_api.py", kit.deploy.CAFE_BANK,
         "src/autograde/instructor_web.py", "src/autograde/instructor_semester_picker.py",
         "src/autograde/python_semester.py", "src/autograde/workshops/python_semester.json",
@@ -110,7 +124,7 @@ def test_snapshot_selects_only_release_inputs_and_marks_local_changes(kit, check
     assert kit.snapshot(root, trial=True) == (expected, commit, True)
 
 
-@pytest.mark.parametrize("subset", ["TERM_FILES", "WEB_SUBMISSION_FILES", "BROWSER_PRACTICE_FILES", "GUIDANCE_FILES",
+@pytest.mark.parametrize("subset", ["TERM_FILES", "WEB_SUBMISSION_FILES", "BROWSER_PRACTICE_FILES", "GUIDANCE_FILES", "REPORT_FILES",
                                      "FACULTY_FILES", "FACULTY_STUDIO_FILES", "SEMESTER_CHECK_FILES", "TERM_IMPORT_FILES"])
 def test_trial_selects_only_reviewed_inputs_before_their_first_commit(kit, checkout, subset):
     root, inputs, _ = checkout
@@ -125,6 +139,8 @@ def test_trial_selects_only_reviewed_inputs_before_their_first_commit(kit, check
         assert new_files == IMPORT_FILES
     if subset == "GUIDANCE_FILES":
         assert new_files == GUIDANCE
+    if subset == "REPORT_FILES":
+        assert new_files == REPORTS
     subprocess.run(["git", "rm", "--cached", "--quiet", "--", *new_files], cwd=root, check=True)
     (root / "src/autograde/workshops/private.json").write_bytes(b"private")
     files, _, dirty = kit.snapshot(root, trial=True)
@@ -271,7 +287,26 @@ def test_import_cannot_appear_to_be_an_older_release_by_pruning_the_manifest(kit
         assert all(name in str(caught.value) for name in IMPORT_MODULES - {marker})
 
 
-@pytest.mark.parametrize("missing", sorted(CHECK_FILES | IMPORT_FILES))
+@pytest.mark.parametrize("marker", ["unlisted", *sorted(REPORT_ASSETS | REPORT_MARKERS)])
+def test_partial_report_release_cannot_pass_as_an_earlier_portal(kit, checkout, marker):
+    root, _, _ = checkout
+    deploy = kit.deploy
+    manifest, _, _ = kit.snapshot(root, trial=False)
+    if marker in REPORT_MARKERS:
+        (root / marker).write_bytes((SCRIPT.parents[1] / marker).read_bytes())
+        manifest[marker] = kit.sha(root / marker)
+    for name in REPORT_ASSETS - {marker}:
+        manifest.pop(name)
+        if marker != "unlisted":
+            (root / name).unlink()
+    deploy.write_json(root / deploy.EXPORT_MANIFEST, manifest)
+    for installed in (False, True):
+        with pytest.raises(ValueError, match="release source is incomplete") as caught:
+            deploy.source_files(root, installed_snapshot=installed)
+        assert all(name in str(caught.value) for name in REPORT_ASSETS - {marker})
+
+
+@pytest.mark.parametrize("missing", sorted(CHECK_FILES | IMPORT_FILES | REPORTS))
 def test_semester_rejects_manifest_missing_any_single_file(kit, checkout, missing):
     root, _, _ = checkout
     manifest, _, _ = kit.snapshot(root, trial=False)
@@ -288,15 +323,19 @@ def test_semester_rejects_manifest_missing_any_single_file(kit, checkout, missin
     None, "before_editor", "before_studio", "missing", "duplicate", "wrong_base", "mismatch", "invalid", "web",
     "missing_js", "changed_js", "changed_js_source", "duplicate_js",
     "missing_studio", "duplicate_studio", "unlisted_studio", *sorted(STUDIO),
-    "before_checker", "unlisted_checker", "missing_checker", "duplicate_checker", *sorted(CHECK_FILES | IMPORT_FILES),
+    "before_checker", "unlisted_checker", "missing_checker", "duplicate_checker", *sorted(CHECK_FILES | IMPORT_FILES | REPORT_SERVER),
     "before_cafe", "unlisted_cafe", "missing_cafe", "changed_cafe", "changed_workshop",
     "before_import", "unlisted_import", "missing_import", "duplicate_import",
-    "before_guidance", "changed_feedback",
+    "before_guidance", "changed_feedback", "before_reports", "unlisted_report", "missing_report", "duplicate_report",
 ])
 def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, checkout, monkeypatch, fault):
     root, _, _ = checkout
     deploy = kit.deploy
     manifest, _, _ = kit.snapshot(root, trial=False)
+    if fault in ("before_reports", "unlisted_report"):
+        for name in REPORT_ASSETS:
+            manifest.pop(name)
+            (root / name).unlink()
     if fault == "before_guidance":
         manifest.pop(deploy.SUBMISSION_DEADLINE)
         (root / deploy.SUBMISSION_DEADLINE).unlink()
@@ -321,6 +360,7 @@ def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, c
     runner = "src/autograde/workshops/faculty/studio_runner.js"
     checker = "src/autograde/workshops/semester/worker.js"
     importer = "src/autograde/instructor_term_import_browser.py"
+    report = "src/autograde/report_git.py"
     (root / "release").mkdir()
     wheel = "release/school_autograde-1.2.3-py3-none-any.whl"
     for name in (deploy.SERVER_REQUIREMENTS, deploy.PYTHON_LAB):
@@ -328,6 +368,8 @@ def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, c
         manifest[name] = hashlib.sha256(b"fixture").hexdigest()
     monkeypatch.setattr(deploy, "PYTHON_LAB_SHA256", manifest[deploy.PYTHON_LAB])
     with zipfile.ZipFile(root / wheel, "x") as package:
+        if fault == "unlisted_report":
+            package.writestr(report.removeprefix("src/"), b"unlisted")
         if fault == "unlisted_import":
             package.writestr(importer.removeprefix("src/"), b"unlisted")
         if fault == "unlisted_studio":
@@ -342,6 +384,7 @@ def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, c
             data = (root / name).read_bytes()
             member = name.removeprefix("src/")
             if (fault == "missing" and name.endswith("python_semester.json")
+                    or fault == "missing_report" and name == report
                     or fault == "missing_import" and name == importer
                     or fault == "missing_cafe" and name == deploy.CAFE_BANK
                     or fault == "missing_studio" and name == runner
@@ -354,11 +397,12 @@ def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, c
                     or fault == "changed_feedback" and name.endswith("instructor_check_feedback.py")
                     or fault == "web" and name.endswith("python_web_submission.py")
                     or fault == "changed_js" and name == editor_js
-                    or fault == name and name in STUDIO | CHECK_FILES | IMPORT_FILES
+                    or fault == name and name in STUDIO | CHECK_FILES | IMPORT_FILES | REPORT_SERVER
                     or fault == "wrong_base" and name.endswith("python_lessons.json")):
                 data = b"x" * len(data)
             package.writestr(member, data)
             if (fault == "duplicate" and name.endswith("instructor_semester_picker.py")
+                    or fault == "duplicate_report" and name == report
                     or fault == "duplicate_import" and name == importer
                     or fault == "duplicate_studio" and name == runner
                     or fault == "duplicate_checker" and name == checker
@@ -373,7 +417,7 @@ def test_export_checks_the_wheel_against_both_lesson_files_and_the_picker(kit, c
     manifest[wheel] = kit.sha(root / wheel)
     deploy.write_json(root / deploy.EXPORT_MANIFEST, manifest)
     for installed in (False, True):
-        if fault in (None, "before_editor", "before_studio", "before_checker", "before_cafe", "before_import", "before_guidance"):
+        if fault in (None, "before_editor", "before_studio", "before_checker", "before_cafe", "before_import", "before_guidance", "before_reports"):
             assert deploy.source_files(root, installed_snapshot=installed) == manifest
         else:
             with pytest.raises(ValueError, match="semester wheel"):

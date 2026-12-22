@@ -1,5 +1,6 @@
 "use client";
 
+import type {BrowserRun} from "./report.ts";
 import {memo, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
 import type {PracticePackage} from "./practicePackage.ts";
 import {runPublicExamples, type PythonRow} from "./pythonRunner.ts";
@@ -9,6 +10,7 @@ import s from "./practiceEditor.module.css";
 type Props = {
   lab: PracticePackage; title: string; initialCode: string; disabled: boolean;
   remainingSeconds: number; deadline: Deadline; onRenew: (password: string, code: string) => Promise<string | null>;
+  onReportRun?: (run: BrowserRun) => void;
   onDraft: (code: string) => void; onUse: (code: string) => void; onClose: () => void;
 };
 type Example = PracticePackage["lesson"]["cases"][number];
@@ -23,9 +25,9 @@ function inline(line: string) {
       : <code key={index}>{token.slice(1,-1)}</code>);
 }
 
-function instructions(task: string, title: string) {
+export function instructions(task: string, title?: string) {
   const lines = normalize(task).trim().split("\n");
-  if (lines[0].replace(/^#\s+/, "").trim() === title.trim()) lines.shift();
+  if (title && lines[0].replace(/^#\s+/, "").trim() === title.trim()) lines.shift();
   const nodes: ReactNode[] = [];
   const cells = (line: string) => line.trim().slice(1,-1).split("|").map(cell => cell.trim());
   for (let i = 0; i < lines.length;) {
@@ -49,7 +51,7 @@ function instructions(task: string, title: string) {
       nodes.push(<p key={key}>{inline(line)}</p>);
     }
   }
-  return nodes.length ? nodes : <p>시작 코드와 공개 예제를 확인하고 문제를 풀어 보세요.</p>;
+  return nodes.length ? nodes : title === undefined ? <p>아직 작성한 내용이 없습니다.</p> : <p>시작 코드와 공개 예제를 확인하고 문제를 풀어 보세요.</p>;
 }
 
 const Lesson = memo(function Lesson({lab}: {lab: PracticePackage}) {
@@ -94,7 +96,8 @@ function display(value: string, empty: string) {
   return value === "" ? empty : normalize(value).replace(/\n$/, "") || "빈 줄";
 }
 
-function ExampleResult({example, row, index, onLine}: {
+function ExampleResult({example, row, index, onLine, action}: {
+  action?: ReactNode;
   example: Example; row?: PythonRow; index: number; onLine: (line: number) => void;
 }) {
   const ok = row && passed(example,row);
@@ -113,14 +116,15 @@ function ExampleResult({example, row, index, onLine}: {
       {hint(example, row)}
       {row.error && row.line && <button type="button" className={s.link} onClick={() => onLine(row.line!)}>main.py {row.line}행 보기</button>}
     </div>}
+    {action}
   </li>;
 }
 
 export function PracticeEditor({lab, title, initialCode, disabled: blocked, remainingSeconds, deadline, onRenew,
-  onDraft, onUse, onClose}: Props) {
+  onDraft, onUse, onClose, onReportRun}: Props) {
   const [code, setCode] = useState(initialCode);
-  // Custom stdin exists only while this dialog is mounted. Neither the draft
-  // nor the submission preview includes it, even when saving or renewing.
+  // Only an explicitly selected report run may outlive this dialog. Never
+  // include stdin in a code draft, renewal or official submission.
   const [custom, setCustom] = useState(false);
   const [stdin, setStdin] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -152,6 +156,17 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   const canRenew = !disabled && seconds <= 180;
   const warning = canRenew && seconds <= 120;
   const locked = disabled || running || renewBusy;
+  function reportButton(input: string, row?: PythonRow) {
+    const select = onReportRun;
+    if (!select || !row || row.error) return null;
+    const exceeds = [input,row.stdout].some(text => new TextEncoder().encode(text).length > 4096);
+    return exceeds ? <p>보고서에 연결하려면 입력과 출력을 각각 4 KiB 이하로 줄여 실행하세요.</p>
+      : <button type="button" className={s.link} data-testid="practice-editor-report" disabled={locked}
+          onClick={() => {
+            select({kind:"browser",source:code,stdin:input,stdout:row.stdout});
+            setMessage("이 탭에 코드와 입출력을 임시 보관했습니다. 실습을 닫고 ‘실습 보고서’에서 근거로 연결하세요.");
+          }}>보고서용 결과 선택</button>;
+  }
 
   // The portal revalidates identity on focus. A native modal lives in the
   // top layer, so close it synchronously on blur as well as on prop changes.
@@ -412,14 +427,15 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
             <strong>내 출력</strong>
             {output ? <>
               <pre tabIndex={0} data-testid="practice-editor-output">{output.stdout || "출력 없음"}</pre>
+              {reportButton(stdin, output)}
               {output.error && <div className={s.explanation} role="alert">
                 <pre>{output.error}</pre>{errorHint(output.error)}
                 {output.line && <button type="button" className={s.link} onClick={() => showLine(output.line!)}>main.py {output.line}행 보기</button>}
               </div>}
-            </> : <p>‘입력 실행’ 또는 Ctrl / ⌘ + Enter로 확인하세요. 입력과 출력은 제출되지 않습니다.</p>}
+            </> : <p>‘입력 실행’ 또는 Ctrl / ⌘ + Enter로 확인하세요. {onReportRun ? "보고서에 직접 연결할 때만 코드와 입출력이 함께 저장됩니다." : "입력과 출력은 제출되지 않습니다."}</p>}
           </div>
         </div> : <ol className={s.examples} ref={results} tabIndex={0} aria-label="공개 예제 입출력">
-          {examples.map((item,i) => <ExampleResult key={i} example={item} row={rows?.[i]} index={i} onLine={showLine}/>)}
+          {examples.map((item,i) => <ExampleResult key={i} example={item} row={rows?.[i]} index={i} onLine={showLine} action={reportButton(item.input, rows?.[i])}/>)}
         </ol>}
       </div>
     </div>
@@ -437,7 +453,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
         </div>
       </> : <>
         <div id={help}>{invalid && <strong className={s.error}>{invalid}</strong>}
-          <p>연습은 성적에 반영되지 않습니다. 다음 화면에서 확인 후 제출하세요.</p>
+          {rows && message ? <p role="status">{message}</p> : <p>연습은 성적에 반영되지 않습니다. 다음 화면에서 확인 후 제출하세요.</p>}
           <span>새로고침하거나 로그아웃하면 작성한 코드가 사라집니다. 공용 PC에서는 실습을 닫은 뒤 포털에서 로그아웃하세요.</span>
         </div>
         <div className={s.actions}>

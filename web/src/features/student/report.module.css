@@ -1,0 +1,59 @@
+.dialog {
+  margin:auto; padding:0; width:min(872px, calc(100vw - 48px)); height:min(980px, calc(100dvh - 48px));
+  max-width:100%; max-height:100dvh; border:1px solid var(--border); border-radius:var(--radius-md);
+  color:var(--text); background:var(--surface); overscroll-behavior:contain; overflow:auto;
+  font-size:15px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere;
+}
+.dialog[open] {display:flex; flex-direction:column}
+.dialog::backdrop {background:rgb(9 20 40 / 58%)}
+.bar,.actions,.heading,.status,.controls {display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.bar,.status,.heading {justify-content:space-between}
+.bar,.status,.warning {flex:none; padding:14px 24px; border-bottom:1px solid var(--border)}
+.actions {align-items:flex-end}
+.actions label,.identity {flex:1 1 240px; min-width:0}
+.dialog .identity h2 {font-size:18px; line-height:1.4; margin:0}
+.location {display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px; line-height:1.4; margin-bottom:4px}
+.location span {font-size:13px; color:var(--muted)}
+.location span+span::before {content:"/"; margin-right:8px; color:var(--muted)}
+.location [aria-current],.number,.required {font-size:13px; color:var(--accent); font-weight:650}
+.dialog button {margin:0; line-height:1.4}
+.dialog button:disabled {cursor:default; opacity:.55}
+.dialog button[aria-pressed=true] {background:var(--soft); border-color:var(--accent); color:var(--accent)}
+.status {background:var(--soft); padding-block:8px; font-size:13px; line-height:1.6}
+.status span:first-child {color:var(--accent); font-weight:650}
+.warning {color:var(--warning); background:var(--warning-bg)}
+.dialog .warning p {margin-top:0}
+.scroll {flex:auto; padding:18px 32px 36px; overflow:auto; overscroll-behavior:contain; min-height:110px}
+.dialog .notice,.dialog .hint {margin:0; font-size:14px; color:var(--muted)}
+.dialog .notice {margin-bottom:16px}
+.heading strong {font-size:18px; flex:1 1 160px}
+.history {padding:16px; background:var(--surface-raised); border:1px solid var(--border); margin-bottom:18px}
+.block {margin:16px 0; border-top:1px solid var(--border); padding-top:12px; min-width:0}
+.block:focus-within {border-top-color:var(--accent)}
+.block .heading h3,.block .heading input {font-size:17px; flex:1 1 150px; min-width:0; margin:0}
+.number {font-variant-numeric:tabular-nums; margin-right:6px}
+.required {background:var(--soft); padding:2px 7px; border-radius:4px}
+.controls {gap:4px; margin-left:auto}
+.controls button {min-width:40px; min-height:40px; background:transparent; border:1px solid var(--border); color:var(--text); font-size:16px; border-radius:4px}
+.controls button:not(:disabled):hover {background:var(--soft); color:var(--accent); border-color:var(--accent)}
+.block .prompt {margin:8px 0 12px; white-space:pre-wrap; color:var(--muted)}
+.block textarea {display:block; width:100%; min-height:112px; resize:vertical; padding:12px; color:var(--text); border:1px solid var(--control-border); border-radius:5px; background:var(--surface); margin:8px 0 4px}
+.attach,.run {font-size:14px; min-width:0}
+.dialog .block summary {min-height:42px; color:var(--link); font-weight:600}
+.attach[open],.run[open] {margin-block:10px; padding:4px 14px 14px; background:var(--surface-raised); border-left:2px solid var(--accent)}
+.preview {overflow:auto; margin-top:12px; min-height:70px}
+.preview code,.block pre {font:14px/1.6 var(--font-mono,monospace); background:var(--soft); padding:3px 5px; border-radius:4px}
+.block pre {padding:12px; word-break:normal; white-space:pre-wrap; margin:6px 0 12px; max-height:320px; overflow:auto}
+.preview table {border-collapse:collapse}
+.preview :is(td,th) {border:1px solid var(--border); padding:6px 10px}
+@media(max-width:640px) {
+  .dialog {width:100vw; height:100dvh; border:none; border-radius:0}
+  .bar,.status,.warning {padding:8px 14px}
+  .bar .actions {width:100%}
+  .bar button {flex:1; padding:8px}
+  .status {gap:4px; font-size:12px}
+  .scroll {padding:12px 14px 28px}
+  .controls button {min-width:44px; min-height:44px}
+  .block .heading {gap:6px}
+  .actions label {flex-basis:100%}
+}

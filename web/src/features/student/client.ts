@@ -8,8 +8,9 @@ export class StudentApiError extends Error {
   }
 }
 const officialSubmission = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/assignments\/[A-Za-z0-9_-]{1,256}\/submissions$/;
+const report = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/assignments\/[A-Za-z0-9_-]{1,256}\/report$/;
 export function allowedStudentPath(path: string): boolean {
-  if (officialSubmission.test(path) || path === "/student/api/privacy/dismiss") return true;
+  if (officialSubmission.test(path) || report.test(path) || path === "/student/api/privacy/dismiss") return true;
   if (/^\/student\/api\/(bootstrap|home|register|login|logout|enroll|withdraw|password|reset|activate|privacy)$/.test(path)) return true;
   const match = /^\/student\/api\/course\/([a-z0-9][a-z0-9_-]{0,95})(\/(?:claims|privacy|materials\/search|(?:submissions|assignments)\/[A-Za-z0-9_-]{1,256}))?$/.exec(path);
   return Boolean(match && courseKey(match[1]));
@@ -68,7 +69,7 @@ async function readResponse(response: Response): Promise<unknown> {
 }
 
 export async function studentRequest(path: string, fields?: Record<string, string>, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<unknown> {
-  if (!allowedStudentPath(path) || (officialSubmission.test(path) && !fields)) throw new StudentContractError();
+  if (!allowedStudentPath(path) || ((officialSubmission.test(path) || report.test(path)) && !fields)) throw new StudentContractError();
   const canRetry = fields === undefined && repeatableRead.test(path);
   const deadline = Date.now() + requestBudget;
   const timeout = new AbortController(), timer = setTimeout(() => timeout.abort(), requestBudget);

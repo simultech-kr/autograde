@@ -61,8 +61,9 @@ export function AppShell({ children, testId, course, section, resultsEnabled = f
         </details>
       </aside>}
       <main id="main" tabIndex={-1} className={styles.main}>
-        <PortalLocation ancestors={[{href: "/instructor", label: "교수자 포털"},
-          ...(course ? [{href: `/courses/${course.course_key}/instructor`, label: courseLabel || courseLocationLabel(course)}] : [])]}
+        <PortalLocation ancestors={course
+          ? [{href: `/courses/${course.course_key}/instructor`, label: courseLabel || courseLocationLabel(course)}]
+          : [{href: "/instructor", label: "교수자 포털"}]}
           current={current?.label || (section === "classroom" ? "실습 교실" : "제출·채점 현황")}
           backLabel={course ? "수업 개요로 돌아가기" : "교수자 포털로 돌아가기"} />
         {children}
@@ -80,6 +81,7 @@ function NavigationIcon({name}: {name: string}) {
     registrations: "M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6",
     environments: "M3 4h18v14H3zM8 22h8M12 18v4M6 8l3 3-3 3M12 14h5",
     assignments: "M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h8",
+    reports: "M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4",
     gradebook: "M4 3h16v18H4zM4 9h16M10 3v18M4 15h16",
     results: "M4 3v18h18M8 17v-5M13 17V7M18 17v-8",
     rubrics: "M4 3h16v18H4zM8 8l2 2 4-4M8 15h8",

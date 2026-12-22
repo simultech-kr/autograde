@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>기술문서 공동 작성 · Autograde 화면 시안</title>
+<style>
+:root{--bg:#f3f5f7;--white:#fff;--ink:#182636;--dim:#506378;--rule:#d9e1e7;--soft:#f6f8fa;--blue:#116756;--tint:#e4f4ee;--accent:#3e5499;--note:#ebeffd;--before:#8e4334;--delete:#fff2ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12171e;--white:#1d242d;--ink:#eaf1fa;--dim:#b8c6d7;--rule:#404c58;--soft:#242f3a;--blue:#8be1ca;--tint:#173d36;--accent:#bdcafa;--note:#283456;--before:#ffbdaa;--delete:#422b2a}}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere;word-break:keep-all}
+button,select,input,textarea{font:inherit;background:var(--white);color:var(--ink);border:1px solid var(--rule);border-radius:8px;max-width:100%;min-width:0;padding:8px 13px}
+button,select{min-height:44px;font-size:.91rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;gap:7px}
+button:hover:enabled,select:hover{border-color:var(--blue);color:var(--blue);background:var(--tint)}
+button:disabled{color:var(--dim);opacity:.46;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.primary{color:var(--white);background:var(--blue);border-color:var(--blue)}
+.flat{background:transparent;border-color:transparent;color:var(--dim)}
+.row,.bar,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{justify-content:space-between;gap:12px}
+.wrap{max-width:1312px;margin:auto;padding:0 36px}
+header{background:var(--white);border-bottom:1px solid var(--rule)}
+header .bar{padding-block:14px}
+.mark{background:var(--blue);color:var(--white);padding:6px;border-radius:9px;display:grid}
+.brand{font-size:1.16rem;font-weight:750;letter-spacing:-.03em}
+.small,small,.meta,.chip{font-size:.875rem;color:var(--dim);font-weight:500}
+.pill,.chip{display:inline-flex;align-items:center;gap:5px;background:var(--tint);color:var(--blue);border-radius:6px;padding:4px 9px;font-size:.875rem;font-weight:650}
+.chip{background:var(--note);color:var(--accent)}
+.dot{height:8px;width:8px;border-radius:50%;background:currentColor;display:inline-block}
+svg{width:18px;height:18px;flex:none;display:block}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.75rem;line-height:1.4;letter-spacing:-.04em}
+h2{font-size:1.14rem;letter-spacing:-.02em;margin-bottom:6px}
+h3{font-size:1.02rem}
+.top{padding:24px 0 18px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,32%);gap:20px;align-items:start}
+.paper,aside{background:var(--white);border:1px solid var(--rule);border-radius:14px;min-width:0}
+.head{padding:24px 30px 20px;border-bottom:1px solid var(--rule)}
+.head .meta{margin-top:6px}
+#blocks{padding:0 18px}
+.block{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:18px 10px 18px 0;position:relative}
+.block+.block{border-top:1px solid var(--rule)}
+.block.over{border-top:3px solid var(--blue)}
+.block.over.after{border-top:1px solid var(--rule);border-bottom:3px solid var(--blue)}.block .tools{display:flex;flex-direction:column;align-items:center}
+.tools button{width:44px;height:44px;padding:0;color:var(--dim)}
+.grip{cursor:grab;display:grid;place-items:center;color:var(--dim);height:20px}
+.ed{align-self:start}
+.btext{padding-top:5px;min-width:0}
+.btext p,.doc p,.history p{white-space:pre-wrap}
+pre,code,textarea{font-family:"SFMono-Regular",Consolas,monospace;font-size:.89rem;line-height:1.65}
+pre{margin:9px 0 0;padding:14px 17px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--rule);border-radius:8px}
+textarea{width:100%;resize:vertical;padding:14px}
+.add{border-top:1px solid var(--rule);padding:10px 20px}
+aside{position:sticky;top:16px}
+.tabs{border-bottom:1px solid var(--rule);padding:0 12px;gap:0}
+.tabs button{flex:1 0 66px;min-height:56px;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 4px 5px}
+.tabs [aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+#panel,.next{padding:20px 22px}
+.next{border-top:1px solid var(--rule)}
+.next button{width:100%;margin-top:12px}
+.history{margin-top:16px;max-height:390px;overflow:auto}
+.entry{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
+.entry:last-child{padding-bottom:0}
+.entry:not(:last-child):before{content:"";position:absolute;left:16px;top:32px;bottom:0;border-left:1px solid var(--rule)}
+.avatar{width:34px;height:34px;display:grid;place-items:center;font-weight:700;font-size:.875rem;color:var(--blue);background:var(--tint);border-radius:50%;z-index:1}
+.avatar.b{color:var(--accent);background:var(--note)}
+.avatar.c{background:var(--soft);color:var(--dim)}
+.entry strong{display:block;font-size:.94rem;margin:4px 0}
+.entry button{padding:3px 0;text-align:left;justify-content:space-between;width:100%;color:var(--ink);font-weight:600}.entry small{font-variant-numeric:tabular-nums}.entry:not(:last-child){padding-bottom:16px}
+@media(max-width:360px){.tabs button{flex-basis:50%}}
+.summary{margin-top:14px;padding:14px;background:var(--soft);border-radius:8px}
+.summary p{margin-top:4px}
+footer{padding:20px 0 32px}
+dialog{background:var(--white);color:var(--ink);width:min(650px,94vw);border:1px solid var(--rule);border-radius:14px;padding:24px;max-height:90vh}
+dialog::backdrop{background:rgba(10,23,40,.45)}
+dialog .actions{margin-top:20px;justify-content:flex-end}
+.change,.doc{margin-top:14px}
+.change>div{margin-top:6px;padding:12px;border-radius:8px}
+.old{background:var(--delete);color:var(--before)}
+.new{background:var(--tint);color:var(--blue)}
+#status{color:var(--blue)}
+#forPrint{display:none}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}aside{position:static}.wrap{padding-inline:20px}}
+@media(max-width:660px){.wrap{padding-inline:12px}.head{padding:18px 16px}#blocks{padding:0 10px}.block{grid-template-columns:44px minmax(0,1fr);gap:6px}.tools{grid-row:1/3}.ed{grid-column:2;justify-self:start}.top{padding:14px 0}.grip{display:none}.tools button,button,select{min-height:48px}.tabs button{font-size:.875rem}.tabs{padding:0 4px}.top .row:last-child{width:100%}h1{font-size:1.5rem}header .bar{padding-block:10px}dialog{padding:16px}.btext{padding-top:9px}}
+@media print{body>*{display:none!important}body{background:white;color:black}#forPrint{display:block!important}pre{background:white;color:black}h2{break-after:avoid}#forPrint small{color:#444}}
+</style>
+<header><div class="wrap bar">
+  <div class="row"><span class="mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 17 9 3h2l7 14M6 12h8"/></svg></span><span class="brand">Autograde</span><span class="small">　/　Python 프로그래밍　/　3조</span></div>
+  <div class="row"><span class="chip">화면 시안 · 작업 브랜치 1개 · 가상 서버 시각</span><button id="reset" class="flat">처음으로</button></div>
+</div></header>
+<main class="wrap">
+  <div class="bar top">
+    <div class="row"><label class="small" for="branch">현재 버전</label><select id="branch"><option value="work">작업본 · analysis</option><option value="main">기준본 · main</option></select></div>
+    <div class="row"><span class="small">내 역할　서윤 · 팀 대표</span><button id="print">인쇄 / PDF</button><button id="compare" class="primary">기준본과 비교</button></div>
+  </div>
+  <div class="workspace">
+    <section class="paper" aria-label="보고서">
+      <div class="head">
+        <h1>일별 기온 데이터 분석</h1>
+        <div class="meta" id="status" role="status"></div>
+      </div>
+      <div id="blocks"></div>
+      <div class="bar add" id="addRow"><button id="add" class="flat">＋ 블록 추가</button><span class="small">손잡이를 끌거나 화살표로 순서를 바꿉니다.</span></div>
+    </section>
+    <aside aria-label="팀 문서 검토">
+      <nav class="tabs" aria-label="문서 정보"><button class="flat" data-view="history">변경 이력</button><button class="flat" data-view="people">기여 내역</button><button class="flat" data-view="ai">분석 예시</button><button class="flat" data-view="time">시각 검토</button></nav>
+      <div id="panel"></div><div id="next" class="next"></div>
+    </aside>
+  </div>
+  <footer class="small">시안의 변경은 현재 탭에서만 유지됩니다. 서버 저장, 실제 팀 제출, AI 호출은 수행하지 않습니다. 실제 학생 정보는 입력하지 마세요.</footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="detail"></div><div class="row actions"><button id="close">닫기</button><button class="primary" id="confirm"></button></div></dialog>
+<div id="forPrint"></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const initial=[
+  {id:1,text:'## 실험 목적\n누락된 관측값을 제외하고 하루 평균 기온을 구한다. 빈 값을 0으로 바꾸면 결과가 어떻게 달라지는지 비교한다.'},
+  {id:2,text:'## 분석 방법\n```python\nvalues = [18, None, 22, 20]\nvalid = [v for v in values if v is not None]\nprint(sum(valid) / len(valid))\n```'},
+  {id:3,text:'## 실험 결과\n유효한 관측값은 3개이며 평균 기온은 20.0 ℃다.'},
+  {id:4,text:'## 결론\n기온을 집계할 때 누락된 값과 실제 0 ℃를 구별해야 한다.'}
+]
+let main=structuredClone(initial), work=structuredClone(main), mainRevision=1, locked=true, tab='history', nextId=5, dragged
+const log=[], receipts=[], members=Object.freeze(['서윤','지호','민재'])
+const selectedReceipt=()=>receipts.find(r=>r.key===$('branch').value)
+const current=()=>selectedReceipt()?.blocks||($('branch').value==='work'?work:main)
+const activity=()=>selectedReceipt()?.events||log
+const receiptInfo=r=>r.label+' · 기준본 v'+r.revision+' · 가상 접수 '+r.t+' KST'
+const get=(list,id)=>list.find(b=>b.id===id)
+const held=id=>locked&&id===2
+const title=b=>b?.text.split('\n')[0].replace(/^#+\s*/,'').slice(0,60)||'제목 없는 블록'
+const markup=b=>{
+  const lines=b.text.split('\n')
+  const heading=lines[0].startsWith('## ')?'<h2>'+esc(lines.shift().slice(3))+'</h2>':''
+  const code=lines[0]?.startsWith('```')&&lines.at(-1)==='```'
+  return heading+(code?'<pre>'+esc(lines.slice(1,-1).join('\n'))+'</pre>':'<p>'+esc(lines.join('\n'))+'</p>')
+}
+const sheet=list=>list.map(b=>'<section class="doc">'+markup(b)+'</section>').join('')
+function record(person,label,detail,kind='본문'){
+  const t = ['13:24:03','13:37:42','13:41:50','13:52:10'][log.length]
+    || new Date((13*3600+52*60+11+log.length)*1000).toISOString().slice(11,19)
+  log.unshift(Object.freeze({person,label,detail,kind,version:log.length+1,t}))
+}
+record('서윤','분석 목적과 결론 작성','관측 누락과 실제 0 ℃를 구분하는 실험 설계')
+record('지호','분석 방법 작성',markup(initial[1]))
+record('민재','결측값 처리 기준 검토','누락을 0으로 처리한 결과도 비교해 주세요.','검토')
+work[2].text+=' 빈 값을 0으로 계산하면 평균은 15.0 ℃로 낮아진다.'
+record('서윤','두 계산 결과 비교 추가',markup(work[2]))
+function dialog(title,html,ok,action){
+  $('modalTitle').textContent=title
+  $('detail').innerHTML=html
+  $('confirm').hidden=!ok
+  $('confirm').style.display=ok?'':'none'
+  $('confirm').textContent=ok||''
+  $('confirm').onclick=()=>{if(action?.()!==false)$('modal').close()}
+  $('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+const arrow=(id,delta,disabled)=>'<button data-op="'+(delta<0?'up':'down')+'" class="flat" aria-label="'+esc(title(get(work,id)))+(delta<0?' 위로':' 아래로')+'" '+(disabled?'disabled':'')+'><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'+(delta<0?'M4 13l6-6 6 6':'M4 7l6 6 6-6')+'"/></svg></button>'
+function render(msg){
+  const editing=current()===work, receipt=selectedReceipt()
+  $('compare').disabled=Boolean(receipt)
+  $('status').textContent=msg||(editing?'작업본 · '+work.length+'개 블록'+(locked?' · 지호가 분석 방법을 편집 중입니다.':' · 편집할 수 있습니다.'):(receipt?receiptInfo(receipt):'기준본 v'+mainRevision)+' · 읽기 전용 · '+current().length+'개 블록')
+  $('blocks').innerHTML=current().map((b,i)=>{
+    const busy=held(b.id)
+    const tools=editing&&!busy?'<span class="grip" draggable="true" title="끌어서 이동">⠿</span>'+arrow(b.id,-1,!i)+arrow(b.id,1,i===work.length-1):'<span class="meta">'+String(i+1).padStart(2,'0')+'</span>'
+    const button=busy?'<span class="chip"><span class="dot"></span>지호 편집 중</span>':'<button data-op="edit">편집</button>'
+    return '<article class="block" data-id="'+b.id+'"><div class="tools">'+tools+'</div><div class="btext">'+markup(b)+'</div><div class="ed">'+(editing?button:'')+'</div></article>'
+  }).join('')
+  $('addRow').style.display=editing?'':'none'
+  $('forPrint').innerHTML=printDocument()
+  panel()
+}
+function edit(id){
+  if(current()!==work||held(id))return
+  const before=get(work,id)
+  dialog(before?'블록 편집':'블록 추가','<label for="source">Markdown 원문</label><textarea maxlength="8000" id="source" rows="9" required></textarea><p class="small">시안은 ## 제목, 문단, 코드 블록을 표시합니다. 변경은 이 탭의 작업본에 기록됩니다.</p>','변경 기록',()=>{
+    const text=$('source').value.trim()
+    if(!text){$('source').value='';$('source').reportValidity();return false}
+    if(text===before?.text)return
+    const block={id:id||nextId++,text}
+    if(before)work[work.indexOf(before)]=block
+    else work.push(block)
+    record('서윤',title(block)+(before?' 수정':' 추가'),diff(before,block))
+    render('작업본에 기록했습니다. 기준본과 팀 제출본은 유지됩니다.')
+  })
+  $('source').value=before?.text||'## '
+  $('source').focus()
+}
+function move(id,to){
+  const index=work.indexOf(get(work,id))
+  if(current()!==work||held(id)||index<0||to<0||to>=work.length||index===to)return
+  const block=work.splice(index,1)[0]
+  work.splice(to,0,block)
+  record('서윤',title(block)+' 이동',(index+1)+'번째에서 '+(to+1)+'번째로 이동했습니다.','구조 정리')
+  render(title(block)+' 블록을 '+(to+1)+'번째로 옮겼습니다.')
+  const row=document.querySelector('[data-id="'+id+'"]')
+  const target=row.querySelector('[data-op="'+(index>to?'up':'down')+'"]:enabled')||row.querySelector('button:enabled')
+  target?.focus()
+}
+$('blocks').onclick=e=>{
+  const op=e.target.closest('button')?.dataset.op
+  if(!op)return
+  const id=Number(e.target.closest('article').dataset.id)
+  if(op==='edit')edit(id)
+  else move(id,work.indexOf(get(work,id))+(op==='up'?-1:1))
+}
+$('blocks').ondragstart=e=>{
+  if(!e.target.closest('.grip')){e.preventDefault();return}
+  dragged=Number(e.target.closest('article').dataset.id)
+  e.dataTransfer.setData('text/plain',String(dragged))
+}
+function clearOver(){document.querySelectorAll('.over').forEach(el=>el.classList.remove('over','after'))}
+$('blocks').ondragover=e=>{
+  const row=e.target.closest('article')
+  if(dragged&&row){
+    e.preventDefault()
+    clearOver()
+    row.classList.add('over')
+    if(work.indexOf(get(work,dragged))<work.indexOf(get(work,Number(row.dataset.id))))row.classList.add('after')
+  }
+}
+$('blocks').ondrop=e=>{
+  e.preventDefault()
+  const row=e.target.closest('article')
+  if(dragged&&row)move(dragged,work.indexOf(get(work,Number(row.dataset.id))))
+  clearOver();dragged=null
+}
+$('blocks').ondragend=()=>{clearOver();dragged=null}
+$('add').onclick=()=>edit()
+$('branch').onchange=()=>render()
+const diff=(before,after)=>'<div class="change">'+(before?'<div class="old"><b>이전</b>'+markup(before)+'</div>':'')+'<div class="new"><b>변경</b>'+markup(after)+'</div></div>'
+const changed=()=>work.filter(b=>get(main,b.id)?.text!==b.text)
+const moved=()=>work.filter(b=>get(main,b.id)).map(b=>b.id).join()!==main.map(b=>b.id).join()
+const count=()=>changed().length+Number(moved())
+const listOrder=list=>list.map(b=>esc(title(b))).join(' → ')
+function compare(){
+  const changes=changed().map(b=>diff(get(main,b.id),b)).join('')
+  const order=moved()?'<div class="change"><b>순서 변경</b><div class="old">'+listOrder(main)+'</div><div class="new">'+listOrder(work)+'</div></div>':''
+  const wait=locked&&changed().some(b=>held(b.id))
+  dialog('작업본 → 기준본',count()?'<p>변경한 본문과 순서를 확인하세요. 병합 후에도 팀 제출이 필요합니다.</p>'+order+changes+(wait?'<p>편집 중인 블록이 있습니다.</p>':''):'<p>두 버전의 내용과 순서가 같습니다.</p>',count()&&!wait?'기준본에 반영':'',()=>{
+    record('서윤','작업본을 기준본에 병합',order+changes,'병합')
+    main=structuredClone(work)
+    mainRevision++
+    $('branch').value='main'
+    render('기준본에 반영했습니다. 제출할 내용을 확인하세요.')
+  })
+}
+$('compare').onclick=compare
+function submit(){
+  const n=receipts.length+1, label='팀 제출본 '+n+'회차', key=n===1?'receipt':'receipt-'+n
+  const blocks=Object.freeze(structuredClone(main).map(Object.freeze))
+  dialog('팀 제출 미리보기','<p>'+label+'로 기준본 v'+mainRevision+'과 접수 시점의 팀 활동을 고정합니다. 이전 제출본은 그대로 남습니다.</p>'+sheet(blocks),'시안에서 팀 제출',()=>{
+    record('서윤',label+' 고정',sheet(blocks),'제출')
+    // Events are immutable. New activity only enters the live log, never older receipts.
+    const receipt=Object.freeze({key,label,blocks,revision:mainRevision,t:log[0].t,
+      events:Object.freeze(log.slice()),members,rubric:'실험 보고서 v1'})
+    receipts.push(receipt)
+    $('branch').add(new Option(label,key))
+    $('branch').value=key
+    render()
+  })
+}
+const avatar=name=>'<span class="avatar '+(name==='지호'?'b':name==='민재'?'c':'')+'">'+name[0]+'</span>'
+function panel(){
+  const receipt=selectedReceipt(), events=activity()
+  const scope=receipt?receipt.label+' 접수까지':'팀 전체 이력'
+  document.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===tab)))
+  if(tab==='history'){
+    $('panel').innerHTML='<div class="bar"><h3>팀 활동</h3><small>'+scope+' · '+events.length+'건</small></div><div class="history">'+events.map((v,i)=>'<div class="entry">'+avatar(v.person)+'<div><div class="bar"><b>'+v.person+'</b><small>'+v.kind+' · '+v.t+'</small></div><button class="flat" data-log="'+i+'" aria-label="'+v.version+'번 활동 '+esc(v.label)+' 자세히 보기"><span>'+esc(v.label)+'</span><span aria-hidden="true">→</span></button></div></div>').join('')+'</div>'
+  }else if(tab==='people'){
+    $('panel').innerHTML='<h3>참여자별 기여 근거</h3><p class="small">'+scope+' · 본문 변경과 검토를 구분합니다.</p>'+(receipt?.members||members).map(name=>'<div class="summary"><div class="row">'+avatar(name)+'<b>'+name+'</b></div>'+events.map((v,i)=>v.person===name?'<p><button class="flat" data-log="'+i+'">'+v.kind+' · '+esc(v.label)+'</button></p>':'').join('')+'</div>').join('')
+  }else if(tab==='time'){
+    const latest=events.find(v=>v.kind==='제출')
+    $('panel').innerHTML='<h3>접수 시각 확인</h3><p class="small">'+scope+' · 가상 서버 시각 (KST)</p><div class="summary"><div class="bar"><span>마감</span><b>14:00:00</b></div><div class="bar"><span>마지막 변경</span><b>'+events.find(v=>v.kind!=='제출').t+'</b></div><div class="bar"><span>'+(receipt?'이 회차 접수':'최근 접수')+'</span><b>'+(latest?latest.t:'아직 제출 전')+'</b></div></div><div class="summary"><b>다른 팀의 검토 사례</b><p>13시 59분에 보고서 8개 블록을 한 번에 반영했습니다. 이 사실만으로 부정행위를 판단할 수 없습니다.</p><button id="reason">검토 근거와 학생 설명 보기</button></div>'
+    $('reason').onclick=()=>dialog('기록 시각을 확인한 사례','<p>13시 32분부터 57분까지 실습실 네트워크 장애가 기록됐습니다. 학생은 오프라인에서 쓴 문서를 복구 후 올렸다고 설명했습니다.</p><div class="summary"><b>교수자 검토 예시</b><p>장애 시각과 학생의 설명이 일치해 추가 조치 없이 종료했습니다. 성적은 변경하지 않았습니다.</p></div>')
+  }else{
+    $('panel').innerHTML='<h3>재현성 검토 예시</h3><p class="small">최초 예시 문서에 대한 고정 의견입니다. 외부로 내용을 전송하지 않습니다.</p><div class="summary"><b>분석 방법 · 예외 처리</b><p>관측값이 모두 비어 있으면 유효한 값의 수가 0이 됩니다. 평균을 구하기 전에 이 경우의 출력 기준을 정하세요.</p><pre>sum(valid) / len(valid)</pre></div><div class="summary"><b>실험 결과 · 비교 기준</b><p>누락값을 제외할 때와 0으로 대체할 때 분모가 어떻게 달라지는지 표시하세요.</p></div>'
+  }
+  if(receipt){
+    $('next').innerHTML='<h3>'+receipt.label+' 고정 완료</h3><p class="small">접수 당시의 본문과 팀 활동을 표시합니다. 평가 기준은 '+receipt.rubric+'입니다.</p><button id="advance" class="primary">작업본으로 돌아가기</button>'
+    $('advance').onclick=()=>{$('branch').value='work';render();$('branch').focus()}
+    return
+  }
+  const pending=count()>0, latest=receipts.at(-1)
+  const done=latest?.revision===mainRevision
+  $('next').innerHTML=(locked?'<p class="small">지호가 편집을 마치는 상황을 재현합니다.</p><button id="finish">지호의 편집 완료 시연</button><hr style="border:0;border-top:1px solid var(--rule);margin:18px 0">':'')+'<h3>'+(pending?'기준본에 반영할 변경 '+count()+'건':done?'팀 제출본 고정 완료':'기준본 확인 완료')+'</h3><p class="small">'+(pending?'기준본과 비교한 뒤 팀 제출을 진행하세요.':done?'작업본을 수정해도 제출본은 유지됩니다.':'팀 대표가 현재 기준본을 제출할 수 있습니다.')+'</p><button id="advance" class="primary">'+(pending?'변경 검토하기':done?'팀 제출본 보기':'팀 제출 미리보기')+'</button>'
+  if(locked)$('finish').onclick=()=>{
+    locked=false
+    const block=get(work,2)
+    const before={...block}
+    block.text=block.text.replace('print(sum(valid) / len(valid))','print(sum(valid) / len(valid) if valid else "자료 없음")')
+    record('지호','빈 관측값 처리 추가',diff(before,block))
+    render('지호의 편집이 끝났습니다. 작업본에서 분석 방법을 편집할 수 있습니다.')
+  }
+  $('advance').onclick=pending?compare:done?()=>{$('branch').value=latest.key;render()}:submit
+}
+$('panel').onclick=e=>{
+  const item=e.target.closest('[data-log]')
+  if(item){const v=activity()[Number(item.dataset.log)];dialog(v.person+' · '+v.label,'<p class="small">모의 시각 '+v.t+' · 활동 #'+v.version+'</p>'+v.detail)}
+}
+document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{tab=el.dataset.view;panel()})
+function printDocument(){
+  const receipt=selectedReceipt()
+  const selected=receipt?receiptInfo(receipt):$('branch').selectedOptions[0].textContent
+  return '<h1>일별 기온 데이터 분석</h1><small>'+esc(selected)+' · 화면 시안</small>'+sheet(current())
+}
+$('print').onclick=()=>{
+  const doc=printDocument()
+  dialog('인쇄 / PDF 저장','<p>인쇄 창에서 PDF로 저장을 선택하세요. 공용 PC에 저장한 파일은 다른 사용자가 볼 수 있습니다.</p>'+doc,'인쇄 창 열기',()=>{
+    $('modal').close()
+    window.print()
+  })
+}
+$('reset').onclick=()=>dialog('시안을 처음으로 되돌릴까요?','이 탭에서 작성한 내용과 모의 제출본이 사라집니다.','처음으로',()=>location.reload())
+$('branch').value='work'
+render()
+</script>
+</html>

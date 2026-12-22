@@ -87,6 +87,36 @@ _GUIDANCE_MARKERS = {
 GUIDANCE_FILES = frozenset(_GUIDANCE_MARKERS) | {
     SUBMISSION_DEADLINE, 'web/src/features/student/StudentPortal.tsx', 'web/src/features/student/student.module.css',
 }
+# Report-free snapshots predate the new tables. A report release must carry
+# its edit and export paths together with the course erasure and grade readers.
+REPORT_MODULES = frozenset({
+    'src/autograde/lab_reports.py', 'src/autograde/report_git.py', 'src/autograde/instructor_reports.py',
+})
+REPORT_ASSETS = REPORT_MODULES | {
+    'web/src/features/student/LabReport.tsx', 'web/src/features/student/report.ts',
+    'web/src/features/student/report.module.css',
+}
+_REPORT_MARKERS = {
+    'src/autograde/course_admin.py': b'lab_reports',
+    'src/autograde/course_privacy_archive.py': b'lab_report_revisions',
+    'src/autograde/instructor_web.py': b'instructor_reports',
+    'src/autograde/instructor_navigation.py': b'can_manage_reports',
+    'src/autograde/instructor_portal.py': b'can_manage_reports',
+    'src/autograde/student_portal_api.py': b'lab_reports',
+    'src/autograde/platform_http.py': b'/assignments/[A-Za-z0-9_-]{1,256}/report',
+    'web/src/features/student/StudentPortal.tsx': b'LabReport',
+    'web/src/features/student/StudentScores.tsx': b'reportAction',
+    'web/src/lib/contracts/instructor.ts': b'"reports"',
+    'web/src/features/student/client.ts': rb'\/report$',
+    'web/src/features/student/model.ts': b'report_enabled',
+}
+REPORT_FILES = REPORT_ASSETS | frozenset(_REPORT_MARKERS) | {
+    'src/autograde/platform_state.py', 'src/autograde/student_portal_data.py',
+    'src/autograde/instructor_web_api.py', 'src/autograde/instructor_design.py',
+    'web/src/components/InstructorUI.tsx', 'web/src/features/navigation.ts',
+    'src/autograde/student_portal.py', 'src/autograde/student_attempt_view.py', 'src/autograde/published_grade.py',
+    'web/src/features/student/PracticeEditor.tsx', 'web/src/features/student/student.module.css',
+}
 TERM_FILES = frozenset({
     'src/autograde/instructor_semester_picker.py', 'src/autograde/python_semester.py',
     'src/autograde/workshops/python_semester.json',
@@ -301,6 +331,8 @@ def _check_term_wheel(source, wheel, selected, *, faculty_files=FACULTY_FILES):
         required |= TERM_IMPORT_FILES
     if SUBMISSION_DEADLINE in selected:
         required |= {name for name in GUIDANCE_FILES if name.startswith('src/')}
+    if REPORT_MODULES.intersection(selected):
+        required |= {name for name in REPORT_FILES if name.startswith('src/')}
     if FACULTY_FILES.intersection(selected):
         required |= faculty_files
     if FACULTY_STUDIO_FILES.intersection(selected):
@@ -321,6 +353,8 @@ def _check_term_wheel(source, wheel, selected, *, faculty_files=FACULTY_FILES):
                 raise ValueError('Python semester wheel contains an unlisted faculty studio file')
             if any(path.removeprefix('src/') in names for path in SEMESTER_CHECK_ASSETS.difference(selected)):
                 raise ValueError('Python semester wheel contains an unlisted results checker file')
+            if any(path.removeprefix('src/') in names for path in REPORT_MODULES.difference(selected)):
+                raise ValueError('Python semester wheel contains an unlisted lab report module')
             for path in sorted(required):
                 member = path.removeprefix('src/')
                 if (names.count(member) != 1 or archive.getinfo(member).file_size != (source / path).stat().st_size
@@ -387,6 +421,7 @@ def source_files(source, *, installed_snapshot=False):
     selected = {}
     checker = False
     guidance = False
+    reports = False
     cafe = False
     term_import = False
     for name in sorted(set(names)):
@@ -410,6 +445,8 @@ def source_files(source, *, installed_snapshot=False):
             term_import = True
         if name in _GUIDANCE_MARKERS and _GUIDANCE_MARKERS[name] in data:
             guidance = True
+        if name in _REPORT_MARKERS and _REPORT_MARKERS[name] in data:
+            reports = True
         if name in ('src/autograde/python_workshop.py', 'pyproject.toml') and b'python_cafe.json' in data:
             cafe = True
         del data
@@ -434,7 +471,10 @@ def source_files(source, *, installed_snapshot=False):
     if term_import or any(os.path.lexists(source / name) for name in TERM_IMPORT_MODULES):
         missing |= TERM_IMPORT_FILES.difference(selected)
         term_import = True
-    semester = term_import or checker or bool(TERM_FILES.intersection(selected)) or b'instructor_semester_picker' in routes
+    if reports or any(os.path.lexists(source / name) for name in REPORT_ASSETS):
+        missing |= REPORT_FILES.difference(selected)
+        reports = True
+    semester = reports or term_import or checker or bool(TERM_FILES.intersection(selected)) or b'instructor_semester_picker' in routes
     if semester:
         missing = missing | (TERM_FILES | {web}).difference(selected)
     if WEB_SUBMISSION_FILES.intersection(selected) or b'python_web_policy' in routes:
@@ -627,6 +667,9 @@ def check_python_runtime(root, profile):
     execute([py, '-I', '-c', WORKSHOP_CHECK])
     if (root / 'source/src/autograde/python_semester.py').is_file():
         execute([py, '-IB', '-c', TERM_CHECK])
+    if (root / 'source/src/autograde/lab_reports.py').is_file():
+        execute([py, '-IB', '-c', 'from autograde import lab_reports, report_git, instructor_reports, '
+                 'published_grade, student_attempt_view'])
     teaching = root / 'source/src/autograde/instructor_teaching.py'
     if teaching.is_file() and b'def render_python_precheck(' in teaching.read_bytes():
         execute([py, '-IB', '-c', 'from autograde.instructor_teaching import render_python_precheck; '

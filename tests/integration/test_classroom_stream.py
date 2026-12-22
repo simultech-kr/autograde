@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import json
 import threading
+import time
 
 import pytest
 
@@ -138,6 +139,22 @@ def test_bounded_stream_capacity_leaves_room_for_short_requests(stream):
             assert json.loads(second.read())['error']['code'] == 'classroom_stream_busy'
         with open_stream(stream, path='/healthz', auth=None, cookie=None) as health:
             assert health.status == 200
+
+
+def test_switching_to_a_report_frees_the_stream_before_the_next_poll(stream, monkeypatch):
+    monkeypatch.setattr(classroom_stream, 'POLL_SECONDS', 5)
+    monkeypatch.setattr(classroom_stream, 'HEARTBEAT_SECONDS', 10)
+    monkeypatch.setattr(classroom_stream, 'STREAM_SECONDS', 30)
+    with open_stream(stream) as response:
+        event(response, 'snapshot')
+    deadline = time.monotonic() + 1
+    while stream[1].http_activity.snapshot()['active'] and time.monotonic() < deadline:
+        time.sleep(.01)
+    assert not stream[1].http_activity.snapshot()['active']
+    assert len(stream[0].calls) == 1
+    with open_stream(stream) as response:
+        assert response.status == 200
+        event(response, 'snapshot')
 
 
 def test_last_event_id_reconnect_gets_full_authorized_snapshot(stream):

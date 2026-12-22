@@ -907,6 +907,13 @@ class InstructorWeb:
             response = self._student_request(method, course, route, form, session)
             self._scoped(authorization).courses.get_course(key)
             return response
+        reports = re.fullmatch(r'assignments/([A-Za-z0-9_-]+)/reports(?:/([1-9][0-9]{0,18})(?:/([0-9a-f]{40}))?)?', route)
+        if (route == 'reports' or reports) and self.assignments is not None:
+            from .instructor_reports import authorize, request
+            def reauthorize_reports():
+                current = self._scoped(authorization, touch_session=False)
+                authorize(current, current.courses.get_course(key))
+            return request(self, method, course, reports, form, session, reauthorize=reauthorize_reports)
         if route.startswith(('assignments', 'assignment-templates', 'grading-templates', 'drafts', 'checks')):
             if self.assignments is None:
                 raise PlatformNotFound()
@@ -2063,6 +2070,9 @@ class InstructorWeb:
         body += '<p class="hint">전체 제출은 웹과 IDE에서 제출한 학생을 중복 없이 셉니다. 웹 제출에는 IDE 수락이 필요 없습니다.</p><p class="hint">마감은 서버 접수 시각 기준입니다. 업로드 중 마감을 넘으면 새 제출은 거절될 수 있습니다.</p>'
         body += '<div class="actions">'
         body += self._semester_return(course, item, context)
+        if item['language'] == 'python' or item['origin'] == 'cli':
+            from .instructor_reports import settings_link
+            body += settings_link(self, course, assignment_id, release_path, context)
         if has_results_view(item):
             query = urlencode({'assignment_id': assignment_id})
             body += f'<a class="button" href="{base}/submissions?{_e(query)}">이 과제의 제출·미제출 명단</a>'
@@ -2279,6 +2289,9 @@ class InstructorWeb:
             setup_url = assignment_context_url(download_path, context) + '#browser-setup'
             label = '브라우저 실습 상태 확인' if self.principal and self.principal.read_only else '브라우저 실습 설정'
             body += f'<a class="ui-action primary" data-testid="browser-setup-link" href="{_e(setup_url)}">{label}</a>'
+        if draft.get('published_assignment_id') and draft['language'] == 'python':
+            from .instructor_reports import settings_link
+            body += settings_link(self, course, draft['published_assignment_id'], download_path, context)
         body += f'<a class="ui-action secondary" href="{_e(download_url)}">등록 파일·제출물 다운로드</a><a class="ui-action quiet" href="{_e(draft_url)}" target="_blank" rel="noopener">서버에 저장된 초안을 새 탭에서 확인</a></div>'
         body += '<details><summary>작성·저장 안내</summary><p><strong>통합 과제·채점 작성</strong> · 각 영역의 저장 버튼으로 서버에 저장합니다. 저장 중에도 다른 영역의 입력과 파일 선택을 유지합니다. 저장 완료를 확인한 뒤 검증·공개를 진행하세요.</p></details></div>'
         uploads = {item['role']: item for item in draft.get('uploads', [])}

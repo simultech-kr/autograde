@@ -986,10 +986,13 @@ class PlatformRequest:
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else
                             {'q', 'page', 'change', 'view', 'columns', 'cell'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/gradebook/gbook_[A-Za-z0-9_-]+', path) else
                             {'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+(?:/batch-review/mbatch_[0-9a-f]{32})?', path) else
+                            {'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/reports', path) else
+                            {'q', 'visibility', 'page', 'via'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/[A-Za-z0-9_-]+/reports(?:/[1-9][0-9]{0,18}(?:/[0-9a-f]{40})?)?', path) else
                             {'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/(?:assignments(?:/[A-Za-z0-9_-]+(?:/(?:document|downloads))?)?|drafts/[A-Za-z0-9_-]+(?:/downloads)?|checks/[A-Za-z0-9_-]+)', path) else set())
             if query and (self.command != 'GET' or
                           (getattr(facade, 'instructor', None) is None and not participation_page and path != '/app/student') or
                           ('checks' in query and (query['checks'] != 'review' or 'plan' in query)) or
+                          ('via' in query and query['via'] != 'assignment') or
                           not set(query) <= query_fields):
                 raise PlatformHTTPError(400, "invalid_request", "Unexpected query parameter")
             if self.command == "POST":
@@ -1075,13 +1078,16 @@ class PlatformRequest:
                         finally:
                             facade.admin_upload_slots.release()
                     else:
-                        document_edit = re.fullmatch(r"/courses/[^/]+/instructor/assignments/[^/]+/document", path)
+                        document_edit = re.fullmatch(r"/courses/[^/]+/instructor/assignments/[^/]+/(?:document|reports)", path)
                         # Two 32 KiB Python sources plus percent-encoding and small form fields.
                         python_edit = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts/[a-zA-Z0-9_-]+/python-code/(starter|grading)", path)
                         draft = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts(?:/[a-zA-Z0-9_-]+)?", path)
                         form = self._read_form(max_bytes=(256 if document_edit or python_edit or draft else 64) * 1024,
                                                max_fields=24 if python_edit else 400, multiline=True,
                                                draft_description=bool(draft))
+                elif re.fullmatch(r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/report", path):
+                    # 47 KiB of UTF-8 report blocks in unpadded base64url.
+                    form = self._read_form(max_bytes=64 * 1024, max_fields=5, multiline=True)
                 elif re.fullmatch(r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/submissions", path):
                     # Up to 32 KiB of UTF-8 in base64url plus the form envelope.
                     form = self._read_form(max_bytes=48 * 1024, max_fields=4, multiline=True)

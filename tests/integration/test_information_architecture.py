@@ -1,5 +1,6 @@
 """Navigation is scoped, shared with the API, and survives failed actions."""
 import base64
+import re
 
 import pytest
 
@@ -32,6 +33,57 @@ def test_course_hierarchy_has_safe_parent_for_each_workflow(setup, path, parent,
     links = Elements(rendered.body).all('a')
     assert [link['href'] for link in links if 'data-parent-link' in link] == [parent]
     assert back_label in rendered.body
+    _trail(rendered.body)
+
+
+def _trail(body):
+    markup = re.search(r'<nav class="page-breadcrumb" aria-label="현재 위치">(.*?)</nav>', body)[1]
+    current = [i for i in Elements(markup).all("span") if i.get("aria-current") == "page"]
+    assert len(current) == 1
+    links = [i['href'] for i in Elements(markup).all('a')]
+    assert len(links) + len(current) <= 3
+    return links
+
+
+def test_course_location_has_at_most_three_levels_for_every_menu_and_subtask(setup):
+    browser, _, courses, *_ = setup
+    web = browser.web
+    for module in ('content_service', 'student_materials', 'extension_distribution', 'exam_papers', 'rubrics', 'gradebook'):
+        setattr(web, module, object())
+    course = courses.get_course('come2201')
+    for group in course_groups(web, course):
+        for item in group['items']:
+            path = item['href']
+            html = web._page(item['label'], '', course=course, current_path=path).body
+            assert _trail(html) == (['/instructor'] if path == BASE else [BASE])
+    for path, feature in [
+        ('/drafts/d_example/downloads', 'assignments'),
+        ('/assignments/import-term/receipts/' + 'b' * 64, 'assignments'),
+        ('/submissions/bsub_own/compare/bsub_previous', 'submissions'),
+        ('/materials/mat_example/batch-review/mbatch_1', 'materials'),
+        ('/assignments/basn_example/reports', 'reports'),
+        ('/assignments/basn_example/reports/2/' + 'b' * 40, 'reports'),
+    ]:
+        html = web._page('검토', '', course=course, current_path=BASE + path).body
+        assert _trail(html) == [BASE, BASE + '/' + feature]
+        assert [a['href'] for a in Elements(html).all('a') if a.get('aria-current') == 'page'] == [BASE + '/' + feature]
+
+
+def test_report_return_is_scoped_to_a_known_origin_and_list_context(setup):
+    browser, _, courses, *_ = setup
+    web = browser.web
+    course = courses.get_course('come2201')
+    path = BASE + '/assignments/basn_demo/reports'
+    for context, expected in [
+        ({'q':'abc', 'page':'3'}, BASE + '/reports?q=abc&page=3'),
+        ({'via':'assignment','q':'abc'}, BASE + '/assignments/basn_demo?q=abc'),
+        ({'via':'https://other.invalid','return_to':'/outside'}, BASE + '/reports'),
+    ]:
+        html = web._page('보고서 관리', '', course=course, current_path=path, current_query=context).body
+        assert _trail(html)[1].split('?')[0] == BASE + '/reports'
+        assert next(a['href'] for a in Elements(html).all('a') if 'data-parent-link' in a) == expected
+    for status in ('preparation', 'archived'):
+        assert 'reports' not in {i['id'] for g in course_groups(web, dict(course, status=status)) for i in g['items']}
 
 
 def test_unknown_page_and_failed_form_still_have_parent_and_current_menu(setup):
@@ -52,6 +104,7 @@ def test_next_bootstrap_uses_the_same_menu_and_hides_disabled_modules(setup):
     course = response.body['courses'][0]
     assert course['navigation'] == course_groups(web, courses.get_course('come2201'))
     ids = {item['id'] for group in course['navigation'] for item in group['items']}
+    assert 'reports' in ids
     assert not ids & {'materials', 'content', 'extensions', 'exam-papers', 'rubrics'}
     for module in ('content_service', 'student_materials', 'extension_distribution', 'exam_papers', 'rubrics'):
         setattr(web, module, object())

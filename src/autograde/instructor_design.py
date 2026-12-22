@@ -8,6 +8,7 @@ from html import escape
 from urllib.parse import urlsplit
 
 _ICONS = {
+    'reports': '<path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/>',
     'home': '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
     'students': '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/>',
     'assignments': '<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>',
@@ -27,7 +28,7 @@ def icon(name):
 
 def navigation_icon(url):
     segment = urlsplit(url).path.rstrip('/').split('/')[-1]
-    name = {'students': 'students', 'registrations': 'students', 'assignments': 'assignments',
+    name = {'students': 'students', 'registrations': 'students', 'assignments': 'assignments', 'reports': 'reports',
             'submissions': 'results', 'rubrics': 'results', 'classroom': 'classroom',
             'environments': 'classroom', 'operations': 'classroom', 'settings': 'settings',
             'content': 'folder', 'materials': 'folder', 'exam-papers': 'folder', 'gradebook': 'results',

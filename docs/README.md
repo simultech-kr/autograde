@@ -1,5 +1,7 @@
 # Documentation
 
+- [Python 개인 실습 보고서 사용법](operations/python-lab-reports.md)과 [교육용 문서 작성 설계](architecture/collaborative-technical-writing.md)에서 과제별 양식, 실행 근거 연결, Git 이력과 교수자 검토 과정을 확인할 수 있다.
+
 [채택한 설계 결정](../design/adr/0007-institution-practice-and-grading.md) · [기관 제품화 로드맵](operations/product-roadmap.md)
 
 - [GS 1등급 사전상담 준비 자료](certification/gs/README.md). TTA 사전 체크리스트, 제품설명서, 사용자취급설명서와 기관설치형 후보의 시험 결과를 확인할 수 있다.

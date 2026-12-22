@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { courseReadRetryAt, studentRequest, StudentApiError } from "./client";
 import {canResumePrivate, usableClaim, ResumeBarrier, copyHandoffValue} from "./continuity";
 import { parseBootstrap, parseCourse, parseClaim, coursePath, courseKey, courseMeta, timeText, scoreText, submissionState, stages, remainingSeconds, RequestVersion, StudentContractError,
-  studentAddress, type StudentView as View, type Bootstrap, type CourseData, type Course, type Receipt, type Claim } from "./model";
+  studentAddress, type StudentView as View, type Bootstrap, type Assignment, type CourseData, type Course, type Receipt, type Claim } from "./model";
 import s from "./student.module.css";
 import { courseLocationLabels } from "../../lib/courseLabel.ts";
 import { PortalLink, PortalLocation } from "../../components/PortalLocation.tsx";
@@ -16,6 +16,8 @@ import {StudentPrivacy} from "./StudentPrivacy.tsx";
 import {StudentCourseCatalog} from "./StudentCourseCatalog.tsx";
 import {StudentHome} from "./StudentHome.tsx";
 import {StudentMaterials} from "./StudentMaterials.tsx";
+import {LabReport} from "./LabReport.tsx";
+import type {BrowserRun} from "./report.ts";
 import {PythonSubmission} from "./PythonSubmission.tsx";
 import {parseWebReceipt, webAttempt, type WebReceipt} from "./webSubmission.ts";
 import {PracticeDownload} from "./PracticeDownload.tsx";
@@ -116,6 +118,7 @@ export function StudentPortal() {
   const [historyEntry, setHistoryEntry] = useState(0);
   // Keep edits across the receipt → assignment round trip, never in browser
   // storage, the URL or an account-independent module variable.
+  const [reportRun, setReportRun] = useState<{key: string; course: string; revision: string; run: BrowserRun} | null>(null);
   const [practiceDrafts] = useState(() => new Map<string, PracticeDraft>());
   // Keep the editor fast. Only the transition into/out of unsent work needs
   // to re-render the portal. Acknowledged drafts remain available for revision.
@@ -135,6 +138,7 @@ export function StudentPortal() {
   const lostRenewal = useRef<{expiresAt: number; clockOffset: number} | null>(null);
   const renewedSession = useRef<string | null>(null);
   const lastAddress = useRef("");
+  const reportBack = useRef<(() => boolean) | null>(null);
   const [navigationFocus, setNavigationFocus] = useState<"heading" | {assignmentId: string} | null>(null);
   const privacyRef = useRef(privacy), selectedCourseRef = useRef(selectedCourse), claimRef = useRef(claim);
   privacyRef.current = privacy; selectedCourseRef.current = selectedCourse; claimRef.current = claim;
@@ -206,6 +210,7 @@ export function StudentPortal() {
   const discardPrivate = useCallback(() => {
     clearStudentSearches();
     practiceDrafts.clear();
+    setReportRun(null);
     renewedPractice.current = null;
     lostRenewal.current = null;
     renewedSession.current = null;
@@ -321,6 +326,7 @@ export function StudentPortal() {
       discardPrivate();
     } else {
       // A different course may have been withdrawn while this one was open.
+      setReportRun(old => old && next.courses.some(row => row.enrolled && row.course_key === old.course) ? old : null);
       for (const [key, draft] of practiceDrafts) {
         if (!next.courses.some(row => row.enrolled && row.course_key === draft.course)) practiceDrafts.delete(key);
       }
@@ -368,8 +374,12 @@ export function StudentPortal() {
   useEffect(() => {
     disposed.current = false;
     setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    function readRoute() {
+    function readRoute(event?: PopStateEvent) {
+      // Dismiss the in-page editor without resetting the selected score,
+      // expanded feedback, course filters or the submission being polled.
+      if (event && reportBack.current?.()) return;
       const oldAddress = lastAddress.current;
+      if (event?.state?.autogradeLabReport && oldAddress === window.location.href) return;
       lastAddress.current = window.location.href;
       if (oldAddress && oldAddress !== lastAddress.current && oldAddress.split("#")[0] === lastAddress.current.split("#")[0]) return;
       setClaimFailure(null); setWebReceipt(null); setDeadlineIssue(null);
@@ -728,6 +738,19 @@ export function StudentPortal() {
   const currentLabel = courseLabels.get(selectedCourse);
   const tabTitle = courseMenu.find(([key]) => key === view)?.[1];
   const locationTitle = currentCourse && tabTitle ? view === "course" ? `${currentLabel} · ${tabTitle}` : tabTitle : title;
+  function reportAction(assignment:Assignment, receipt?:Receipt) {
+    if (!activeData || assignment.report_enabled !== true || (assignment.opens_at && Date.parse(assignment.opens_at) > serverNow)) return null;
+    const key = draftKeyFor(activeData.student_key, activeData.csrf, selectedCourse, assignment.assignment_id);
+    const name = [assignment.title, assignment.title_context].filter(Boolean).join(" · ");
+    const closed = Boolean(assignment.due_at && Date.parse(assignment.due_at) <= serverNow);
+    return <LabReport key={key} student={activeData.student_key} course={selectedCourse} assignment={assignment.assignment_id}
+      title={name} courseLabel={currentLabel || title} from={view === "scores" ? "scores" : "course"} back={reportBack}
+      preferredSubmission={receipt?.assignment_id === assignment.assignment_id ? receipt.submission_id : undefined}
+      csrf={activeData.csrf} visible={privacy === "visible"} disabled={busy || claimBusy || Boolean(courseError)}
+      closed={closed} remainingSeconds={remaining} onDenied={feedbackDenied}
+      onMutationStart={() => resumeBarrier.current.begin()} onMutationEnd={finishMutation}
+      run={reportRun?.key === key && reportRun.revision === assignment.web_submission_revision ? reportRun.run : null} />;
+  }
   const courseParent = currentCourse && (view === "scores" || view === "materials");
   const homeLink = {href: studentAddress("home"), label: "내 수업", onFollow: () => route("home")};
   const ancestors: {href: string; label: string; onFollow?: () => void}[] = student && view !== "home" ? [homeLink] : [{href: "/", label: "포털 안내"}];
@@ -878,7 +901,7 @@ export function StudentPortal() {
             aria-current={view === key ? "page" : undefined}>{label}</PortalLink>)}</nav>
         {view === "scores" && <StudentScores key={`${activeData.student_key}:${activeData.csrf}:${selectedCourse}:${historyEntry}`}
           navigationScope={boot?.navigation_scope} data={activeData} now={serverNow} stale={Boolean(courseError)}
-          webReceipt={currentReceipt} onDenied={feedbackDenied} onOpenAssignment={id => route("course", selectedCourse, id)}
+          reportAction={reportAction} webReceipt={currentReceipt} onDenied={feedbackDenied} onOpenAssignment={id => route("course", selectedCourse, id)}
           onOpenRecord={id => route("scores", selectedCourse, id)} />}
         {view === "materials" && <StudentMaterials key={`${activeData.student_key}:${activeData.csrf}:${selectedCourse}:${historyEntry}`} navigationScope={boot?.navigation_scope} data={activeData} onRefresh={() => void refreshCourse()} />}
         {view === "course" && <>
@@ -941,12 +964,14 @@ export function StudentPortal() {
               {failure && <p role="alert" className={s.error}>{failure.message}</p>}
               {draft?.code && !sending && (!practice || draft.revision !== webRevision) && privacy === "visible" && !courseError &&
                 <PracticeRecovery name={name} code={draft.code} closed={closed} />}
+              {reportAction(assignment)}
               {webRevision && <PythonSubmission
                 key={JSON.stringify([activeData.student_key, activeData.csrf, selectedCourse, historyEntry, assignment.assignment_id, webRevision])}
                 student={activeData.student_key} course={selectedCourse} assignment={assignment.assignment_id} title={name}
                 deadline={{dueAt: assignment.due_at, now: serverNow}}
                 csrf={activeData.csrf} revision={webRevision} resubmission={Boolean(receipt || assignment.has_submission)}
                 practice={practice ? {
+                  onReportRun: assignment.report_enabled ? run => setReportRun({key:draftKey, course:selectedCourse, revision:webRevision, run}) : undefined,
                   draft: draft?.revision === webRevision ? draft.code : undefined,
                   remainingSeconds: remaining, resume: draft?.resume === true && draft.revision === webRevision,
                   onResume: () => { if (draft) draft.resume = false; },

@@ -90,7 +90,7 @@ function course(value: unknown): Course {
 
 function navigationGroups(value: unknown, key?: string): NavigationGroup[] {
   const seen = new Set<string>();
-  const coursePaths = ["", "classroom", "assignments", "submissions", "semester-results", "gradebook", "rubrics", "content", "materials", "exam-papers", "students", "registrations", "environments", "extensions", "settings"];
+  const coursePaths = ["", "classroom", "assignments", "reports", "submissions", "semester-results", "gradebook", "rubrics", "content", "materials", "exam-papers", "students", "registrations", "environments", "extensions", "settings"];
   const allowed = new Set(key ? coursePaths.map(path => `/courses/${key}/instructor${path ? `/${path}` : ""}`)
     : ["/instructor", "/instructor/admin", "/instructor/operations", "/instructor/account", "/instructor/accounts", "/", "/student", "/app/student"]);
   if (key) allowed.add(`/app?${new URLSearchParams({course_key: key})}`);

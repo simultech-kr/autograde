@@ -6,7 +6,7 @@ IDE bearer token nor exposes grader paths, private feedback or another student.
 import hmac
 import re
 
-from .platform_service import PlatformAPIError, PlatformResponse
+from .platform_service import PlatformAPIError, PlatformBinaryResponse, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 from .student_portal_data import submission_overview
 
@@ -20,7 +20,26 @@ def _json(status, result=None, *, code=None, message=None):
 
 
 def request(portal, method, path, form, cookies, origin):
-    from . import python_lab_sharing, python_web_policy, python_web_submission
+    from . import lab_reports, python_lab_sharing, python_web_policy, python_web_submission, report_git
+    report = lab_reports.API.fullmatch(path)
+    if report:
+        if method != 'POST':
+            return _json(405, code='method_not_allowed', message='과제 화면에서 보고서를 여세요.')
+        if origin != portal.web_url:
+            return _json(403, code='invalid_origin', message='학생 포털 주소에서 다시 시도하세요.')
+        try:
+            result = lab_reports.request(portal, *report.groups(), cookies, form)
+            return result if isinstance(result, PlatformBinaryResponse) else _json(200, result)
+        except PlatformAPIError as exc:
+            return _json(exc.status, code=exc.code, message=exc.safe_message)
+        except PlatformNotFound:
+            return _json(404, code='report_not_found', message='보고서 또는 연결할 제출본을 찾을 수 없습니다.')
+        except PlatformAccessDenied:
+            return _json(403, code='course_access_denied', message='로그인과 수강 상태를 확인하세요.')
+        except PlatformConflict:
+            return _json(409, code='report_changed', message='보고서나 양식이 바뀌었습니다. 작성 중인 내용을 복사한 뒤 최신본을 확인하세요.')
+        except report_git.ReportGitError:
+            return _json(503, code='report_unavailable', message='저장 이력을 확인하지 못했습니다. 교수자에게 문의하세요.')
     submission = python_web_submission.API.fullmatch(path)
     if submission:
         if method != 'POST':
@@ -104,7 +123,10 @@ def request(portal, method, path, form, cookies, origin):
             overview = submission_overview(service.state, session.credential, assignment_id=target)
             shared = python_lab_sharing.shared_ids(portal, course, overview['assignments'])
             revisions = python_web_policy.available_revisions(portal, course, overview['assignments'])
+            reports = lab_reports.enabled_assignments(service.state, course, overview['assignments'])
             for item in overview['assignments']:
+                if item['assignment_id'] in reports:
+                    item['report_enabled'] = True
                 if item['assignment_id'] in revisions:
                     item['web_submission_revision'] = revisions[item['assignment_id']]
                 if item['assignment_id'] in shared:

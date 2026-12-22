@@ -46,6 +46,7 @@ def results_url(web, course, query=None):
 COURSE_GROUPS = (
     ('수업', (('home', '', '수업 개요', None), ('classroom', 'classroom', '실습 교실', None))),
     ('과제·평가', (('assignments', 'assignments', '과제 관리', 'assignments'),
+                 ('reports', 'reports', '실습 보고서', 'assignments'),
                  ('results', 'submissions', '제출·채점 현황', None),
                  ('semester-results', 'semester-results', '학기 과제 정산', 'assignments'),
                  ('gradebook', 'gradebook', '성적표 관리', 'gradebook'),
@@ -69,12 +70,22 @@ def can_review_semester(web):
     return not web.principal or web.principal.role in {'admin', 'instructor'}
 
 
+def can_manage_reports(web, course):
+    """Draft writing is only available to a teacher of the current live course."""
+    if course['status'] != 'active' or getattr(web, 'assignments', None) is None:
+        return False
+    principal = web.principal
+    return (principal is None or (not principal.read_only and can_review_semester(web)
+                                  and principal.allows(course['course_key'])))
+
+
 def course_groups(web, course):
     base = web._base(course)
     groups = []
     for label, definitions in COURSE_GROUPS:
         items = [dict(id=key, label=title, href=base + ('/' + segment if segment else ''))
                  for key, segment, title, capability in definitions
+                 if key != 'reports' or can_manage_reports(web, course)
                  if key != 'semester-results' or (can_review_semester(web) and course['status'] != 'archived')
                  if capability is None or getattr(web, capability, None) is not None]
         for item in items:
@@ -109,56 +120,86 @@ def navigation_groups(web, course):
     return [(group['label'], [(item['href'], item['label']) for item in group['items']]) for group in groups]
 
 
-def page_ancestors(web, course, path, *, query=None, course_label=None):
-    """Ordered ancestor destinations, including an explicit nearest parent."""
-    ancestors = [('/instructor', '교수자 포털')]
-    if course:
+def course_section(base, path):
+    """Resolve the task once for both the active menu and the location trail."""
+    if not path.startswith(base + '/'):
+        return ''
+    parts = path[len(base) + 1:].split('/')
+    if parts[0] == 'assignments' and parts[2:3] == ['reports']:
+        return 'reports'
+    if parts[0] in {'drafts', 'checks', 'assignment-templates', 'grading-templates'}:
+        return 'assignments'
+    return parts[0]
+
+
+def _local_return(base, parts, section, query):
+    """Optional return within the task. Sibling views are not extra menu tiers."""
+    from .instructor_assignment_catalog import assignment_context_url
+    if parts[:3] == ['assignments', 'import-term', 'receipts']:
+        return assignment_context_url(base + '/assignments/import-term', query), 'Python 학기 ZIP 가져오기'
+    if (len(parts) <= 2 or parts[1] in {'bulk', 'new', 'import'}
+            or not re.fullmatch(r'[A-Za-z0-9_-]+', parts[1])):
+        return None
+    parent = base + '/' + parts[0] + '/' + parts[1]
+    if section == 'reports':
+        if len(parts) > 3:
+            from .instructor_reports import report_context_url
+            return report_context_url(parent + '/reports', query) + '#report-list', '실습 보고서 관리'
+        if query.get('via') == 'assignment':
+            return assignment_context_url(parent, query), '과제 상세'
+        return None
+    labels = {'drafts': '과제 작성', 'assignments': '과제 상세', 'materials': '자료 배포 상세',
+              'exam-papers': '시험지 상세', 'content': '강의자료 상세',
+              'submissions': '제출 이력', 'gradebook': '성적표 검토'}
+    if parts[0] in labels:
+        if parts[0] in {'assignments', 'drafts'}:
+            parent = assignment_context_url(parent, query)
+        return parent, labels[parts[0]]
+    return None
+
+
+def _page_targets(web, course, path, query, course_label):
+    """Global portal OR selected course → feature → task. Return links can be more specific."""
+    if course and path != web._base(course):
+        from .instructor_assignment_catalog import assignment_context_url
         base = web._base(course)
-        if path == base:
-            return ancestors
-        ancestors.append((base, course_label or course_location_label(course)))
-        suffix = path[len(base) + 1:] if path.startswith(base + '/') else ''
-        parts = suffix.split('/')
-        segment = parts[0]
-        mapped = 'assignments' if segment in {'drafts', 'checks', 'assignment-templates', 'grading-templates'} else segment
-        item = next((item for group in course_groups(web, course) for item in group['items']
-                     if item['id'] == ('results' if mapped == 'submissions' else mapped)), None)
-        if mapped == 'assignments' and item:
-            from .instructor_assignment_catalog import assignment_catalog_context, assignment_catalog_url
-            item = dict(item, href=assignment_catalog_url(base, assignment_catalog_context(query or {})))
-        if item and base + '/' + mapped != path:
-            ancestors.append((item['href'], item['label']))
-        # Only known detail pages may be parents; POST actions are never links.
-        if parts[:3] == ['assignments', 'import-term', 'receipts']:
-            from .instructor_assignment_catalog import assignment_context_url
-            ancestors.append((assignment_context_url(base + '/assignments/import-term', query or {}), 'Python 학기 ZIP 가져오기'))
-        elif len(parts) > 2 and parts[1] not in {'bulk', 'new', 'import'} and re.fullmatch(r'[A-Za-z0-9_-]+', parts[1]):
-            labels = {'drafts': '과제 작성', 'assignments': '과제 상세', 'materials': '자료 배포 상세',
-                      'exam-papers': '시험지 상세', 'content': '강의자료 상세',
-                      'submissions': '제출 이력', 'gradebook': '성적표 검토'}
-            if segment in labels:
-                parent = base + '/' + segment + '/' + parts[1]
-                if segment in {'assignments', 'drafts'}:
-                    from .instructor_assignment_catalog import assignment_context_url
-                    parent = assignment_context_url(parent, query or {})
-                ancestors.append((parent, labels[segment]))
-        return ancestors
+        root = (base, course_label or course_location_label(course))
+        section = course_section(base, path)
+        key = 'results' if section == 'submissions' else section
+        item = next((i for group in course_groups(web, course) for i in group['items'] if i['id'] == key), None)
+        if not item or path == base + '/' + section:
+            return [root], root
+        target = item['href']
+        if section == 'assignments':
+            target = assignment_context_url(target, query)
+        elif section == 'reports' and query.get('via') != 'assignment':
+            target = assignment_context_url(target, {k: query[k] for k in ('q', 'page') if k in query})
+        feature = (target, item['label'])
+        local = _local_return(base, path[len(base) + 1:].split('/'), section, query)
+        return [root, feature], local or feature
     if path == '/instructor':
-        return [('/', '포털 안내')]
+        home = ('/', '포털 안내')
+        return [home], home
+    ancestors = [('/instructor', '교수자 포털')]
     if path.startswith('/instructor/admin/') and can_manage_courses(web):
         ancestors.append(('/instructor/admin', '교과목·분반 관리'))
     elif path.startswith('/instructor/operations/') and can_manage_courses(web):
         ancestors.append(('/instructor/operations', '서버·실습실 운영'))
-    return ancestors
+    return ancestors, ancestors[-1]
+
+
+def page_ancestors(web, course, path, *, query=None, course_label=None):
+    """Contextual return destinations, from the current workspace to the nearest parent."""
+    trail, parent = _page_targets(web, course, path, query or {}, course_label)
+    return [*trail[:-1], parent]
 
 
 def page_location(web, course, path, title, *, query=None, course_label=None):
-    ancestors = page_ancestors(web, course, path, query=query, course_label=course_label)
+    ancestors, (url, label) = _page_targets(web, course, path, query or {}, course_label)
     e = lambda value: escape(str(value), quote=True)
     crumbs = ''.join(f'<a href="{e(url)}">{e(label)}</a><span aria-hidden="true">/</span>'
                      for url, label in ancestors)
     crumbs += f'<span aria-current="page">{e(title)}</span>'
-    url, label = ancestors[-1]
     if course and url == web._base(course):
         label = '수업 개요'
     last = ord(label[-1]) if label else 0

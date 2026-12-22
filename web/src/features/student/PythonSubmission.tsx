@@ -1,5 +1,6 @@
 "use client";
 
+import type {BrowserRun} from "./report.ts";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {StudentApiError, studentRequest} from "./client.ts";
 import {coursePath} from "./model.ts";
@@ -11,7 +12,7 @@ import s from "./student.module.css";
 type Props = {
   student: string; course: string; assignment: string; title: string; revision: string; csrf: string;
   deadline: Deadline;
-  practice?: {draft: string | undefined; onDraft: (code: string, starter: string) => void;
+  practice?: {onReportRun?: (run: BrowserRun) => void; draft: string | undefined; onDraft: (code: string, starter: string) => void;
     remainingSeconds: number; resume: boolean; onResume: () => void;
     onRenew: (password: string, code: string) => Promise<string | null>};
   disabled: boolean; resubmission: boolean; begin: (id: string, preview: string) => boolean; finish: () => void;
@@ -99,7 +100,7 @@ export function PythonSubmission(props: Props) {
 
   const toggle = open ? "제출 창 닫기" : props.resubmission ? "웹에서 다시 제출" : "웹에서 공식 제출";
   return <>
-  {props.practice && <PracticeLaunch course={props.course} assignment={props.assignment} csrf={props.csrf} title={props.title}
+  {props.practice && <PracticeLaunch onReportRun={props.practice.onReportRun} course={props.course} assignment={props.assignment} csrf={props.csrf} title={props.title}
     remainingSeconds={props.practice.remainingSeconds} deadline={props.deadline} onRenew={props.practice.onRenew}
     selected={fromEditor ? null : file} previewSlot={open ? previewSlot : null} onPreparing={onPreparing}
     resume={props.practice.resume} onResume={props.practice.onResume}

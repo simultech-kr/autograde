@@ -13,7 +13,7 @@ export type Bootstrap = {
   navigation_scope?: string;
   student: { student_key: string; verified: boolean } | null; courses: Course[]; api_base_url: string; message?: string;
 };
-export type Assignment = { web_submission_revision?: string; environment_package?: "python-3.12"; practice_zip?: boolean; title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
+export type Assignment = { report_enabled?: boolean; web_submission_revision?: string; environment_package?: "python-3.12"; practice_zip?: boolean; title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
 export type Receipt = {
   submission_id: string; assignment_id: string; title: string; assignment_key: string; received_at: string;
   state: string; code_version: string; score: number | null; max_score: number | null; published_at: string | null; version: number;
@@ -136,6 +136,7 @@ function receipt(value: unknown): Receipt {
 function assignment(value: unknown): Assignment {
   const item = object(value);
   return {assignment_id: identifier(item.assignment_id), assignment_key: str(item.assignment_key), title: str(item.title),
+    ...(item.report_enabled === true ? {report_enabled:true} : {}),
     ...(item.environment_package === "python-3.12" ? {environment_package: "python-3.12"} : {}),
     ...(item.environment_package === "python-3.12" && typeof item.web_submission_revision === "string" && /^[0-9a-f]{64}$/.test(item.web_submission_revision)
       ? {web_submission_revision:item.web_submission_revision} : {}),

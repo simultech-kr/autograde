@@ -11,7 +11,7 @@ from html import escape
 from .portal_runtime_view import STATES as RUNTIME_STATES, overview as runtime_overview, time_label
 from .instructor_design import navigation_icon, task_card
 from .course_labels import SEMESTER, section_label
-from .instructor_navigation import can_manage_courses, navigation_groups, results_url
+from .instructor_navigation import can_manage_courses, can_manage_reports, course_section, navigation_groups, results_url
 
 
 STATUS = {'active': '운영', 'preparation': '준비', 'archived': '보관'}
@@ -76,10 +76,8 @@ def navigation(web, course, current_path):
     groups = navigation_groups(web, course)
     selected = current_path
     base = web._base(course) if course else ''
-    if course and any(current_path.startswith(base + '/' + segment) for segment in ('drafts', 'checks', 'assignment-templates', 'grading-templates')):
-        selected = base + '/assignments'
-    if course and current_path.startswith(base + '/submissions'):
-        selected = results_url(web, course)
+    if course and (section := course_section(base, current_path)):
+        selected = results_url(web, course) if section == 'submissions' else base + '/' + section
     active = None
     for _, links in groups:
         for url, _ in links:
@@ -155,6 +153,8 @@ def portal_home(web, query):
                      f'<div class="actions"><a class="primary" href="{_e(base)}">수업 열기</a>')
             if web.assignments is not None:
                 body += f'<a href="{_e(base)}/assignments">과제 관리</a>'
+            if can_manage_reports(web, course):
+                body += f'<a href="{_e(base)}/reports" data-testid="course-reports">실습 보고서</a>'
             body += (f'<a href="{_e(results_url(web, course))}">제출·채점 현황</a>'
                      f'<a href="{_e(base)}/classroom">실습 교실</a></div></article>')
         body += '</div>'
@@ -184,6 +184,8 @@ def course_workflows(web, course):
     if web.extension_distribution is not None:
         teaching.append((base + '/extensions', 'IDE 확장 업데이트', '수업에 필요한 확장을 승인하고 설치·업데이트를 전달합니다.'))
     review = [(results_url(web, course), '제출·점수 확인', '최신 제출과 이전 최고점을 비교하고, 미제출 학생·코드·제출 이력을 확인합니다.')]
+    if can_manage_reports(web, course):
+        review.append((base + '/reports', '실습 보고서', 'Python 과제별 양식을 설정하고 학생의 코드, 실행 결과와 작성 이력을 확인합니다.'))
     if getattr(web, 'gradebook', None) is not None:
         review.append((base + '/gradebook', '엑셀 성적표 공개', '중간·기말·출석 등 엑셀 항목을 학번으로 연결해 학생에게 본인 점수만 공개합니다.'))
     if web.rubrics:

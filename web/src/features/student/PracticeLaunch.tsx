@@ -1,5 +1,6 @@
 "use client";
 
+import type {BrowserRun} from "./report.ts";
 import {useEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {StudentApiError} from "./client.ts";
@@ -23,6 +24,7 @@ type Props = {
   onResume: () => void;
   onDraft: (code:string, starter:string) => void;
   onStart: () => void;
+  onReportRun?: (run: BrowserRun) => void;
   onUse: (code:string) => void;
   onDenied: () => void;
   onStale: (message:string) => void;
@@ -151,7 +153,7 @@ export function PracticeLaunch(props:Props) {
   </div>;
   return <>
     {selected ? props.previewSlot && createPortal(launch, props.previewSlot) : launch}
-    {lab && <PracticeEditor lab={lab} title={props.title} initialCode={draft ?? lab.lesson.starter}
+    {lab && <PracticeEditor onReportRun={props.onReportRun} lab={lab} title={props.title} initialCode={draft ?? lab.lesson.starter}
       remainingSeconds={props.remainingSeconds} deadline={props.deadline} onRenew={props.onRenew}
       disabled={props.disabled} onDraft={code => {setDraft(code); props.onDraft(code, lab.lesson.starter);}} onClose={() => setLab(null)}
       onUse={(code) => {

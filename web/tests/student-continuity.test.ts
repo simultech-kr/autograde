@@ -1998,3 +1998,64 @@ for (const path of ["editor", "editor lookup", "different file", "different file
     } finally {await app.dispose();}
   });
 }
+
+for (const scores of [false,true]) test("React: report access stays in the current "+(scores ? "score" : "assignment")+" card, including browser Back",async()=>{
+  const {result}=practiceCourse();
+  const row={...result.overview.assignments[0],report_enabled:true};
+  const receipt={assignment_id:row.assignment_id,assignment_key:row.assignment_key,title:row.title,submission_id:"receipt_01",
+    received_at:stamp(-60000),code_version:"a".repeat(64),state:"published",score:3,max_score:10,published_at:stamp(0),version:1};
+  const app=await mount(async url=>{
+    if (url.endsWith("/bootstrap")) return Response.json(bootstrap());
+    if (url.endsWith("/privacy")) return Response.json(privacyOverview("declined",1));
+    if (url.endsWith("/report")) return Response.json({ok:true,result:{
+      schema_version:1,student_key:studentKey,course_key:courseKey,assignment_id:row.assignment_id,
+      editable:true,title:row.title,template_version:1,head:"",commit:"",history:[],
+      blocks:[{id:"part_0",title:"목적",prompt:"목표를 적으세요.",markdown:"",required:true,evidence:null}],
+      submissions:[{...receipt,submission_id:"newer",version:2},receipt],
+    }});
+    return Response.json({ok:true,result:{...result,overview:{...result.overview,
+      assignments:[row,{...row,assignment_id:"unavailable",report_enabled:false},
+        {...row,assignment_id:"scheduled",opens_at:stamp(50000)}],latest:[receipt],history:[receipt]}}});
+  }, "?course_key="+courseKey+(scores ? "&view=scores" : ""));
+  try {
+    const doc=app.document, win=doc.defaultView!, original=win.location.href;
+    enablePracticeEditor(doc);
+    const buttons=doc.querySelectorAll<HTMLButtonElement>('[data-testid="'+(scores?"score-report-open":"report-open")+'"]');
+    assert.equal(buttons.length,1);
+    assert.ok(buttons[0].closest(scores?'[data-score-assignment="assignment_01"]':'[data-assignment="assignment_01"]'));
+    const back=async(action:()=>void)=>act(async()=>{
+      const popped=new Promise<void>(resolve=>win.addEventListener("popstate",()=>resolve(),{once:true}));
+      action(); await popped;
+    });
+    await act(async()=>buttons[0].click());
+    assert.equal(win.location.href,original);
+    assert.doesNotMatch(JSON.stringify(win.history.state),/receipt_01|synthetic_csrf|20260001/);
+    const crumb=doc.querySelector('[data-testid="report-location"]')!;
+    assert.equal(crumb.children.length,3);
+    assert.match(crumb.textContent!,scores ? /내 수업.*내 점수.*실습 보고서/ : /내 수업.*실습 과제.*실습 보고서/);
+    assert.equal(doc.querySelector<HTMLSelectElement>('[data-testid="report-submission"]')!.value,scores ? receipt.submission_id : "newer");
+    assert.equal(app.requests.filter(r=>r.url.endsWith("/report")).length,1);
+    await back(()=>doc.querySelector<HTMLButtonElement>('[data-testid="report-close"]')!.click());
+    assert.equal(doc.querySelector("dialog[open]"),null);
+    assert.equal(doc.activeElement,buttons[0]);
+    await act(async()=>buttons[0].click());
+    if (scores) {
+      const text=doc.querySelector<HTMLTextAreaElement>('[data-testid="report-markdown"]')!;
+      await act(async()=>{
+        Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype,"value")!.set!.call(text,"작성 중인 답안");
+        text.dispatchEvent(new win.Event("input",{bubbles:true}));
+      });
+      await back(()=>win.history.back());
+      assert.match(doc.querySelector("dialog[open] [role=alert]")!.textContent!,/사라집니다/);
+      await act(async()=>app.button("취소").click());
+      assert.equal(doc.querySelector<HTMLTextAreaElement>('[data-testid="report-markdown"]')!.value,"작성 중인 답안");
+      await back(()=>win.history.back());
+      await back(()=>app.button("저장하지 않고 닫기").click());
+    } else await back(()=>win.history.back());
+    assert.equal(win.location.href,original);
+    assert.equal(doc.querySelector("dialog[open]"),null);
+    assert.equal(doc.activeElement,buttons[0]);
+    assert.ok(app.requests.filter(r=>r.options?.method==="POST").every(r=>r.url.endsWith("/assignments/assignment_01/report")
+      && new URLSearchParams(String(r.options?.body)).get("action")==="load"));
+  } finally {await app.dispose();}
+});

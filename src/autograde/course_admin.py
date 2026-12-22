@@ -61,6 +61,8 @@ def initialize_course_admin(state: PlatformStateStore, connection=None, *, seed_
         for statement in COURSE_ADMIN_SCHEMA.split(';'):
             if statement.strip():
                 db.execute(statement)
+        from .lab_reports import initialize as initialize_reports
+        initialize_reports(db)
         from .course_deletion import initialize as initialize_deletion
         initialize_deletion(state, db)
         if not seed_pilot_courses:
@@ -109,6 +111,11 @@ class CourseAdminService:
         self.privacy_file_planner = None
         self.privacy_recover = None
         self.privacy_after_archive = None
+        # Existing installations may already have passed the course schema
+        # migration. Install new course tables before the per-table guards.
+        from .lab_reports import initialize as initialize_reports
+        with state._write() as db:
+            initialize_reports(db)
         from .course_deletion import initialize as initialize_deletion
         initialize_deletion(state)
         from .course_privacy_archive import initialize as initialize_privacy

@@ -1,6 +1,6 @@
 "use client";
-import {useEffect, useRef, useState, type MouseEvent} from "react";
-import {scoreText, studentAddress, submissionState, timeText, validScore, type CourseData, type Receipt} from "./model";
+import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from "react";
+import {scoreText, studentAddress, submissionState, timeText, validScore, type Assignment, type CourseData, type Receipt} from "./model";
 import {beforeHistoryWindow, canStartAssignment, historicalComparison, previousBest, scoreChange, scoreFollowUp, scoreRows, scoreRowState, submissionChannel, type ScoreRow} from "./scoreboard";
 import {PortalLink} from "../../components/PortalLocation.tsx";
 import s from "./student.module.css";
@@ -21,6 +21,7 @@ type ScoresProps = {
   onOpenAssignment?: (id: string) => void;
   onOpenRecord?: (id: string) => void;
   onDenied?: () => void;
+  reportAction?: (assignment:Assignment, receipt?:Receipt) => ReactNode;
 };
 
 function revealHistory(event: MouseEvent<HTMLAnchorElement>) {
@@ -57,7 +58,7 @@ export function PreviousBest({receipt: row, history, historical}: ComparisonProp
   </div>;
 }
 
-export function StudentScores({data, navigationScope, webReceipt, now, stale, onOpenAssignment, onOpenRecord, onDenied}: ScoresProps) {
+export function StudentScores({data, navigationScope, webReceipt, now, stale, onOpenAssignment, onOpenRecord, onDenied, reportAction}: ScoresProps) {
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : undefined;
   const initialOption = params?.has("assignment") ? "practice" : params?.get("tab") === "gradebook" ? "gradebook" : undefined;
   const {option: view, choose} = useStudentListHistory(navigationScope, "scores/" + data.course.course_key, ["practice", "gradebook"], {initialOption});
@@ -94,6 +95,9 @@ export function StudentScores({data, navigationScope, webReceipt, now, stale, on
       const state = scoreRowState(row, serverNow, stale), receipt = row.receipt;
       const next = receipt && scoreFollowUp(row.assignment, receipt, serverNow);
       const waiting = receipt && state.stage >= 0 && state.stage < 4;
+      const report = row.assignment?.report_enabled ? reportAction?.(row.assignment,receipt) : null;
+      const canStart = canStartAssignment(row,serverNow,stale);
+      const showRecord = !targeted && !stale && row.missingIsUnknown && row.assignment;
       const context = [stale ? "마지막 확인 기록" : superseded ? "웹에서 제출한 버전 · 이후 제출은 전체 점수에서 확인하세요" : attempt ? "웹에서 제출한 버전" : index === 0 && receipt ? "가장 최근 제출" : "", row.title_context].filter(Boolean).join(" · ");
       return <article className={w.result} key={row.assignment_id} data-score-assignment={row.assignment_id} data-newest={!superseded && index === 0 && !!receipt} aria-labelledby={`score-title-${row.assignment_id}`}>
         <div className={w.resultHeading}><div>{context && <p className={s.eyebrow}>{context}</p>}<h3 id={`score-title-${row.assignment_id}`} tabIndex={-1}>{row.title}</h3>{receipt && !waiting && <p className={w.caption}>{timeText(receipt.received_at, "second")} KST 제출 · 버전 {receipt.version}</p>}</div><span className={s.badge} role={attempt ? undefined : "status"} aria-label={row.title} data-tone={state.tone}>{state.label}</span></div>
@@ -105,14 +109,17 @@ export function StudentScores({data, navigationScope, webReceipt, now, stale, on
         </dl>
         {state.tone === "error" && receipt && !attempt && <p>접수번호 <code className={s.mono}>{receipt.submission_id}</code></p>}
         {!state.scored && !waiting && <p>{state.hint}</p>}
-        {canStartAssignment(row, serverNow, stale) && <PortalLink data-testid="score-open-assignment" className={s.secondary}
-          href={studentAddress("course", data.course.course_key, row.assignment_id)}
-          aria-label={[row.title, row.title_context, "과제 열기"].filter(Boolean).join(" · ")}
-          onFollow={onOpenAssignment && (() => onOpenAssignment(row.assignment_id))}>과제 열기</PortalLink>}
-        {!targeted && !stale && row.missingIsUnknown && row.assignment && <PortalLink className={s.secondary}
-          href={studentAddress("scores", data.course.course_key, row.assignment_id)}
-          aria-label={[row.title, row.title_context, "이 과제 제출 기록 확인"].filter(Boolean).join(" · ")}
-          onFollow={onOpenRecord && (() => onOpenRecord(row.assignment_id))}>이 과제 제출 기록 확인</PortalLink>}
+        {(canStart || showRecord || report) && <div className={w.resultActions}>
+          {canStart && <PortalLink data-testid="score-open-assignment" className={s.secondary}
+            href={studentAddress("course", data.course.course_key, row.assignment_id)}
+            aria-label={[row.title, row.title_context, "과제 열기"].filter(Boolean).join(" · ")}
+            onFollow={onOpenAssignment && (() => onOpenAssignment(row.assignment_id))}>과제 열기</PortalLink>}
+          {showRecord && <PortalLink className={s.secondary}
+            href={studentAddress("scores", data.course.course_key, row.assignment_id)}
+            aria-label={[row.title, row.title_context, "이 과제 제출 기록 확인"].filter(Boolean).join(" · ")}
+            onFollow={onOpenRecord && (() => onOpenRecord(row.assignment_id))}>이 과제 제출 기록 확인</PortalLink>}
+          {report}
+        </div>}
         {receipt && <ReceiptFeedback data={data} receipt={receipt} canRevise={next === "retry"} stale={stale} onDenied={onDenied} />}
         {next && !superseded && <ScoreFollowUp row={row} next={next} courseKey={data.course.course_key}
           stale={stale} onOpenAssignment={onOpenAssignment} />}

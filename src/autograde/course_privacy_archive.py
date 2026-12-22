@@ -205,6 +205,11 @@ def erase_orphan_accounts(db, rows):
     Both closure paths still have the in-memory preview and keep the entire
     operation in the same transaction. Never sweep unrelated global accounts.
     """
+    # Git objects are deduplicated inside one private report only. Keep their
+    # binary contents out of the preview and purge on both archive and delete.
+    scopes = {r['scope'] for r in rows.get('lab_report_revisions', ())}
+    if scopes:
+        db.executemany('DELETE FROM lab_report_objects WHERE scope=?', [(s,) for s in scopes])
     student_ids = {r['student_id'] for records in rows.values() for r in records
                    if isinstance(r.get('student_id'), int) and r['student_id'] > 0}
     student_keys = {r['student_key'] for records in rows.values() for r in records

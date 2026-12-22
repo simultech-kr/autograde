@@ -42,11 +42,11 @@ PROFILE_HASHES = {
 }
 GUIDES = ("deployment-installers", "asgi-portal", "instructor-personal-auth",
           "isolated-instructor-authoring", "institution-operations")
-# New kits include the ten lessons, term import and results checker. The installer also reads historical
+# New kits include the ten lessons, term import, results checker and lab reports. The installer also reads historical
 # snapshots, so keep the stricter requirement local to the new-kit builder.
 KIT_FILES = (deploy.REQUIRED_RELEASE_FILES | deploy.UPGRADE_FILES | deploy.TERM_FILES | {deploy.CAFE_BANK}
              | deploy.TERM_IMPORT_FILES
-             | deploy.WEB_SUBMISSION_FILES | deploy.BROWSER_PRACTICE_FILES | deploy.GUIDANCE_FILES
+             | deploy.WEB_SUBMISSION_FILES | deploy.BROWSER_PRACTICE_FILES | deploy.GUIDANCE_FILES | deploy.REPORT_FILES
              | deploy.FACULTY_FILES | deploy.FACULTY_STUDIO_FILES | deploy.SEMESTER_CHECK_FILES)
 # Only these explicitly expected inputs may be included before their first commit.
 TRIAL_FILES = KIT_FILES | {

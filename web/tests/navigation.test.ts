@@ -6,6 +6,21 @@ import { sampleBootstrap } from "./fixtures.ts";
 
 const course = sampleBootstrap.courses[0];
 
+test("report catalog stays scoped and is shared by the results and classroom menus", () => {
+  const href = `/courses/${course.course_key}/instructor/reports`;
+  const payload = (target:string) => ({...sampleBootstrap, courses: [{...course, navigation: [
+    {label: "과제·평가", items: [{id:"reports", label:"실습 보고서", href:target}]}
+  ]}]});
+  const scoped = parseBootstrap(payload(href)).courses[0];
+  for (const section of ["results", "classroom"] as const) {
+    assert.deepEqual(courseNavigationGroups(scoped, section, true)[0].items,
+      [{id:"reports", label:"실습 보고서", href, current:false}]);
+    assert.ok(!courseNavigation(course, section, true).some(item => item.id === "reports"));
+  }
+  assert.throws(() => parseBootstrap(payload("/courses/other/instructor/reports")));
+  assert.throws(() => parseBootstrap(payload(href + "/123")));
+});
+
 test("semester results stay in the authorized course and require the advertised menu", () => {
   const href = `/courses/${course.course_key}/instructor/semester-results`;
   const item = { id: "semester-results", label: "학기 과제 정산", href };
