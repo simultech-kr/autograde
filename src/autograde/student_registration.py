@@ -16,6 +16,7 @@ import secrets
 import threading
 import time
 
+from .institution_plugins import persisted_flags
 from .platform_auth import hash_member_password, verify_student_password
 from .platform_state import PlatformAccessDenied, PlatformNotFound, _local_identity_columns, utc_iso
 
@@ -80,8 +81,9 @@ class InvalidStudentCredentials(RegistrationError):
 
 
 def initialize(state):
+    from .google_membership import SCHEMA as GOOGLE_SCHEMA
     with state._write() as db:
-        for statement in SCHEMA.split(';'):
+        for statement in (SCHEMA + GOOGLE_SCHEMA).split(';'):
             if statement.strip():
                 db.execute(statement)
         columns = {row['name'] for row in db.execute('PRAGMA table_info(student_accounts)')}
@@ -105,6 +107,26 @@ def confirm_password(password, confirmation):
         raise RegistrationError('새 비밀번호와 확인 입력이 일치하지 않습니다.')
 
 
+def _classroom_only(db):
+    flags = persisted_flags(db)
+    return bool(flags and flags.classroom and not flags.google_login)
+
+
+def _classroom_allows(db, course, key):
+    return _classroom_only(db) and bool(db.execute(
+        'SELECT 1 FROM student_classroom_eligibility WHERE course_key=? AND student_key=?',
+        (course, key)).fetchone())
+
+
+def _token_eligible(db, course, key):
+    # A teacher's old ID-only CSV must not activate a student when the
+    # section is now governed by a Classroom intersection.
+    if persisted_flags(db) and StudentRegistration._google_section(db, course):
+        return _classroom_allows(db, course, key)
+    return db.execute('SELECT 1 FROM student_course_eligibility WHERE course_key=? AND student_key=?',
+                      (course, key)).fetchone()
+
+
 class StudentRegistration:
     def __init__(self, state):
         self.state = state
@@ -120,24 +142,31 @@ class StudentRegistration:
             db.execute('INSERT INTO student_account_attempts VALUES(?,?,1,?) '
                        'ON CONFLICT(scope,identity) DO UPDATE SET count=count+1', (scope, identity, now + seconds))
 
+    @staticmethod
+    def _new_verifier(password):
+        if not _SLOTS.acquire(timeout=2):
+            raise RegistrationError('서버가 잠시 바쁩니다. 다시 시도하세요.', 503)
+        try:
+            return hash_member_password(password)
+        except (ValueError, TypeError) as exc:
+            raise RegistrationError(str(exc)) from exc
+        finally:
+            _SLOTS.release()
+
     def register(self, key, password, *, course=None):
         key = student_key(key)
         self._attempt('signup-global', '*', limit=60, seconds=60)
         self._attempt('signup', key)
-        if not _SLOTS.acquire(timeout=2):
-            raise RegistrationError('서버가 잠시 바쁩니다. 다시 시도하세요.', 503)
-        try:
-            try:
-                verifier = hash_member_password(password)
-            except (ValueError, TypeError) as exc:
-                raise RegistrationError(str(exc)) from exc
-        finally:
-            _SLOTS.release()
+        verifier = self._new_verifier(password)
         with self.state._write() as db:
-            if (db.execute('SELECT 1 FROM student_accounts WHERE student_key=?', (key,)).fetchone()
+            reserved = db.execute('SELECT 1 FROM google_roster_students WHERE student_key=?', (key,)).fetchone()
+            if reserved and _classroom_only(db):
+                reserved = not db.execute('SELECT 1 FROM student_classroom_eligibility WHERE student_key=?', (key,)).fetchone()
+            if (reserved or db.execute('SELECT 1 FROM student_accounts WHERE student_key=?', (key,)).fetchone()
                     or db.execute('SELECT 1 FROM platform_students WHERE student_key=?', (key,)).fetchone()):
                 raise RegistrationError('이미 등록되었거나 등록을 진행할 수 없는 학번입니다. 로그인하거나 담당 교수자에게 문의하세요.', 409)
             if course is not None:
+                self._check_manual_request(db, key, course)
                 if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
                     raise PlatformNotFound('신청할 수 있는 수업이 아닙니다.')
             now = utc_iso()
@@ -164,11 +193,16 @@ class StudentRegistration:
 
     def account(self, key):
         with self.state._connection() as db:
-            row = db.execute('SELECT a.* FROM student_accounts a LEFT JOIN platform_students s ON s.id=a.student_id '
+            row = db.execute('SELECT a.*,g.student_key IS NOT NULL AS google_linked FROM student_accounts a '
+                'LEFT JOIN google_student_links g ON g.student_key=a.student_key '
+                'LEFT JOIN platform_students s ON s.id=a.student_id '
                 'WHERE a.student_key=? AND a.active=1 AND (a.student_id IS NULL OR s.active=1)', (key,)).fetchone()
         if not row:
             raise PlatformAccessDenied('회원 인증이 만료되었습니다. 다시 로그인하세요.')
-        return dict(row)
+        account = dict(row)
+        if account.pop('google_linked'):
+            account['login_provider'] = 'google'
+        return account
 
     def authenticate(self, key, password):
         key = student_key(key)
@@ -184,7 +218,8 @@ class StudentRegistration:
             matched = verify_student_password(password, account['password_hash'] if account else _DUMMY)
         finally:
             _SLOTS.release()
-        if not account or not matched or not isinstance(password, str) or not 8 <= len(password) <= 128:
+        if (not account or not matched or account.get('login_provider') == 'google'
+                or not isinstance(password, str) or not 8 <= len(password) <= 128):
             raise InvalidStudentCredentials()
         with self.state._write() as db:
             current = db.execute('SELECT active,password_hash FROM student_accounts WHERE student_key=?', (key,)).fetchone()
@@ -193,12 +228,25 @@ class StudentRegistration:
             db.execute("DELETE FROM student_account_attempts WHERE scope='login' AND identity=?", (key,))
         return account
 
+    @staticmethod
+    def _check_manual_request(db, key, course):
+        # A Google identity proved against one instructor's CSV must not grant
+        # access to another section via its local ID-only roster.
+        if db.execute("SELECT 1 FROM student_course_registrations "
+                      "WHERE student_key=? AND course_key=? AND status='matched'", (key, course)).fetchone():
+            return
+        if db.execute('SELECT 1 FROM google_student_links WHERE student_key=?', (key,)).fetchone():
+            raise RegistrationError('Google 계정은 교수자의 이메일 명단과 일치할 때 자동으로 수강 연결됩니다.', 403)
+        if StudentRegistration._google_section(db, course) and not _classroom_allows(db, course, key):
+            raise RegistrationError('교수자에게 학번과 Google 명단의 이메일을 확인하세요. 현재 이 분반에 수강 신청할 수 없습니다.', 403)
+
     def request_course(self, account, course):
         with self.state._write() as db:
             self._current(db, account)
             row = db.execute('SELECT status FROM admin_courses WHERE course_key=?', (course,)).fetchone()
             if not row or row['status'] != 'active':
                 raise PlatformNotFound('신청할 수 있는 수업이 아닙니다.')
+            self._check_manual_request(db, account['student_key'], course)
             old = db.execute('SELECT * FROM student_course_registrations WHERE student_key=? AND course_key=?',
                 (account['student_key'], course)).fetchone()
             if old:
@@ -217,6 +265,7 @@ class StudentRegistration:
         with self.state._write() as db:
             self._current(db, account)
             for course in courses:
+                self._check_manual_request(db, account['student_key'], course)
                 if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
                     raise PlatformNotFound('신청할 수 있는 수업이 아닙니다.')
             now = utc_iso()
@@ -253,13 +302,15 @@ class StudentRegistration:
             reauthorize()
             if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
                 raise PlatformNotFound()
-            eligible = db.execute('SELECT 1 FROM student_course_eligibility WHERE course_key=? AND student_key=?', (course, key)).fetchone()
+            eligible = _token_eligible(db, course, key)
             enrolled = db.execute('SELECT 1 FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE e.course_key=? AND s.student_key=? AND e.active=1 AND s.active=1', (course,key)).fetchone()
             account = db.execute('SELECT * FROM student_accounts WHERE student_key=? AND active=1', (key,)).fetchone()
             # Admin-confirmed recovery also repairs a pre-activation account
             # registered by the wrong person. Recovery never activates it.
             if not (eligible or enrolled) or (purpose == 'reset' and not account):
                 raise RegistrationError('수강 명단과 회원 상태를 확인하세요.', 409)
+            if db.execute('SELECT 1 FROM google_student_links WHERE student_key=?', (key,)).fetchone():
+                raise RegistrationError('Google 계정으로 가입한 학생은 Google에서 계정을 복구하세요.', 409)
             db.execute('DELETE FROM student_membership_tokens WHERE expires_at<=? OR (student_key=? AND purpose=? AND used_at IS NULL)', (time.time(), key, purpose))
             db.execute('INSERT INTO student_membership_tokens VALUES(?,?,?,?,?,NULL,?,?,?)',
                        (hashlib.sha256(raw.encode()).hexdigest(), key, course, purpose, expires, str(actor), reason.strip(), utc_iso()))
@@ -271,9 +322,9 @@ class StudentRegistration:
             raise InvalidMembershipCode()
         row = db.execute('SELECT t.* FROM student_membership_tokens t JOIN admin_courses c ON c.course_key=t.course_key WHERE token_hash=? AND student_key=? AND purpose=? AND used_at IS NULL AND expires_at>? AND c.status=\'active\'',
                          (hashlib.sha256(token.encode()).hexdigest(), key, purpose, time.time())).fetchone()
-        if not row:
+        if not row or db.execute('SELECT 1 FROM google_student_links WHERE student_key=?', (key,)).fetchone():
             raise InvalidMembershipCode()
-        eligible = db.execute('SELECT 1 FROM student_course_eligibility WHERE course_key=? AND student_key=?', (row['course_key'],key)).fetchone()
+        eligible = _token_eligible(db, row['course_key'], key)
         enrolled = db.execute('SELECT 1 FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE e.course_key=? AND s.student_key=? AND e.active=1 AND s.active=1', (row['course_key'],key)).fetchone()
         if not (eligible or enrolled):
             raise RegistrationError('코드와 학번을 확인하거나 새 코드를 요청하세요.', 403)
@@ -308,15 +359,7 @@ class StudentRegistration:
         return self._replace_password(key, new_password, token=token)
 
     def _replace_password(self, key, password, *, account=None, token=None):
-        if not _SLOTS.acquire(timeout=2):
-            raise RegistrationError('서버가 잠시 바쁩니다. 다시 시도하세요.', 503)
-        try:
-            try:
-                verifier = hash_member_password(password)
-            except (TypeError, ValueError) as exc:
-                raise RegistrationError(str(exc)) from exc
-        finally:
-            _SLOTS.release()
+        verifier = self._new_verifier(password)
         with self.state._write() as db:
             current = db.execute('SELECT * FROM student_accounts WHERE student_key=? AND active=1', (key,)).fetchone()
             if not current:
@@ -358,8 +401,13 @@ class StudentRegistration:
             if not db.execute('SELECT 1 FROM admin_courses WHERE course_key=?', (course,)).fetchone():
                 raise PlatformNotFound()
             return [dict(row) for row in db.execute('''
-                WITH scoped(student_key) AS (
+                WITH allowed AS (
+                    SELECT student_key FROM student_effective_eligibility WHERE course_key=:course
+                    UNION SELECT student_key FROM student_classroom_eligibility
+                    WHERE course_key=:course AND :classroom_only
+                ), scoped(student_key) AS (
                     SELECT student_key FROM student_course_eligibility WHERE course_key=:course
+                    UNION SELECT student_key FROM allowed
                     UNION SELECT student_key FROM student_course_registrations WHERE course_key=:course
                     UNION SELECT s.student_key FROM platform_enrollments e
                         JOIN platform_students s ON s.id=e.student_id WHERE e.course_key=:course
@@ -378,9 +426,9 @@ class StudentRegistration:
                 LEFT JOIN platform_enrollments e ON e.student_id=s.id AND e.course_key=:course
                 LEFT JOIN platform_student_passwords pw ON pw.enrollment_id=e.id
                 LEFT JOIN student_course_registrations r ON r.student_key=scoped.student_key AND r.course_key=:course
-                LEFT JOIN student_course_eligibility allowed ON allowed.student_key=scoped.student_key AND allowed.course_key=:course
+                LEFT JOIN allowed ON allowed.student_key=scoped.student_key
                 ORDER BY scoped.student_key
-                ''', {'course': course})]
+                ''', {'course': course, 'classroom_only': _classroom_only(db)})]
 
     @staticmethod
     def parse_roster(content):
@@ -464,8 +512,28 @@ class StudentRegistration:
         with self.state._connection() as db:
             return [row['student_key'] for row in db.execute('SELECT student_key FROM student_course_eligibility WHERE course_key=? ORDER BY student_key LIMIT 10000', (course,))]
 
+    @staticmethod
+    def _google_section(db, course):
+        return bool(db.execute('SELECT 1 FROM google_classrooms WHERE course_key=?', (course,)).fetchone()
+                    or db.execute('SELECT 1 FROM google_roster_students WHERE course_key=?', (course,)).fetchone())
+
     def _match_course(self, db, course):
-        rows = db.execute("SELECT r.* FROM student_course_registrations r JOIN student_course_eligibility e ON e.course_key=r.course_key AND e.student_key=r.student_key WHERE r.course_key=? AND r.status='pending'", (course,)).fetchall()
+        # Old ID-only lists are never sufficient in an imported section.
+        # A teacher's Classroom grant alone cannot authenticate any student.
+        if self._google_section(db, course):
+            if not _classroom_only(db):
+                return 0
+            rows = db.execute("""SELECT r.* FROM student_course_registrations r
+                JOIN student_classroom_eligibility x USING(course_key, student_key)
+                JOIN admin_courses c USING(course_key)
+                WHERE r.course_key=? AND r.status='pending' AND c.status='active'""", (course,)).fetchall()
+            return self._match_rows(db, course, rows, reviewer='classroom-roster')
+        rows = db.execute("SELECT r.* FROM student_course_registrations r JOIN student_course_eligibility e ON e.course_key=r.course_key AND e.student_key=r.student_key WHERE r.course_key=? AND r.status='pending' "
+                          "AND NOT EXISTS (SELECT 1 FROM google_student_links l WHERE l.student_key=r.student_key)",
+                          (course,)).fetchall()
+        return self._match_rows(db, course, rows)
+
+    def _match_rows(self, db, course, rows, *, reviewer='roster-match'):
         matched = 0
         for row in rows:
             account = db.execute('SELECT * FROM student_accounts WHERE student_key=? AND active=1', (row['student_key'],)).fetchone()
@@ -492,20 +560,30 @@ class StudentRegistration:
                 db.execute('INSERT INTO platform_enrollments(student_id,course_key,active,created_at,updated_at) VALUES(?,?,1,?,?)', (student_id, course, now, now))
             if not previous or not db.execute('SELECT 1 FROM platform_student_passwords WHERE enrollment_id=?', (previous['id'],)).fetchone():
                 self.state._set_student_password_hash_in_connection(db, student_id=student_id, course_key=course, password_hash=account['password_hash'], now=now)
-            db.execute("UPDATE student_course_registrations SET status='matched',updated_at=?,reviewed_by='roster-match' WHERE request_id=?", (now, row['request_id']))
+            db.execute("UPDATE student_course_registrations SET status='matched',updated_at=?,reviewed_by=? WHERE request_id=?", (now, reviewer, row['request_id']))
             matched += 1
         return matched
 
     def summary(self, account):
         with self.state._connection() as db:
             self._current(db, account)
-            rows = db.execute('''SELECT c.*,r.status AS request_status,
-                CASE WHEN EXISTS (SELECT 1 FROM student_course_eligibility x WHERE x.course_key=c.course_key AND x.student_key=?) THEN 1 ELSE 0 END AS eligible,
-                CASE WHEN e.active=1 AND pw.password_hash=? THEN 1 ELSE 0 END AS enrolled
+            rows = db.execute('''WITH classroom AS (
+                    SELECT course_key FROM student_classroom_eligibility
+                    WHERE student_key=:key AND :classroom_only)
+                SELECT c.*,r.status AS request_status,
+                CASE WHEN x.course_key IS NOT NULL OR EXISTS (SELECT 1 FROM student_effective_eligibility z
+                    WHERE z.course_key=c.course_key AND z.student_key=:key) THEN 1 ELSE 0 END AS eligible,
+                CASE WHEN e.active=1 AND pw.password_hash=:verifier THEN 1 ELSE 0 END AS enrolled
                 FROM admin_courses c
-                LEFT JOIN student_course_registrations r ON r.course_key=c.course_key AND r.student_key=?
-                LEFT JOIN platform_enrollments e ON e.course_key=c.course_key AND e.student_id=?
+                LEFT JOIN classroom x ON x.course_key=c.course_key
+                LEFT JOIN student_course_registrations r ON r.course_key=c.course_key AND r.student_key=:key
+                LEFT JOIN platform_enrollments e ON e.course_key=c.course_key AND e.student_id=:student_id
                 LEFT JOIN platform_student_passwords pw ON pw.enrollment_id=e.id
-                WHERE c.status='active' ORDER BY c.code,c.year,c.semester,c.section''',
-                (account['student_key'], account['password_hash'], account['student_key'], account['student_id'])).fetchall()
+                WHERE c.status='active' AND (x.course_key IS NOT NULL OR r.status IS NOT NULL OR e.id IS NOT NULL OR (
+                    NOT EXISTS (SELECT 1 FROM google_student_links g WHERE g.student_key=:key)
+                    AND NOT EXISTS (SELECT 1 FROM google_classrooms g WHERE g.course_key=c.course_key)
+                    AND NOT EXISTS (SELECT 1 FROM google_roster_students g WHERE g.course_key=c.course_key)))
+                ORDER BY c.code,c.year,c.semester,c.section''',
+                {'key': account['student_key'], 'verifier': account['password_hash'],
+                 'student_id': account['student_id'], 'classroom_only': _classroom_only(db)}).fetchall()
             return [dict(row) for row in rows]

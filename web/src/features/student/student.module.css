@@ -162,3 +162,8 @@
 .webSubmission .authorConfirmation{flex-direction:row;align-items:flex-start;min-height:44px;margin-block:12px}
 .authorConfirmation input{margin:2px 4px 0 0}
 @media(max-width:700px){.webSubmission button{width:100%}}
+
+.googleLogin{display:grid;gap:10px;padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--border)}
+.googleLogin a.secondary{width:100%;font-weight:600;justify-content:center;min-height:46px;text-decoration:none}
+.googleLogin p,.googleLogin small{line-height:1.6;margin:0}
+.googleLogin small{color:var(--muted)}

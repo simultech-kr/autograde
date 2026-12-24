@@ -36,7 +36,7 @@ _REQUIRED_KEYS = frozenset(
 _OPTIONAL_KEYS = frozenset(
     {"grading_runtime", "bundle_worker_count", "external_access_mode", "web_public_base_url", "web_port",
      "instructor_assignment_web_enabled", "instructor_rubric_web_enabled", "instructor_auth_mode", "roster_bootstrap_mode",
-     "seed_pilot_courses", "instructor_assignment_languages", "http_server",
+     "seed_pilot_courses", "instructor_assignment_languages", "http_server", "google_oauth_enabled", "google_client_enabled", "institution_id",
      "instructor_next_results_enabled", "instructor_next_course_keys", "next_web_port", "learning_runtime_socket", "instructor_runner_image", "classroom_screen_share_policy"}
 )
 _ALLOWED_KEYS = _REQUIRED_KEYS | _OPTIONAL_KEYS
@@ -61,6 +61,14 @@ _CLI_OPTION_ALIASES = {
 
 class PilotConfigError(ValueError):
     """The local pilot configuration is unavailable or invalid."""
+
+
+class InstitutionConfigError(PilotConfigError):
+    """Safe installation binding diagnostic."""
+
+
+class GoogleConfigError(PilotConfigError):
+    """One of the fixed, safe Google installation messages."""
 
 
 @dataclass(frozen=True)
@@ -119,6 +127,20 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
     if enabled not in {"true", "false"}:
         raise PilotConfigError("instructor_assignment_web_enabled must be true or false")
     values["instructor_assignment_web_enabled"] = enabled == "true"
+    if "institution_id" in raw_values:
+        from .institution_plugins import INSTITUTION_ID
+        if not INSTITUTION_ID.fullmatch(raw_values["institution_id"]):
+            raise PilotConfigError("institution_id must be a lowercase installation identifier")
+        values["institution_id"] = raw_values["institution_id"]
+    if {"google_client_enabled", "google_oauth_enabled"} <= raw_values.keys():
+        raise PilotConfigError("set only google_client_enabled, not the legacy google_oauth_enabled")
+    for key in ("google_client_enabled", "google_oauth_enabled"):
+        if key in raw_values:
+            if raw_values[key] not in {"true", "false"}:
+                raise PilotConfigError(f"{key} must be true or false")
+            values[key] = raw_values[key] == "true"
+            if values[key] and (enabled != "true" or "web_port" not in raw_values):
+                raise PilotConfigError("Google requires instructor_assignment_web_enabled=true and web_port")
     if "instructor_assignment_languages" in raw_values:
         selection = raw_values["instructor_assignment_languages"]
         if not values["instructor_assignment_web_enabled"]:
@@ -239,7 +261,7 @@ class NextResultsPolicy:
         self.source = config.source
         self._identity = {key: config.values.get(key) for key in (
             "data_root", "web_public_base_url", "web_port", "public_base_url",
-            "port", "listen", "http_server", "instructor_auth_mode", "instructor_assignment_web_enabled",
+            "port", "listen", "http_server", "instructor_auth_mode", "instructor_assignment_web_enabled", "institution_id",
         )}
 
     def matches(self, config: PilotConfig) -> bool:
@@ -358,7 +380,7 @@ def _config_path(path: str | Path) -> Path:
     return source
 
 
-def _read_regular_utf8_file(source: Path) -> str:
+def _read_regular_utf8_file(source: Path, *, private=False) -> str:
     try:
         before = source.lstat()
     except OSError as exc:
@@ -386,6 +408,8 @@ def _read_regular_utf8_file(source: Path) -> str:
             or (info.st_dev, info.st_ino) != (before.st_dev, before.st_ino)
         ):
             raise PilotConfigError("pilot config must be one regular file")
+        if private and os.name != 'nt' and info.st_mode & 0o077:
+            raise PilotConfigError("private file requires owner-only access")
         if info.st_size > MAX_PILOT_CONFIG_BYTES:
             raise PilotConfigError("pilot config exceeds the 64 KiB limit")
         with os.fdopen(descriptor, "rb", closefd=False) as stream:

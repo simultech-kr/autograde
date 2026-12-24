@@ -66,12 +66,32 @@ SES 유효성, 사용권, 사용자 인가는 서로 대체하지 않는다.
 보관/복원, 고급 exporter, AI 보조 등은 독립 옵션이다. AI는 별도 승인·비용/자료 전송 정책이 필요한 후속 대안이다.
 고객 요구가 기술적으로 유효하더라도 시험/지원 범위에 없으면 `valid_but_unsupported`로 표시하고 판매 승인과 구별한다.
 
+### 기관별 선택 기능
+
+모든 템플릿에서 포털 로그인과 수강 명단 관리를 유지한다. 기관은 다음 기능을 각각 선택할 수 있다.
+두 기능의 공통 선행 기능은 `platform.core`다. 템플릿 이름으로 기능을 자동 승인하지 않는다.
+
+| 카탈로그 기능 | SES 선택 | 플러그인 | 운영 준비 |
+| --- | --- | --- | --- |
+| `authentication.google` | `google_login` | `identity.google_oidc` | Google 웹 클라이언트와 학번·이메일 명단 |
+| `enrollment.google_classroom` | `classroom` | `integration.google_classroom` | Google 웹 클라이언트, Classroom API와 담당 교수자 승인 |
+
+[플랫폼 구성 예시](../../design/ses/platform-composition.example.json)는 교수자가 Classroom 명단을 가져오고
+학생은 포털 계정으로 참여하는 경우다. [네 가지 조합](platform-plugin-ses.md#기관-플러그인-선택)은
+전용 설치별로 결정한다. 사용권 검증과 상품별 과금은 후속 작업이다.
+
 ## 3. SES로 제품을 도출하는 구조
 
 ```text
 AutogradeProductLine [Entity]
 └─ ProductFamily [Aspect]
    ├─ MandatoryPlatform [Entity: 공통 Host·보안·데이터 계약]
+   ├─ InstitutionPlugins [Entity]
+   │  └─ InstitutionServices [Aspect]
+   │     ├─ LocalStudentLogin [Entity: mandatory]
+   │     ├─ InstructorRoster [Entity: mandatory]
+   │     ├─ StudentGoogleLogin [Entity] → [Specialization] GoogleLoginDisabled | GoogleLoginEnabled
+   │     └─ ClassroomRoster [Entity] → [Specialization] ClassroomDisabled | ClassroomEnabled
    ├─ Deployment [Entity]
    │  └─ DeploymentVariant [Specialization]
    │     ├─ InstitutionDedicated [Entity]

@@ -19,7 +19,7 @@ type Props = {
   onPreparing: (active:boolean) => void;
   remainingSeconds: number;
   deadline: Deadline;
-  onRenew: (password: string, code: string) => Promise<string | null>;
+  onRenew?: (password: string, code: string) => Promise<string | null>;
   resume: boolean;
   onResume: () => void;
   onDraft: (code:string, starter:string) => void;

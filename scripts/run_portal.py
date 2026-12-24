@@ -228,6 +228,11 @@ def prepare(args, *, root: Path = ROOT) -> Plan:
     loaded = load_pilot_config(config)
     config, values = loaded.source, loaded.values
     _validate_mode(values, isolated=args.isolated)
+    from autograde.institution_plugins import check_installation
+    check_installation(loaded)
+    if values.get('google_client_enabled') or values.get('google_oauth_enabled'):
+        from autograde.google_auth_web import configured_provider
+        configured_provider(loaded)
     if not {'web_port', 'web_public_base_url'} <= values.keys():
         raise ValueError('포털 설정에 web_port와 web_public_base_url이 필요합니다.')
     web = root / 'web'

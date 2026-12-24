@@ -6,6 +6,7 @@ No browser storage or IDE bearer token is used for the web session.
 from datetime import datetime, timezone, timedelta
 import json
 
+from .institution_plugins import enabled_plugins
 from .platform_auth import InvalidSignedValue, new_api_token, secret_digest, sign_browser_value, verify_browser_value
 from .platform_service import PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformNotFound
@@ -49,7 +50,8 @@ def payload(members, cookies):
         'navigation_scope': secret_digest(members.portal.secret, 'student-view-history', session.csrf),
         'server_time': now.isoformat(),
         'expires_at': (now + timedelta(seconds=max(0, session.expires - members.portal.clock()))).isoformat(),
-        'student': {'student_key': account['student_key'], 'verified': bool(account['verified'])},
+        'student': {'student_key': account['student_key'], 'verified': bool(account['verified']),
+                    **({'login_provider': 'google'} if account.get('login_provider') == 'google' else {})},
         'courses': courses, 'api_base_url': members.portal.api_url,
     }
 
@@ -88,6 +90,11 @@ def bootstrap(members, cookies, *, message='', extra_cookies=(), enrollment_keys
         result = {'authenticated': False, 'csrf': csrf, 'expires_at': None, 'server_time': datetime.now(timezone.utc).isoformat(), 'student': None,
                   'courses': [], 'api_base_url': members.portal.api_url}
         response_cookies = (*extra_cookies, members.cookie(entry, name=ENTRY_COOKIE))
+    if getattr(members.portal, 'google', None) is not None:
+        flags = enabled_plugins(members.portal)
+        if flags.google_login:
+            result['google_login_enabled'] = True
+            result['google_classroom_enabled'] = flags.classroom
     if enrollment_keys:
         message = _enrollment_message(result, enrollment_keys)
     if message:

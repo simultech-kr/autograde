@@ -21,6 +21,8 @@ WSL2·WSLg·Linux 배포판을 빌드나 IDE 실행 과정에서 자동으로 �
 
 ## 현재 구현 범위
 
+- [기관 플러그인](platform-plugin-ses.md#기관-플러그인-선택)은 학생 Google 로그인과 교수자 Classroom 명단 조회를 별도 선택으로 제공한다. 설치 운영자가 Google 웹 클라이언트를 준비한 뒤 기관 관리자가 웹에서 기능을 선택한다. 선택한 값과 변경 이력은 해당 기관의 전용 DB에 저장한다. 제품 정의 JSON은 기존 릴리스 검증에 사용한다. [설치 및 전환 절차](../operations/google-classroom.md)
+
 - [Python 기관 구성](../../config/products/institution.python.example.json)은 `languages: ["python"]`, `python_package: "python-3.12"`를 사용한다. Python 단독 수업의 Windows 기본 도구는 `bundled-python`이며 MSVC를 요구하지 않는다. C/C++와 Python을 모두 제공할 때에는 C/C++ 도구 요건도 유지한다. Python을 포함하면 교수자 웹, 격리 채점, 안정판 IDE 확장 0.5.25 이상이 필요하다. [임시 수업으로 확인하기](../operations/python-class-demo.md)
 
 - [제품 정의 예제](../../config/products/institution.example.json): 기관·릴리스 식별자, 웹/API origin,

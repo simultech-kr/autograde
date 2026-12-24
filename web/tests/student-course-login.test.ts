@@ -50,7 +50,7 @@ function loadPortal(): ComponentType {
   return (load(fileURLToPath(new URL("../src/features/student/StudentPortal.tsx",import.meta.url))) as {StudentPortal:ComponentType}).StudentPortal;
 }
 
-async function mount(initiallyAuthenticated=false, query="", catalog?: {courses: Course[]}, getCourse=courseResult, historyState: unknown = null) {
+async function mount(initiallyAuthenticated=false, query="", catalog?: {courses: Course[]}, getCourse=courseResult, historyState: unknown = null, google = false, classroom = false) {
   const dom=new JSDOM("<!doctype html><div id='root'></div>",{url:`https://example.test/app/student${query}`,pretendToBeVisual:true});
   const originals=new Map<string,PropertyDescriptor|undefined>();
   dom.window.history.replaceState(historyState, "");
@@ -64,7 +64,11 @@ async function mount(initiallyAuthenticated=false, query="", catalog?: {courses:
   bind("fetch",async(url:string,options?:RequestInit)=>{
     const fields=new URLSearchParams(String(options?.body||"")); requests.push({url,fields});
     if(url==="/student/api/login") {assert.equal(fields.get("student_key"),key);assert.equal(fields.get("password"),"personal-password");assert.equal(fields.get("csrf"),csrf);logged=true;return Response.json(snapshot());}
-    if(url==="/student/api/bootstrap") return Response.json(logged ? snapshot() : anonymous());
+    if(url==="/student/api/bootstrap") {
+      const body = logged ? snapshot() : anonymous();
+      return Response.json(!google ? body : {ok:true, result:{...body.result, google_login_enabled:true, google_classroom_enabled:classroom,
+        student:logged ? {student_key:key, verified:true, login_provider:"google"} : null}});
+    }
     if(url==="/student/api/enroll" && catalog) return Response.json(snapshot());
     if(url==="/student/api/home") return Response.json(homeResult());
     if(url==="/student/api/privacy") {const value=privacy();value.result.csrf=sessionCsrf;return Response.json(value);}
@@ -700,4 +704,30 @@ test("React: an invalid, conflicting or hidden assignment never broadens the cou
         target === "missing" ? [`/student/api/course/${courseKey}/assignments/missing`] : []);
     } finally { await app.dispose(); }
   }
+});
+
+test("React: Google sign-in preserves the requested assignment and never asks for Classroom permissions", async()=>{
+  const app = await mount(false,"?course_key=come2201&view=scores&assignment=assignment_01",undefined,courseResult,null,true);
+  try {
+    const link=app.document.querySelector<HTMLAnchorElement>('a[href^="/student/google/login"]');
+    assert.equal(link?.getAttribute("href"),"/student/google/login?course_key=come2201&view=scores&assignment=assignment_01");
+    assert.match(app.document.body.textContent!, /시크릿 창/);
+    assert.doesNotMatch(app.document.body.textContent!, /Classroom/);
+    assert.ok(app.document.querySelector('input[name="password"]'));
+  } finally {await app.dispose();}
+});
+test("React: Google student account explains shared PC logout and has no password change form", async()=>{
+  const app = await mount(true,"?view=account",undefined,courseResult,null,true);
+  try {
+    assert.match(app.document.body.textContent!, /Google 계정으로 로그인 중/);
+    assert.equal(app.document.querySelector('input[type="password"]'), null);
+  } finally {await app.dispose();}
+});
+
+test("React: explain the instructor Classroom roster only for installations using both plugins", async()=>{
+  const app=await mount(false,"",undefined,courseResult,null,true,true);
+  try {
+    assert.match(app.document.body.textContent!, /Google Classroom/);
+    assert.ok(app.document.querySelector('a[href="/student/google/login"]'));
+  } finally {await app.dispose();}
 });

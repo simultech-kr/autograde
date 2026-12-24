@@ -17,6 +17,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+google = [
+  "google-auth[requests]>=2.40,<3",
+  "requests>=2.32.4,<3",
+]
 server = [
   "uvicorn==0.54.0",
   "h11==0.16.0",
@@ -26,6 +30,7 @@ discovery = [
 ]
 dev = [
   "pytest>=8,<9",
+  "school-autograde[google]",
 ]
 
 [project.scripts]

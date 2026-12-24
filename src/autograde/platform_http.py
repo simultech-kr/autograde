@@ -647,7 +647,7 @@ class PlatformRequest:
         if seat_policy and callable(getattr(facade, 'get_seat_policy', None)):
             return 'seat_policy', {'seat_id': seat_policy[1]}, frozenset({'GET'})
         if callable(getattr(facade, "portal_request", None)) and path not in {"/healthz", "/readyz"}:
-            if path == "/app/student":
+            if path in {"/app/student", "/auth/google/callback", "/student/google/login"}:
                 return "portal", {"path": path}, frozenset({"GET"})
             if path in {"/", "/student", "/courses"} or path.startswith(("/courses/", "/student/")) or (
                 getattr(facade, "instructor", None) is not None
@@ -972,6 +972,11 @@ class PlatformRequest:
                              'sort', 'page', 'page_size', 'version', 'case_filter', 'progress_only'} if next_api else
                             participation_fields if participation_page else
                             {'course_key', 'view', 'tab', 'assignment'} if path == '/app/student' else
+                            {'state', 'code', 'scope', 'authuser', 'hd', 'prompt', 'iss', 'error',
+                             'error_description', 'error_uri', 'session_state'} if path == '/auth/google/callback' else
+                            {'course_key', 'view', 'assignment'} if path == '/student/google/login' else
+                            {'classroom_id'} if path == '/instructor/google' else
+                            {'classroom_id', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations/google', path) else
                             {'course_key'} if path == '/instructor/switch' else
                             {'q', 'status'} if path == '/instructor' else
                             {'q', 'visibility', 'page'} if term_import or re.fullmatch(
@@ -991,7 +996,8 @@ class PlatformRequest:
                             {'q', 'visibility', 'page', 'via'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/[A-Za-z0-9_-]+/reports(?:/[1-9][0-9]{0,18}(?:/[0-9a-f]{40})?)?', path) else
                             {'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/(?:assignments(?:/[A-Za-z0-9_-]+(?:/(?:document|downloads))?)?|drafts/[A-Za-z0-9_-]+(?:/downloads)?|checks/[A-Za-z0-9_-]+)', path) else set())
             if query and (self.command != 'GET' or
-                          (getattr(facade, 'instructor', None) is None and not participation_page and path != '/app/student') or
+                          (getattr(facade, 'instructor', None) is None and not participation_page
+                           and path not in {'/app/student', '/student/google/login', '/auth/google/callback'}) or
                           ('checks' in query and (query['checks'] != 'review' or 'plan' in query)) or
                           ('via' in query and query['via'] != 'assignment') or
                           not set(query) <= query_fields):
@@ -1007,7 +1013,7 @@ class PlatformRequest:
                     admin.authorize_upload(path, self._cookies(), self.headers.get("Origin"),
                                            self.headers.get("Authorization"))
                     upload = re.fullmatch(r"/courses/[^/]+/instructor/drafts/[^/]+/(?:uploads/(starter|solution|negative)|grading-template)", path)
-                    membership_roster_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/registrations/roster", path)
+                    membership_roster_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/registrations/(?:google-)?roster", path)
                     exam_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/exam-papers/ep_[A-Za-z0-9_-]+/upload", path)
                     material_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+/(upload|upload-batch)", path)
                     content_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/content/cc_[0-9a-f]{32}/upload", path)
@@ -1714,6 +1720,10 @@ class PlatformRequest:
                 value += "; style-src 'unsafe-inline'"
                 instructor = getattr(self.platform_server.facade, 'instructor', None)
                 if instructor is not None and instructor.matches(urlsplit(self.path).path) and content_type.startswith('text/html'):
+                    if (getattr(instructor, 'google', None) is not None
+                            and b'action="/instructor/google/connect"' in body):
+                        # Browsers also check the destination of the OAuth POST's redirect.
+                        value = value.replace("form-action 'self'", "form-action 'self' https://accounts.google.com")
                     from .instructor_browser import SCRIPT_CSP
                     if b'<script data-instructor-term-import>' in body:
                         from .instructor_term_import import SCRIPT_CSP as TERM_IMPORT_CSP
@@ -1734,7 +1744,7 @@ class PlatformRequest:
             if name == "Referrer-Policy" and callable(getattr(self.platform_server.facade, "portal_request", None)):
                 # Native form POSTs under no-referrer may send Origin: null.
                 # Preserve the same-origin checks without relying on a proxy fix.
-                value = "same-origin"
+                value = "no-referrer" if self.path.partition("?")[0] == "/auth/google/callback" else "same-origin"
             self.send_header(name, value)
         self.send_header("Connection", "close")
         self.send_header("Content-Length", str(len(body)))

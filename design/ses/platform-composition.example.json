@@ -22,6 +22,11 @@
     "kernel": "host.kernel",
     "identity": "PersonalInstructorIdentity",
     "student_identity_provider": "identity.roster_password",
+    "institution_plugins": {
+      "model": "autograde.institution.plugins.ses.v1",
+      "selections": {"google_login": false, "classroom": true},
+      "selected_plugin_ids": ["integration.google_classroom"]
+    },
     "instructor_identity_provider": "identity.instructor_personal",
     "authorization_provider": "authorization.course",
     "storage_provider": "storage.sqlite",

@@ -9,8 +9,8 @@ export type Course = {
 };
 export type Bootstrap = {
   authenticated: boolean; csrf: string; expires_at: string | null; server_time?: string;
-  navigation_scope?: string;
-  student: { student_key: string; verified: boolean } | null; courses: Course[]; api_base_url: string; message?: string;
+  navigation_scope?: string; google_login_enabled?: boolean; google_classroom_enabled?: boolean;
+  student: { student_key: string; verified: boolean; login_provider?: "google" } | null; courses: Course[]; api_base_url: string; message?: string;
 };
 export type Assignment = { report_enabled?: boolean; web_submission_revision?: string; environment_package?: "python-3.12"; practice_zip?: boolean; title_context?: string; has_submission?: boolean; assignment_id: string; assignment_key: string; title: string; opens_at: string | null; due_at: string | null; accepted_at: string | null };
 export type Receipt = {
@@ -92,7 +92,8 @@ export function unwrap(value: unknown): unknown {
 export function parseBootstrap(value: unknown): Bootstrap {
   const body = object(unwrap(value)); const authenticated = bool(body.authenticated);
   const rawStudent = body.student === null ? null : object(body.student);
-  const student = rawStudent ? { student_key: str(rawStudent.student_key, 20), verified: bool(rawStudent.verified) } : null;
+  const student = rawStudent ? { student_key: str(rawStudent.student_key, 20), verified: bool(rawStudent.verified),
+    ...(rawStudent.login_provider === "google" ? {login_provider: "google" as const} : {}) } : null;
   if (student && !/^\d{4,20}$/.test(student.student_key) || authenticated !== Boolean(student)) throw new StudentContractError();
   const expires_at = dateOrNull(body.expires_at);
   if (authenticated && !expires_at || !authenticated && expires_at) throw new StudentContractError();
@@ -108,6 +109,8 @@ export function parseBootstrap(value: unknown): Bootstrap {
       request_status: request_status as Course["request_status"], enrolled: bool(item.enrolled), eligible: bool(item.eligible), can_withdraw: bool(item.can_withdraw) };
   });
   return { authenticated, csrf: str(body.csrf, 256), expires_at, server_time: body.server_time === undefined ? undefined : date(body.server_time), student, courses, api_base_url: apiAddress(body.api_base_url),
+    ...(body.google_login_enabled === true ? {google_login_enabled:true,
+      google_classroom_enabled:body.google_classroom_enabled === true} : {}),
     navigation_scope: authenticated && typeof body.navigation_scope === "string" && /^[0-9a-f]{64}$/.test(body.navigation_scope) ? body.navigation_scope : undefined,
     message: body.message === undefined ? undefined : str(body.message, 1000) };
 }

@@ -59,3 +59,7 @@ submissions/
 
 # Full institution backups contain student data and keys.
 autograde-backup-*.tar.gz
+
+# Private Google OAuth Web client files
+google-oauth.local.json
+client_secret_*.json

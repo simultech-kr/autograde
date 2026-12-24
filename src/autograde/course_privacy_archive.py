@@ -212,8 +212,11 @@ def erase_orphan_accounts(db, rows):
         db.executemany('DELETE FROM lab_report_objects WHERE scope=?', [(s,) for s in scopes])
     student_ids = {r['student_id'] for records in rows.values() for r in records
                    if isinstance(r.get('student_id'), int) and r['student_id'] > 0}
-    student_keys = {r['student_key'] for records in rows.values() for r in records
-                    if isinstance(r.get('student_key'), str)}
+    # The Google CSV is a proposed mapping. A conflicting or unmatched
+    # student number neither owns nor retains an unrelated account. Actual
+    # Google members have enrollment and registration records of their own.
+    student_keys = {r['student_key'] for table, records in rows.items() for r in records
+                    if table != 'google_roster_students' and isinstance(r.get('student_key'), str)}
     student_ids.update(r[0] for key in student_keys for r in db.execute(
         'SELECT id FROM platform_students WHERE student_key=?', (key,)))
     student_keys.update(r[0] for sid in student_ids for r in db.execute(
@@ -222,7 +225,7 @@ def erase_orphan_accounts(db, rows):
     # privacy selection is also needed for legacy unscoped grants below.
     db.execute('CREATE TEMP TABLE IF NOT EXISTS ag_privacy_rows('
                'table_name TEXT,row_id INTEGER,PRIMARY KEY(table_name,row_id))')
-    tables = _tables(db)
+    tables = set(_tables(db)) - {'google_roster_students'}
     for key in student_keys:
         if any('student_key' in _columns(db, table) and 'course_key' in _columns(db, table) and
                db.execute(f'SELECT 1 FROM {_q(table)} WHERE student_key=? AND course_key IS NOT NULL LIMIT 1', (key,)).fetchone()

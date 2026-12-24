@@ -5,7 +5,7 @@
   "apply_supported": false,
   "notice": "Proposed initial feature-to-plugin mapping and complete template feature sets, not a license, production SES or supported release matrix.",
   "product_family": "autograde",
-  "catalog_revision": 1,
+  "catalog_revision": 2,
   "features": [
     {
       "feature_id": "platform.core",
@@ -13,6 +13,22 @@
       "requires": [],
       "plugin_ids": ["authorization.course", "identity.roster_password", "identity.instructor_personal", "audit.events", "storage.sqlite", "artifacts.local_digest", "course.catalog", "enrollment.roster_csv", "assignment.authoring", "assignment.validation", "assignment.release", "delivery.bundle", "claim.web_code", "submission.receipt", "submission.history", "grading.queue", "result.publication", "operations.health", "operations.backup", "data.portability", "ui.instructor", "ui.student_portal"],
       "production_gate": ["personal_admin_identity", "verified_runner_isolation", "restore_test", "basic_data_export"]
+    },
+    {
+      "feature_id": "authentication.google",
+      "scope": "institution",
+      "selection": "google_login",
+      "requires": ["platform.core"],
+      "plugin_ids": ["identity.google_oidc"],
+      "readiness_gate": ["google_web_client"]
+    },
+    {
+      "feature_id": "enrollment.google_classroom",
+      "scope": "institution",
+      "selection": "classroom",
+      "requires": ["platform.core"],
+      "plugin_ids": ["integration.google_classroom"],
+      "readiness_gate": ["google_web_client", "classroom_api"]
     },
     {
       "feature_id": "assessment.io",

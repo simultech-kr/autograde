@@ -14,7 +14,7 @@ type Props = {
   deadline: Deadline;
   practice?: {onReportRun?: (run: BrowserRun) => void; draft: string | undefined; onDraft: (code: string, starter: string) => void;
     remainingSeconds: number; resume: boolean; onResume: () => void;
-    onRenew: (password: string, code: string) => Promise<string | null>};
+    onRenew?: (password: string, code: string) => Promise<string | null>};
   disabled: boolean; resubmission: boolean; begin: (id: string, preview: string) => boolean; finish: () => void;
   pendingId?: string; forget: (id: string) => void;
   onAccepted: (receipt: WebReceipt, requestId: string) => void; onDenied: () => void;

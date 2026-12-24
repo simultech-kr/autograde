@@ -202,7 +202,11 @@ def request(web, method, path, form, session):
              'Content-Disposition': 'attachment; filename="autograde-diagnostics.json"'})
     report = web.operations.snapshot()
     body = '<p class="portal-intro">채점 지연·저장 공간·백업·실습실 기기를 확인합니다. 접속 보고가 없으면 정상으로 간주하지 않습니다.</p>'
-    body += '<div class="ui-toolbar"><a class="ui-action secondary" href="/instructor/operations">현황 새로고침</a><a class="ui-action secondary" href="/instructor/operations/diagnostics.json">지원용 진단 다운로드</a></div>'
+    body += ('<div class="ui-toolbar"><a class="ui-action secondary" href="/instructor/operations">현황 새로고침</a>'
+             '<a class="ui-action secondary" href="/instructor/operations/diagnostics.json">지원용 진단 다운로드</a>')
+    if getattr(web, 'plugins', None) is not None:
+        body += '<a class="ui-action secondary" href="/instructor/admin/plugins">기관 플러그인 설정</a>'
+    body += '</div>'
     body += '<p class="hint">페이지 관측 시각: ' + _time(report['observed_at']) + ' KST · 운영 현황과 확인할 항목은 페이지를 불러온 시점의 정보입니다. 실습실 기기 목록은 별도로 갱신됩니다. 진단에는 학생 정보·코드·계정 비밀이 포함되지 않습니다.</p>'
     if 'readiness' in report:
         body += render_readiness(report['readiness'], session.get('csrf'))

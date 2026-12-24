@@ -2,6 +2,8 @@
 
 Autograde는 교수자가 과제와 자료를 배포하고 학생이 공식 제출하면 서버가 채점하는 기관 설치형 수업 도구입니다. 현재 파일럿은 SQLite를 사용합니다. 학생은 수령 코드로 IDE를 연결하거나, 교수자가 허용한 Python 과제에서 학생 포털을 사용합니다.
 
+[기관별 플러그인 설정](docs/operations/google-classroom.md)에서 학생 Google 로그인과 교수자 Google Classroom 연동을 각각 선택하는 방법, 학번·이메일 CSV 등록과 명단 대조 절차를 확인하세요. [SES 구성 모델](design/ses/institution-plugins.ses.json)은 네 가지 조합을 정의합니다.
+
 ## Python 수업 시연
 
 처음 만나는 교수자에게는 **[카페 주문 수량 검증](docs/operations/python-first-class.md)**을 권합니다. 공개 예제를 모두 통과해도 9잔을 거절하면 60점입니다. 모의 학생이 조건식 한 줄을 고쳐 100점을 받은 뒤 교수자 화면에서 두 답안을 비교하면 됩니다.

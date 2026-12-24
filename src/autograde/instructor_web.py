@@ -222,7 +222,7 @@ class InstructorWeb:
                  secret, web_url, submissions=None, submission_review=None, submission_updates=None, rubrics=None, identities=None,
                  next_ui_policy=None, exam_papers=None, student_materials=None, content_service=None,
                  extension_distribution=None, bundle_store=None, learning_runtime_overview=None, operations=None,
-                 dashboard_service=None):
+                 dashboard_service=None, google=None, plugins=None):
         self.courses = course_admin
         self.students = enrollment_admin
         self.assignments = assignment_admin
@@ -242,6 +242,8 @@ class InstructorWeb:
         self.bundle_store = bundle_store
         self.learning_runtime_overview = learning_runtime_overview
         self.operations = operations
+        self.google = google
+        self.plugins = plugins
         from .course_gradebook import CourseGradebook
         state = getattr(course_admin, 'state', None)
         self.gradebook = CourseGradebook(state) if state is not None else None
@@ -432,7 +434,7 @@ class InstructorWeb:
                 course = self.courses.get_course(match[1])
                 response = self._course_request(method, course, match[2] or "", form, session, authorization)
             else:
-                response = self._root_request(method, path, form, session)
+                response = self._root_request(method, path, form, session, authorization=authorization)
             if isinstance(response, InstructorPageFragment):
                 return self._page(response.title, response.body, course=course, cookie=cookie,
                                   status=response.status, current_path=path, current_query=form, styles=response.styles)
@@ -527,6 +529,16 @@ class InstructorWeb:
     def _base(course):
         return '/courses/' + quote(course["course_key"], safe="") + '/instructor'
 
+    def _google_managed(self, course):
+        if (self.google is None and self.plugins is None) or course['status'] == 'archived':
+            return False
+        if self.plugins is not None:
+            # A disabled plugin must not turn a previously protected section
+            # into a local-ID-only roster. Reading the status needs no DDL.
+            return self.plugins.protected_course(course['course_key'])
+        from .google_membership import GoogleMembership
+        return GoogleMembership(self.students.state).uses_google(course['course_key'])
+
     @staticmethod
     def _inline_draft_save(path, form):
         return form.get('inline_save') == 'yes' and bool(re.fullmatch(
@@ -558,7 +570,15 @@ class InstructorWeb:
     def _redirect(path):
         return PlatformResponse(303, None, {"Location": path})
 
-    def _root_request(self, method, path, form, session):
+    def _root_request(self, method, path, form, session, *, authorization=None):
+        if path == '/instructor/admin/plugins' and self.plugins is not None:
+            from .instructor_plugins_web import request
+            return request(self, method, form, session,
+                           reauthorize=lambda: self._scoped(authorization, touch_session=False))
+        if path in {'/instructor/google', '/instructor/google/connect', '/instructor/google/import'}:
+            from .google_classroom_web import instructor_request
+            return instructor_request(self, method, path, form, session,
+                                      reauthorize=lambda: self._scoped(authorization))
         if self.operations is not None:
             from . import operations_web
             if operations_web.matches(path):
@@ -684,6 +704,11 @@ class InstructorWeb:
                      '<a class="ui-action" href="/instructor/admin">현황 새로고침</a>')
             if not self.principal or self.principal.role == 'admin':
                 body += '<a class="ui-action primary" href="#course-registration">새 교과목 등록</a>'
+                if self.plugins is not None:
+                    body += '<a class="ui-action secondary" href="/instructor/admin/plugins">기관 플러그인 설정</a>'
+            from .institution_plugins import enabled_plugins
+            if enabled_plugins(self).classroom and not (self.principal and self.principal.read_only):
+                body += '<a class="ui-action secondary" href="/instructor/google">Google Classroom 수업 연결</a>'
             body += '</div></div><div class="grid">'
             for subject, offerings in groups.items():
                 title = next((c['name'] for c in offerings if c['name']), subject)
@@ -789,13 +814,19 @@ class InstructorWeb:
             form = {'csrf': form['csrf'], 'file': f'student_key\n{key_to_add}\n'.encode(), 'mode': 'add'}
         if route == 'registrations' or route.startswith('registrations/'):
             from .student_registration_web import instructor_request
+            def authorize_registration():
+                current = self._scoped(authorization)
+                if method == 'POST' and current.principal and current.principal.read_only:
+                    raise PlatformAccessDenied()
+                return current.courses.get_course(key)
+
             def authorize_member_recovery():
                 current = self._scoped(authorization)
                 if current.principal and current.principal.role != 'admin':
                     raise PlatformAccessDenied('공통 회원 비밀번호 복구는 관리자에게 요청하세요.')
                 return current.courses.get_course(key)
             result = instructor_request(self, method, course, route, form, session,
-                                         reauthorize=lambda: self._scoped(authorization).courses.get_course(key),
+                                         reauthorize=authorize_registration,
                                          reauthorize_reset=authorize_member_recovery)
             if key_to_add:
                 title, body = result
@@ -1091,10 +1122,11 @@ class InstructorWeb:
         if method != 'GET' or route != 'students':
             raise PlatformNotFound()
         from .instructor_students import overview
-        body = overview(self, course, form)
+        google_managed = self._google_managed(course)
+        body = overview(self, course, form, google_managed=google_managed)
         if course['status'] == 'archived':
             return '수강생 관리', body + '<p>보관된 수업입니다. 수업 설정에서 개인별 기록 파기 결과를 확인하세요. 등록·수정은 차단됩니다.</p>'
-        if not (self.principal and self.principal.read_only):
+        if not google_managed and not (self.principal and self.principal.read_only):
             body += '<section class="ui-panel"><h3>수강 명단에 한 명 추가</h3><p>학번을 추가한 뒤 학생이 회원가입과 수업 선택, 본인 확인을 완료하면 수강할 수 있습니다.</p>'
             body += self._form(base + '/students', session,
                 _field('student_key', '학번', required=True, extra='inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20"') +

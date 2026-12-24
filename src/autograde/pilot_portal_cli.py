@@ -11,7 +11,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from .pilot_config import load_pilot_config, NextResultsPolicy
+from .pilot_config import GoogleConfigError, InstitutionConfigError, load_pilot_config, NextResultsPolicy
 from .pilot_roster import initialize_student_roster, initialize_web_roster, RosterBootstrapError
 from .platform_auth import create_or_load_auth_secret, create_or_load_instructor_token
 from .platform_bundle_worker import BundleSubmissionProcessor, BundleSubmissionWorker
@@ -190,6 +190,10 @@ def run(config, *, isolated=False):
     admin_enabled = values.get("instructor_assignment_web_enabled", False)
     if not {"web_port", "web_public_base_url"} <= values.keys():
         raise ValueError("portal requires web_port and web_public_base_url in CSV")
+    from .google_auth_web import configured_provider
+    from .institution_plugins import InstitutionPlugins, check_installation
+    check_installation(config)
+    google_provider = configured_provider(config)
     paths = AppPaths.from_value(values["data_root"]).ensure()
     state = PlatformStateStore(paths.database, initialize=False)
     state.migrate(seed_pilot_courses=values.get("seed_pilot_courses", True))
@@ -214,6 +218,9 @@ def run(config, *, isolated=False):
         # Also fences offline maintenance before a newly created course has a
         # per-course runtime. Existing CLI course locks remain in force.
         stack.enter_context(_exclusive_course_service_lock(paths, "portal-runtime"))
+        legacy_google = values.get('google_oauth_enabled', False)
+        plugins = InstitutionPlugins(state, institution_id=values.get('institution_id', 'default'),
+            configured=google_provider is not None, default_login=legacy_google, default_classroom=legacy_google)
         password_slots = threading.BoundedSemaphore(4)
 
         def factory(course):
@@ -298,7 +305,8 @@ def run(config, *, isolated=False):
                         extension_distribution=extension_distribution, operations=operations,
                         ide_updates=IDEUpdateDistribution(paths.root / 'ide-updates'))
         web = CoursePortal(services, secret, values["web_public_base_url"], values["public_base_url"],
-                           courses=courses, instructor=controller, exam_papers=exam_papers, student_materials=student_materials)
+                           courses=courses, instructor=controller, exam_papers=exam_papers, student_materials=student_materials,
+                           google_provider=google_provider, plugins=plugins)
         screen_sharing = None
         if values.get('classroom_screen_share_policy'):
             from .classroom_screen_share import ScreenSharing, SharePolicy
@@ -411,6 +419,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         run(load_pilot_config(args.config), isolated=args.isolated)
+    except InstitutionConfigError as exc:
+        print(json.dumps({"ok": False, "error": "institution_config_invalid", "message": str(exc)}, ensure_ascii=False))
+        return 1
+    except GoogleConfigError as exc:
+        print(json.dumps({"ok": False, "error": "google_config_invalid", "message": str(exc)}, ensure_ascii=False))
+        return 1
     except HTTPDependenciesUnavailable as exc:
         print(json.dumps({"ok": False, "error": "http_dependencies_unavailable",
                           "message": str(exc)}, ensure_ascii=False))

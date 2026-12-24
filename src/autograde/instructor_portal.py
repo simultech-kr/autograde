@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from html import escape
 
+from .institution_plugins import enabled_plugins
 from .portal_runtime_view import STATES as RUNTIME_STATES, overview as runtime_overview, time_label
 from .instructor_design import navigation_icon, task_card
 from .course_labels import SEMESTER, section_label
@@ -128,6 +129,8 @@ def portal_home(web, query):
                 (not search or search in ' '.join(str(c.get(key) or '') for key in ('code', 'name', 'course_key', 'year', 'semester', 'section')).casefold())]
     selected.sort(key=lambda c: ({'active': 0, 'preparation': 1, 'archived': 2}[c['status']], c['code'], -(c.get('year') or 0), c.get('semester') or '', c.get('section') or '', c['course_key']))
     body += f'<div class="portal-section-heading"><h3>담당 수업 <span class="meta">{len(selected)} / {len(courses)}개</span></h3>'
+    if enabled_plugins(web).classroom and not (web.principal and web.principal.read_only):
+        body += '<a class="ui-action secondary" href="/instructor/google">Google Classroom 수업 연결</a>'
     if can_manage_courses(web):
         body += '<a href="/instructor/admin#course-registration">교과목·분반 등록</a>'
     body += '</div>'

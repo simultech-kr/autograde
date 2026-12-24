@@ -11,6 +11,7 @@ import time
 from typing import Any, Mapping
 
 from .course_labels import course_location_label
+from .institution_plugins import enabled_plugins
 from .platform_auth import InvalidSignedValue, new_api_token, secret_digest, sign_browser_value, verify_browser_value
 from .platform_service import PlatformAPIError, PlatformResponse, StudentPlatformService
 from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
@@ -165,7 +166,8 @@ class CoursePortal:
     """Web-only facade. A restart deliberately invalidates short web sessions."""
 
     def __init__(self, services, secret: bytes, web_url: str, api_url: str, *, clock=time.monotonic,
-                 courses=None, instructor=None, exam_papers=None, student_materials=None):
+                 courses=None, instructor=None, exam_papers=None, student_materials=None, google_provider=None,
+                 plugins=None):
         self.services = services
         self.courses = courses
         self.instructor = instructor
@@ -181,6 +183,15 @@ class CoursePortal:
         from .student_registration_web import StudentMembership
         self.members = StudentMembership(self) if services or courses is not None else None
         from .student_privacy import StudentPrivacy
+        self.plugins = plugins if plugins is not None else getattr(instructor, 'plugins', None)
+        if self.instructor is not None and plugins is not None:
+            self.instructor.plugins = plugins
+        self.google = None
+        if google_provider is not None:
+            from .google_auth_web import GoogleAuth
+            self.google = GoogleAuth(self, google_provider)
+            if self.instructor is not None:
+                self.instructor.google = self.google
         self.privacy = StudentPrivacy(self.members.store.state) if self.members else None
         from .course_gradebook import CourseGradebook
         self.gradebook = CourseGradebook(self.members.store.state) if self.members else None
@@ -264,7 +275,12 @@ class CoursePortal:
         # Only the assignment login form opts into POST/Redirect/GET. The
         # submitted value never supplies a URL, course or assignment ID.
         intent = ' name="open_assignments" value="yes"' if destination is None else ''
-        body = (f'<p>{html.escape(self._course_label(course))}</p>'
+        google_link = ''
+        if self.google and enabled_plugins(self).google_login:
+            view = {'results': 'scores', 'materials': 'materials', 'privacy': 'privacy'}.get(destination, 'course')
+            params = f'course_key={course}&amp;view={view}' + (f'&amp;assignment={target}' if target else '')
+            google_link = f'<nav class="assignment-links"><a href="/student/google/login?{params}">Google 계정으로 계속</a></nav>'
+        body = (f'<p>{html.escape(self._course_label(course))}</p>' + google_link
                 + ('<p class="portal-intro">로그인하면 링크로 받은 실습 과제를 확인할 수 있습니다.</p>' if target else '')
                 + (f'<p class="error" role="alert">{html.escape(message)}</p>' if message else '') +
                 f'<form method="post" action="{login_path}">'
@@ -475,6 +491,12 @@ class CoursePortal:
                           navigation=self._student_nav(course, 'assignments'))
 
     def portal_request(self, method, path, form, cookies, origin=None, authorization=None):
+        if self.google and method == 'GET':
+            from .google_auth_web import LOGIN, CALLBACK
+            if path == LOGIN:
+                return self.google.login(form)
+            if path == CALLBACK:
+                return self.google.callback(form, cookies)
         if self.instructor is not None:
             response = self.instructor.request(method, path, form, cookies, origin, authorization)
             if response is not None:

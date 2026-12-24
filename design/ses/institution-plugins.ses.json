@@ -1,0 +1,51 @@
+{
+  "schema_version": "autograde.institution.plugins.ses.v1",
+  "status": "design_only",
+  "runtime_ready": false,
+  "apply_supported": false,
+  "scope": "institution",
+  "root": {
+    "label": "InstitutionPlugins",
+    "type": "entity",
+    "children": [
+      {
+        "label": "InstitutionServices",
+        "type": "aspect",
+        "children": [
+          {"label": "LocalStudentLogin", "type": "entity", "plugin_id": "identity.roster_password", "children": []},
+          {"label": "InstructorRoster", "type": "entity", "plugin_id": "enrollment.roster_csv", "children": []},
+          {
+            "label": "StudentGoogleLogin",
+            "type": "entity",
+            "children": [
+              {
+                "label": "GoogleLoginSelection",
+                "type": "specialization",
+                "selection": "google_login",
+                "children": [
+                  {"label": "GoogleLoginDisabled", "type": "entity", "value": false, "children": []},
+                  {"label": "GoogleLoginEnabled", "type": "entity", "value": true, "plugin_id": "identity.google_oidc", "children": []}
+                ]
+              }
+            ]
+          },
+          {
+            "label": "ClassroomRoster",
+            "type": "entity",
+            "children": [
+              {
+                "label": "ClassroomSelection",
+                "type": "specialization",
+                "selection": "classroom",
+                "children": [
+                  {"label": "ClassroomDisabled", "type": "entity", "value": false, "children": []},
+                  {"label": "ClassroomEnabled", "type": "entity", "value": true, "plugin_id": "integration.google_classroom", "children": []}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

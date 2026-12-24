@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 
 from .instructor_navigation import can_view_student_results, student_results_url
 from .instructor_responsive import result_table
+from .institution_plugins import enabled_plugins
 from .platform_state import utc_iso
 from .portal_runtime_view import time_label
 from .student_registration import StudentRegistration
@@ -101,7 +102,7 @@ def student_result_targets(web, course, visible, *, query=''):
     return {sid: student_results_url(web._base(course), params, student_id=sid) for sid in eligible}
 
 
-def overview(web, course, values):
+def overview(web, course, values, *, google_managed=False):
     query, selected, page_value = values.get('q', ''), values.get('status', 'all'), values.get('page', '1')
     if (not isinstance(query, str) or len(query) > 200 or not isinstance(selected, str)
             or selected not in dict(FILTERS) or not isinstance(page_value, str)
@@ -122,9 +123,22 @@ def overview(web, course, values):
     needs_action = sum(status['needs_action'] for _, status in statuses)
     body = '<div class="roster-intro"><div><p class="ui-muted">가입부터 수강 연결까지, 학생별 준비 상태를 확인하세요.</p></div>'
     body += '<div class="ui-toolbar roster-primary-actions" aria-label="수강생 관리 작업">'
-    body += (f'<a class="ui-action {"primary" if editable else "secondary"}" href="{base}/registrations#roster-management">'
-             f'{"수강 명단 등록" if editable else "등록 명단 보기"}</a>'
-             f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 관리</a>')
+    flags = enabled_plugins(web)
+    google_enabled = flags.google_login or flags.classroom
+    if google_managed and editable:
+        if google_enabled:
+            label = 'Google 수강 명단 · 로그인 대기 확인' if flags.google_login else 'Classroom 명단 대조'
+            body += f'<a class="ui-action primary" href="{base}/registrations/google">{label}</a>'
+        else:
+            body += '<span class="ui-muted">기관 설정으로 외부 명단 연결이 중지되었습니다.</span>'
+        if not flags.google_login:
+            body += f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 관리</a>'
+    else:
+        body += (f'<a class="ui-action {"primary" if editable else "secondary"}" href="{base}/registrations#roster-management">'
+                 f'{"수강 명단 등록" if editable else "등록 명단 보기"}</a>'
+                 f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 관리</a>')
+        if editable and google_enabled:
+            body += f'<a class="ui-action secondary" href="{base}/registrations/google">Google 수강 명단</a>'
     if show_results:
         target = student_results_url(base, {'q': query} if len(query) <= 100 else None)
         body += f'<a class="ui-action secondary" href="{escape(target, quote=True)}">학생별 과제 결과</a>'

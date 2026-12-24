@@ -42,6 +42,18 @@ server {
     # Optional Next.js phase 0-2 pilot, web server block only. Enable the CSV
     # course allowlist and start loopback Node before uncommenting this line.
     # include /opt/autograde/config/nginx-autograde-next.locations.conf.example;
+    # Optional Google sign-in. Do not log the single-use authorization code.
+    location = /auth/google/callback {
+        error_log /dev/null crit;
+        access_log off;
+        add_header Referrer-Policy "no-referrer" always;
+        limit_req zone=portal_web burst=100 nodelay;
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache off;
+        proxy_read_timeout 30s;
+    }
     location = /student/api/login {
         limit_req zone=portal_web burst=100 nodelay;
         limit_req zone=portal_signin burst=64 delay=4;
@@ -120,7 +132,7 @@ server {
         access_log off;
         proxy_read_timeout 30s;
     }
-    location ~ ^/courses/[a-z0-9_-]+/instructor/registrations/roster$ {
+    location ~ ^/courses/[a-z0-9_-]+/instructor/registrations/(?:google-)?roster$ {
         client_max_body_size 2m;
         proxy_request_buffering off;
         limit_req zone=portal_web burst=20 nodelay;

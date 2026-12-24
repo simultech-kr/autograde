@@ -1,6 +1,6 @@
 # 전체 기능의 플러그인화와 SES 조합 설계
 
-2026-09-18 · **설계안. 런타임 전환·DB 변경·운영 적용은 하지 않았다.**
+2026-09-18 초안 · **범용 플랫폼 Host는 설계 단계다.** 기관 관리자는 [학생 Google 로그인과 Classroom 명단 연동](#기관-플러그인-선택)을 따로 구성할 수 있다.
 
 성취도 평가를 포함한 모든 업무 기능을 교체 가능한 계약으로 분리하고,
 System Entity Structure(SES, 체계요소구조)로 가능한 조합을 정의한다.
@@ -67,12 +67,14 @@ Host는 인증된 Principal과 서버가 확인한 CourseScope를 주입한다. 
 
 ### 전체 기능 카탈로그와 기존 코드의 연결
 
-아래 ID는 **목표 계약 ID**다. `기존 기반`은 재사용 후보이며 plugin 구현 상태가 아니다.
+아래 표는 목표 계약과 연결할 기존 코드를 보여 준다. 두 Google 플러그인은 [기관별 레지스트리](../../src/autograde/institution_plugins.py)에 등록한다.
 
 | 기능군 / 목표 ID | 기존 기반 | 선택·의존성과 범위 |
 | --- | --- | --- |
-| `identity.roster_password` | platform_auth, pilot_roster, enrollment credential | 학생 인증 필수, 수령 코드/세션 권한과 분리 |
-| `identity.instructor_shared` / `identity.instructor_personal` | 공용 Basic 인증 / 개인별 인증 미구현 | 파일럿 대안 / 개인 판단·공동 운영 선행조건 |
+| `identity.roster_password` | student_registration, student_membership_api | 포털 계정 인증 유지, 수령 코드와 분리 |
+| `identity.google_oidc` | google_auth_web, google_provider, google_membership | 학생 로그인 선택. 교수자 Classroom 권한을 요청하지 않음 |
+| `integration.google_classroom` | google_classroom_web, google_provider, google_membership | 교수자의 담당 수업과 학생 명단 조회 선택. 학생 Google 로그인과 독립 |
+| `identity.instructor_shared` / `identity.instructor_personal` | 공용 Basic 인증 / instructor_identity | 파일럿 대안 / 개인 판단·공동 운영 선행조건 |
 | `authorization.course` | 기존 서비스의 수업·학생 검사 | 필수, 최소 권한을 낮출 수 없음 |
 | `audit.events` | course_admin 감사·platform_events 운영 로그 | 필수, 기존 로그를 내구성 이벤트 원장으로 오인하지 않음 |
 | `storage.sqlite` / `artifacts.local_digest` | platform_state, platform_bundle | 필수 기반, 마이그레이션·불변 원본 보장 |
@@ -130,6 +132,12 @@ AutogradePlatform [E]
    │     ├─ Storage [E] → SQLiteStorage [필수 provider]
    │     ├─ SecurityAndAudit [E: mandatory providers]
    │     └─ WorkerFleet [E: bounded grading / analysis workers]
+   ├─ InstitutionPlugins [E]
+   │  └─ InstitutionServices [A]
+   │     ├─ LocalStudentLogin [E: mandatory]
+   │     ├─ InstructorRoster [E: mandatory]
+   │     ├─ StudentGoogleLogin [E] → [S] GoogleLoginDisabled | GoogleLoginEnabled
+   │     └─ ClassroomRoster [E] → [S] ClassroomDisabled | ClassroomEnabled
    ├─ CourseFleet [E]
    │  └─ CourseInstances [MA: course_offerings]
    │     └─ CourseOffering [E: 내부 course_key, 학년도·학기·분반]
@@ -161,6 +169,44 @@ provider 잎의 고정 `plugin_id`를 검증하며 도식의 묶음을 그대로
 같은 `come2201`이라도 개설 연도·학기·분반이 다르면 별도 `course_key`로 인스턴스화한다.
 교과목 코드는 표시용 분류이며 이름이 같다는 이유로 자료나 권한을 병합하지 않는다.
 과제별 루브릭·학습목표·마감은 속성/도메인 버전으로 관리한다. 학생마다 플러그인을 설치하지 않는다.
+
+### 기관 플러그인 선택
+
+기관마다 전용 서버와 SQLite DB를 둔다. [기관 SES 하위 모델](../../design/ses/institution-plugins.ses.json)의
+`InstitutionServices`는 학생 인증과 교수자 명단 조회를 나란히 둔다. 둘을 한 선택지로 묶으면
+학생이 포털 계정을 사용하고 교수자만 Classroom을 쓰는 수업을 표현할 수 없다.
+두 선택은 기관 전체에 적용하고 Classroom 수업과 분반 연결은 담당 교수자가 결정한다.
+
+| `google_login` | `classroom` | 새 분반에서 학생이 참여하는 방법 | 교수자가 관리하는 명단 |
+| --- | --- | --- | --- |
+| 끔 | 끔 | 포털 가입과 본인 확인 | 기존 수강 허용 명단 |
+| 켬 | 끔 | Google 계정 이메일로 학번을 확인하고 자동 연결 | 분반의 학번·이메일 CSV |
+| 끔 | 켬 | 포털 가입 → 수강 신청 → 교수자가 발급한 본인 확인 코드 입력 | Classroom 분반을 먼저 연결하고 학번·이메일 CSV와 명단을 대조 |
+| 켬 | 켬 | 학생 Google 로그인 시 명단을 대조해 자동 연결 | 연결한 분반은 두 명단을 대조하고 Classroom에 연결하지 않은 분반은 CSV 사용 |
+
+**권한 경계.** `identity.google_oidc`는 학생 본인 확인에 필요한 범위만 요청한다.
+`integration.google_classroom`은 교수자 자신의 승인으로 담당 수업과 학생 이메일을 읽는다.
+교수자 포털 로그인, 수업 관리 권한, 학생 계정의 본인 확인은 각각 따로 검사한다.
+Classroom에 과제·제출물·점수를 전송하는 기능은 이 선택에 포함되지 않는다.
+
+**선택과 적용.** 관리자가 `/instructor/admin/plugins`에서 두 항목을 고른 뒤 영향 범위를 검토하고 확정한다.
+서버는 해당 기관의 현재 설정 버전과 변경 권한을 확인하고 새 버전과 변경 이력을 저장한다.
+설치 시 준비한 Google 웹 클라이언트가 있어야 선택한 기능을 사용할 수 있다.
+서버의 `institution_id`와 DB에 기록한 기관이 일치해야 한다. 요청에서 다른 기관으로 전환할 수 없다.
+
+| 변경 | 처리 원칙 |
+| --- | --- |
+| Google 웹 클라이언트 사용 중지 | 저장한 두 선택은 유지하고 실제 사용을 중지한다. |
+| 학생 Google 로그인 끄기 | Google 계정의 재로그인을 막는다. 기존 Google 계정을 포털 계정으로 전환하거나 같은 학번을 새로 배정하지 않는다. |
+| Classroom 연동 끄기 | 이미 연결한 분반의 연결 정보와 수강 기록은 유지한다. 해당 분반의 신규 수강 승인과 CSV 변경은 연동을 다시 켤 때까지 보류한다. |
+| 명단 갱신 또는 기능 재활성화 | 수강 중지 상태를 자동으로 해제하지 않는다. 기존 수강 권한을 중지하려면 교수자가 수강생 관리에서 처리한다. |
+
+[설정과 수업 운영 절차](../operations/google-classroom.md)에서 전환 방법을 확인한다.
+
+**검증.** [설계 자산 시험](../../tests/unit/test_product_design_assets.py)은 각 선택에서 한 가지 대안만 남겨
+네 조합을 만들고, [제품 카탈로그](../../design/ses/product-line.catalog.example.json)의 의존성과
+서버가 반환하는 선택 플러그인 ID를 대조한다. JSON은 구조 검증용 데이터다.
+서버는 내장 레지스트리의 ID만 허용한다. 기존 관리 SES v1 미리보기는 별도 형식으로 유지한다.
 
 ### 선택 제약과 커플링
 
@@ -306,10 +352,10 @@ P1 이전에는 합성 자료로 성취도 미리보기만 허용한다. 공유 
 실행 중 비활성/롤백, 중복·역순 이벤트, 재채점과 분석 경합, DB busy·분석 timeout·queue 포화,
 오래된 확장, 학생 비공개 정보 노출, 결과/증거 export 권한, 재시작 후 동일 PES 재현.
 
-## 10. 이번 산출물의 검증 범위
+## 10. 검증 범위
 
-설계 문서·구성 예시의 구조/참조, 기존 관리 SES 시험과 호환성만 확인한다.
-새 플러그인 Host·새 권한 체계·성취도 수치·성능·운영 배포가 완료되었다는 의미는 아니다.
+기관용 두 플러그인은 선택 조합과 서버 동작을 [관리자 설정 절차](../operations/google-classroom.md)에 따라 확인한다.
+범용 v2 Host의 설계 검증은 문서·구성 예시의 구조와 참조, 기존 관리 SES 시험과의 호환성까지다.
 
 2026-09-18 설계 확인: 문서 상대 링크·JSON 예시 파싱·두 수업 key 중복 여부·안전 기본값·손계산 예시를 확인했다.
 설계용 JSON이 기존 관리 SES 검증기에 운영 profile로 받아들여지지 않는 것도 확인했다.

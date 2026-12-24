@@ -7,9 +7,9 @@ import s from "./student.module.css";
 import h from "./learningHome.module.css";
 
 type Destination = "catalog" | "account" | "privacy" | "course" | "scores" | "materials";
-export function StudentHome({courses, verified, busy, navigate, refresh, withdraw, home = null, homeLoading = false, homeError = "", refreshHome = refresh, now = Date.now(), navigationScope}: {
+export function StudentHome({courses, verified, google = false, busy, navigate, refresh, withdraw, home = null, homeLoading = false, homeError = "", refreshHome = refresh, now = Date.now(), navigationScope}: {
   navigationScope?: string;
-  courses: Course[]; verified: boolean; busy: boolean;
+  courses: Course[]; verified: boolean; google?: boolean; busy: boolean;
   home?: LearningHome | null; homeLoading?: boolean; homeError?: string; refreshHome?: () => void; now?:number;
   navigate: (view: Destination, course?: string, assignment?:string) => void; refresh: () => void; withdraw: (course: string) => void;
 }) {
@@ -45,8 +45,9 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
         <p className={h.checked}>확인 {timeText(home.server_time)} KST · 화면을 보고 있을 때 30초마다 갱신{incomplete && " · 조회 범위 내 실습입니다. 전체 내역은 각 수업에서 확인하세요."}</p>
       </>}
     </section>}
-    <div className={s.sectionHeading}><h2>내 수업 목록 <span>{courses.length}</span></h2><button className={s.secondary} onClick={() => navigate("catalog")}>수업 추가</button></div>
-    {!courses.length && <div className={s.empty}><h2>수강할 수업을 선택해 주세요</h2><p>교과목명과 분반을 확인하고 신청하세요.</p><button className={s.primary} onClick={() => navigate("catalog")}>수강할 수업 선택</button></div>}
+    <div className={s.sectionHeading}><h2>내 수업 목록 <span>{courses.length}</span></h2><button className={s.secondary} onClick={() => navigate("catalog")}>{google ? "수업 연결 확인" : "수업 추가"}</button></div>
+    {!courses.length && google && <p>연결된 수업이 없습니다. 교수자에게 등록한 이메일을 확인하세요.</p>}
+    {!courses.length && !google && <div className={s.empty}><h2>수강할 수업을 선택해 주세요</h2><p>교과목명과 분반을 확인하고 신청하세요.</p><button className={s.primary} onClick={() => navigate("catalog")}>수강할 수업 선택</button></div>}
     <div className={s.grid}>{courses.map(course => <article className={s.course} key={course.course_key} aria-label={`${courseLabels.get(course.course_key)} 수업`}>
       <div className={s.courseCardTop}><span className={s.eyebrow}>{course.code}</span><span className={s.badge} data-tone={course.enrolled ? "success" : "warning"}>{course.enrolled ? "수강 중" : course.status === "suspended" ? "수강 상태 확인 필요" : !verified ? "계정 활성화 대기" : "명단 확인 대기"}</span></div>
       <h3>{course.name || course.course_key}</h3><p className={s.muted}>{courseMeta(course)}</p>

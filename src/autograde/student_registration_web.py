@@ -95,6 +95,11 @@ class StudentMembership:
         registering = action == 'register'
         body = ('<p>학번·비밀번호로 먼저 가입합니다. 다음 화면에서 수강할 수업을 선택하고 교수자가 제공한 본인 확인 코드를 입력하세요.</p>'
                 if registering else '<p>회원가입 때 설정한 개인 비밀번호로 로그인하세요.</p>')
+        from .institution_plugins import enabled_plugins
+        if self.portal.google and enabled_plugins(self.portal).google_login:
+            body = ('<nav class="assignment-links"><a href="/student/google/login">Google 계정으로 계속</a></nav>'
+                    '<p>교수자에게 제출한 Google 계정을 선택하세요. 수강 명단과 일치하면 별도 가입 없이 연결됩니다.</p>'
+                    '<h2>포털 계정 이용</h2>' + body)
         if message:
             body += f'<p class="error" role="alert">{escape(message)}</p>'
         body += (f'<form method="post" action="/student/{action}"><input type="hidden" name="csrf" value="{csrf}">'
@@ -117,7 +122,13 @@ class StudentMembership:
             body += ('<section class="portal-help"><h2>본인 확인이 필요합니다</h2><p>수강 신청은 가능하며 본인 확인과 교수자 명단 확인 후 과제·자료를 이용할 수 있습니다. 교수자에게 학번을 확인받고 일회용 코드를 요청하세요.</p>'
                      f'<form method="post" action="/student/activate"><input type="hidden" name="csrf" value="{session.csrf}">'
                      '<label>본인 확인 코드<input name="token" maxlength="128" autocomplete="off" required></label><button>계정 활성화</button></form></section>')
-        body += '<h2>현재 운영 중인 수업 · 수강 선택</h2><div class="portal-grid">'
+        google = account.get('login_provider') == 'google'
+        if google:
+            body += ('<h2>Google 계정으로 연결된 수업</h2><p>빠진 분반이 있으면 교수자에게 이메일과 명단을 확인한 뒤 다시 로그인하세요.</p>'
+                     '<p>공용 PC에서는 포털과 Google에서 모두 로그아웃하세요.</p>')
+        else:
+            body += '<h2>현재 운영 중인 수업 · 수강 선택</h2>'
+        body += '<div class="portal-grid">'
         count = 0
         for row in rows:
             key = row['course_key']
@@ -143,7 +154,9 @@ class StudentMembership:
         body += '</div>'
         if not count:
             body += '<p role="status">현재 운영 중인 교과목이 없습니다.</p>'
-        body += ('<p><a href="/app/student">학생 포털 열기</a> · <a href="/student/account">명단 연결 상태 새로고침</a> · <a href="/student/password">회원 비밀번호 변경</a></p><form method="post" action="/student/logout">'
+        security = ('Google에서 비밀번호 관리' if account.get('login_provider') == 'google'
+                    else '<a href="/student/password">회원 비밀번호 변경</a>')
+        body += (f'<p><a href="/app/student">학생 포털 열기</a> · <a href="/student/account">명단 연결 상태 새로고침</a> · {security}</p><form method="post" action="/student/logout">'
                  f'<input type="hidden" name="csrf" value="{session.csrf}"><button class="secondary">로그아웃</button></form>')
         return self.portal._page('내 수강 교과목', body, wide=True)
 
@@ -189,6 +202,8 @@ class StudentMembership:
 
     def password_form(self, cookies, message='', *, status=200):
         _key, session, _account = self.session(cookies)
+        if _account.get('login_provider') == 'google':
+            return self.account_page(cookies, '비밀번호는 Google 계정에서 변경하세요.')
         body = '<p>개인 비밀번호는 수강 중인 교과목에서 함께 사용합니다. 8~128자로 설정하세요.</p>'
         if message:
             body += '<p class="error" role="alert">' + escape(message) + '</p>'
@@ -309,6 +324,16 @@ class StudentMembership:
 
 def instructor_request(web, method, course, route, form, session, *, reauthorize, reauthorize_reset=None):
     """Authenticated roster upload; matching replaces manual enrollment approval."""
+    from .institution_plugins import enabled_plugins
+    if route.startswith('registrations/google'):
+        from .google_classroom_web import course_request
+        return course_request(web, method, course, route, form, session, reauthorize=reauthorize)
+    flags = enabled_plugins(web)
+    google_enabled = flags.google_login or flags.classroom
+    google_managed = (google_enabled or getattr(web, 'plugins', None) is not None) and web._google_managed(course)
+    if google_managed and route in {'registrations/roster', 'registrations/roster/confirm'}:
+        from .platform_state import PlatformConflict
+        raise PlatformConflict('Google로 수강하는 분반입니다. Google 수강 명단에서 학번과 이메일을 등록하세요.')
     store = StudentRegistration(web.students.state)
     key = course['course_key']
     base = web._base(course) + '/registrations'
@@ -361,27 +386,54 @@ def instructor_request(web, method, course, route, form, session, *, reauthorize
         raise PlatformNotFound('이 수업의 명단·신청·수강 기록에 없는 학생입니다.')
     rows, eligible = store.requests(key), store.eligibility(key)
     reauthorize()
-    body = (f'<div class="registration-top"><p>수강 명단을 등록하고 학생 본인 확인을 진행합니다. 최종 이용 가능 여부는 수강생 관리에서 확인하세요.</p>'
-            f'<div class="ui-toolbar"><a class="ui-action secondary" href="{web._base(course)}/students">수강생 관리로 돌아가기</a>'
-            f'<a class="ui-action quiet" href="{base}#identity-code">본인 확인으로 이동</a></div>'
-            '<ol class="registration-steps" aria-label="수강 연결 절차"><li><strong>01</strong> 명단 준비</li>'
-            '<li><strong>02</strong> 변경 검토·반영</li><li><strong>03</strong> 학생 본인 확인</li></ol></div>')
-    body += '<div class="registration-layout"><section class="ui-panel" id="roster-management">'
-    body += (f'<div class="registration-panel-heading"><h3>수강 명단 등록</h3><span class="ui-badge" data-tone="neutral">등록 {len(eligible)}명</span></div>'
-             '<p class="ui-muted">수강할 학생의 학번을 CSV로 등록합니다. 파일을 올린 뒤 변경 인원을 확인하고 반영합니다.</p>'
-             f'<a class="ui-action secondary" href="{base}/template.csv">CSV 양식 다운로드</a>')
-    body += web._form(base + '/roster', session,
-        '<label class="registration-file-field">학생 명단 CSV<input type="file" name="file" accept=".csv,text/csv" required></label>'
-        '<label>반영 방식<select name="mode"><option value="add">기존 허용 명단에 추가</option><option value="replace">파일로 허용 명단 교체</option></select></label>'
-        '<p>UTF-8 CSV · 최대 1 MiB · 10,000명. 첫 열은 student_key 또는 학번이며 비밀번호는 포함하지 않습니다.</p>'
-        '<button>명단 변경 미리보기</button>', multipart=True)
-    body += ('<details class="registration-format"><summary>파일 형식과 명단 교체 안내</summary>'
-             '<p>이름 열은 선택이며 저장하지 않습니다. 명단에서 제외해도 기존 수강 권한은 유지됩니다. '
-             '수강 중지는 수강생 관리에서 별도로 진행하세요.</p></details>')
-    body += f'<details><summary>등록 학번 보기 · {len(eligible)}명</summary><p>' + (', '.join(escape(value) for value in eligible) or '등록된 학번이 없습니다.') + '</p></details></section>'
+    if google_managed:
+        body = '<div class="registration-layout"><section class="ui-panel" id="roster-management">'
+        if flags.google_login:
+            body += ('<h3>Google 수강 명단</h3><p>학생이 등록된 이메일로 Google에 로그인하면 본인 확인과 수강 신청이 함께 처리됩니다. '
+                     'Google 계정은 일회용 코드 없이 참여합니다.</p>')
+        elif flags.classroom:
+            body += ('<h3>Classroom 수강 명단</h3><p>명단과 CSV에서 일치하는 학생이 학번으로 가입하고 '
+                     '수강 신청을 하면 본인 확인 코드를 발급하세요.</p>')
+        else:
+            body += ('<h3>명단 연결 일시 중지</h3><p>기관의 외부 명단 연동이 꺼져 있습니다. '
+                     '기존 수강은 유지됩니다. 신규 연결을 위해 기관 관리자에게 설정 확인을 요청하세요.</p>')
+        if google_enabled and not (web.principal and web.principal.read_only):
+            body += f'<a class="ui-action primary" href="{base}/google">Google 수강 명단 관리</a>'
+        body += f'<a class="ui-action secondary" href="{web._base(course)}/students">수강생 관리</a></section>'
+    else:
+        body = (f'<div class="registration-top"><p>수강 명단을 등록하고 학생 본인 확인을 진행합니다. 최종 이용 가능 여부는 수강생 관리에서 확인하세요.</p>'
+                f'<div class="ui-toolbar"><a class="ui-action secondary" href="{web._base(course)}/students">수강생 관리로 돌아가기</a>'
+                f'<a class="ui-action quiet" href="{base}#identity-code">본인 확인으로 이동</a></div>'
+                '<ol class="registration-steps" aria-label="수강 연결 절차"><li><strong>01</strong> 명단 준비</li>'
+                '<li><strong>02</strong> 변경 검토·반영</li><li><strong>03</strong> 학생 본인 확인</li></ol></div>')
+        if google_enabled and course['status'] != 'archived' and not (web.principal and web.principal.read_only):
+            label = 'Google 계정으로 참여하는 학생' if flags.google_login else 'Classroom 명단과 학번 대조'
+            note = ('Classroom 수업을 연결하고 학번과 이메일 CSV를 등록하세요. 학생은 포털 계정으로 참여합니다.'
+                    if not flags.google_login else '학번과 이메일이 있는 CSV를 등록하세요.')
+            if flags.google_login and flags.classroom:
+                note += ' Google Classroom을 연결하면 해당 수업의 명단도 대조합니다.'
+            body += (f'<div class="ui-task-launcher"><div><h3>{label}</h3><p>{note}</p></div>'
+                     f'<a class="ui-action primary" href="{base}/google">Google 수강 명단 관리</a></div>')
+        body += '<div class="registration-layout"><section class="ui-panel" id="roster-management">'
+        body += (f'<div class="registration-panel-heading"><h3>수강 명단 등록</h3><span class="ui-badge" data-tone="neutral">등록 {len(eligible)}명</span></div>'
+                 '<p class="ui-muted">수강할 학생의 학번을 CSV로 등록합니다. 파일을 올린 뒤 변경 인원을 확인하고 반영합니다.</p>'
+                 f'<a class="ui-action secondary" href="{base}/template.csv">CSV 양식 다운로드</a>')
+        body += web._form(base + '/roster', session,
+            '<label class="registration-file-field">학생 명단 CSV<input type="file" name="file" accept=".csv,text/csv" required></label>'
+            '<label>반영 방식<select name="mode"><option value="add">기존 허용 명단에 추가</option><option value="replace">파일로 허용 명단 교체</option></select></label>'
+            '<p>UTF-8 CSV · 최대 1 MiB · 10,000명. 첫 열은 student_key 또는 학번이며 비밀번호는 포함하지 않습니다.</p>'
+            '<button>명단 변경 미리보기</button>', multipart=True)
+        body += ('<details class="registration-format"><summary>파일 형식과 명단 교체 안내</summary>'
+                 '<p>이름 열은 선택이며 저장하지 않습니다. 명단에서 제외해도 기존 수강 권한은 유지됩니다. '
+                 '수강 중지는 수강생 관리에서 별도로 진행하세요.</p></details>')
+        body += f'<details><summary>등록 학번 보기 · {len(eligible)}명</summary><p>' + (', '.join(escape(value) for value in eligible) or '등록된 학번이 없습니다.') + '</p></details></section>'
     purposes = '<option value="activate">신규 계정 본인 확인</option>' + ('<option value="reset">회원 비밀번호 복구 · 모든 수업의 공통 계정</option>' if admin else '')
-    body += '<section class="ui-panel" id="identity-code"><div class="registration-panel-heading"><h3>학생 본인 확인</h3><span class="ui-badge" data-tone="info">일회용 코드</span></div>'
-    body += '<p class="ui-muted">학생의 신원을 확인한 뒤 활성화 코드를 발급하세요. 학생이 웹에서 입력하면 본인 확인이 완료됩니다.</p>'
+    if google_managed and flags.google_login:
+        body += ('<section class="ui-panel" id="identity-code"><h3>기존 학번·비밀번호 계정 지원</h3>'
+                 '<p>Google 계정의 비밀번호는 Google에서 관리합니다. 아래 양식은 기존 일반 계정에만 적용됩니다.</p>')
+    else:
+        body += '<section class="ui-panel" id="identity-code"><div class="registration-panel-heading"><h3>학생 본인 확인</h3><span class="ui-badge" data-tone="info">일회용 코드</span></div>'
+        body += '<p class="ui-muted">학생의 신원을 확인한 뒤 활성화 코드를 발급하세요. 학생이 웹에서 입력하면 본인 확인이 완료됩니다.</p>'
     body += web._form(base + '/code', session,
         f'<label>학번<input name="student_key" value="{escape(selected, quote=True)}" pattern="[0-9]{{4,20}}" maxlength="20" inputmode="numeric" required></label>'
         f'<label>발급 목적<select name="purpose">{purposes}</select></label>'

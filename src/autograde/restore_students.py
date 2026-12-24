@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hmac
+from itertools import zip_longest
 import sqlite3
 
 from .backup_integrity import SnapshotCheckError, _tables
@@ -108,6 +109,28 @@ def _compare(staged_db, previous_db):
 
     for _ in pairs("student_course_eligibility", "course_key", "student_key"):
         pass  # Membership of the pair is itself the permission.
+
+    # These are both grants and restrictions: losing a Classroom link
+    # silently makes the CSV sufficient, and losing a subject link frees a
+    # previously reserved student number. Compare both directions. Before
+    # Google support, an absent table had the same meaning as an empty one.
+    def authority(db, tables, table, columns):
+        if table in tables:
+            for row in db.execute(f"SELECT {columns} FROM {table} ORDER BY {columns}"):
+                yield tuple(row)
+
+    for table, columns in (
+        ("institution_plugin_policy", "institution_id,revision,google_login,classroom,configured"),
+        ("institution_plugin_changes", "revision,actor,changed_at,google_login,classroom,configured"),
+        ("google_student_links", "student_key,sub,email"),
+        ("google_roster_students", "course_key,student_key,email"),
+        ("google_classrooms", "course_key,classroom_id"),
+        ("google_classroom_students", "course_key,email"),
+    ):
+        saved_rows = authority(staged_db, staged, table, columns)
+        live_rows = authority(previous_db, previous, table, columns)
+        if any(saved != live for saved, live in zip_longest(saved_rows, live_rows)):
+            _deny_authority()
 
     for saved, current in pairs("student_privacy_consents", "course_key", "student_id", deny=_deny_consent):
         # Never restore an older opt-in over a withdrawal, policy change or

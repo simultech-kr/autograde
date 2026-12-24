@@ -155,9 +155,10 @@ export function StudentPortal() {
   const actionController = useRef<AbortController | null>(null), logoutRequested = useRef(false), disposed = useRef(false), heading = useRef<HTMLHeadingElement>(null);
   const loginPassword = useRef<HTMLInputElement>(null);
   const student = boot?.student, linkedCourse = boot?.courses.find(item => item.course_key === selectedCourse);
+  const googleStudent = student?.login_provider === "google";
   const guestLogin = Boolean(boot && !student && auth === "login");
   const currentCourse = student?.verified && linkedCourse?.enrolled ? linkedCourse : undefined;
-  const linkedEnrollment = assignmentTarget && !currentCourse ? linkedCourse : undefined;
+  const linkedEnrollment = !googleStudent && assignmentTarget && !currentCourse ? linkedCourse : undefined;
   const enrolled = (boot?.courses || []).filter(item => item.status !== "available" || item.enrolled);
   const serverNow = now + clockOffset;
   const remaining = remainingSeconds(boot?.expires_at || null, serverNow);
@@ -728,7 +729,7 @@ export function StudentPortal() {
     const outcome = await copyHandoffValue(kind === "code" ? claim.code : claim.api_url, navigator.clipboard);
     if (claimRef.current?.code === expected) setCopyStatus(outcome === "copied" ? `${label}를 복사했습니다. Autograde IDE에 붙여넣으세요.` : `자동 복사가 허용되지 않았습니다. 아래 ${label}를 선택해 직접 복사하세요.`);
   }
-  const title = !student ? authScreens[auth].title : view === "catalog" ? "수강할 수업 선택" : view === "account" ? "내 계정" : view === "privacy" ? "정보 활용 설정" : isCourseView ? currentCourse?.name || currentCourse?.code || "수업 확인" : "내 수업";
+  const title = !student ? authScreens[auth].title : view === "catalog" ? (googleStudent ? "수업 연결 확인" : "수강할 수업 선택") : view === "account" ? "내 계정" : view === "privacy" ? "정보 활용 설정" : isCourseView ? currentCourse?.name || currentCourse?.code || "수업 확인" : "내 수업";
   const enrolledCourses = enrolled.filter(item => item.enrolled);
   const courseLabels = courseLocationLabels(enrolledCourses);
   const homeDrafts = view === "home" && student?.verified && privacy === "visible"
@@ -764,16 +765,16 @@ export function StudentPortal() {
     {student && <nav className={s.nav} aria-label="학생 메뉴">
       {studentMenu.map(([key, label]) => <PortalLink
         key={key} href={studentAddress(key)} onFollow={() => route(key)}
-        aria-current={view === key ? "page" : key === "home" && isCourseView ? "location" : undefined}>{label}</PortalLink>)}
+        aria-current={view === key ? "page" : key === "home" && isCourseView ? "location" : undefined}>{googleStudent && key === "catalog" ? "수업 연결" : label}</PortalLink>)}
       <span className={s.session}>{Math.floor(remaining / 60)}분 {String(remaining % 60).padStart(2, "0")}초 후 로그인 종료</span>
     </nav>}
     {student && <p className={s.seatNotice} data-testid="student-shared-seat">
-      <strong>공용 PC 안내</strong> 탭을 닫아도 로그인이 유지될 수 있습니다. 자리를 떠나기 전 상단의 ‘로그아웃’을 누르고 로그인 화면을 확인하세요.
+      <strong>공용 PC 안내</strong> {student?.login_provider === "google" && "포털 로그아웃 후 Google 계정에서도 로그아웃하세요. "}탭을 닫아도 로그인이 유지될 수 있습니다. 자리를 떠나기 전 상단의 ‘로그아웃’을 누르고 로그인 화면을 확인하세요.
     </p>}
     <main className={`${s.main} ${isCourseView ? s.courseMain : ""}`} id="main" tabIndex={-1}>
       <PortalLocation ancestors={ancestors} current={locationTitle}
         backLabel={courseParent ? "이 수업의 실습 과제로 돌아가기" : student && view !== "home" ? "내 수업 목록으로 돌아가기" : "포털 안내로 돌아가기"} />
-      <div className={s.heading}><div><h1 ref={heading} tabIndex={-1} aria-label={currentCourse && tabTitle ? `${currentLabel} · ${tabTitle}` : undefined}>{title}</h1>{view !== "home" || !student ? <p>{student ? isCourseView && currentCourse ? `${currentCourse.code} · ${courseMeta(currentCourse)}` : view === "privacy" ? "수업을 더 좋게 만드는 연구에 참여할지, 수업별로 편하게 선택하세요." : "계정과 수강 정보를 확인하고 수업을 준비하세요." : authScreens[auth].guide}</p> : null}</div>{student && view !== "privacy" && view !== "home" && !isCourseView && <button className={s.secondary} disabled={busy || loading} onClick={() => isCourseView ? void refreshCourse() : void refreshAccount()}>상태 새로고침</button>}</div>
+      <div className={s.heading}><div><h1 ref={heading} tabIndex={-1} aria-label={currentCourse && tabTitle ? `${currentLabel} · ${tabTitle}` : undefined}>{title}</h1>{view !== "home" || !student ? <p>{student ? isCourseView && currentCourse ? `${currentCourse.code} · ${courseMeta(currentCourse)}` : view === "privacy" ? "수업을 더 좋게 만드는 연구에 참여할지, 수업별로 편하게 선택하세요." : "계정과 수강 정보를 확인하고 수업을 준비하세요." : boot?.google_login_enabled && auth !== "reset" ? "수업에서 안내받은 계정으로 시작하세요." : authScreens[auth].guide}</p> : null}</div>{student && view !== "privacy" && view !== "home" && !isCourseView && <button className={s.secondary} disabled={busy || loading} onClick={() => isCourseView ? void refreshCourse() : void refreshAccount()}>상태 새로고침</button>}</div>
       {notice && <div className={s.notice} role="status">{notice}<button aria-label="알림 닫기" onClick={() => setNotice("")}>×</button></div>}
       {error && <div className={s.error} role="alert"><p>{error}</p>{!boot && <button className={s.secondary} onClick={() => void refreshAccount()}>다시 연결</button>}{boot && <button className={s.quiet} disabled={busy || loading} onClick={() => void refreshAccount(guestLogin)}>{guestLogin ? "로그인 상태 확인" : "로그인·수강 상태 다시 확인"}</button>}</div>}
       {student && remaining > 0 && remaining <= 60 && <p className={s.warning} role="status">곧 로그인이 종료됩니다. 종료되면 다시 로그인해야 합니다. 수령 코드는 화면에서 지워집니다.</p>}
@@ -815,6 +816,12 @@ export function StudentPortal() {
         </li>)}</ul>
       </section>}
       {boot && !student && <div className={s.authLayout}><section className={s.panel}>
+        {boot.google_login_enabled && <section className={s.googleLogin} aria-label="Google 로그인">
+          <a className={s.secondary} href={studentAddress(view, selectedCourse, assignmentTarget).replace("/app/student", "/student/google/login")}>Google 계정으로 계속</a>
+          <p>교수자에게 제출한 Google 계정을 선택하세요. 수강 명단과 일치하면 별도 가입 없이 연결됩니다.</p>
+          <small>공용 PC에서는 시크릿 창을 사용하고, 실습 후 모든 시크릿 창을 닫으세요.</small>
+        </section>}
+        {boot.google_login_enabled && <h2>포털 계정 이용</h2>}
         <div className={s.tabs} aria-label="계정 시작">
           {([["login", "로그인"], ["register", "회원가입"], ["reset", "비밀번호 분실"]] as const).map(([key, label]) =>
             <button key={key} disabled={busy || loading} aria-pressed={auth === key} onClick={() => { setAuth(key); setError(""); }}>{label}</button>)}
@@ -831,7 +838,13 @@ export function StudentPortal() {
           <button className={s.primary} disabled={busy || loading}>{guestLogin && (busy || loading) ? "로그인 확인 중…" : busy ? "처리 중…" : auth === "register" ? "가입하고 수업 선택" : auth === "reset" ? "비밀번호 재설정" : "로그인"}</button>
         </form>
         {guestLogin && <LoginProgress sending={busy} checking={loading} />}
-      </section><aside className={s.guide}><h2>처음 수업을 시작할 때</h2><ol><li>학번과 개인 비밀번호로 회원가입하고 수강할 수업을 신청하세요.</li><li>교수자에게 받은 활성화 코드로 본인 확인을 마치고 수강 명단과 학번이 일치하면 수업을 이용할 수 있습니다.</li><li>{assignmentTarget === null ? "내 수업에서 분반과 과제를 선택하세요." :
+      </section><aside className={s.guide}><h2>처음 수업을 시작할 때</h2><ol>
+          {boot.google_login_enabled ? <>
+            <li>{boot.google_classroom_enabled
+              ? "Google Classroom을 쓰는 분반은 수업에 참여한 계정으로 로그인하세요. 수업이 보이지 않으면 교수자에게 이메일과 명단 동기화를 확인해 달라고 요청하세요."
+              : "Google로 참여하는 분반은 교수자에게 제출한 계정으로 로그인하세요. 수업이 보이지 않으면 등록된 학번과 이메일을 확인하세요."}</li>
+            <li>포털 계정을 쓰는 분반은 학번으로 가입하고 수업을 신청한 뒤 교수자가 제공한 활성화 코드를 입력하세요.</li>
+          </> : <><li>학번과 개인 비밀번호로 회원가입하고 수강할 수업을 신청하세요.</li><li>교수자에게 받은 활성화 코드로 본인 확인을 마치고 수강 명단과 학번이 일치하면 수업을 이용할 수 있습니다.</li></>}<li>{assignmentTarget === null ? "내 수업에서 분반과 과제를 선택하세요." :
           !assignmentTarget || !selectedCourse ? "과제 링크의 수업과 과제를 확인하세요. 전체 링크를 다시 열거나 로그인 후 수업을 직접 선택하세요." :
           view === "scores" ? "로그인 후 해당 수업의 수강 상태를 확인하고 링크의 과제 결과를 엽니다." :
           "로그인 후 링크의 과제가 열립니다. 과제명과 분반을 확인하세요."}</li>
@@ -841,11 +854,24 @@ export function StudentPortal() {
       {student && !student.verified && <div className={s.warning}><strong>계정 활성화가 필요합니다.</strong><p>수강할 수업을 신청한 뒤 교수자에게 본인 확인을 받으세요. 명단에 학번이 있어도 활성화 전에는 과제·자료를 열 수 없습니다.</p>{linkedEnrollment
         ? <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />
         : <button className={s.secondary} onClick={() => route("account")}>활성화 코드 입력</button>}</div>}
-      {student && view === "home" && <StudentHome key={`${boot.csrf}:${historyEntry}`} navigationScope={boot.navigation_scope} courses={enrolled} verified={student.verified} busy={busy} home={home.data} homeLoading={home.loading} homeError={home.error} refreshHome={home.refresh} now={serverNow} navigate={route} refresh={() => void refreshAccount()} withdraw={key => void action("withdraw", {course_key: key})} />}
-      {student && view === "catalog" && <StudentCourseCatalog courses={boot.courses} verified={student.verified}
+      {student && view === "home" && <StudentHome key={`${boot.csrf}:${historyEntry}`} navigationScope={boot.navigation_scope} courses={enrolled} verified={student.verified} google={googleStudent} busy={busy} home={home.data} homeLoading={home.loading} homeError={home.error} refreshHome={home.refresh} now={serverNow} navigate={route} refresh={() => void refreshAccount()} withdraw={key => void action("withdraw", {course_key: key})} />}
+      {boot && googleStudent && view === "catalog" && <section className={s.panel}>
+        <h2>Google 계정으로 수업 연결하기</h2>
+        <p>교수자 명단의 학번과 Google 이메일이 일치하면 수업이 자동으로 연결됩니다.
+          {boot.google_classroom_enabled && " Classroom 연동 분반은 같은 계정으로 Classroom에도 참여해야 합니다."}</p>
+        <p>{boot.google_classroom_enabled ? "빠진 수업이 있으면 교수자에게 이메일과 Classroom 명단 동기화를 확인한 뒤 다시 로그인하세요."
+          : "빠진 수업이 있으면 교수자에게 등록된 학번과 Google 이메일을 확인하세요."}</p>
+        <button className={s.primary} onClick={() => route("home")}>내 수업 보기</button>
+      </section>}
+      {student && !googleStudent && view === "catalog" && <StudentCourseCatalog courses={boot.courses} verified={student.verified}
         search={search} onSearch={setSearch} selected={selected} onSelect={setSelected} busy={busy}
         onEnroll={keys => void action("enroll", {course_keys: JSON.stringify(keys)}, () => route("home"))} />}
-      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다.</p></section><section className={s.panel}><h2>회원 비밀번호 변경</h2><PasswordChangeForm key={boot.csrf} busy={busy} change={fields => action("password", fields)} /></section></div>}
+      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}
+        {student.login_provider !== "google" && <p className={s.muted}>활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다.</p>}</section>
+        {student.login_provider === "google" ? <section className={s.panel}><h2>Google 계정으로 로그인 중</h2>
+          <p>비밀번호는 Google에서 관리합니다. 포털에서 로그아웃해도 Google 계정은 브라우저에 남을 수 있습니다.</p>
+          <p>공용 PC에서는 Google 계정도 로그아웃하고 시크릿 창을 모두 닫으세요.</p></section>
+        : <section className={s.panel}><h2>회원 비밀번호 변경</h2><PasswordChangeForm key={boot.csrf} busy={busy} change={fields => action("password", fields)} /></section>}</div>}
       {student && isCourseView && <>
         <div className={s.courseContext}>
           {(enrolledCourses.length > 1 || !currentCourse && assignmentTarget !== null && enrolledCourses.length > 0) &&
@@ -871,7 +897,7 @@ export function StudentPortal() {
         {!currentCourse && !linkedEnrollment && <div className={s.empty}>
           <h2>{assignmentTarget !== null && !selectedCourse ? "과제 링크의 수업을 확인해 주세요" : "이 수업을 아직 이용할 수 없습니다."}</h2>
           <p>{assignmentTarget !== null && enrolledCourses.length ? "위에서 수강 중인 분반을 선택하면 해당 과제를 다시 확인합니다." :
-            "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p>
+            googleStudent ? "교수자 명단에 등록된 Google 계정인지 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p>
           <button className={s.secondary} onClick={() => route("catalog")}>수강 상태 확인</button>
         </div>}
         {deadlineIssue && currentCourse && view === "course" &&
@@ -975,7 +1001,7 @@ export function StudentPortal() {
                   draft: draft?.revision === webRevision ? draft.code : undefined,
                   remainingSeconds: remaining, resume: draft?.resume === true && draft.revision === webRevision,
                   onResume: () => { if (draft) draft.resume = false; },
-                  onRenew: (password, code) => renewPractice(assignment.assignment_id, webRevision, password, code),
+                  onRenew: googleStudent ? undefined : (password, code) => renewPractice(assignment.assignment_id, webRevision, password, code),
                   onDraft: (code, starter) => {
                     const previous = practiceDrafts.get(draftKey);
                     const sameRevision = previous?.revision === webRevision;

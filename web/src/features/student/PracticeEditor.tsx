@@ -9,7 +9,7 @@ import s from "./practiceEditor.module.css";
 
 type Props = {
   lab: PracticePackage; title: string; initialCode: string; disabled: boolean;
-  remainingSeconds: number; deadline: Deadline; onRenew: (password: string, code: string) => Promise<string | null>;
+  remainingSeconds: number; deadline: Deadline; onRenew?: (password: string, code: string) => Promise<string | null>;
   onReportRun?: (run: BrowserRun) => void;
   onDraft: (code: string) => void; onUse: (code: string) => void; onClose: () => void;
 };
@@ -153,8 +153,8 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   const invalid = !code.trim() ? "코드를 입력하세요." : bytes > 32768 ? "코드를 UTF-8 기준 32 KiB 이하로 줄이세요." : "";
   const seconds = Number.isFinite(remainingSeconds) ? Math.max(0, Math.ceil(remainingSeconds)) : 0;
   const disabled = blocked || seconds === 0;
-  const canRenew = !disabled && seconds <= 180;
-  const warning = canRenew && seconds <= 120;
+  const canRenew = !disabled && seconds <= 180 && Boolean(onRenew);
+  const warning = !disabled && seconds <= 120;
   const locked = disabled || running || renewBusy;
   function reportButton(input: string, row?: PythonRow) {
     const select = onReportRun;
@@ -247,7 +247,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   }
   async function renew() {
     const input = password.current;
-    if (!canRenew || !input || !modal.current?.open || renewal.current || request.current) return;
+    if (!canRenew || !onRenew || !input || !modal.current?.open || renewal.current || request.current) return;
     if (!input.value) {setRenewError("현재 비밀번호를 입력하세요."); input.focus(); return;}
     const attempt = Symbol();
     renewal.current = attempt;
@@ -338,7 +338,8 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
         로그인 <strong>{Math.floor(seconds/60)}분 {String(seconds%60).padStart(2,"0")}초</strong> 남음
       </span>
       {warning && <span role="alert" className={s.sessionWarning}>
-        로그인 종료 시 코드가 사라집니다. 필요하면 main.py를 저장하세요.
+        {onRenew ? "로그인 종료 시 코드가 사라집니다. 필요하면 main.py를 저장하세요." :
+          "Google 계정은 다시 로그인해야 합니다. 종료 전에 main.py를 본인 저장소에 저장하세요."}
       </span>}
       {canRenew && <button type="button" ref={renewButton} className={s.secondary}
         aria-expanded={renewOpen} aria-controls={renewOpen ? renewPanel : undefined} data-testid="practice-editor-renew"
