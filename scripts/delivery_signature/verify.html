@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src '{{STYLE_HASH}}'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Autograde · {{MODE}} 파일 확인</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header><div><b><span class="mark" aria-hidden="true">&gt;_</span>Autograde</b><span class="tag">{{MODE}}</span></div></header>
+<main>
+<p class="eyebrow">Python 수업 · 오프라인 확인</p>
+<h1>{{TITLE}}</h1>
+<p class="intro">{{INTRO}}</p>
+{{PRACTICE}}
+<div class="columns">
+<section aria-labelledby="inputs">
+<h2 id="inputs">받은 파일</h2>
+<label for="audience">수령 대상</label>
+<select id="audience">
+<option value="student">학생</option>
+<option value="instructor">교수자</option>
+<option value="institution">전산 담당자</option>
+</select>
+<p id="hint" class="hint"></p>
+<label for="artifact">확인할 파일</label>
+<input type="file" id="artifact" aria-describedby="hint">
+{{TRUST}}
+<button type="button" class="primary" id="verify">서명과 파일 확인</button>
+</section>
+<aside aria-labelledby="checks">
+<h2 id="checks">확인 결과</h2>
+<div id="result" role="status" data-state="idle" aria-live="polite" aria-atomic="true">
+<h3 id="headline">파일을 선택하세요</h3><p id="explain">선택한 파일은 이 브라우저 안에서만 확인합니다.</p>
+</div>
+<ol>
+<li id="who"><span>수령 대상과 파일명</span><strong>대기</strong></li>
+<li id="trust"><span>{{SIGNER}} 서명</span><strong>대기</strong></li>
+<li id="content"><span>용량과 파일 내용</span><strong>대기</strong></li>
+</ol>
+<div id="receipt" hidden><b id="checked"></b><p class="hint">서명된 목록의 파일 SHA-256</p><code id="hash"></code></div>
+<button type="button" id="reset">입력 지우기</button>
+</aside>
+</div>
+<details><summary>확인 기준과 주의 사항</summary>
+<p>{{LIMITS}}</p>
+<p>파일명과 수령 대상, 서명된 배포 목록과 파일 내용을 확인합니다. 32MiB를 초과하면 8MiB씩 나누어 모든 구간을 대조합니다. 파일 이름이 바뀌었다면 원래 이름의 파일을 다시 받으세요.</p>
+<p>이 화면은 압축을 풀거나 프로그램을 실행하지 않습니다. 설치 전에는 운영체제 서명과 기관의 배포 승인도 확인하세요. 브라우저가 서명 확인을 지원하지 않으면 전산 담당자에게 터미널 검증을 요청하세요.</p>
+</details>
+<footer>Autograde · 학교용 평가판 &nbsp; / &nbsp; {{MODE}} · 개인정보 입력 불필요</footer>
+</main>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

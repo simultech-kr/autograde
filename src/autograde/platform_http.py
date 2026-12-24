@@ -1007,7 +1007,6 @@ class PlatformRequest:
                     admin.authorize_upload(path, self._cookies(), self.headers.get("Origin"),
                                            self.headers.get("Authorization"))
                     upload = re.fullmatch(r"/courses/[^/]+/instructor/drafts/[^/]+/(?:uploads/(starter|solution|negative)|grading-template)", path)
-                    csv_upload = re.fullmatch(r"/courses/[^/]+/instructor/students/import/preview", path)
                     membership_roster_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/registrations/roster", path)
                     exam_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/exam-papers/ep_[A-Za-z0-9_-]+/upload", path)
                     material_upload = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+/(upload|upload-batch)", path)
@@ -1028,7 +1027,7 @@ class PlatformRequest:
                         form = self._read_form(max_bytes=1024, max_fields=2)
                         if set(form) != {'csrf', 'cleanup_mode'}:
                             raise PlatformHTTPError(400, 'invalid_request', 'Unexpected seat policy parameter')
-                    elif (upload or csv_upload or membership_roster_upload or exam_upload or material_upload
+                    elif (upload or membership_roster_upload or exam_upload or material_upload
                           or content_upload or extension_upload or gradebook_upload or assignment_import or term_import):
                         if not facade.admin_upload_slots.acquire(blocking=False):
                             raise PlatformHTTPError(503, "upload_busy", "파일 처리 중입니다. 잠시 후 다시 시도하세요.")

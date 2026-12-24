@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as vscode from "vscode";
 import { learningHomeAction, learningHomeBlockedReason, learningHomeCommand, learningHomeDiscoverySelection, learningHomeEditMessage, learningHomeFormMessage,
-  renderLearningHome, type LearningHomeForm, type LearningHomeState } from "./learningHome";
+  learningConnection, renderLearningHome, type LearningHomeForm, type LearningHomeState } from "./learningHome";
 
 export interface LearningHomeCallbacks {
   claim(code: string, expectedServer: string): Promise<void>;
@@ -22,17 +22,19 @@ export class LearningHomeView implements vscode.Disposable {
   private deferredRefresh = false;
   private scope = "";
   private initialForm?: LearningHomeForm;
+  private discoveryOpen = false;
   private feedback?: string;
   private inputGeneration = 0;
 
   public constructor(private readonly currentState: () => LearningHomeState, private readonly callbacks?: LearningHomeCallbacks) {}
 
-  public show(form?: LearningHomeForm): void {
+  public show(form?: LearningHomeForm, options: {discoveryOpen?: boolean} = {}): void {
     if (this.disposed) return;
     if (this.panel) {
       this.panel.reveal();
       if (this.scope && this.scope !== this.stateScope(this.currentState())) this.clearInputState();
       if (form && this.dirty) { this.focusForm(form); return; }
+      this.discoveryOpen = Boolean(options.discoveryOpen);
       this.initialForm = form;
       this.refresh();
       return;
@@ -42,6 +44,7 @@ export class LearningHomeView implements vscode.Disposable {
     });
     this.panel = panel;
     this.nonce = randomUUID();
+    this.discoveryOpen = Boolean(options.discoveryOpen);
     this.initialForm = form;
     this.listeners.push(panel.webview.onDidReceiveMessage(message => this.handleMessage(message)));
     this.listeners.push(panel.onDidChangeViewState(event => {
@@ -61,20 +64,36 @@ export class LearningHomeView implements vscode.Disposable {
 
   private stateScope(state: LearningHomeState): string {
     return JSON.stringify([state.authenticated, state.trusted, state.hasWorkspace, state.sessionGeneration, state.serviceBaseUrl,
-      state.studentPortalBaseUrl, state.sharedSession, state.sessionNeedsRestart, state.assignment?.id, state.assignment?.remotePracticeEnabled, state.localPracticeAvailable]);
+      state.studentPortalBaseUrl, state.sharedSession, state.sessionNeedsRestart, state.assignment?.id, state.assignment?.remotePracticeEnabled,
+      state.hasAssignmentFolder, state.assignment?.deliveryMode, state.assignment?.environmentPackage, state.localPracticeAvailable]);
+  }
+
+  private actionState(): LearningHomeState {
+    const state = this.currentState();
+    return this.busy ? {...state, busy: true} : state;
   }
 
   public refresh(): void {
     if (!this.panel || !this.panel.visible) return;
-    const state = { ...this.currentState(), busy: this.busy };
+    const state = this.actionState();
     const scope = this.stateScope(state);
     if (this.scope && this.scope !== scope) this.clearInputState();
     if (this.dirty) { this.deferredRefresh = true; return; }
     this.scope = scope;
     this.deferredRefresh = false;
     this.nonce = randomUUID();
-    this.panel.webview.html = renderLearningHome(state, this.nonce, {initialForm: this.initialForm, feedback: this.feedback});
+    this.panel.webview.html = renderLearningHome(state, this.nonce, {
+      initialForm: this.initialForm, feedback: this.feedback, discoveryOpen: this.discoveryOpen,
+    });
     this.initialForm = undefined;
+  }
+
+  /** Keep focus, selection, unsent codes and expanded sections intact across health checks. */
+  public refreshConnection(): void {
+    if (this.disposed || !this.panel?.visible) return;
+    const state = this.currentState();
+    if (this.scope !== this.stateScope(state)) { this.refresh(); return; }
+    void this.panel.webview.postMessage({type: "learningConnection", nonce: this.nonce, ...learningConnection(state)});
   }
 
   private focusForm(form: LearningHomeForm): void {
@@ -91,6 +110,10 @@ export class LearningHomeView implements vscode.Disposable {
     if (this.disposed || !this.panel?.visible) return;
     // Invalidate messages from a document whose auth, trust or destination changed before a timer refresh.
     if (this.scope !== this.stateScope(this.currentState())) { this.refresh(); return; }
+    if (message && typeof message === "object" && Object.keys(message).length === 2 &&
+      "type" in message && message.type === "learningReady" && "nonce" in message && message.nonce === this.nonce) {
+      this.refreshConnection(); return;
+    }
     const editing = learningHomeEditMessage(message, this.nonce);
     if (editing !== undefined) {
       this.dirty = editing;
@@ -99,8 +122,11 @@ export class LearningHomeView implements vscode.Disposable {
     }
     const selectedServer = learningHomeDiscoverySelection(message, this.nonce);
     if (selectedServer) {
-      const state = this.currentState();
-      const reason = learningHomeBlockedReason("configure", {...state, busy: this.busy})
+      const state = this.actionState();
+      if (state.discoveryEnabled === false) {
+        this.showFeedback("이 실습에서는 주변 서버 검색을 사용하지 않습니다."); return;
+      }
+      const reason = learningHomeBlockedReason("configure", state)
         ?? (state.discovery?.status === "searching" ? "검색이 끝난 뒤 서버를 선택하세요." : undefined);
       if (reason) { this.showFeedback(reason); return; }
       if (this.dirty) { this.showFeedback("입력 중인 수령 코드나 주소를 먼저 적용하거나 지운 뒤 서버를 선택하세요."); return; }
@@ -114,7 +140,7 @@ export class LearningHomeView implements vscode.Disposable {
     }
     const form = learningHomeFormMessage(message, this.nonce);
     if (form) {
-      const reason = learningHomeBlockedReason(form.form === "claim" ? "claim" : "configure", {...this.currentState(), busy: this.busy});
+      const reason = learningHomeBlockedReason(form.form === "claim" ? "claim" : "configure", this.actionState());
       if (reason) { this.showFeedback(reason); return; }
       if (!this.callbacks) { this.showFeedback("이 입력 기능을 사용하려면 Autograde 확장을 업데이트하세요."); return; }
       if (form.form === "claim" && form.expectedServer !== (this.currentState().serviceBaseUrl ?? "")) {
@@ -149,8 +175,12 @@ export class LearningHomeView implements vscode.Disposable {
     }
     const action = learningHomeAction(message, this.nonce);
     if (!action) return;
-    const reason = learningHomeBlockedReason(action, { ...this.currentState(), busy: this.busy });
+    const reason = learningHomeBlockedReason(action, this.actionState());
     if (reason) { void vscode.window.showInformationMessage(reason); return; }
+    if (action === "manageTrust" && this.dirty) {
+      void vscode.window.showInformationMessage("신뢰 설정을 열기 전에 입력 중인 서버 주소를 적용하거나 지워 주세요.");
+      return;
+    }
     if (action === "discoverServer") {
       if (this.dirty) { this.showFeedback("입력 중인 수령 코드나 주소를 먼저 적용하거나 지운 뒤 주변 서버를 검색하세요."); return; }
       if (!this.callbacks?.discoverServers) { this.showFeedback("서버 자동 검색을 사용하려면 Autograde 확장을 업데이트하세요."); return; }
@@ -166,7 +196,9 @@ export class LearningHomeView implements vscode.Disposable {
     try {
       await vscode.commands.executeCommand(learningHomeCommand(action));
     } catch {
-      void vscode.window.showErrorMessage("작업을 완료하지 못했습니다. Autograde 연결 상태를 확인하고 다시 시도하세요.");
+      void vscode.window.showErrorMessage(action === "manageTrust"
+        ? "작업 영역 신뢰 설정을 열 수 없습니다. 편집기에서 제한 모드를 선택하거나 실습실 담당자에게 문의하세요."
+        : "작업을 완료하지 못했습니다. Autograde 연결 상태를 확인하고 다시 시도하세요.");
     } finally {
       this.busy = false;
       this.refresh();
@@ -175,6 +207,7 @@ export class LearningHomeView implements vscode.Disposable {
 
   private async runDiscoveryOperation(operation: () => Promise<void>, search: boolean): Promise<void> {
     this.feedback = undefined;
+    this.discoveryOpen = true;
     this.busy = true;
     this.refresh();
     const generation = this.inputGeneration;
@@ -198,6 +231,7 @@ export class LearningHomeView implements vscode.Disposable {
     this.scope = "";
     this.feedback = undefined;
     this.initialForm = undefined;
+    this.discoveryOpen = false;
   }
 
   private clearListeners(): void { for (const listener of this.listeners.splice(0)) listener.dispose(); }

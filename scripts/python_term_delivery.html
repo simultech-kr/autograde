@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Autograde Class · Python 교수자 자료실</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#fff;--ink:#14263e;--dim:#475970;--line:#d6dfe5;--paper:#f4f7fa;--tint:#e5f5f2;--accent:#00635c;--solid:#00645f}
+@media(prefers-color-scheme:dark){:root{--bg:#111b26;--ink:#f0f5fa;--dim:#b3c6d5;--line:#385065;--paper:#192c3b;--tint:#163c3d;--accent:#78e1d4;--solid:#006e64}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{width:min(1100px,92%);margin:auto}
+header,footer,.line,.actions,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+header{min-height:76px;border-bottom:1px solid var(--line);padding:12px 0}
+.logo{font-weight:760;font-size:20px;letter-spacing:-.6px}
+mark{padding:2px 6px 4px;background:var(--solid);color:white;border-radius:7px}
+small,footer{font-size:14px;color:var(--dim)}
+strong{color:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.33;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(28px,3.3vw,43px);margin:9px 0 14px}
+h2{font-size:25px}
+h3{font-size:19px}
+p{color:var(--dim);margin-top:8px}
+a,summary{color:var(--accent);font-weight:650;cursor:pointer;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:none}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+.intro{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:5%;padding:42px 0}
+.intro aside{padding:23px 24px;background:var(--tint);border-radius:14px}
+ol{margin:14px 0 0;padding-left:22px}
+ol li{margin-top:10px;padding-left:4px}
+li::marker{color:var(--accent);font-weight:700}
+.actions{margin-top:22px}
+.button{display:inline-flex;justify-content:center;align-items:center;padding:10px 15px;min-height:46px;background:var(--bg);border:1px solid var(--line);border-radius:7px;text-decoration:none}
+.primary{border-color:var(--solid);background:var(--solid);color:white}
+.lessons{margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(196px,100%),1fr));gap:10px;list-style:none}
+.lessons a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--ink);padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:9px}
+.lessons a:hover{border-color:var(--accent)}
+.lessons b{color:var(--accent);font-variant-numeric:tabular-nums}
+.lessons span{font-size:13px;color:var(--dim);margin-left:auto}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+summary{padding:12px 0}
+code{display:block;padding:12px;border-radius:8px;font-size:14px;word-break:break-all;background:var(--paper)}
+footer{padding:20px 0 28px}
+@media(max-width:740px){.intro,.columns{grid-template-columns:1fr;gap:24px}.intro,section{padding:24px 0}.intro aside{padding:18px}.line{gap:3px}header{gap:2px}nav{gap:16px}.actions{gap:8px}nav a{font-size:14px}.button{flex:1 1 185px}.lessons{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}}
+@media print{.intro,.columns,section{break-inside:avoid}nav{display:none}}
+</style>
+</head>
+<body>
+<header id="top"><div class="logo"><mark aria-hidden="true">&gt;_</mark> Autograde Class</div>
+<nav aria-label="자료실"><a href="#practice">시연</a><a href="#student">학생용 실습</a><a href="#class">수업 준비</a><a href="#it">기관 설치</a></nav>
+</header>
+<main>
+<section class="intro" id="practice" aria-labelledby="title">
+<div><strong>Python 입문 · 교수자 전용</strong>
+<h1 id="title">오답을 고치고<br>점수 변화를 확인하세요</h1>
+<p>실습 02에서 반복문을 한 줄씩 바꿔 보세요. Chrome에서 인터넷과 Python 설치 없이 실행할 수 있습니다. 연습 결과는 성적표에 기록되지 않습니다.</p>
+<div class="actions"><a class="button primary" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Faculty.html#02-signal">실습 02 시작하기 ↗</a>
+<a class="button" download href="instructor/@INTRO@">교수자 시연 ZIP ↓</a></div></div>
+<aside><h2>3분 시연 순서</h2>
+<ol><li>새 탭에서 <b>예시 오답</b>을 채점하고 60점이 나온 이유를 살펴봅니다.</li>
+<li>신호가 70 미만이면 현재 길이를 0으로 초기화합니다. 다시 채점해 100점과 이전 최고점을 확인합니다.</li>
+<li>실습 탭을 열어 둔 채 이 자료실 탭으로 돌아와 <b>02 반복문</b> ZIP을 받습니다.</li></ol>
+</aside>
+</section>
+<section id="student" aria-labelledby="students">
+<div class="line"><h2 id="students">학생용 실습 파일</h2><strong>총 10회 · 공개 예제 포함</strong></div>
+<p>학생에게는 해당 회차의 ZIP만 전달하세요. 실습 파일 이름이 같으므로 회차마다 다른 폴더에 압축을 풉니다. 자료실 전체와 교수자용 파일에는 정답과 비공개 테스트가 들어 있습니다.</p>
+<ul class="lessons">@LESSONS@</ul></section>
+<section id="class" aria-labelledby="prepare"><div class="line"><h2 id="prepare">교수자 수업 준비</h2><small>공식 제출과 채점은 수업 서버에서 진행합니다.</small></div>
+<p>과제 관리에서 Python 학기 일정을 구성합니다. 화면 공유를 멈춘 다음 정답과 예시 오답을 검증하세요. 검증을 통과한 초안도 직접 공개하기 전까지 비공개입니다.</p>
+<div class="actions"><a class="button primary" href="instructor/START.html">Mac 시연 안내 →</a>
+<a class="button" download href="instructor/Autograde-Class-Mac-arm64.zip">Apple Silicon 앱 ZIP ↓</a>
+<a class="button" download href="instructor/Autograde-Python-Semester-Teacher.zip">교수자용 10회 자료 ZIP ↓</a></div>
+<p>Mac 앱은 내부 시험판입니다. Apple 공증 전이며 실제 수업 계정 없이 모의 학생을 사용합니다.</p>
+</section>
+<section class="columns" id="it" aria-label="전산 담당자 자료"><div>
+<h2>기관 설치와 점검</h2>
+<p>설치 점검 ZIP을 풀고 START.html을 여세요. 서버 설치본, 점검기, 합성 수업의 비교 보고서가 들어 있습니다.</p>
+<div class="actions"><a class="button" download href="institution/@INSTALL@">설치 점검 ZIP ↓</a>
+<a class="button" download href="institution/@NOTICES@">앱 구성요소·고지 ZIP ↓</a></div>
+</div><div><h2>배포 파일 확인</h2>
+<p>검토용 자료입니다. 발행자 서명, 재배포 권리 확인과 기관 인수는 남아 있습니다.</p>
+<details><summary>배포 목록과 서명 확인 방법</summary>
+<p>담당자가 별도로 발급한 서명 파일과 공개키, 신뢰할 수 있는 경로로 확인한 키 지문이 필요합니다. 배포 목록의 SHA-256은 아래와 같습니다.</p>
+<code>@MANIFEST@</code>
+<div class="actions"><a href="verification/delivery.json" download>목록 받기</a><a href="verification/VERIFY.html">서명 확인 열기 →</a></div>
+</details></div></section>
+</main>
+<footer><span>@RELEASE@ · 교수자·전산 담당자용 평가판 · 오프라인 체험 R10.22</span><a href="#top">처음으로 ↑</a></footer>
+</body></html>

@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 입문 수업 · Autograde 시연</title>
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#f4f6fa;--paper:#fff;--ink:#172438;--muted:#52637b;--line:#dce2ea;--accent:#2051c4;--soft:#edf3ff;--ok:#087251;--warn:#a74410;--shadow:0 3px 12px #213e6807}
+@media(prefers-color-scheme:dark){:root{--bg:#111722;--paper:#192331;--ink:#e8efff;--muted:#b0bfd7;--line:#354559;--accent:#99bcff;--soft:#23385e;--ok:#79d9b9;--warn:#ffb88e;--shadow:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+main,.top{width:min(1120px,94%);margin:auto}
+.top,.line,.actions,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.line{justify-content:space-between}.top{min-height:70px;padding:10px 0}
+.brand{gap:8px;font-size:19px;font-weight:750;letter-spacing:-.4px}.logo{background:#2354cd;color:white;line-height:32px;width:32px;text-align:center;border-radius:9px;font-weight:800}
+small,.muted{font-size:14px;color:var(--muted);font-weight:450}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px;line-height:1.3}h2{font-size:22px;letter-spacing:-.6px}h3{font-size:16px}
+p{margin-top:6px}.intro{padding:30px 0 22px}.badge{color:var(--accent);font-weight:700;font-size:14px;margin-bottom:5px}.ok{color:var(--ok)}.alert{color:var(--warn)}
+button,a{font:inherit;font-weight:610;text-decoration:none;color:inherit;cursor:pointer;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper);display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;line-height:1.4}
+button:hover,a:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.6;cursor:default}
+.primary{background:#2153c8;border-color:#2153c8;color:#fff}.primary:hover{color:#fff;background:#1642ab}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav{display:flex;border-bottom:1px solid var(--line);gap:24px;margin-bottom:20px}
+nav button{position:relative;border:none;background:none;padding:9px 1px 13px;color:var(--muted);border-radius:0}
+[aria-current=step]{color:var(--accent);box-shadow:0 3px var(--accent)}
+.num{background:var(--line);border-radius:100%;width:24px;line-height:24px;font-size:13px;text-align:center}
+[aria-current] .num{background:#2051c4;color:white}
+.columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(345px,1fr);align-items:start;gap:22px}
+article,aside,dialog,.warnbox{border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);padding:25px;box-shadow:var(--shadow)}
+.unit{margin:21px 0 0;padding:19px 0 0;border-top:1px solid var(--line)}
+.note{background:var(--soft);padding:15px 17px;border-radius:10px;margin-top:19px;font-size:14px}
+.actions{margin-top:13px}.bottom{margin:20px 0 44px}.quiet{font-size:14px;background:none;padding:7px 12px}
+.picker{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.picker select{font:inherit;min-width:0;max-width:100%;width:min(470px,100%);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px;min-height:44px}
+code,pre{font:14px/1.55 ui-monospace,Menlo,monospace}
+pre{background:#142038;color:#f1f6ff;border-radius:10px;padding:15px 17px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+#brief{color:var(--ink);background:var(--bg);max-height:16rem;overflow:auto;border-left:3px solid var(--accent)}
+#code{display:block;width:100%;margin-top:8px;min-height:10rem;resize:vertical;background:#142038;color:#f1f6ff;border:1px solid var(--line);border-radius:10px;font:15px/1.6 ui-monospace,Menlo,monospace;padding:14px;tab-size:4}
+#code:read-only{opacity:.8}
+#code+.line{margin-top:9px}
+#importBar{margin-top:10px}
+#importBar .actions{margin:0}
+#importStatus:empty{display:none}
+#importPreview{width:min(93%,640px)}
+#importTarget{font-weight:700;color:var(--accent)}
+#importSource{overflow:auto;white-space:pre;max-height:33dvh;tab-size:4}
+#importPreview .actions{justify-content:flex-end}
+#submissionCard,#importBar{scroll-margin-top:16px}
+#score{font-size:18px;line-height:1.4}
+@media(min-width:881px) and (min-height:640px){aside{position:sticky;top:16px}}
+#revisionNote{margin-bottom:6px;font-weight:650}
+#guidedChoice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
+#guidedChoice p{flex:1 1 220px;margin:0}
+#guidedChoice button{flex:0 1 auto}
+#sampleFix{margin-top:8px}
+.lineTarget{margin:0 0 8px}
+#position{font-variant-numeric:tabular-nums}
+#progress{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0;margin:0 0 12px;list-style:none;color:var(--muted);font-size:13px;text-align:center}
+#progress li{border-top:4px solid var(--line);padding-top:5px}
+#progress .done{border-color:var(--ok);color:var(--ok)}
+#progress [aria-current]{border-color:var(--accent);color:var(--accent);font-weight:750}
+#receipt{margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#receipt summary{font-weight:550;min-height:32px}
+#receipt code{white-space:normal;word-break:break-all}
+#checks details{border-top:1px solid var(--line);margin:0;padding:7px 0}
+#checks summary{color:var(--ink)}
+#checks p{white-space:pre-wrap;word-break:normal;font-size:14px;margin:0 0 8px}
+#checks .note{margin:4px 0 10px}
+#checks h3{margin:15px 0 7px}
+details{margin-top:15px}summary{cursor:pointer;font-weight:620;color:var(--accent);padding:5px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;margin-top:16px;text-align:right}
+th,td{border-bottom:1px solid var(--line);padding:13px 3px}th{font-size:13px;color:var(--muted);font-weight:550}th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{background:var(--soft)}td:first-child{font-weight:650;padding-left:5px}
+.metric{display:flex;gap:20px;align-items:center;padding-top:16px}strong{font-weight:720}.metric b{font-size:23px;margin-right:4px}
+dialog{width:min(91%,460px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#101b3066}
+#exit{width:min(94%,590px);padding:20px}
+#exit .unit{margin-top:16px;padding-top:16px}
+#exit .actions,#saveCodeDialog .actions{justify-content:flex-end}
+#exit a,#exit button{max-width:100%;min-width:0;overflow-wrap:anywhere}
+#saveLessons,#saveDrafts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:26dvh;overflow:auto;margin-top:10px}
+#saveLessons a,#saveDrafts button{display:block;text-align:left}
+#exitSemester,#manageLessons{margin-top:10px}
+#saveCodeTarget{font-weight:650;color:var(--accent)}
+#draftSection{margin-top:14px;padding:14px;border-radius:10px;background:var(--soft)}
+[hidden]{display:none!important}#message{margin:12px 0;color:var(--warn)}
+#notice{position:fixed;inset:auto 5% 18px;margin:auto;width:fit-content;max-width:90%;border-radius:10px;background:#172438;color:white;padding:10px 18px}
+#notice:empty{display:none}#secret{user-select:all;overflow-wrap:anywhere;word-break:break-all}
+#revealSecret{margin-top:12px;max-width:100%;overflow-wrap:anywhere}
+#fallback .actions{justify-content:flex-end}
+@media print{#fallback{display:none!important}}
+@media(max-width:880px){.columns{grid-template-columns:1fr}.top small{display:none}.intro{padding:22px 0 16px}}
+@media(max-width:520px){main,.top{width:92%}article,aside{padding:17px}.intro h1{font-size:24px}nav{justify-content:space-between;gap:6px}nav button{font-size:14px;gap:5px}.num{width:20px;line-height:20px}.actions>*{flex:auto}.metric{gap:14px}th,td{font-size:13px}.top{min-height:56px}pre{font-size:12px}.actions{gap:8px}}
+</style>
+<header><div class="top"><div class="brand"><span class="logo">A</span>Autograde <small>교수자 시연</small></div><div class="line"><small id="sync" role="status">연결 확인 중</small><button class="quiet" id="end" disabled>시연 끝내기</button></div></div></header>
+<main>
+<div class="picker" id="picker" hidden><label for="lesson">시연할 과제</label>
+<select id="lesson"></select><button id="reloadLessons" class="quiet">목록 새로고침</button></div>
+<div class="intro"><div class="badge">Python 3.12 · 모의 수업</div><h1 id="title">수업 준비 중</h1><p id="summary" class="muted"></p></div>
+<p id="message" role="alert"></p>
+<div id="reconnect" class="note" hidden>
+<h2>수업에 다시 연결하고 있습니다</h2>
+<p>자동으로 수업 상태만 확인합니다. 제출이나 코드 발급을 반복하지 않습니다.</p>
+<div class="actions"><button class="primary" id="retry">지금 다시 연결</button><span class="muted" id="retryTime" role="status"></span></div>
+</div>
+<div id="emptyLessons" class="actions" hidden><button data-copy="teacher">교수자 비밀번호 복사</button><a id="createLesson" target="_blank" rel="noopener noreferrer">새 과제 작성 ↗</a></div>
+<div id="app" hidden>
+<nav aria-label="시연 순서"><button data-step="0" aria-current="step"><span class="num">1</span>과제 소개</button><button data-step="1"><span class="num">2</span>학생 실습</button><button data-step="2"><span class="num">3</span>결과 분석</button></nav>
+<div class="columns">
+<article>
+<section id="panel0">
+<h2 id="introTitle" tabindex="-1"></h2>
+<p id="purpose"></p>
+<div class="note"><strong>교수자 계정 <code>instructor</code></strong><p>임시 비밀번호를 복사하고 과제 화면을 열어 로그인하세요. 로그인한 창은 새 탭에서 열립니다.</p>
+<div class="actions"><button data-copy="teacher">비밀번호 복사</button><a data-link="assignment" class="primary">과제 화면 열기 ↗</a><a data-link="handoff">학생 수령 안내 확인 ↗</a></div></div>
+<div class="unit" id="publicPractice" hidden><h3>첫 제출 전에 함께 풀어 보기</h3>
+<p id="practiceTip" class="muted"></p><div class="actions"><a data-link="examples" data-testid="practice-teach">예제로 수업 시작 ↗</a></div></div>
+<div class="unit"><h3>내 과제로 시연하기</h3><p class="muted">조건문부터 종합 실습까지 필요한 문제를 골라 비공개 초안으로 만드세요. 검증 후 공개하면 이 탭 위쪽에서 과제를 선택해 실습할 수 있습니다.</p><div class="actions"><a data-link="plan">학기 실습 10개 구성 ↗</a><a data-link="new">새 과제 작성 ↗</a><a data-link="reuse">이전 과제 가져오기 ↗</a><a data-link="materials">강의자료 ↗</a></div></div>
+<div class="unit"><h3>학생에게 돌아가는 피드백</h3><p id="journey"></p><div class="actions"><button class="primary" data-next="1">990003 학생으로 실습하기 →</button></div></div>
+</section>
+<section id="panel1" hidden>
+<div class="badge">모의 학생 990003</div><h2 tabindex="-1" id="practice"></h2>
+<div id="custom" hidden>
+<div id="acceptWork">
+<p id="openTip"></p>
+<div class="actions"><button class="primary" id="openWork">브라우저에서 수령하기</button></div>
+</div>
+<div id="editor" hidden>
+<p id="instructionNotice" role="status" hidden></p>
+<details id="problem" open><summary>학생용 문제 설명과 예제</summary><pre id="brief" tabindex="0"></pre></details>
+<div class="line" id="importBar">
+<div><label for="code"><strong>main.py</strong></label> <small id="draftState"></small></div>
+<div class="actions">
+<input type="file" id="codeFile" accept=".py" hidden>
+<button id="importCode" class="quiet" aria-haspopup="dialog" disabled>Python 파일 가져오기</button>
+<button id="undoImport" class="quiet" hidden>가져오기 취소</button>
+<button id="saveCode" class="quiet" aria-haspopup="dialog" disabled>main.py 저장</button>
+</div></div>
+<p id="importStatus" role="status" class="muted"></p>
+<textarea id="code" rows="8" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="workTip"></textarea>
+<div class="line"><small id="position"></small><small>Python 3.12 · 격리 채점</small></div>
+<p id="workTip" class="muted">이 탭에서 과제를 바꿔도 작성한 코드는 유지됩니다. 탭을 닫거나 다시 로드하기 전에 제출하지 않은 코드는 <strong>main.py 저장</strong>으로 보관하세요.</p>
+<div class="actions"><button id="submitCode" class="primary">답안 제출</button><button id="resumeWork" hidden>최근 상태로 다시 열기</button></div>
+</div>
+<p id="codeMessage" class="alert" role="alert"></p>
+</div>
+<div id="ideSlot">
+<div id="ide">
+<p id="seatText" role="status"></p><div class="actions"><button id="launch" class="primary">학생 IDE 열기</button><button id="claim">수령 코드 발급</button></div>
+<p id="external" hidden>이 Mac에서 실행 중인 IDE의 채점 서버 주소를 <code id="externalOrigin"></code>로 설정하세요. 이 주소는 시연을 종료하면 만료됩니다.</p>
+<p class="muted">제한 모드라면 학습 홈의 <strong>작업 영역 신뢰 설정 열기</strong> 또는 상단 <strong>Manage</strong>를 선택하세요. 이번 시연을 위해 열린 빈 workspace 폴더인지 확인한 뒤 해당 폴더만 신뢰하고 설정 창을 닫으세요.</p>
+<p class="muted">시연용 IDE에서 발급한 코드를 입력하고 과제를 받으세요. 서버 주소는 이번 실습에만 적용됩니다.</p>
+<p data-example>첫 답안을 저장하고 학습 홈에서 <strong>이 컴퓨터에서 연습 실행 → 공개 예제 3</strong>을 선택하세요. 31분의 예상 출력은 500입니다. 실행 결과와 비교한 다음 공식 제출하세요.</p>
+</div>
+</div>
+<div id="browser"><p>준비된 답안을 제출하거나 직접 코드를 작성하세요. 모의 학생의 제출 이력에 기록되고 실제 채점기가 실행됩니다.</p></div>
+<div class="unit" data-example><h3>첫 답안 · 몫만 사용</h3>
+<p>무료 시간을 뺀 뒤 10으로 나눈 몫만 사용하면 남는 1분은 0구간이 됩니다.</p>
+<pre>blocks = extra_minutes // 10</pre>
+<div class="actions"><button data-copy="partial">첫 답안 전체 복사</button><button class="primary" id="first">첫 답안 제출</button></div>
+</div>
+<div class="note" id="submissionCard">
+<p id="revisionNote" class="alert" hidden>수정한 코드는 아직 제출하지 않았습니다. 아래는 마지막 제출 결과입니다.</p>
+<ol id="progress" aria-label="공식 제출 진행 단계" hidden><li>접수</li><li>순서 대기</li><li>채점</li><li>공개 대기</li></ol>
+<div role="status" aria-atomic="true"><strong id="score"></strong><p id="feedback"></p></div>
+<button id="backToCode" class="quiet" hidden>답안 수정 · 파일 다시 가져오기 ↑</button>
+<small id="elapsed" hidden></small>
+<details id="receipt" hidden><summary id="receiptTime"></summary>접수번호 <code id="receiptNumber"></code></details>
+<div id="studentReview" hidden>
+<div class="actions"><a id="studentScores" target="_blank" rel="noopener noreferrer">학생 화면에서 내 점수 보기 ↗</a></div>
+<p>모의 학생 990003으로 로그인하세요. 아래 ‘학생 웹에서 직접 수령하기’에서 임시 비밀번호를 복사할 수 있습니다.</p>
+</div>
+</div>
+<div id="guidedChoice" hidden>
+<p class="muted" id="guidedTip"></p>
+<button id="editGuided" aria-describedby="guidedTip" aria-controls="editor">직접 수정해 채점하기</button>
+</div>
+<div id="checks" hidden></div>
+<div id="intervention" hidden>
+<div class="actions"><a class="primary" data-link="interrupted">중단된 채점 확인 ↗</a><a data-link="history">제출 이력 ↗</a></div>
+<p class="muted">교수자 로그인이 필요하면 첫 단계에서 임시 비밀번호를 복사하세요.</p>
+</div>
+<div class="unit" data-example><h3>준비된 수정 답안으로 계속하기</h3>
+<details id="sampleFix"><summary>수정할 코드 보기</summary>
+<p>나머지가 있으면 한 구간을 더합니다. 31분을 넣어 500원이 나오는지 확인하세요.</p>
+<pre>if extra_minutes % 10 != 0:
+    blocks += 1</pre></details>
+<div class="actions"><button data-copy="solution">수정 답안 전체 복사</button><button class="primary" id="second">수정 답안 재제출</button></div>
+</div>
+<details id="ideChoice" hidden><summary>설치한 IDE에서 실습하기</summary></details>
+<details><summary>학생 웹에서 직접 수령하기</summary><p class="muted">학번 990003과 임시 비밀번호로 로그인하면 선택한 과제가 열립니다. 이 시연의 웹과 IDE 주소는 이 컴퓨터에서만 사용할 수 있습니다.</p>
+<p class="muted">교수자가 이 과제의 연습 ZIP을 학생 포털에 배포했다면 수령 코드 없이도 연습 파일을 받을 수 있습니다. 연습 후 저장한 main.py는 이 화면에서 가져와 제출하세요.</p>
+<div class="actions"><button data-copy="pin">학생 비밀번호 복사</button><a data-link="student">선택한 과제 열기 ↗</a></div><p>IDE 서버 주소 <code id="origin"></code></p>
+</details>
+<div class="unit"><button data-next="2">수업 결과 분석하기 →</button></div>
+</section>
+<section id="panel2" hidden>
+<h2 tabindex="-1">다음 시간에 다시 다룰 개념</h2>
+<p id="analysis"></p>
+<div class="actions">
+<a id="teach" class="primary" data-testid="case-teach" data-link="teach" aria-describedby="teachTip" hidden>수업 설명 화면 열기<span aria-hidden="true"> ↗</span></a>
+<a id="teachPrecheck" data-testid="precheck-teach" target="_blank" rel="noopener noreferrer" hidden>문법 점검 예시 열기<span aria-hidden="true"> ↗</span></a>
+<a data-link="insights">테스트별 학습 현황 ↗</a><a data-link="history">제출 이력 ↗</a>
+</div>
+<p id="teachTip" class="muted" hidden></p>
+<div class="unit"><h3>같은 분반에 보충 실습 내기</h3>
+<p>기존 점수와 제출물은 그대로 둡니다. 설명과 코드를 복사한 뒤 새 마감을 정하고, 테스트를 검증해 별도 과제로 공개하세요.</p>
+<div class="actions"><a data-link="copyLesson">독립 과제로 복사 ↗</a></div></div>
+<div class="unit"><h3>다른 수업에서 이 과제 다시 쓰기</h3>
+<p>시연을 끝내기 전에 ‘등록 자료 전체’ ZIP을 받으세요. 정답이 포함된 교수자 전용 파일입니다. 새 수업의 과제 관리에서 ‘이전 과제 가져오기’를 선택하면 학생 기록 없이 초안을 만들 수 있습니다.</p>
+<div class="actions"><a data-link="downloads">이 과제 다운로드 화면 ↗</a></div></div>
+<div class="unit"><h3>분반 성적과 답안 받기</h3><p>학기 과제 정산에서 최신 제출 또는 공개 최고점을 선택하세요. CSV와 ZIP에 같은 버전의 점수와 코드가 들어갑니다. 미제출은 0점과 구분됩니다.</p>
+<div class="actions"><a class="primary" data-link="semester">학기 과제 정산 ↗</a></div></div>
+<div class="note">로그인을 요청하면 계정 <code>instructor</code>를 사용하세요.<div class="actions"><button data-copy="teacher">비밀번호 복사</button></div></div>
+</section>
+</article>
+<aside>
+<div class="line"><h3>분반 제출 현황</h3><button class="quiet" id="refresh">새로고침</button></div>
+<div class="metric"><div><b id="submitted">—</b>명 제출</div><div><b class="ok" id="full">—</b>명 만점</div></div>
+<table aria-label="모의 수강생별 실습 현황"><thead><tr><th>학번</th><th>상태</th><th>이번 점수</th><th>이전 최고</th></tr></thead><tbody id="roster"></tbody></table>
+<div class="note"><strong>990003 실습 상태</strong><p id="current"></p></div>
+<p class="muted">이 컴퓨터에서만 운영되는 임시 수업입니다. 실제 학생 정보는 입력하지 마세요.</p>
+</aside>
+</div><p class="bottom muted">탭을 닫았다면 실행 중인 Mac 터미널에서 R을 입력하고 Enter를 누르세요. 시연 종료 시 임시 수업을 삭제합니다. 내려받은 파일과 클립보드에 복사한 내용은 남을 수 있습니다.</p>
+</div>
+</main>
+<dialog id="exit" aria-labelledby="exitTitle" aria-describedby="exitWarning"><h2 id="exitTitle" tabindex="-1" autofocus>시연을 끝낼까요?</h2>
+<p id="exitWarning">종료하면 작성 중인 코드, 과제와 초안, 모의 학생의 제출 기록이 삭제됩니다. 필요한 파일을 먼저 받으세요.</p>
+<section id="draftSection" hidden>
+<h3 id="draftTitle"></h3>
+<p class="muted">이 탭에서 수정했거나 접수 여부를 확인해야 하는 코드입니다. 과제별로 저장하고 다운로드 목록을 확인하세요.</p>
+<div id="saveDrafts"></div>
+</section>
+<section class="unit">
+<h3>모의 학생의 점수와 제출한 코드</h3>
+<p class="muted">학기 과제 정산에서 최신 제출 또는 공개 최고점을 선택한 뒤 <strong>전체 학생 제출물 ZIP</strong>을 받으세요. 점수 CSV가 함께 들어 있습니다.</p>
+<a id="exitSemester" target="_blank" rel="noopener noreferrer">학기 과제 정산 ↗</a>
+</section>
+<section class="unit">
+<h3>다시 사용할 과제 원본 · 교수자 전용</h3>
+<p class="muted">과제 다운로드 화면에서 <strong>등록 자료 전체</strong>를 받으세요. 정답과 비공개 채점 자료가 포함되므로 학생에게 보내지 마세요.</p>
+<div id="saveLessons"></div>
+<a id="manageLessons" class="quiet" target="_blank" rel="noopener noreferrer">초안·전체 과제 확인 ↗</a>
+</section>
+<div class="unit actions"><button id="cancel">계속 시연</button><button class="primary" id="confirm">시연 끝내기</button></div></dialog>
+<dialog id="saveCodeDialog" aria-labelledby="saveCodeTitle" aria-describedby="saveCodeTarget saveCodeWarning">
+<h2 id="saveCodeTitle">main.py 저장</h2>
+<p id="saveCodeTarget"></p>
+<p>현재 코드 한 개를 이 컴퓨터에 저장합니다. 제출 기록과 점수는 바뀌지 않습니다.</p>
+<p id="saveCodeWarning" class="note">공용 PC에서는 다음 사용자가 코드와 파일 속 개인정보를 볼 수 있습니다. 개인 저장 장치를 선택하고 다운로드 폴더의 복사본을 정리하세요.</p>
+<div class="actions"><button id="saveCodeCancel" autofocus>취소</button><button class="primary" id="saveCodeConfirm">파일 저장</button></div>
+</dialog>
+<dialog id="fallback" aria-labelledby="secretTitle" aria-describedby="hint secretTimeout">
+<h2 id="secretTitle"></h2>
+<p id="hint" role="status"></p>
+<p class="muted" id="secretTimeout">30초가 지나거나 다른 창으로 이동하면 이 창이 닫힙니다. 붙여넣은 뒤에는 클립보드를 비워 주세요.</p>
+<button class="quiet" id="revealSecret" aria-controls="secret">공유를 중지했습니다 · 직접 보기</button>
+<pre id="secret" tabindex="0" aria-labelledby="secretTitle" hidden></pre>
+<div class="actions"><button id="clear">닫기</button><button class="primary" id="copyNow" autofocus>복사</button></div>
+</dialog>
+<dialog id="importPreview" aria-labelledby="importTitle" aria-describedby="importTarget importWarning">
+<h2 id="importTitle">이 코드를 main.py로 가져올까요?</h2>
+<p id="importTarget"></p>
+<p id="importFile" class="muted"></p>
+<pre id="importSource" aria-label="가져올 코드" tabindex="0"></pre>
+<p id="importWarning" class="alert"></p>
+<p>파일과 과제가 맞는지 확인하세요. 편집기에 적용한 뒤 답안 제출을 눌러야 서버로 전송됩니다.</p>
+<p class="muted">공용 PC에서는 실습 후 다운로드 폴더에 남은 파일을 정리하세요.</p>
+<div class="actions"><button id="cancelImport" autofocus>취소</button><button class="primary" id="applyImport">편집기에 적용</button></div>
+</dialog>
+<div id="notice" role="status"></div>
+<script nonce="__NONCE__">
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const tabKey = 'python-class';
+let key = location.hash.slice(1);
+history.replaceState(null,'','/');
+const choiceKey=tabKey+'-assignment';
+let selected='';
+try {
+  if (key) {
+    sessionStorage.removeItem(choiceKey);
+    sessionStorage.setItem(tabKey,key);
+  } else {
+    key=sessionStorage.getItem(tabKey);
+    selected=sessionStorage.getItem(choiceKey)||'';
+  }
+} catch {}
+let busy=false, closed=false, timer, hideTimer, state, refreshId=0;
+let refreshing=false, failures=0, pollTimer;
+// Only this tab holds unsubmitted edits. Never persist source or inject it as markup.
+const drafts=new Map();
+// A failed transport may hide an accepted POST. Keep only the last
+// confirmed count, in this tab, until the server sees a newer receipt.
+const unconfirmed=new Map();
+let editing='',sending=false;
+function text(id,value) { if($(id).textContent !== value) $(id).textContent=value; }
+function notice(message) {
+  text('notice',message);
+  clearTimeout(timer);
+  timer=setTimeout(()=>text('notice',''),4000);
+}
+function step(index,focus) {
+  for (const button of all('[data-step]')) {
+    const active=button.dataset.step===index;
+    $('panel'+button.dataset.step).hidden=!active;
+    if (active) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+  }
+  if(focus) {
+    $('panel'+index).querySelector('h2').focus({preventScroll:true});
+    document.querySelector('nav').scrollIntoView({block:'nearest'});
+  }
+}
+for(const button of all('[data-step],[data-next]')) button.onclick=()=>refresh(button.dataset.step||button.dataset.next);
+async function request(path,position) {
+  const headers={'X-Lesson-Key':key||''};
+  let body;
+  if(path==='submit-code'){
+    const draft=drafts.get(selected);
+    headers['X-Lesson-Attempt']=draft.attempt;
+    headers['Content-Type']='text/plain;charset=UTF-8';
+    body=draft.source;
+  }
+  if(selected)headers['X-Lesson-Assignment']=selected;
+  const revision=drafts.get(selected)?.revision;
+  if(revision)headers['X-Lesson-Revision']=String(revision);
+  if(position)headers['X-Lesson-Step']=position;
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),path.startsWith('submit-')?210000:path==='launch'?75000:10000);
+  try {
+    const res=await fetch('/'+path,{method:'POST',headers,body,cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json();
+  } finally { clearTimeout(deadline); }
+}
+function status(row) {
+  if (row.score!==null) return row.score===state.selected.maximum?'만점':'채점 완료';
+  if (row.state) return ({received:'접수',accepted:'접수',queued:'채점 대기',running:'채점 중',graded:'공개 대기',rejected:'접수 거절',infra_failed:'채점 중단',assessment_failed:'채점 기준 확인'})[row.state]||'확인 필요';
+  return row.downloaded?'실습 중':row.accepted?'수락':'미제출';
+}
+const stages={received:0,accepted:0,queued:1,running:2,graded:3};
+function awaiting(data) {
+  return !!data.pending||unconfirmed.get(data.assignment)===data.students[2].submitted;
+}
+const clock=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',
+  hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function clearReview() {
+  $('studentReview').hidden=true;
+  $('studentScores').removeAttribute('href');
+}
+function receipt(data,uncertain=false) {
+  const me=data.students[2], stage=stages[me.state], item=uncertain?null:data.receipt;
+  const progressing=!uncertain&&stage!==undefined&&me.score===null;
+  $('progress').hidden=!progressing;
+  for(const [index,li] of Array.from($('progress').children).entries()) {
+    li.classList.toggle('done',progressing&&index<stage);
+    if(progressing&&index===stage)li.setAttribute('aria-current','step');
+    else li.removeAttribute('aria-current');
+  }
+  const number=item?.number||'';
+  if(number&&me.state==='published'&&Number.isFinite(me.score)) {
+    $('studentReview').hidden=false;
+    $('studentScores').href=data.course+'/results#current-'+encodeURIComponent(number);
+  } else clearReview();
+  const at=Date.parse(item?.received_at), seconds=Math.floor((Date.now()-at)/1000);
+  $('elapsed').hidden=!progressing||stage===3||!Number.isFinite(seconds)||seconds<0;
+  if(!$('elapsed').hidden) {
+    const duration=(seconds>=60?Math.floor(seconds/60)+'분 ':'')+(seconds%60)+'초';
+    text('elapsed','접수 후 '+duration+' · 자동 확인 중');
+  }
+  if($('receiptNumber').textContent!==number)$('receipt').open=false;
+  $('receipt').hidden=!number;
+  text('receiptNumber',number);
+  if(!number){text('receiptTime','');return;}
+  const stamp=Number.isFinite(at)?clock.format(at)+' KST · ':'';
+  text('receiptTime',me.submitted+'회차 · '+stamp+'접수번호 보기');
+}
+function submittingView(data,contacting) {
+  $('backToCode').hidden=true;
+  // Do not leave a previous mark or feedback in either student view
+  // while a request or its acknowledgement is still outstanding.
+  receipt(data,true);
+  $('revisionNote').hidden=true;
+  showChecks(null);
+  $('intervention').hidden=true;
+  const label=contacting?'서버 접수 확인 중':'접수 확인 필요';
+  text('current',label);
+  text('score',label);
+  text('feedback',contacting?'답안을 전송하고 있습니다. 접수번호가 표시될 때까지 기다려 주세요.':
+    data.pending?'아직 이번 답안의 접수번호를 확인하지 못했습니다. 같은 답안으로 접수 여부를 확인하세요.':
+    '새 접수 기록을 찾지 못했습니다. 제출 이력을 확인한 뒤 다시 시도하세요.');
+  const row=$('roster').rows[2];
+  if(row){
+    row.cells[1].textContent='접수 확인';
+    row.cells[2].textContent=row.cells[3].textContent='—';
+    row.cells[2].className='';
+    delete $('roster').dataset.rows;
+  }
+}
+function showChecks(checks) {
+  const list=$('checks');
+  const signature=JSON.stringify([selected,state.students[2].submitted,checks]);
+  if(list.dataset.signature===signature)return;
+  list.dataset.signature=signature;
+  list.hidden=!checks?.length;
+  list.replaceChildren();
+  if(list.hidden)return;
+  const heading=document.createElement('h3');
+  const missing=checks.filter(c=>c.status==='failed');
+  heading.textContent=missing.length?'먼저 수정할 항목 · '+missing.length+'개':'항목별 채점 결과';
+  list.append(heading);
+  const rank={failed:0,blocked:1,passed:2};
+  for(const c of [...checks].sort((a,b)=>rank[a.status]-rank[b.status])) {
+    const row=document.createElement('details'),label=document.createElement('summary');
+    const result=document.createElement('span');
+    result.textContent=({failed:'수정 필요',blocked:'미실행',passed:'통과'})[c.status]||'확인 필요';
+    result.className=c.status==='passed'?'ok':'alert';
+    // Syntax checks in direct grading have no points of their own.
+    const points=Number.isFinite(c.score)&&Number.isFinite(c.max_score)?' · '+c.score+'/'+c.max_score+'점':'';
+    label.append(result,' · '+c.title+(c.line?' · '+c.line+'행':'')+points);
+    row.append(label);
+    row.open=c===missing[0];
+    for(const [message,css] of [[c.feedback,'muted'],[c.hint,'note']]) {
+      if(!message)continue;
+      const p=document.createElement('p');
+      p.textContent=message;p.className=css;row.append(p);
+    }
+    if(c.status==='failed'&&Number.isSafeInteger(c.line)&&c.line>0) {
+      const target=document.createElement('button');
+      target.className='lineTarget quiet';target.hidden=true;
+      target.dataset.line=String(c.line);
+      target.textContent='main.py '+c.line+'행으로 이동';
+      target.onclick=()=>{
+        if(!canJump()||target.hidden)return;
+        const area=$('code'), start=lineStart(area.value,c.line);
+        if(start===null)return;
+        const end=area.value.indexOf('\n',start);
+        area.focus();
+        area.setSelectionRange(start,end===-1?area.value.length:end);
+        showPosition();
+      };
+      row.append(target);
+    }
+    list.append(row);
+  }
+  updateJumps();
+}
+function lineStart(source,line) {
+  let offset=0;
+  for(let n=1;n<line;n++) {
+    const next=source.indexOf('\n',offset);
+    if(next===-1)return null;
+    offset=next+1;
+  }
+  return offset;
+}
+function canJump() {
+  const draft=drafts.get(editing);
+  return !busy&&draft&&state?.assignment===editing&&state.work?.current&&state.work.attempt===draft.attempt
+    &&draft.initial===draft.source&&!awaiting(state);
+}
+function updateJumps() {
+  const enabled=canJump();
+  for(const link of all('.lineTarget')) {
+    link.hidden=!enabled||lineStart($('code').value,Number(link.dataset.line))===null;
+  }
+}
+function showPosition() {
+  const area=$('code');
+  const before=area.value.slice(0,area.selectionStart);
+  text('position',before.split('\n').length+'행 · '+(before.length-before.lastIndexOf('\n'))+'열');
+}
+function editControls(data) {
+  const draft=drafts.get(data.assignment),work=data.work;
+  updateImportControls();
+  $('backToCode').hidden=!(draft&&data.editable&&data.students[2].score!==null&&
+    data.selected.availability==='수령 가능'&&!busy&&!awaiting(data)&&!work?.pending);
+  $('revisionNote').hidden=!(draft&&data.editable&&draft.source!==draft.initial
+    &&data.students[2].score!==null&&!awaiting(data));
+  if(!draft||!data.editable)return;
+  const me=data.students[2],stale=work?.attempt!==draft.attempt||(work?.pending&&!draft.confirming);
+  const ready=data.selected.availability==='수령 가능';
+  const waiting=['received','accepted','queued','running'].includes(me.state);
+  const invalid=!draft.source.trim()||draft.source.includes('\0')||new TextEncoder().encode(draft.source).length>524288;
+  $('code').readOnly=sending||!!work?.pending;
+  $('resumeWork').hidden=!stale;
+  $('resumeWork').disabled=busy||!ready;
+  $('submitCode').disabled=busy||!ready||stale||waiting||invalid||!!preview;
+  text('draftState',work?.pending?'접수 확인 필요':draft.source!==draft.initial?'작성 중 · 이 탭에만 보관':work?.current?'최근 제출본':me.submitted?'브라우저 실습본':'학생용 시작 코드');
+  text('submitCode',sending?'접수 중…':waiting?status(me)+'…':work?.pending?'같은 답안 접수 확인':me.submitted?'수정 답안 재제출':'답안 제출');
+  text('codeMessage',!ready?'수령 기간이 끝났습니다. 제출 이력은 결과 분석에서 확인하세요.':
+    stale?'접수 상태가 변경됐습니다. main.py를 먼저 저장하고 최근 상태로 다시 여세요.':
+    work?.pending?'응답을 받지 못해 원래 답안을 유지합니다.':
+    invalid?'main.py에 공백이 아닌 코드를 입력하세요. 최대 512 KiB입니다.':'');
+  updateJumps();
+}
+// The file picker and file read can outlive the selection or a receipt.
+// Keep the file entirely local and bind the review to the exact draft.
+let picking,preview;
+function importContext() {
+  const draft=drafts.get(editing);
+  if(!draft||closed||busy||sending||!state?.editable||editing!==selected||editing!==state.assignment||
+     $('panel1').hidden||state.selected.availability!=='수령 가능'||state.work?.attempt!==draft.attempt||
+     awaiting(state)||state.work?.pending||['received','accepted','queued','running'].includes(state.students[2].state))return;
+  return {draft,source:draft.source,attempt:draft.attempt,assignment:editing,submitted:state.students[2].submitted,
+    title:[state.selected.title,state.selected.title_context].filter(Boolean).join(' · ')};
+}
+function matchesDraft(snapshot) {
+  const current=importContext();
+  return !!snapshot&&!!current&&Object.keys(current).every(key=>current[key]===snapshot[key]);
+}
+function importStatus(message,error=false) {
+  $('importStatus').className=error?'alert':'muted';
+  text('importStatus',message);
+}
+function clearImport() {
+  preview=null;
+  if($('importPreview').open)$('importPreview').close();
+  for(const id of ['importSource','importFile','importTarget','importWarning'])text(id,'');
+  $('codeFile').value='';
+  importStatus('');
+}
+function updateImportControls() {
+  if(preview&&!matchesDraft(preview.context))clearImport();
+  const current=importContext();
+  $('importCode').disabled=!current||!!preview;
+  $('undoImport').hidden=!current?.draft.replaced||!!preview;
+  $('saveCode').disabled=closed||busy||sending||!!preview||editing!==selected||!drafts.get(editing)?.source.trim();
+}
+function stopImport(reason='') {
+  clearImport();
+  if(state?.assignment===editing)editControls(state);
+  importStatus(reason,!!reason);
+}
+function replaceCode(value) {
+  const area=$('code');
+  area.value=value;
+  const draft=drafts.get(editing);
+  draft.source=area.value;
+  draft.exported=false;
+  area.setSelectionRange(0,0);
+  area.scrollTop=area.scrollLeft=0;
+  fitCode();showPosition();editControls(state);
+  area.focus();
+}
+function localPython(bytes) {
+  let source;
+  try { source=new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { throw new Error('UTF-8로 저장한 Python 파일을 선택하세요.'); }
+  if(!source.trim())throw new Error('파일이 비어 있습니다. 코드를 작성하고 저장한 뒤 다시 선택하세요.');
+  if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/u.test(source))
+    throw new Error('제어 문자가 들어 있습니다. 일반 텍스트 Python 파일을 선택하세요.');
+  return source.replace(/\r\n?/g,'\n');
+}
+// Every lab exports main.py. Compare only unambiguous, known entry points.
+// Never execute the selected file or block a student's intentional replacement.
+const lessonNames=new Set(['booking','longest_run','visits','winner','normalize','missing_numbers',
+  'rank_teams','panel_totals','edit','summary','rental_fee']);
+function lessonFunction(code) {
+  let quote='',name=null;
+  for(const line of code.split('\n')) {
+    if(!quote) {
+      const match=/^def[ \t]+([a-z_]+)[ \t]*\(/.exec(line);
+      if(match&&lessonNames.has(match[1])) {
+        if(name&&name!==match[1])return null;
+        name=match[1];
+      }
+    }
+    // Examples in comments, quoted strings and multiline docstrings are not definitions.
+    for(let i=0;i<line.length;i++) {
+      const c=line[i];
+      if(quote) {
+        if(c==='\\')i++;
+        else if(line.startsWith(quote,i)){i+=quote.length-1;quote='';}
+      } else if(c==='#')break;
+      else if(c==='"'||c==="'") {
+        quote=line.startsWith(c.repeat(3),i)?c.repeat(3):c;
+        i+=quote.length-1;
+      }
+    }
+  }
+  return quote?null:name;
+}
+$('backToCode').onclick=()=>{
+  if($('backToCode').hidden||$('editor').hidden)return;
+  $('importBar').scrollIntoView({block:'start'});
+  $('code').focus({preventScroll:true});
+};
+$('importCode').onclick=()=>{
+  picking=importContext();
+  if(picking&&!preview)$('codeFile').click();
+};
+$('codeFile').oncancel=()=>{picking=null;};
+$('codeFile').onchange=async event=>{
+  const file=event.target.files[0],context=picking||importContext();
+  picking=null;
+  event.target.value='';
+  if(!file||!matchesDraft(context))return;
+  const task=preview={context};
+  editControls(state);
+  if(!/^.+\.py$/iu.test(file.name)||/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(file.name))
+    return stopImport('확장자가 .py인 Python 파일 한 개를 선택하세요.');
+  if(file.size>524288)return stopImport('파일이 512 KiB를 넘습니다. 한 개의 작은 Python 파일을 선택하세요.');
+  importStatus('파일을 읽는 중입니다…');
+  let bytes;
+  try { bytes=await file.arrayBuffer(); }
+  catch { if(preview===task)stopImport('파일을 읽지 못했습니다. 저장 위치와 읽기 권한을 확인하세요.');return; }
+  if(preview!==task)return;
+  if(!matchesDraft(context))return stopImport();
+  try { task.source=localPython(bytes); }
+  catch(error) { return stopImport(error.message); }
+  if(task.source===context.source.replace(/\r\n?/g,'\n'))return stopImport('편집기에 이미 같은 코드가 있습니다.');
+  importStatus('');
+  text('importTarget',context.title);
+  text('importFile',file.name+' · '+file.size.toLocaleString('ko-KR')+'바이트');
+  text('importSource',task.source);
+  $('importSource').scrollTop=$('importSource').scrollLeft=0;
+  const original=context.draft.entryPoint??lessonFunction(context.draft.initial),incoming=lessonFunction(task.source);
+  const mismatch=original&&incoming&&original!==incoming;
+  const warning=context.source!==context.draft.initial?
+    '아직 제출하지 않은 코드가 있습니다. 적용하면 작성 중인 내용이 바뀝니다.':
+    '현재 편집기 내용만 바뀝니다. 이전 제출 기록은 유지됩니다.';
+  text('importWarning',(mismatch?'기존 함수는 '+original+'이고 선택한 파일의 함수는 '+incoming+'입니다. 다른 과제의 답안인지 확인하세요. ':'')+warning);
+  text('applyImport',mismatch?'현재 과제에 적용':'편집기에 적용');
+  $('importPreview').showModal();
+};
+$('cancelImport').onclick=()=>stopImport();
+$('importPreview').oncancel=event=>{event.preventDefault();stopImport();};
+$('applyImport').onclick=()=>{
+  if(!preview?.source||!matchesDraft(preview.context))return stopImport();
+  const {source,context}=preview;
+  clearImport();
+  context.draft.replaced={source:context.source};
+  replaceCode(source);
+  importStatus('코드를 가져왔습니다. 아직 제출하지 않았습니다. 수정하거나 제출하기 전까지 되돌릴 수 있습니다.');
+};
+$('undoImport').onclick=()=>{
+  const draft=importContext()?.draft;
+  if(!draft?.replaced||preview)return;
+  const {source}=draft.replaced;
+  delete draft.replaced;
+  replaceCode(source);
+  importStatus('가져오기 전 코드로 되돌렸습니다.');
+};
+function fitCode() {
+  const area=$('code');
+  area.rows=Math.max(8,Math.min(16,area.value.split('\n',16).length));
+  if(area.rows<16)area.scrollTop=0;
+}
+$('code').oninput=()=>{
+  clearImport();
+  fitCode();
+  showPosition();
+  const draft=drafts.get(editing);
+  if(draft){delete draft.replaced;draft.source=$('code').value;draft.exported=false;if(state?.assignment===editing)editControls(state);}
+};
+for(const name of ['click','keyup','select'])$('code').addEventListener(name,showPosition);
+function syncInstructions(draft,work) {
+  if(draft&&work?.revision>draft.revision&&typeof work.correction==='string') {
+    // The same submission attempt and unsaved code stay in this tab.
+    draft.readme=work.correction;
+    draft.revision=work.revision;
+    text('brief',draft.readme);
+  }
+  const note=$('instructionNotice');
+  note.hidden=!draft||(!draft.revision&&!work?.instructions_pending);
+  note.className=work?.instructions_pending?'alert':'muted';
+  text('instructionNotice',note.hidden?'':work?.instructions_pending?
+    '수정된 문제 설명을 불러오는 중입니다. 지금은 이전 설명이 표시됩니다.':
+    '문제 설명이 수정되었습니다. 아래에서 최신 설명을 확인하세요. 작성한 코드는 그대로 유지됩니다.');
+}
+function renderWork(data) {
+  const draft=drafts.get(data.assignment);
+  $('custom').hidden=!data.editable;
+  $('ideChoice').hidden=!data.editable||data.selected.guided;
+  const parent=data.editable?$('ideChoice'):$('ideSlot');
+  if($('ide').parentElement!==parent)parent.append($('ide'));
+  $('acceptWork').hidden=!!draft;
+  $('editor').hidden=!draft;
+  $('openWork').disabled=busy||data.selected.availability!=='수령 가능';
+  text('openWork',data.work?'브라우저 실습 이어가기':'브라우저에서 수령하기');
+  text('openTip',data.work?'마지막 접수본이나 처음 받은 코드를 엽니다. 저장한 파일은 편집기의 ‘Python 파일 가져오기’에서 선택하세요.':
+    '과제를 수령하면 설명과 시작 코드가 열립니다. 저장한 main.py가 있다면 ‘Python 파일 가져오기’를 누르세요. 이 과제의 미사용 수령 코드는 만료됩니다.');
+  if(editing!==data.assignment){
+    clearImport();
+    editing=data.assignment;
+    $('code').value=draft?.source||'';
+    fitCode();
+    showPosition();
+    $('problem').open=!data.selected.guided||!data.students[2].submitted;
+    text('brief',draft?.readme||'');
+    text('codeMessage','');
+    $('ideChoice').open=false;
+  }
+  syncInstructions(draft,data.work);
+  editControls(data);
+  showChecks(awaiting(data)?null:data.work?.rubric);
+}
+function teachingLink(assignment,index,count,precheck) {
+  const syntax=$('teachPrecheck');
+  syntax.hidden=!assignment||precheck!==true;
+  if(syntax.hidden)syntax.removeAttribute('href');
+  else syntax.href=assignment+'/teach/precheck';
+  const practice=!!assignment&&Number.isInteger(count)&&count>0&&count<=5;
+  $('publicPractice').hidden=!practice;
+  const entry=document.querySelector('[data-link="examples"]');
+  if (practice) {
+    entry.href=assignment+'/practice/1';entry.target='_blank';entry.rel='noopener noreferrer';
+    text('practiceTip','학생 IDE의 연습 예제 '+count+'개입니다. 교수자 로그인 후 새로 열린 예제 탭만 공유하세요.');
+  } else {
+    entry.removeAttribute('href');
+    text('practiceTip','');
+  }
+  const available=!!assignment&&Number.isInteger(index)&&index>=1&&index<=50;
+  $('teach').hidden=$('teachTip').hidden=!available;
+  if(!available) {
+    $('teach').removeAttribute('href');
+    text('teachTip','');
+    return;
+  }
+  text('teachTip','테스트 '+index+' · 학생 이름과 점수가 없는 새 설명 탭만 공유하세요.');
+  return assignment+'/teach/'+index;
+}
+function render(data,position) {
+  if(pendingSecret&&pendingSecret.context!==secretContext(data))clearSecret();
+  const restore=!state||data.assignment!==state.assignment||position;
+  failures=0;
+  $('reconnect').hidden=true;
+  state=data;
+  const select=$('lesson');
+  const choices=data.choices.map(item=>[item.assignment_id,
+    [item.sample?'기본 예제':'',item.title,item.title_context,item.availability==='수령 가능'?'':item.availability].filter(Boolean).join(' · ')]);
+  if(!data.assignment)choices.unshift(['','시연할 과제를 선택하세요']);
+  if(select.dataset.options!==JSON.stringify(choices)) {
+    select.replaceChildren(...choices.map(([id,label])=>new Option(label,id)));
+    select.dataset.options=JSON.stringify(choices);
+  }
+  select.value=data.assignment||'';
+  select.disabled=busy||!data.choices.length;
+  $('picker').hidden=false;
+  $('app').hidden=!data.assignment;
+  $('emptyLessons').hidden=!!data.assignment||data.choices.length>0;
+  $('createLesson').href=data.course+'/instructor/assignments/new';
+  $('end').disabled=busy;
+  text('sync','● 연결됨 · 임시 수업');$('sync').className='ok';
+  if(!data.assignment) {
+    clearReview();
+    clearImport();
+    teachingLink();
+    $('code').value='';editing='';text('brief','');$('checks').replaceChildren();delete $('checks').dataset.signature;
+    text('title','선택한 과제를 열 수 없습니다');
+    text('summary',data.choices.length?'다른 공개 과제를 선택하세요.':'교수자 탭에서 과제를 공개한 뒤 목록을 새로고침하세요.');
+    return;
+  }
+  if(restore) {
+    selected=data.assignment;
+    try{sessionStorage.setItem(choiceKey,selected);}catch{}
+    step(String(data.step??0),position&&position!=='select');
+  }
+  const item=data.selected, guided=item.guided&&!data.editable, available=item.availability==='수령 가능';
+  text('title',item.title);
+  text('summary',[item.guided?'무료 30분을 넘기면 10분 단위로 올림해 500원씩, 최대 3,000원을 부과합니다.':'',item.maximum+'점 만점',item.deadline,item.availability].filter(Boolean).join(' · '));
+  text('introTitle',guided?'어떤 답안을 만점으로 볼까요?':'공개한 과제를 학생 입장에서 확인하세요');
+  text('purpose',guided?'31분에는 500원, 40분에도 500원, 41분에는 1,000원입니다. 학생이 경계값을 처리하는 방법을 테스트 5개로 확인합니다.':'학생용 파일, 실행 환경, 마감과 공개한 평가 기준을 확인하세요.');
+  text('journey',guided?'학생 990001은 첫 제출에서 60점을 받고 코드를 고쳐 100점을 받았습니다. 이제 모의 학생으로 같은 과정을 진행합니다.':data.editable?'시작 코드를 수정하거나 오프라인 실습실에서 저장한 main.py를 가져오세요. 제출 후 채점 결과와 학생에게 공개된 피드백을 확인할 수 있습니다.':'모의 학생 990003으로 코드를 발급하고 IDE에서 직접 작성한 답안을 제출하세요. 결과는 이 과제의 기록에만 반영됩니다.');
+  text('practice',guided?'31분을 입력하면 얼마가 나올까요?':data.editable?'답안 작성 또는 파일 가져오기':'IDE에서 선택한 과제 실습하기');
+  text('analysis',guided?'테스트 3의 실패 인원을 누르고 학생의 코드를 열어 보세요. 31분의 요금을 왜 0원으로 계산했을까요? 10으로 나눈 나머지를 어떻게 처리했는지 확인하세요.':'실패 인원을 누르면 해당 학생의 최신 제출을 볼 수 있습니다. 미검사 인원을 선택하면 테스트가 실행되지 않은 학생의 코드와 이력을 확인할 수 있습니다.');
+  const rows=data.students, me=rows[2], manual=data.seat==='manual';
+  if(unconfirmed.get(data.assignment)!==me.submitted)unconfirmed.delete(data.assignment);
+  const root=data.course+'/instructor', assignment=root+'/assignments/'+encodeURIComponent(data.assignment);
+  if(data.precheck_lesson)text('analysis','실행 전 점검에서 멈춘 제출이 있습니다. 문법 점검 예시를 열고 새 탭만 공유하세요. 학생 코드와 점수는 표시되지 않습니다.');
+  const links={assignment,teach:teachingLink(assignment,data.teaching_index,data.practice_count,data.precheck_lesson),insights:assignment+'#case-insights',copyLesson:assignment+'#reuse-assignment',new:root+'/assignments/new',
+    plan:root+'/assignments/new#semester-lessons',
+    reuse:root+'/assignments/import',downloads:assignment+'/downloads',
+    history:root+'/submissions?assignment_id='+encodeURIComponent(data.assignment),interrupted:root+'/submissions/interrupted',semester:root+'/semester-results',materials:root+'/content',
+    handoff:assignment+'#student-handoff',student:data.student_url};
+  for(const a of all('[data-link]')) {
+    const href=links[a.dataset.link];
+    if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer';}
+  }
+  text('origin',data.api);
+  text('submitted',String(rows.filter(row=>row.submitted).length));
+  text('full',String(rows.filter(row=>row.score===item.maximum).length));
+  const body=$('roster');
+  const table=JSON.stringify([data.assignment,item.maximum,rows]);
+  if (body.dataset.rows!==table) {
+    body.replaceChildren();body.dataset.rows=table;
+    for(const row of rows) {
+      const tr=body.insertRow();
+      for (const value of [row.student,status(row),row.score===null?'—':row.score+'점',row.previous===null?'—':row.previous+'점'])
+        tr.insertCell().textContent=value;
+      if(row.score===item.maximum)tr.cells[2].className='ok';
+    }
+  }
+  $('ide').hidden=manual&&item.guided;$('browser').hidden=!manual||!guided;
+  $('guidedChoice').hidden=!data.can_edit_guided;
+  $('editGuided').disabled=busy||!data.can_edit_guided||awaiting(data);
+  $('editGuided').classList.toggle('primary',me.submitted>0);
+  text('editGuided',me.submitted?'직접 수정해 채점하기':'직접 작성해 채점하기');
+  text('guidedTip',(me.submitted?'방금 제출한 답안을':'학생용 시작 코드를')+
+    ' 편집기로 엽니다. 전환 후에는 이 과제에서 직접 작성한 코드만 제출합니다.');
+  renderWork(data);
+  for(const box of all('[data-example]'))box.hidden=!guided;
+  $('launch').hidden=manual;
+  $('external').hidden=!manual;
+  text('externalOrigin',data.api);
+  $('claim').disabled=busy||!available;
+  text('claim',available?'수령 코드 발급':item.availability+' · 수령 불가');
+  $('first').hidden=$('second').hidden=!manual||!guided;
+  $('first').disabled=busy||!available||me.submitted!==0;
+  $('second').disabled=busy||!available||me.submitted!==1||me.score!==60||!data.guided_resubmit;
+  text('first',data.pending&&!me.submitted?'같은 답안 접수 확인':'첫 답안 제출');
+  text('second',data.pending&&me.submitted===1?'같은 답안 접수 확인':'수정 답안 재제출');
+  $('second').classList.toggle('primary',!data.can_edit_guided);
+  const active=['running','starting'].includes(data.seat);
+  $('launch').disabled=active||busy;
+  text('launch',active?'시연 IDE 실행 중':['cleaned','interrupted'].includes(data.seat)?'학생 IDE 다시 열기':'학생 IDE 열기');
+  text('seatText',({ready:'학생 IDE를 연 뒤 수령 코드를 발급하세요.',starting:'시연 전용 작업 공간을 준비하고 있습니다.',running:'시연용 IDE가 열렸습니다. 과제를 받은 뒤 main.py를 수정하고 제출하세요.',cleaned:'시연 IDE를 닫고 임시 파일을 정리했습니다.',interrupted:'학생 IDE가 예기치 않게 종료되어 임시 파일을 정리했습니다. 저장하지 않은 코드는 사라질 수 있습니다. IDE를 다시 열고 새 수령 코드를 발급하세요.',failed:'IDE 시작 또는 정리를 확인할 수 없습니다. 이전 IDE를 닫고 앱 설치 상태를 확인하세요.'})[data.seat]||'');
+  if(awaiting(data)){submittingView(data,false);return;}
+  receipt(data);
+  const issue=({
+    infra_failed:'0점으로 처리되지 않았습니다. 채점 엔진과 이전 작업의 종료를 확인하고 중단 목록에서 990003의 접수 건을 찾으세요. 목록에 없다면 제출 이력을 확인하세요.',
+    assessment_failed:'채점 기준을 실행하지 못했습니다. 제출 이력과 과제의 검증 결과를 확인하세요.',
+    rejected:'제출 이력에서 거절 사유를 확인하세요.'
+  })[me.state];
+  $('intervention').hidden=!issue;
+  document.querySelector('[data-link=interrupted]').hidden=me.state!=='infra_failed';
+  const previous=me.previous===null?'':' · 이전 최고 '+me.previous+'점';
+  if(me.score!==null) {
+    text('current',me.submitted+'회 제출 · 이번 '+me.score+'점'+previous);
+    text('score','이번 제출 '+me.score+'점'+previous);
+    text('feedback',data.work?.current?(data.work.rubric===null?'이번 제출의 상세 결과를 확인하고 있습니다.':!data.work.rubric.length?'점수만 공개하는 과제입니다.':me.score===item.maximum?'만점입니다. 항목을 펼치면 평가 요소를 확인할 수 있습니다.':'수정할 항목의 설명을 확인하고 main.py를 고쳐 다시 제출하세요.'):
+      !guided?(me.score===item.maximum?'만점입니다. 제출 이력에서 답안과 평가 결과를 확인하세요.':'IDE에서 공개된 평가 항목과 수정 안내를 확인하세요.'):
+      me.score===100?'수정 성공 · 5개 테스트를 모두 통과했습니다.':
+      me.score===60&&data.feedback?data.feedback:'제출 이력에서 각 테스트 결과를 확인하세요.');
+  } else if(issue||me.submitted) {
+    text('current',status(me)+previous);
+    text('score',status(me));
+    const guidance={
+      received:'서버에서 답안을 받았습니다. 접수 처리가 끝나면 채점 상태가 자동으로 갱신됩니다.',
+      accepted:'답안이 접수됐습니다. 채점 준비 중입니다. 다시 제출할 필요가 없습니다.',
+      queued:'접수가 완료되어 채점 순서를 기다리고 있습니다. 다시 제출하지 않아도 결과가 자동으로 표시됩니다.',
+      running:'접수된 답안을 격리된 환경에서 테스트하고 있습니다. 결과가 공개되면 여기에 표시됩니다.',
+      graded:'채점이 끝났습니다. 과제의 결과 공개 시점에 점수를 확인할 수 있습니다.'
+    };
+    text('feedback',issue||guidance[me.state]||'제출 이력에서 이번 접수 건의 처리 상태를 확인하세요.');
+  } else {
+    text('current',me.downloaded?'과제 파일을 받았습니다. 첫 답안을 제출하세요.':me.accepted?'과제를 수락했습니다. 파일을 받으세요.':'아직 제출하지 않았습니다.');
+    text('score',!available?item.availability:guided?'입력 예시 · 31분':'공식 제출 전');
+    text('feedback',!available?'현재 수령할 수 없습니다. 교수자 화면에서 일정을 확인하세요.':guided?'31분을 입력하면 첫 답안은 0원으로 계산합니다. 예상 출력은 500입니다.':data.editable?'답안을 제출하면 이곳에 접수 상태와 공개된 결과가 표시됩니다.':'IDE의 과제명과 이 화면의 과제명이 같은지 확인하고 제출하세요.');
+  }
+}
+function forget() {
+  clearReview();
+  clearSecret();
+  clearImport();
+  clearSave();
+  $('saveDrafts').replaceChildren();
+  picking=null;
+  closed=true;key='';selected='';state=null;
+  drafts.clear();unconfirmed.clear();$('code').value='';text('brief','');$('checks').replaceChildren();
+  clearTimeout(pollTimer);
+  try{sessionStorage.removeItem(tabKey);sessionStorage.removeItem(choiceKey);}catch{}
+}
+function offline(error) {
+  clearReview();
+  clearSecret();
+  clearImport();
+  state=null;
+  teachingLink();
+  $('app').hidden=$('picker').hidden=$('emptyLessons').hidden=true;
+  $('end').disabled=true;
+  for(const dialog of all('dialog[open]'))dialog.close();
+  text('notice','');text('summary','');
+  $('sync').className='alert';text('sync','연결 확인 필요');
+  if(error.message==='403'||error.message==='410') {
+    forget();
+    $('reconnect').hidden=true;
+    text('title',error.message==='403'?'시연 창을 다시 열어 주세요':'시연이 끝났습니다');
+    text('message',error.message==='403'?'이 창은 시연 권한이 없습니다. 실행 중인 Mac 터미널에서 R을 입력하고 Enter를 누르세요.':
+      '임시 수업이 종료되었습니다. 이 창을 닫아 주세요.');
+    return;
+  }
+  failures++;
+  text('title',error.message==='423'?'이전 요청을 처리하고 있습니다':'임시 수업 연결 확인');
+  text('message',error.message==='423'?'처리가 끝나면 최신 결과를 표시합니다.':
+    '터미널에서 시연이 실행 중인지 확인하세요. 이미 시연을 끝냈다면 이 창을 닫아 주세요.');
+  $('reconnect').hidden=false;
+}
+function schedule() {
+  clearTimeout(pollTimer);
+  if(closed||document.hidden)return;
+  const waiting=state?.assignment&&['received','accepted','queued','running'].includes(state.students[2].state);
+  const seconds=failures?Math.min(30,4*2**(failures-1)):waiting?2:4;
+  if(failures)text('retryTime',seconds+'초 후 자동 확인');
+  pollTimer=setTimeout(()=>refresh(),seconds*1000);
+}
+async function refresh(position) {
+  if(closed||busy||(refreshing&&!position))return;
+  clearTimeout(pollTimer);
+  refreshing=true;
+  if(position) {
+    clearSecret();
+    clearImport();
+    busy=true;
+    updateImportControls();
+    $('lesson').disabled=true;
+  }
+  $('retry').disabled=true;
+  if(failures)text('retryTime','연결 중…');
+  const id=++refreshId;
+  try {
+    const data=await request(position?'position':'status',position);
+    if(id!==refreshId||closed)return;
+    busy=false;
+    if(failures)notice('수업에 다시 연결했습니다. 최신 상태를 확인하세요.');
+    if(failures||position)text('message','');
+    render(data,position);
+  } catch (error) {
+    if(!closed&&id===refreshId)offline(error);
+  } finally {
+    if(id===refreshId) {
+      busy=refreshing=false;
+      $('retry').disabled=false;
+      schedule();
+    }
+  }
+}
+// Keep credentials out of the DOM until the presenter explicitly reveals them.
+// Losing focus also invalidates a request or clipboard operation still in flight.
+let secretEpoch=0,pendingSecret=null;
+function secretContext(data) {
+  // Only /position and /status include the step. Navigation is handled in refresh().
+  return JSON.stringify([data.course,data.assignment,data.selected?.availability]);
+}
+function privateActionCurrent(epoch) {
+  return epoch===secretEpoch&&!closed&&!document.hidden&&document.hasFocus();
+}
+function clearSecret() {
+  secretEpoch++;
+  pendingSecret=null;
+  clearTimeout(hideTimer);
+  $('secret').hidden=true;
+  text('secret','');
+  text('secretTitle','');
+  text('hint','');
+  if($('fallback').open)$('fallback').close();
+}
+function showValue(label,value,epoch) {
+  if(!privateActionCurrent(epoch))return;
+  pendingSecret={value,context:secretContext(state),until:Date.now()+30000};
+  text('secretTitle',label);
+  text('hint','화면에 표시하지 않고 복사할 수 있습니다. 직접 확인하려면 먼저 화면 공유를 중지하세요.');
+  $('revealSecret').hidden=false;
+  $('copyNow').disabled=false;
+  $('fallback').showModal();
+  hideTimer=setTimeout(clearSecret,30000);
+}
+function secretReady() {
+  if(pendingSecret&&$('fallback').open&&!closed&&!document.hidden&&document.hasFocus()&&Date.now()<pendingSecret.until)return true;
+  clearSecret();
+  return false;
+}
+$('clear').onclick=clearSecret;
+$('fallback').oncancel=event=>{event.preventDefault();clearSecret();};
+$('fallback').onclose=()=>{if(!$('fallback').open&&pendingSecret)clearSecret();};
+window.addEventListener('blur',clearSecret);
+window.addEventListener('pagehide',clearSecret);
+window.addEventListener('beforeprint',clearSecret);
+$('revealSecret').onclick=()=>{
+  if(!secretReady())return;
+  $('revealSecret').hidden=true;
+  text('hint','선택한 내용을 ⌘C 또는 Ctrl+C로 복사하고 창을 닫으세요.');
+  text('secret',pendingSecret.value);
+  $('secret').hidden=false;
+  $('secret').focus();
+  getSelection().selectAllChildren($('secret'));
+};
+$('copyNow').onclick=async()=>{
+  if(!secretReady())return;
+  const epoch=secretEpoch;
+  $('copyNow').disabled=true;
+  try {
+    await navigator.clipboard.writeText(pendingSecret.value);
+    if(!privateActionCurrent(epoch))return;
+    clearSecret();
+    notice('복사했습니다. 사용 후 클립보드를 비워 주세요.');
+  } catch {
+    if(!privateActionCurrent(epoch)||!secretReady())return;
+    $('copyNow').disabled=false;
+    text('hint',$('secret').hidden?'브라우저가 복사를 허용하지 않았습니다. 화면 공유를 중지한 뒤 직접 보기를 선택하세요.':
+      '직접 내용을 선택해 ⌘C 또는 Ctrl+C로 복사하세요.');
+  }
+};
+async function act(action,button) {
+  if (busy||closed||!state)return;
+  const epoch=secretEpoch;
+  clearTimeout(pollTimer);
+  refreshing=false;
+  busy=true;refreshId++;button.disabled=true;$('lesson').disabled=true;
+  clearImport();
+  updateImportControls();
+  const submitting=action.startsWith('submit-');
+  sending=action==='submit-code';
+  let connectionError;
+  const label=button.textContent;
+  if(submitting) {
+    $('editGuided').disabled=true;
+    unconfirmed.set(selected,state.students[2].submitted);
+    if(sending) {
+      delete drafts.get(selected).replaced;
+      $('code').readOnly=true;
+      drafts.get(selected).confirming=true;
+      text('draftState','접수 요청 중');
+      text('codeMessage','');
+    }
+    submittingView(state,true);
+    $('submissionCard').scrollIntoView({block:'start'});
+  }
+  button.textContent=submitting?'접수 중…':'처리 중…';
+  text('message','');
+  try {
+    const data=await request(action);
+    if(action==='finish'){
+      forget();
+      text('notice','');$('app').remove();$('emptyLessons').remove();$('picker').remove();$('end').remove();$('exit').remove();text('sync','시연 종료');
+      text('message','시연을 종료했습니다. 내려받은 파일과 클립보드를 확인한 뒤 이 창을 닫으세요.');
+      return;
+    }
+    if(action==='open-work'&&data.starter&&data.assignment===selected) {
+      editing='';
+      drafts.set(selected,{...data.starter,revision:data.work.revision||0,initial:data.starter.source,
+        entryPoint:drafts.get(selected)?.entryPoint??lessonFunction(data.starter.source),
+        label:lessonLabel(data.selected),attempt:data.work.attempt,confirming:data.pending});
+    } else if(sending&&data.work&&data.assignment===selected) {
+      const draft=drafts.get(selected);
+      draft.attempt=data.work.attempt;draft.initial=draft.source;draft.confirming=false;
+    } else if(data.value&&privateActionCurrent(epoch)){
+      if(action==='claim')showValue('990003 · '+state.selected.title+' · 과제 수령 코드',data.value,epoch);
+      else {
+        try {
+          await navigator.clipboard.writeText(data.value);
+          if(privateActionCurrent(epoch))notice(label+' 완료 · 사용 후 클립보드를 비워 주세요.');
+        } catch{showValue(label,data.value,epoch);}
+      }
+    }
+    state=data.students?data:await request('status');
+  } catch(error) {
+    if(error.message==='403'||error.message==='410')connectionError=error;
+    else {
+      // The server may already have accepted the command. Only read status.
+      try {
+        state=await request('status');
+        if(action==='open-work'&&error.message==='422')text('message',state.selected?.guided?
+          '학생 파일을 열 수 없습니다. 수령 상태를 확인하고 다시 시도하거나 ‘학생 웹에서 직접 수령하기’를 이용하세요.':
+          '이 과제는 브라우저에서 열 수 없습니다. ‘설치한 IDE에서 실습하기’를 펼쳐 새 수령 코드를 발급하세요.');
+        else if(action==='open-work')text('message','학생 파일을 가져오지 못했습니다. 공개 상태와 수령 기간을 확인하세요.');
+        else if(sending)text('message','접수 상태를 다시 불러왔습니다. 제출 횟수와 최근 결과를 확인하세요.');
+        else if(error.message==='409')text('message',action==='finish'?'먼저 학생 IDE를 종료하고 임시 파일 정리를 기다려 주세요.':'최신 상태를 불러왔습니다. 공개 기간과 접수된 답안을 확인하세요.');
+        else if(action==='claim')text('message','수령 코드를 확인하지 못했습니다. 과제와 수령 기간을 확인하세요.');
+        else if(action==='launch')text('message','IDE 실행 상태와 기존 시연 창을 확인하세요.');
+        else if(submitting){
+          if(state.students[2]?.submitted<(action==='submit-partial'?1:2))text('message','접수를 확인하지 못했습니다. 제출 이력을 확인하세요.');
+        } else text('message','요청 결과를 확인하지 못해 수업 상태를 새로 불러왔습니다.');
+      } catch(err) {connectionError=err;}
+    }
+  } finally {
+    busy=sending=false;button.disabled=false;button.textContent=label;
+    $('retry').disabled=false;
+    if(connectionError)offline(connectionError);
+    else if(state&&!closed){
+      render(state);
+      if(action==='open-work'&&drafts.has(selected))$('code').focus();
+    }
+    schedule();
+  }
+}
+for(const b of all('[data-copy]'))b.onclick=()=>act(b.dataset.copy,b);
+for(const [id,action] of Object.entries({launch:'launch',claim:'claim',first:'submit-partial',second:'submit-solution',editGuided:'open-work',openWork:'open-work',resumeWork:'open-work',submitCode:'submit-code'}))
+  $(id).onclick=()=>act(action,$(id));
+// Drafts only live in this tab. Even an assignment that has since closed
+// or disappeared from the catalog can have a local edit to rescue.
+function lessonLabel(item) {
+  return [item.title,item.title_context].filter(Boolean).join(' · ');
+}
+function localEdits() {
+  return Array.from(drafts).filter(([,draft])=>draft.source.trim()&&
+    (draft.source!==draft.initial||draft.confirming));
+}
+let saving=null;
+function clearSave() {
+  saving=null;
+  if($('saveCodeDialog').open)$('saveCodeDialog').close();
+  text('saveCodeTarget','');
+}
+function reviewSave(assignment) {
+  const draft=drafts.get(assignment);
+  if(!draft?.source.trim()||closed||busy||sending)return;
+  const item=state?.choices.find(item=>item.assignment_id===assignment);
+  saving={assignment,source:draft.source};
+  text('saveCodeTarget',item?lessonLabel(item):draft.label);
+  $('saveCodeDialog').showModal();
+}
+$('saveCode').onclick=()=>reviewSave(editing);
+$('saveCodeCancel').onclick=clearSave;
+$('saveCodeDialog').oncancel=event=>{event.preventDefault();clearSave();};
+$('saveCodeConfirm').onclick=()=>{
+  const draft=saving&&drafts.get(saving.assignment);
+  if(closed||!draft||draft.source!==saving.source)return clearSave();
+  // A local file only. Never submit, run or persist an answer when saving it.
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([saving.source],{type:'text/plain;charset=utf-8'}));
+  link.download='main.py';
+  link.hidden=true;
+  $('saveCodeDialog').append(link);
+  try {
+    link.click();
+    draft.exported=true;
+  } finally {
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    clearSave();
+  }
+  if(!$('exit').open)notice('다운로드 목록에서 저장한 main.py를 확인하세요.');
+};
+window.addEventListener('beforeunload',event=>{
+  if(closed||!localEdits().some(([,draft])=>!draft.exported))return;
+  event.preventDefault();
+  event.returnValue=true;
+});
+$('end').onclick=()=>{
+  if(busy||!state)return;
+  if(['starting','running'].includes(state.seat)){notice('먼저 학생 IDE를 닫고 정리를 기다려 주세요.');return;}
+  const catalog=state.course+'/instructor/assignments';
+  $('manageLessons').href=catalog;
+  $('exitSemester').href=state.course+'/instructor/semester-results';
+  const edits=localEdits();
+  $('draftSection').hidden=!edits.length;
+  text('draftTitle','이 탭에서 작성한 코드 · '+edits.length+'개');
+  $('saveDrafts').replaceChildren(...edits.map(([assignment,draft])=>{
+    const button=document.createElement('button');
+    const item=state.choices.find(choice=>choice.assignment_id===assignment);
+    button.textContent=(item?lessonLabel(item):draft.label)+' · main.py 저장';
+    button.setAttribute('aria-haspopup','dialog');
+    button.onclick=()=>reviewSave(assignment);
+    return button;
+  }));
+  $('saveLessons').replaceChildren(...state.choices.filter(item=>!item.guided).map(item=>{
+    const a=document.createElement('a');
+    a.href=catalog+'/'+encodeURIComponent(item.assignment_id)+'/downloads';
+    a.target='_blank';a.rel='noopener noreferrer';
+    a.textContent=lessonLabel(item)+' · 다운로드 ↗';
+    return a;
+  }));
+  $('exit').showModal();
+};
+$('cancel').onclick=()=>$('exit').close();
+$('confirm').onclick=()=>{$('exit').close();act('finish',$('end'));};
+$('lesson').onchange=async()=>{
+  if(busy||closed||!$('lesson').value)return;
+  selected=$('lesson').value;
+  teachingLink();
+  $('app').hidden=true;
+  text('title','과제 확인 중');text('summary','');
+  await refresh('select');
+};
+$('refresh').onclick=$('reloadLessons').onclick=$('retry').onclick=()=>refresh();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearSecret();else refresh();});
+window.addEventListener('online',()=>refresh());
+refresh();
+</script>
+</html>

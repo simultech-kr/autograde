@@ -23,7 +23,7 @@ function options() {
 
 async function withFixture({next, port, origin}, run) {
   const child = spawn(python, ['scripts/check_student_portal_fixture.py', '--scenario', 'priorities',
-    '--auth-method', 'member', '--port', String(port), '--next-port', next.port], {
+    '--port', String(port), '--next-port', next.port], {
     cwd: root, stdio: ['ignore', 'pipe', 'inherit'],
     env: {...process.env, PYTHONPATH: [path.join(root, 'src'), process.env.PYTHONPATH].filter(Boolean).join(path.delimiter)},
   });

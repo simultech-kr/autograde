@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>캠퍼스 카페 과제 가져오기 · Autograde 교수자 안내 · R10.48</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f7f2;
+  --card: #fff;
+  --ink: #152f28;
+  --body: #364f48;
+  --dim: #546960;
+  --rule: #d4ded7;
+  --green: #0a664f;
+  --muted: #e4f1e9;
+  --accent: #ffdc85;
+  --cover: #124d3e;
+  --shadow: rgba(11,37,26,.07);
+  font: 100%/1.65 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  letter-spacing: -.018em;
+}
+* {box-sizing: border-box}
+body,h1,h2,h3,p,ol,ul,figure {margin: 0}
+body {background: var(--paper); color: var(--body); word-break: keep-all; overflow-wrap: anywhere}
+body>header,main,footer {width: min(1120px, 92%); margin-inline: auto}
+h1,h2,h3,b,strong {color: var(--ink)}
+h1,h2,h3 {line-height: 1.32; text-wrap: balance}
+h1 {font-size: clamp(2.1rem,4vw,3.16rem); color: inherit; letter-spacing: -.052em}
+h2 {font-size: 1.58rem; letter-spacing: -.045em}
+h3 {font-size: 1.14rem; letter-spacing: -.032em}
+svg {display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round}
+header,.brand,.role,.file,.ticket-head,.ticket li,.deck,footer {display: flex; align-items: center}
+header,footer,.ticket-head {justify-content: space-between}
+header {padding-block: 22px; gap: 14px; color: var(--ink)}
+.brand,.role {gap: 8px}
+.brand {font-size: 1.2rem; font-weight: 760; letter-spacing: -.04em}
+.role {font-size: .93rem; font-weight: 650}
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 30%);
+  align-items: center;
+  gap: 36px;
+  background: var(--cover);
+  color: #fffef4;
+  border-radius: 22px;
+  padding: clamp(32px,4.5vw,56px);
+}
+.eyebrow {display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: .94rem; font-weight: 670; margin-bottom: 8px}
+.intro {margin: 12px 0 24px; font-size: 1.08rem; color: #e1f5ed; text-wrap: pretty}
+.file {gap: 9px 16px; flex-wrap: wrap}
+.download {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 10px 20px; border-radius: 11px;
+  background: var(--accent); color: #172d26; text-decoration: none; font-weight: 750;
+}
+.download:hover {background: #ffebb3}
+:focus-visible {outline: 3px solid currentColor; outline-offset: 4px}
+.download:focus-visible {outline-color: white}
+.filename {font: .84rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: #f2fff8; letter-spacing: -.02em}
+.caution {margin-top: 14px; color: #daf2e7; font-size: .93rem}
+.ticket {
+  position: relative; transform: rotate(2deg);
+  background: #fffcf1; color: #163d32; padding: 20px 24px 17px;
+  box-shadow: 0 14px 28px rgba(0,20,12,.18);
+}
+.ticket::after {
+  content: ""; position: absolute; inset: calc(100% - 1px) 0 auto; height: 8px;
+  background: conic-gradient(from 315deg at bottom, #fffcf1 90deg, transparent 0) left top / 16px 8px repeat-x;
+}
+.ticket-head {gap: 8px; font-size: 1.09rem; font-weight: 780}
+.ticket ul {padding: 11px 0; list-style: none; margin: 11px 0; border-block: 1px dashed #9baba0}
+.ticket li {gap: 13px; padding-block: 4px; font-weight: 620}
+.ticket .num {font: 650 .91rem ui-monospace, Menlo, monospace; color: #84612c; letter-spacing: .04em}
+.ticket p {font-size: .9rem; color: #435e53; text-wrap: balance}
+.content {display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(0,1fr); gap: clamp(30px,5vw,72px); margin: 44px 1.5% 38px}
+.content>* {min-width: 0}
+.require {margin-top: 6px; color: var(--dim); font-size: .96rem}
+.steps {list-style: none; padding: 0; margin-top: 25px; counter-reset: steps}
+.steps li {position: relative; padding: 1px 0 24px 48px; counter-increment: steps}
+.steps li:last-child {padding-bottom: 0}
+.steps li:before {
+  content: counter(steps); position: absolute; left: 0; top: -2px; width: 32px; height: 32px;
+  background: var(--muted); color: var(--green); border-radius: 50%;
+  text-align: center; line-height: 32px; font-size: .94rem; font-weight: 750;
+}
+.steps li:not(:last-child)::after {content: ""; position: absolute; left: 15px; top: 37px; bottom: 9px; border-left: 1px solid var(--rule)}
+.steps p {margin-top: 6px}
+.steps b {color: var(--green); font-weight: 700}
+.example {border: 1px solid var(--rule); border-radius: 18px; padding: clamp(18px,2.3vw,29px); background: var(--card); box-shadow: 0 3px 12px var(--shadow)}
+.deck {color: var(--green); font-size: .9rem; font-weight: 710; gap: 7px}
+.example h2 {margin: 12px 0; font-size: clamp(1.34rem,2.2vw,1.6rem)}
+.example p:not(.deck) {font-size: .98rem}
+code {font: .94em/1.58 ui-monospace, Menlo, Consolas, monospace; letter-spacing: -.02em; white-space: pre}
+table {width: 100%; margin: 15px 0; border-collapse: collapse; text-align: left; font-size: .94rem; font-variant-numeric: tabular-nums}
+th,td {padding: 8px 4px; border-bottom: 1px solid var(--rule)}
+thead th {font-size: .85rem; font-weight: 600; color: var(--dim); background: var(--muted)}
+th:first-child,td:first-child {padding-left: 9px}
+td:last-child,th:last-child {text-align: right; padding-right: 10px}
+tbody tr:last-child {font-weight: 700; color: var(--green)}
+.note {margin: 22px 4px 0; font-size: .96rem}
+.note h2 {font-size: 1.09rem; margin-bottom: 6px}
+details {border-block: 1px solid var(--rule)}
+summary {padding: 17px 3px; cursor: pointer; color: var(--ink); font-weight: 700}
+summary::marker {color: var(--green)}
+summary:hover {color: var(--green)}
+.shots {display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 22px; padding-bottom: 20px}
+figcaption {font-size: .95rem; margin-block: 0 9px}
+img {display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 5px}
+footer {gap: 8px 24px; flex-wrap: wrap; padding: 24px 0 36px; font-size: .9rem; color: var(--dim)}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper: #101a18; --card: #192824; --ink: #f1f6f0; --body: #d1dfd9; --dim: #b3c8bf;
+    --rule: #38554b; --green: #90e5c3; --muted: #213f34; --cover: #124637;
+  }
+}
+@media (max-width: 960px) {
+  .cover {gap: 24px; padding: 30px; grid-template-columns: minmax(0,1fr) 240px}
+  .ticket {padding: 16px 19px}
+  .content {margin-inline: 0; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr)}
+}
+@media (max-width: 780px) {
+  .content,.shots {grid-template-columns: minmax(0,1fr)}
+  .content {margin-block: 34px 28px}
+  .cover {grid-template-columns: minmax(0,1fr)}
+  .ticket {transform: none; padding: 14px 18px}
+  .ticket ul {display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0; padding: 6px 0}
+  .ticket li {gap: 9px; padding: 2px 0; font-size: .96rem}
+  .ticket-head {font-size: 1rem}
+  .ticket-head svg {width: 29px; height: 27px}
+  .note {margin-top: 20px}
+}
+@media (max-width: 540px) {
+  body>header,main,footer {width: calc(100% - 32px)}
+  header {padding-block: 16px}
+  .brand {font-size: 1.12rem}
+  .role {font-size: .86rem}
+  .cover {padding: 23px 19px 26px; gap: 21px; border-radius: 17px}
+  h1 {font-size: clamp(1.56rem,7vw,2rem)}
+  h2 {font-size: 1.38rem}
+  .intro {font-size: 1rem; margin: 10px 0 18px}
+  .eyebrow {font-size: .85rem; gap: 7px}
+  .ticket ul {display: block}
+  .download {width: 100%}
+  .file {justify-content: center}
+  .caution {font-size: .9rem; margin-top: 11px}
+  .steps li {padding-left: 38px}
+  .steps li:before {width: 28px; height: 28px; line-height: 28px; top: 0}
+  .steps li:not(:last-child)::after {left: 13px; top: 34px}
+  .example {padding: 19px 15px}
+  th,td {padding: 8px 2px}
+  td:last-child,th:last-child {padding-right: 6px}
+}
+@media print {
+  @page {size: A4; margin: 15mm}
+  :root {
+    color-scheme: light; font-size: 10.5pt; --ink: #111; --body: #222; --dim: #444; --green: #134a36;
+    --paper: white; --muted: white; --rule: #bbb; --card: white;
+  }
+  body>header,main,footer {width: 100%}
+  header {padding: 0 0 10pt}
+  .cover {grid-template-columns: 1.6fr 1fr; gap: 14pt; padding: 13pt 0; border-block: 1pt solid #333; border-radius: 0; background: white}
+  .cover,.eyebrow,.intro,.filename,.caution {color: #111}
+  .file {justify-content: start}
+  h1 {font-size: 21pt}
+  .intro {margin: 5pt 0}
+  .ticket {transform: none; box-shadow: none; border: 1px solid #999; padding: 9pt; background: white}
+  .ticket ul {display: block; margin-block: 5pt; padding-block: 4pt}
+  .ticket li {padding-block: 1pt}
+  .download,details,.ticket::after {display: none}
+  .content {display: grid; grid-template-columns: 1.45fr 1fr; gap: 15pt; margin: 19pt 0}
+  .steps {margin-top: 14pt}
+  .steps li {padding: 0 0 11pt 24pt}
+  .steps li:before {border: 1px solid #666; width: 17pt; height: 17pt; line-height: 17pt; top: 0}
+  .steps li::after {display: none}
+  .example {box-shadow: none; padding: 10pt}
+  .example h2 {font-size: 14pt}
+  .note {margin: 12pt 0 0}
+  footer {border-top: 1pt solid #333; padding: 9pt 0 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="currentColor" stroke="none"/><path d="m7 14 5 5 9-11" stroke="var(--paper)" stroke-width="2.8"/></svg>
+    Autograde
+  </div>
+  <div class="role">
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v2"/></svg>
+    교수자 전용
+  </div>
+</header>
+<main>
+  <section class="cover" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">Mac 시연 앱 <span aria-hidden="true">→</span> 기관 포털 R10.48</p>
+      <h1 id="title">캠퍼스 카페 과제 가져오기</h1>
+      <p class="intro">세 과제를 비공개로 준비하고 휴강 주를 건너뛰어 보세요. 오늘은 02번만 공개해 60점에서 100점까지 시연합니다.</p>
+      <div class="file">
+        <a class="download" href="Cafe-3-Instructor-Only.zip" download="Cafe-3-Instructor-Only.zip" aria-describedby="zip-name warning">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4" stroke-width="2.2"/></svg>
+          교수자용 학기 ZIP 받기
+        </a>
+        <span id="zip-name" class="filename">Cafe-3-Instructor-Only.zip</span>
+      </div>
+      <p id="warning" class="caution">정답과 비공개 테스트가 들어 있습니다. 학생에게 이 폴더나 ZIP을 보내지 마세요.</p>
+    </div>
+    <div class="ticket">
+      <div class="ticket-head">
+        캠퍼스 카페 실습 3회
+        <svg width="39" height="36" viewBox="0 0 40 37" aria-hidden="true"><path d="M4 13h25v5a12 12 0 0 1-12 12h-1A12 12 0 0 1 4 18Zm25 2h3a5 5 0 0 1 0 10h-5M2 34h30M12 9c-4-4 4-4 0-8M20 9c-4-4 4-4 0-8" stroke-width="2.3"/></svg>
+      </div>
+      <ul>
+        <li><span class="num">01</span> 주문별 결제 금액</li>
+        <li><span class="num">02</span> 주문 수량 검증</li>
+        <li><span class="num">03</span> 영수증과 적립금</li>
+      </ul>
+      <p>각 100점 · 공개 예제 2개 · 비공개 3개</p>
+    </div>
+  </section>
+  <div class="content">
+    <section aria-labelledby="portal">
+      <h2 id="portal">기관 교수자 포털에서 가져오기</h2>
+      <p class="require">교수자 권한과 Python 격리 채점 설정이 필요합니다.</p>
+<!-- since R10.46 -->
+      <p>처음에는 모의 분반과 테스트 학생 계정을 사용하세요. 이 폴더의 <b>Cafe-3-Instructor-Only.zip</b>을 그대로 올리면 Mac 앱 없이도 시작할 수 있습니다.</p>
+<!-- end -->
+      <ol class="steps">
+        <li>
+          <h3>교과목과 분반을 확인하세요</h3>
+          <p><b>과제 관리 → Python 학기 ZIP 가져오기</b>를 엽니다. 받은 ZIP을 압축 해제 없이 선택하고 <b>과제 목록 확인</b>을 누르세요. 파일은 서버로 전송되지만 아직 초안을 저장하거나 코드를 실행하지 않습니다.</p>
+        </li>
+        <li>
+          <h3>가져올 문제를 고르세요</h3>
+          <p>처음 가져올 때는 세 문제가 모두 선택됩니다. 한 문제로 시작하려면 <b>선택 해제</b>를 누르고 <strong>02 주문 수량 검증</strong>만 체크하세요. <b>1개 선택</b>이 표시되는지 확인하세요.</p>
+        </li>
+        <li>
+          <h3>새 학기 일정을 미리 보세요</h3>
+          <p>세 문제로 연습할 때는 <b>새 학기 주간 일정 설정</b>을 켭니다. 첫 수령 시작과 제출 마감을 한국 시간으로 입력한 뒤 <b>일정 미리보기</b>를 누르세요. 02번만 바로 시연한다면 일정을 설정하지 않아도 됩니다.</p>
+          <p>3월 4일에 시작하고 11일에 휴강한다면 02번에서 <b>여기부터 1주 미루기</b>를 누릅니다. 새 수업일은 4일, 18일, 25일입니다. 02번만 12시 20분에 마감하도록 바꿔 보세요.</p>
+        </li>
+        <li>
+          <h3>비공개 초안으로 저장하세요</h3>
+          <p><b>저장할 수업 확인</b>에서 분반이 맞으면 확인란에 체크한 뒤 <b>선택한 과제 가져오기</b>를 누르세요. 이전 일정과 학생 명단, 제출물, 성적, 권한은 옮겨지지 않습니다.</p>
+        </li>
+        <li>
+          <h3>02번만 검증하고 공개하세요</h3>
+          <p>모의 분반에서 지금 실습하려면 02번 초안의 <b>수령 시작</b>을 비우고 저장합니다. 실제 수업에서 예약한 과제는 시작 시각을 유지하세요.</p>
+<!-- since R10.46 -->
+          <p>정답과 오답 코드를 직접 검토한 뒤 서버 실행을 승인하세요. 원본 02번의 검증 결과는 정답 100점, 오답 60점입니다.</p>
+<!-- end -->
+          <p><b>초안 열기</b>에서 문제와 배점, 제출 마감, 점수 공개 시점을 검토하세요. 변경 사항을 저장하고 <b>현재 저장 버전 검증 시작</b>을 누릅니다. 검증을 통과하면 학생 미리보기를 확인하고 <b>학생에게 과제 공개</b>를 누르세요.</p>
+        </li>
+      </ol>
+<!-- since R10.46 -->
+      <section class="note">
+        <h2>수정한 문제에서 오답도 100점이라면</h2>
+        <p><b>테스트 추가</b>로 두 답안의 결과가 갈리는 입력을 넣으세요. 예를 들어 9를 제외하는 오답이라면 <code>2 9 x</code>의 기대 출력은 <code>11 1</code>입니다. 이미 테스트가 50개라면 기존 항목을 수정하세요.</p>
+        <p>배점과 오답이 틀려야 하는 항목을 대조하고 오답 기대 점수를 계산하세요. 변경 사항을 저장한 뒤 다시 검증하세요.</p>
+      </section>
+<!-- end -->
+<!-- since R10.48 -->
+      <section class="note">
+        <h2>점수 없이 채점이 멈췄다면</h2>
+        <p><b>수업 개요 → 중단된 채점 확인</b>을 여세요. <b>전체 채점 시간 부족</b>은 서버가 채점을 끝내지 못했다는 뜻입니다. 학생에게는 “접수됐고 점수는 아직 확정되지 않았습니다. 다시 제출할 필요가 없습니다”라고 안내하세요.</p>
+        <p>운영자에게 대기열과 서버 부하를 확인해 달라고 요청하세요. 이전 실행이 끝나고 채점 환경이 정상화되면 최신 접수 한 건을 선택하고 확인란에 체크한 뒤 <b>선택한 접수로 채점 복구</b>를 누르세요.</p>
+        <p><b>제출·채점 현황</b>에서 결과를 확인한 뒤 나머지 최신 접수를 한 번에 최대 50건씩 복구하세요. 원래 답안과 접수 시각, 제출 횟수는 유지됩니다. 선택 후 상태가 바뀌어 요청이 취소되면 목록을 새로 열고 다시 선택하세요.</p>
+      </section>
+<!-- end -->
+      <section class="note">
+        <h2>Mac에서 수정한 과제를 가져오려면</h2>
+        <p>시연 앱에서 변경 사항을 저장하고 <b>학기 수업 보관</b>에서 교수자용 학기 ZIP을 다시 저장하세요. 기관 포털에서 그 파일을 선택하세요.</p>
+      </section>
+    </section>
+    <aside aria-label="수업 시연과 자료 전달">
+      <section class="example" aria-labelledby="lesson">
+        <p class="deck">02 주문 수량 검증 · 교수자 시연</p>
+        <h2 id="lesson">“9잔을 주문하면 어떻게 될까요?”</h2>
+        <p>한 번에 1잔부터 9잔까지 주문할 수 있습니다. 입력이 <code>2 9 x</code>라면 총 잔 수와 잘못된 항목 수는 각각 얼마일까요?</p>
+        <table aria-label="주문 수량 판정 조건과 출력, 전체 채점 결과 비교">
+          <thead><tr><th scope="col">조건</th><th scope="col">출력</th><th scope="col">총점</th></tr></thead>
+          <tbody>
+            <tr><td><code>1 &lt;= value &lt; 9</code></td><td><code>2 2</code></td><td>60점</td></tr>
+            <tr><td><code>1 &lt;= value &lt;= 9</code></td><td><code>11 1</code></td><td>100점</td></tr>
+          </tbody>
+        </table>
+        <p>첫 답안은 공개 예제를 모두 통과하지만 9를 잘못된 항목으로 셉니다. 9를 포함하면 총 11잔이고, 잘못된 항목은 <code>x</code> 하나입니다. 총점은 테스트 5개를 채점한 결과입니다.</p>
+      </section>
+      <section class="note">
+        <h2>학생에게는 과제 링크를 전달하세요</h2>
+        <p>공개 후 <b>브라우저 실습 설정</b>에서 연습 ZIP 배포와 웹 공식 제출을 각각 허용할 수 있습니다. 학생의 <b>예제 실행</b>은 성적에 반영되지 않습니다.</p>
+<!-- since R10.46 -->
+        <p>두 기능을 모두 켜고 테스트 학생으로 과제 링크를 엽니다. <b>브라우저에서 실습 → 제출 전 확인하기</b>에서 코드를 검토하고 본인 작성 확인란을 선택한 뒤 <b>이 코드로 공식 제출</b>을 누르세요.</p>
+      </section>
+      <section class="note">
+        <h2>마감 2분 전부터 안내가 표시됩니다</h2>
+        <p>제출 마감은 한국 시간 기준입니다. 로그인을 연장해도 마감은 그대로이며 자동 제출되지 않습니다. 마감 후 같은 탭에 <b>마감 전 작성한 코드 확인</b>이 보이면 코드를 복사할 수 있습니다.</p>
+<!-- end -->
+      </section>
+<!-- since R10.47 -->
+      <section class="note">
+        <h2>두 문제를 번갈아 풀 때</h2>
+        <p>같은 탭에서 두 과제에 서로 다른 코드를 입력합니다. 로그인 종료 안내가 보이면 비밀번호로 시간을 연장합니다. 두 과제를 다시 열어 각 코드가 남았는지 확인하세요.</p>
+        <p>초안은 이 탭에서만 유지됩니다. 직접 제출한 답안만 채점됩니다. 탭을 닫거나 로그아웃하기 전에는 필요한 코드를 따로 저장하세요.</p>
+      </section>
+<!-- end -->
+<!-- since R10.45 -->
+      <section class="note">
+        <h2>재제출 결과 확인하기</h2>
+        <p>학생이 첫 답안으로 60점을 받으면 조건을 고쳐 공식 제출합니다. 학생 포털에서 이 과제의 점수 화면을 다시 여세요. 채점 중에는 <b>이번 제출 점수</b>가 미확정이고 <b>이전 제출 중 최고점</b>은 60점입니다.</p>
+        <p>접수 후 첫 1분 동안에는 결과를 기다리는 화면이 3초마다 갱신됩니다. 공개 후 이번 점수 100점과 이전 최고점 60점을 확인하세요. 접수번호가 있으면 같은 답안을 다시 보낼 필요가 없습니다.</p>
+      </section>
+<!-- end -->
+<!-- since R10.48 -->
+      <section class="note">
+        <h2>이번 점수가 더 낮다면</h2>
+        <p>100점을 받은 뒤 9를 제외한 답안을 제출하면 <b>이번 제출 점수</b>는 60점, <b>이전 제출 중 최고점</b>은 100점입니다. 이번 답안을 고칠 때는 60점에 해당하는 채점 결과를 보세요.</p>
+      </section>
+<!-- end -->
+      <section class="note">
+        <h2>같은 문제를 다시 가져올 때</h2>
+        <p>같은 분반에서 이 ZIP으로 이미 가져온 과제는 다시 선택할 수 없습니다. <b>과제 관리</b>에서 기존 과제를 확인하세요.</p>
+      </section>
+    </aside>
+  </div>
+  <details>
+    <summary>모의 분반 화면 보기 · 휴강을 반영한 일정과 저장 결과</summary>
+    <div class="shots">
+      <figure>
+        <figcaption><b>저장 전</b> · 두 번째 과제부터 한 주 미룬 일정입니다.</figcaption>
+        <picture>
+          <source media="(max-width: 540px)" srcset="choose-375.png">
+          <img src="choose-1320.png" alt="세 문제가 모두 선택된 모의 수업의 과제 목록과 저장할 수업 확인란">
+        </picture>
+      </figure>
+      <figure>
+        <figcaption><b>저장 후</b> · 02번 옆의 초안 열기를 누릅니다.</figcaption>
+        <picture>
+          <source media="(max-width: 540px)" srcset="saved-375.png">
+          <img src="saved-1320.png" alt="3월 4일, 18일, 25일로 설정한 비공개 초안 3개와 초안 열기 버튼">
+        </picture>
+      </figure>
+    </div>
+  </details>
+</main>
+<footer>
+  <p>이 안내서는 오프라인에서 열립니다. 과제를 가져오려면 기관 포털에 접속하세요.</p>
+  <p>Autograde · R10.48</p>
+</footer>
+</body>
+</html>

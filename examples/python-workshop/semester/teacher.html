@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@STYLE@'; script-src 'sha256-@SCRIPT@'">
+<title>Python 수업 자료 · Autograde</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--bg:#f5f7fb;--ink:#18283e;--muted:#52657d;--line:#dce3ed;--accent:#164fb2;--pale:#eaf1ff;--alert:#894610;--warm:#fff4e4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#172131;--bg:#101823;--ink:#f0f4fc;--muted:#b1bfd2;--line:#364358;--accent:#aac9ff;--pale:#21385d;--alert:#ffd095;--warm:#402e1f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol,ul,pre{margin:0}
+h1{font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.35;letter-spacing:-.045em;margin:.35rem 0}
+h2{font-size:1.13rem;letter-spacing:-.025em}
+h3{font-size:1rem}
+button,select,a{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button,select,.download{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.58rem .82rem;min-height:44px;font-size:.9rem;font-weight:600}
+button:hover,.download:hover,select:hover{border-color:var(--accent);background:var(--pale)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.frame{width:min(1296px,95%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.brand,.row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.brand{min-height:66px;padding:.7rem 0;line-height:1.35}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#1d54ae;font:bold 20px system-ui;color:white}
+.brand strong{font-size:1.15rem;letter-spacing:-.04em}
+.subtitle{color:var(--muted);font-size:.92rem;font-weight:600}
+.badge{color:var(--alert);background:var(--warm);font-weight:700;font-size:.82rem;border-radius:7px;padding:.35rem .65rem;margin-left:auto}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr) 255px;grid-template-areas:"nav main side";gap:20px;align-items:start;margin:26px auto 64px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:0}
+nav{grid-area:nav;padding:12px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+nav .row{justify-content:space-between;padding:6px 9px 12px}
+nav h2{font-size:1rem}
+.small,small{color:var(--muted);font-size:.88rem}
+#lesson-list{display:grid;gap:4px}
+#lesson-list button{display:grid;grid-template-columns:23px 1fr;gap:7px;border-color:transparent;padding:10px 7px;text-align:left;line-height:1.4}
+#lesson-list button span:first-child{font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--muted);margin-top:.07rem}
+#lesson-list button[aria-current=true]{background:var(--pale);color:var(--accent);border-color:var(--accent)}
+#lesson-list button[aria-current=true] span{color:inherit}
+#lesson-list small{display:block;font-weight:500;margin-top:.22rem;font-size:.8rem}
+#lesson-select{display:none;width:100%}
+aside{grid-area:side;display:grid;gap:14px;min-width:0}
+aside section{padding:18px}
+aside h2{font-size:1rem;margin-bottom:6px}
+aside ol{padding-left:1.3rem;margin:12px 0 0;font-size:.86rem;color:var(--muted)}
+aside li+li{margin-top:7px}
+.download{display:block;text-align:center;text-decoration:none;color:var(--accent);margin-top:14px}
+.primary{background:#1b55b8;color:white;border-color:#1b55b8}
+.primary:hover{color:white;background:#103e8f;border-color:#103e8f}
+.warning{font-size:.85rem;background:var(--warm);padding:12px;margin-top:13px;color:var(--alert);border-radius:8px}
+main{grid-area:main}
+.hero,.body{padding:clamp(20px,2.1vw,32px)}
+.hero{border-bottom:1px solid var(--line);padding-bottom:19px}
+.topic{color:var(--accent);font-weight:700;font-size:.92rem}
+.toolbar{margin-top:18px}
+#show-rubric[aria-expanded=true]{background:var(--warm);color:var(--alert);border-color:currentColor}
+.body{line-height:1.8}
+.body h2{margin:1.5rem 0 .55rem}
+.body p+p,.body ul,.body ol{margin-top:.7rem}
+.body ul,.body ol{padding-left:1.45rem}
+.body li+li{margin-top:.4rem}
+code,pre{font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{white-space:pre-wrap;color:var(--accent);background:var(--pale);border-radius:4px;padding:.1rem .28rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);tab-size:4}
+.example,.criterion{margin:12px 0 18px}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.io span{display:block;font-size:.84rem;color:var(--muted);margin-bottom:4px}
+.criterion{border-top:1px solid var(--line);padding-top:18px}
+.criterion h3{margin:.25rem 0}
+.criterion .small{margin-top:10px}
+#rubric h2{margin-top:0}
+#rubric .warning{font-size:.96rem}
+.skip{position:absolute;left:8px;top:-100px;padding:8px;background:var(--paper)}
+.skip:focus{top:8px;z-index:5}
+@media(max-width:1150px){
+ .layout{grid-template-columns:236px minmax(0,1fr);grid-template-areas:"nav side" "nav main";gap:14px}
+ aside{grid-template-columns:1fr 1fr;gap:12px}
+ aside section{padding:14px}
+ aside ol{margin-top:8px}
+ aside li+li{margin-top:0}
+}
+@media(max-width:860px){
+ .layout{display:flex;flex-direction:column;align-items:stretch;margin-top:13px}
+ nav{position:static;max-height:none;overflow:visible}
+ #lesson-list{display:none}
+ #lesson-select{display:block}
+ nav .row{padding:0 2px 6px}
+ nav h2{font-size:.88rem}
+ main{order:1}
+ aside{order:2}
+ .brand{gap:8px}
+}
+@media(max-width:580px){
+ .brand strong{display:none}
+ .frame{width:calc(100% - 24px)}
+ .hero,.body{padding:17px}
+ aside,.io{grid-template-columns:1fr}
+ .toolbar{gap:7px}
+ .toolbar button{padding-inline:10px}
+ .toolbar a{font-size:.87rem}
+ .brand{min-height:55px}
+}
+@media(min-width:861px){.jump{display:none}}
+@media print{
+ :root{color-scheme:light;--ink:#111;--paper:white;--bg:white;--accent:#111;--muted:#222;--line:#aaa;--pale:#eee}
+ body{font-size:11pt}
+ header,.skip,nav,aside,.toolbar,#rubric,#meta{display:none!important}
+ .layout,main,#preview[hidden]{display:block!important;width:auto;margin:0}
+ .card{border:none}
+ .hero,.body{padding:0}
+ .hero{padding-bottom:8pt;margin-bottom:10pt}
+ h1,h2,h3{break-after:avoid}
+ .example,pre,li{break-inside:avoid}
+ .io{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">실습 본문으로 이동</a>
+<header><div class="frame brand"><span class="mark" aria-hidden="true">A</span><strong>Autograde</strong><span class="subtitle">Python 수업 자료</span><span class="badge">교수자 전용</span></div></header>
+<noscript>이 자료를 보려면 JavaScript를 지원하는 브라우저에서 파일을 여세요.</noscript>
+<div class="frame layout">
+<nav class="card" aria-label="실습 목록">
+<div class="row"><h2 id="nav-title">실습 선택</h2><span id="count" class="small"></span></div>
+<select id="lesson-select" aria-labelledby="nav-title"></select>
+<div id="lesson-list"></div>
+</nav>
+<main class="card" id="main" tabindex="-1">
+<div class="hero">
+<div aria-live="polite" aria-atomic="true"><div id="topic" class="topic"></div><h1 id="title"></h1></div>
+<p class="small" id="meta"></p>
+<div class="row toolbar">
+<button type="button" id="show-rubric" aria-expanded="false" aria-controls="rubric">채점 기준 보기 · 비공개</button>
+<button type="button" id="print">학생용 인쇄</button>
+<a class="jump" href="#files">ZIP 받기</a>
+</div>
+</div>
+<div class="body" id="preview">
+<div id="problem"></div>
+<h2>공개 연습</h2>
+<div id="examples"></div>
+<h2>시작 코드 · main.py</h2>
+<pre id="starter"></pre>
+</div>
+<section id="rubric" class="body" aria-labelledby="grading-title" hidden>
+<h2 id="grading-title">교수자용 채점 기준</h2>
+<p class="small">이 화면에는 비공개 테스트가 포함됩니다. 화면 공유를 중지한 상태로 확인하세요.</p>
+<div class="warning"><strong id="partial"></strong><p id="misconception"></p></div>
+<div id="criteria"></div>
+</section>
+</main>
+<aside id="files" tabindex="-1" aria-label="선택한 실습 파일">
+<section class="card">
+<h2>서버에 과제 등록</h2>
+<p class="small">정답과 채점 자료가 들어 있습니다.</p>
+<a id="teacher-zip" class="download primary" download>교수자용 등록 ZIP 받기</a>
+<ol><li><b>과제 관리 → 이전 과제 가져오기</b>에서 받은 ZIP을 선택합니다.</li><li>마감 시각을 정하고 비공개 초안으로 가져옵니다.</li><li>정답·오답을 검증하고 학생 미리보기를 확인한 뒤 공개합니다.</li></ol>
+</section>
+<section class="card">
+<h2>학생에게 연습 배포</h2>
+<p class="small">학생은 압축을 풀고 HTML을 열어 공개 예제를 연습합니다. 공식 제출은 IDE에서 진행합니다.</p>
+<a id="student-zip" class="download" download>학생용 연습 ZIP 받기</a>
+<p class="warning">학생에게는 연습 ZIP 한 개만 보내세요. 이 화면과 전체 폴더에는 비공개 정보가 있습니다.</p>
+</section>
+</aside>
+</div>
+<template id="data">@DATA@</template>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const lessons = JSON.parse(get('data').content.textContent);
+get('data').remove();
+const notes = {
+ '01':'남은 시간이 정확히 30분인 경우도 거절했습니다. 최소 이용 시간을 포함하려면 어느 비교 기호를 바꿔야 할까요?',
+ '02':'수신에 실패한 뒤에도 이전 성공 횟수를 이어 셌습니다. 끊긴 순간에 초기화할 값과 유지할 값을 구분해 보세요.',
+ '03':'한 번 나온 정류장을 모두 건너뛰었습니다. 바로 앞 정류장과만 비교하면 재방문 기록은 어떻게 달라질까요?',
+ '04':'점수를 누적하는 대신 마지막 표의 점수로 덮어썼습니다. 이미 있던 작품의 총점을 어떻게 읽어 올까요?',
+ '05':'공백 한 칸을 기준으로 나누어 연속된 공백 사이에 빈 조각이 생겼습니다. split()과 split(" ")의 결과를 비교해 보세요.',
+ '06':'두 집합 중 한쪽에만 있는 번호를 모두 골랐습니다. 명단에 없는 번호가 들어오면 어느 집합에서 무엇을 빼야 할까요?',
+ '07':'문제 수와 시간이 같은 팀을 입력 순서대로 남겼습니다. 두 팀을 반대 순서로 넣어 보고 마지막 정렬 기준을 찾아보세요.',
+ '08':'미측정 칸에서 그날의 나머지 패널까지 건너뛰었습니다. 안쪽 반복문에서 break와 continue가 각각 어디로 이동하는지 짚어 보세요.',
+ '09':'빈 목록에서 되돌리기 요청을 만나면 이후 편집도 멈췄습니다. 요청 하나만 무시하고 다음 명령을 읽으려면 어떻게 해야 할까요?',
+ '10':'정렬 방향을 한꺼번에 뒤집어 동점인 매장 코드까지 내림차순으로 배치했습니다. 어떤 항목에만 내림차순이 필요한가요?'
+};
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function formatted(node,source){
+ for(const part of source.split(/(`[^`]+`|\*\*[^*]+\*\*)/g)){
+  if(part.startsWith('`')&&part.endsWith('`')&&part.length>1)node.append(el('code',part.slice(1,-1)));
+  else if(part.startsWith('**')&&part.endsWith('**')&&part.length>3)node.append(el('strong',part.slice(2,-2)));
+  else node.append(part);
+ }
+ return node;
+}
+function problem(text){
+ const root=get('problem');
+ root.replaceChildren();
+ for(const block of text.trim().split(/\n\s*\n/)){
+  if(block.startsWith('# '))continue;
+  if(block.startsWith('## ')){root.append(el('h2',block.slice(3)));continue;}
+  if(/^(- |\d+\. )/.test(block)){
+   const list=el(block.startsWith('- ')?'ul':'ol');
+   for(const line of block.split('\n'))list.append(formatted(el('li'),line.replace(/^(- |\d+\. )/,'')));
+   root.append(list);
+  }else root.append(formatted(el('p'),block.replaceAll('\n',' ')));
+ }
+}
+function example(test){
+ const row=el('div',undefined,'io');
+ for(const [name,value] of [['입력',test.input],['예상 출력',test.output]]){
+  const col=el('div');
+  col.append(el('span',name),el('pre',value.replace(/\n$/,'')));
+  row.append(col);
+ }
+ return row;
+}
+let current;
+function rubric(open){
+ const btn=get('show-rubric');
+ btn.setAttribute('aria-expanded',String(open));
+ btn.textContent=open?'채점 기준 닫기':'채점 기준 보기 · 비공개';
+ get('preview').hidden=open;
+ get('rubric').hidden=!open;
+ get('criteria').replaceChildren();
+ get('partial').textContent='';
+ get('misconception').textContent='';
+ if(!open)return;
+ get('partial').textContent='예시 오답 '+current.negative_score+'점 · 수업에서 짚을 부분';
+ get('misconception').textContent=notes[current.number]||'평가 기준과 오답의 출력을 비교해 보세요.';
+ current.cases.forEach((test,i)=>{
+  const card=el('article',undefined,'criterion');
+  card.append(el('span',(test.public?'공개':'비공개')+' · '+test.weight+'점','topic'),
+   el('h3',(i+1)+'. '+test.title),el('p',test.evaluation),example(test),el('p','힌트 · '+test.hint,'small'));
+  get('criteria').append(card);
+ });
+}
+function select(lesson){
+ current=lesson;
+ rubric(false);
+ get('lesson-select').value=lesson.name;
+ for(const btn of get('lesson-list').children)btn.setAttribute('aria-current',String(btn.dataset.lesson===lesson.name));
+ get('title').textContent=lesson.title;
+ get('topic').textContent='실습 '+lesson.number+' · '+lesson.topic;
+ const examples=lesson.cases.filter(test=>test.public===true&&test.practice===true);
+ get('meta').textContent='Python 3.12 · 공개 연습 '+examples.length+'개 · 총 '+lesson.cases.reduce((sum,t)=>sum+t.weight,0)+'점';
+ problem(lesson.description);
+ get('starter').textContent=lesson.starter;
+ get('examples').replaceChildren();
+ for(const test of examples){
+  const card=el('article',undefined,'example');
+  card.append(el('h3',test.title),example(test));
+  get('examples').append(card);
+ }
+ for(const id of ['teacher-zip','student-zip'])get(id).removeAttribute('href');
+ if(/^\d{2}-[a-z]+$/.test(lesson.name)&&lesson.archive===lesson.name+'-all.zip'&&
+    lesson.student==='../student/Autograde-Python-'+lesson.name+'.zip'){
+  get('teacher-zip').setAttribute('href',lesson.archive);
+  get('student-zip').setAttribute('href',lesson.student);
+ }
+ get('teacher-zip').textContent='교수자용 등록 ZIP 받기 · '+lesson.number;
+ get('student-zip').textContent='학생용 연습 ZIP 받기 · '+lesson.number;
+}
+get('count').textContent=lessons.length+'개 실습';
+for(const lesson of lessons){
+ const btn=el('button');
+ btn.type='button';btn.dataset.lesson=lesson.name;
+ const label=el('span',lesson.title);
+ label.append(el('small',lesson.topic));
+ btn.append(el('span',lesson.number),label);
+ btn.addEventListener('click',()=>{
+  select(lesson);
+  if(get('main').getBoundingClientRect().top<0)get('main').scrollIntoView({block:'start'});
+ });
+ get('lesson-list').append(btn);
+ get('lesson-select').add(new Option(lesson.number+' · '+lesson.title,lesson.name));
+}
+get('lesson-select').addEventListener('change',e=>select(lessons.find(l=>l.name===e.target.value)));
+get('show-rubric').addEventListener('click',()=>rubric(get('rubric').hidden));
+get('print').addEventListener('click',()=>{rubric(false);window.print()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!get('rubric').hidden){rubric(false);get('show-rubric').focus()}
+});
+window.addEventListener('pagehide',()=>rubric(false));
+select(lessons[0]);
+</script>
+</body>
+</html>

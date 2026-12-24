@@ -40,20 +40,24 @@ def _bounded(items, count, maximum_bytes):
 
 
 def _home(portal, cookies, account):
-    rows = [row for row in portal.members.summary(account)
+    rows = [row for row in portal.members.store.summary(account)
             if account['verified'] and row['enrolled'] and row['course_key'] in portal.services]
     courses = []
+    grants = []
     for row in rows[:MAX_HOME_COURSES]:
         course = row['course_key']
         if portal.courses and not portal.courses.is_active(course):
             continue
-        _key, session = portal._session(course, cookies)
+        key, session = portal._session(course, cookies)
+        grants.append((course, key, session))
         overview = submission_overview(portal.services[course].state, session.credential,
                                        limit=MAX_HOME_ASSIGNMENTS, include_history=False)
         courses.append({'course_key': course, 'overview': {key: overview[key] for key in
             ('assignments', 'latest', 'assignments_truncated', 'latest_truncated', 'limit')}})
     # Do not return a completed snapshot if its login was revoked during the read.
     portal.members.session(cookies)
+    for course, key, session in grants:
+        portal._confirm_student_session(course, cookies, key, session)
     courses, truncated = _bounded(courses, MAX_HOME_COURSES, 1024 * 1024)
     return {'schema_version': 1, 'student_key': account['student_key'], 'server_time': utc_iso(),
             'courses': courses, 'courses_truncated': truncated or len(rows) > MAX_HOME_COURSES}

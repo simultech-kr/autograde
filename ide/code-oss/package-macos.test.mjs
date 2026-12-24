@@ -75,6 +75,70 @@ test('runtime dependencies retain native binaries and license files', t => {
   assert.ok(plan.files.includes('node_modules/native/LICENSE'));
 });
 
+test('node-gyp build files are omitted but native addons, helpers, libraries and notices ship', t => {
+  const { root, write } = fixture(t);
+  write('package.json', { dependencies: { parent: '1' } });
+  write('node_modules/parent/package.json', { dependencies: { '@vscode/fs-copyfile': '1' } });
+  const pkg = 'node_modules/parent/node_modules/@vscode/fs-copyfile/';
+  write(pkg + 'package.json', { dependencies: { bindings: '1' } });
+  write('node_modules/bindings/package.json', {});
+  write('node_modules/bindings/index.js');
+  const omitted = ['config.gypi', 'Makefile', 'binding.Makefile', 'gyp-mac-tool', 'vscode_fs.target.mk',
+    'deps/sqlite3.target.mk', 'deps/sqlite3.Makefile', 'Release/obj.target/vscode_fs/src/copyfile.o',
+    'Release/.deps/Release/obj.target/vscode_fs/src/copyfile.o.d', 'Release/.deps/Release/vscode_fs.node.d',
+    'Debug/obj.host/helper.o', 'Debug/.deps/Debug/helper.d', 'binding.sln', 'vscode_fs.vcxproj',
+    'vscode_fs.vcxproj.filters', 'Release/obj/vscode_fs/copyfile.obj'];
+  const retained = ['binding.gyp', 'lib/index.js', 'lib/build/Makefile', 'build/Release/vscode_fs.node',
+    'build/Release/obj.target/vscode_fs.node', 'build/Debug/debug.node', 'build/Release/spawn-helper',
+    'build/Release/helper.dll', 'build/Release/lib.dylib', 'build/Release/lib.so.1', 'build/Release/NOTICE',
+    'build/Release/obj/gen/sqlite/tea/license.terms', 'build/assets/example.o', 'build/docs/Makefile',
+    'build/Release/.deps/runtime.json', 'build/Release/obj.target/assets/data.json', 'build/index.js'];
+  for (const file of omitted) write(pkg + 'build/' + file, 'local build directory');
+  for (const file of retained) write(pkg + file);
+  const { files } = runtimePlan(root);
+  for (const file of omitted) {
+    assert.ok(!files.includes(pkg + 'build/' + file), file);
+    assert.equal(fs.readFileSync(path.join(root, pkg, 'build', file), 'utf8'), 'local build directory');
+  }
+  for (const file of retained) assert.ok(files.includes(pkg + file), file);
+  assert.ok(files.includes('node_modules/bindings/index.js'));
+});
+
+test('gyp exclusions require both markers at the dependency root and its own build directory', t => {
+  const { root, write } = fixture(t);
+  write('package.json', { dependencies: { ordinary: '1', single: '1', wrapper: '1' } });
+  for (const name of ['ordinary', 'single', 'wrapper']) write(`node_modules/${name}/package.json`, {});
+  write('node_modules/ordinary/build/config.gypi');
+  write('node_modules/single/binding.gyp');
+  write('node_modules/wrapper/assets/binding.gyp');
+  write('node_modules/wrapper/assets/build/config.gypi');
+  write('resources/binding.gyp');
+  write('resources/build/config.gypi');
+  const roots = ['node_modules/ordinary', 'node_modules/single', 'node_modules/wrapper/assets', 'resources'];
+  for (const dir of roots) write(dir + '/build/Makefile');
+  const { files } = runtimePlan(root);
+  for (const dir of roots) assert.ok(files.includes(dir + '/build/Makefile'), dir);
+  assert.ok(files.includes('node_modules/ordinary/build/config.gypi'));
+});
+
+test('node-gyp metadata aliases do not reintroduce paths or bypass runtime link checks',
+  { skip: process.platform === 'win32' }, t => {
+    const { root, write } = fixture(t);
+    write('package.json', { dependencies: { native: '1' } });
+    write('node_modules/native/package.json', {});
+    write('node_modules/native/binding.gyp');
+    write('node_modules/native/build/config.gypi');
+    write('node_modules/native/build/Release/native.node');
+    const pkg = path.join(root, 'node_modules/native');
+    fs.symlinkSync('build/config.gypi', path.join(pkg, 'linked-config'));
+    fs.symlinkSync('build/Release/native.node', path.join(pkg, 'linked.node'));
+    const { files } = runtimePlan(root);
+    assert.ok(!files.includes('node_modules/native/linked-config'));
+    assert.ok(files.includes('node_modules/native/linked.node'));
+    fs.symlinkSync('../../../product.json', path.join(pkg, 'build/Makefile'));
+    assert.throws(() => runtimePlan(root), /external or non-file symlink/);
+  });
+
 test('contained upstream file links are included but links to outside the package are rejected', t => {
   const { root, write } = fixture(t);
   write('package.json', { dependencies: { native: '1' } });

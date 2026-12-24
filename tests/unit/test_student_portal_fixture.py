@@ -22,11 +22,14 @@ finally:
 
 def test_workbench_fixture_preserves_latest_pending_feedback_and_personal_material_boundaries(tmp_path):
     fixture = fixture_script.pilot.PilotFixture(tmp_path)
-    seeded = fixture_script.seed(fixture, auth_method='course', scenario='workbench')
+    seeded = fixture_script.seed(fixture, scenario='workbench')
     state, course = fixture.state, fixture_script.pilot.COURSE
     credential = state.get_student_password_credential(student_key='20260001', course_key=course)
-    with state._connection() as db:
-        assert db.execute('SELECT count(*) FROM student_accounts').fetchone()[0] == 0
+    members = fixture.portal.members.store
+    account = members.authenticate(fixture_script.STUDENT_KEY, fixture_script.STUDENT_PASSWORD)
+    assert account['verified'] and account['student_id'] == credential.student_id
+    current, = [row for row in members.summary(account) if row['course_key'] == course]
+    assert current['eligible'] and current['request_status'] == 'matched'
     result = submission_overview(state, credential)
     latest = {row['assignment_id']: row for row in result['latest']}
     feedback = latest[seeded['assignments']['feedback']]

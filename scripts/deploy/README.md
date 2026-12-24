@@ -19,6 +19,7 @@
 
 ```sh
 bash scripts/deploy/ubuntu.sh plan --profile config/deployment/classroom.local
+bash scripts/deploy/ubuntu.sh preflight --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh install --profile config/deployment/classroom.local
 ```
 

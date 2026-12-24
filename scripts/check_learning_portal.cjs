@@ -41,7 +41,8 @@ async function layout(page, name) {
         const r = element.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && (r.left < -1 || r.right > innerWidth + 1);
       }).map(element => element.tagName + ':' + (element.getAttribute('href') || element.getAttribute('name') || element.textContent)),
-      current: document.querySelectorAll('nav [aria-current="page"]').length,
+      current: Math.max(0, ...Array.from(document.querySelectorAll('nav'),
+        menu => menu.querySelectorAll('[aria-current="page"]').length)),
       brokenAnchors: Array.from(document.querySelectorAll('a[href^="#"]')).map(a => a.getAttribute('href').slice(1))
         .filter(id => id && !document.getElementById(id)),
     }));
@@ -86,7 +87,7 @@ async function main() {
     const anonymous = await context(browser);
     assert.equal((await navigate(anonymous.page, '/')).status(), 200);
     await anonymous.page.getByRole('heading', {name: 'Autograde 수업 포털', exact: true}).waitFor();
-    assert.equal(await anonymous.page.locator('a[href="/student"]').count(), 1);
+    assert.equal(await anonymous.page.locator('a[href="/app/student"]').count(), 1);
     assert.equal(await anonymous.page.locator('a[href="/instructor"]').count(), 1);
     assert.doesNotMatch(await anonymous.page.locator('body').innerText(), /2026000[12]|lcp_|lr_/);
     await layout(anonymous.page, 'role-entry');
@@ -132,12 +133,12 @@ async function main() {
     await teacher.ctx.close();
 
     const student = await context(browser);
-    await navigate(student.page, '/student');
-    await student.page.locator('a[href="/courses/come2201/portal"]').click();
+    await navigate(student.page, '/courses/come2201/portal');
     await student.page.getByLabel('학번', {exact: true}).fill('20260002');
-    await student.page.getByLabel('학생 전용 비밀번호', {exact: true}).fill('000002');
+    await student.page.getByLabel('개인 비밀번호', {exact: true}).fill('synthetic portal password 2');
     await student.page.getByRole('button', {name: '내 수업으로 이동', exact: true}).click();
     await student.page.getByRole('heading', {name: '내 수업', exact: true}).waitFor();
+    await student.page.locator('[data-privacy-later]').click();
     assert.equal(await student.page.locator('input[type="password"]').count(), 0);
     assert.equal(await student.page.locator('#accepted-assignments').count(), 1);
     assert.equal(await student.page.locator('#learning-space').count(), 1);
@@ -153,7 +154,7 @@ async function main() {
     const otherCourse = await student.page.request.get(url('/courses/come3105/portal'));
     assert.match(await otherCourse.text(), /type="password"/);
     await student.page.locator('nav a[href="/courses/come2201/results"]').click();
-    await student.page.getByRole('heading', {name: '내 제출 현황', exact: true}).waitFor();
+    await student.page.getByRole('heading', {name: '내 점수 · 제출 현황', exact: true}).waitFor();
     assert.doesNotMatch(await student.page.locator('body').innerText(), /20260001|20260003/);
     await layout(student.page, 'student-results');
     checks.push('Student 20260002 sees own acceptance and remote-space section, no other identities; course isolation, query rejection and no-store remain intact');

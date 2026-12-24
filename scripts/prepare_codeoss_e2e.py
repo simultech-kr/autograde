@@ -23,6 +23,11 @@ import subprocess
 import sys
 import tempfile
 
+from autograde.pilot_roster import initialize_web_roster
+from autograde.platform_state import PlatformStateStore
+from autograde.settings import AppPaths
+from autograde.student_registration import StudentRegistration
+
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 COURSE = "come2201"
@@ -79,19 +84,26 @@ def prepare(root: Path | None, api_port: int, web_port: int) -> dict:
         f"public_base_url,http://127.0.0.1:{api_port}", "listen,127.0.0.1", f"port,{api_port}",
         f"web_public_base_url,http://127.0.0.1:{web_port}", f"web_port,{web_port}",
         "grading_runtime,pilot-local", "bundle_worker_count,2", "instructor_assignment_web_enabled,true",
+        "roster_bootstrap_mode,web", "seed_pilot_courses,true",
     )) + "\n")
-    students = [{"student_key": key, "password": f"{secrets.randbelow(1_000_000):06d}"}
-                for key in ("codeoss-gui-001", "codeoss-http-002")]
-    while students[0]["password"] == students[1]["password"]:
-        students[1]["password"] = f"{secrets.randbelow(1_000_000):06d}"
+    students = [{"student_key": key, "password": secrets.token_hex(12)}
+                for key in ("99000001", "99000002")]
     credentials = root / "synthetic-credentials.json"
     private_text(credentials, json.dumps({"course_key": COURSE, "students": students}, indent=2) + "\n")
-    private_text(root / "roster.csv", "student_key,active,password\n" + "".join(
-        f"{entry['student_key']},true,{entry['password']}\n" for entry in students))
-    private_text(root / "student_roster.csv", "course_key,student_key,active,password\n" + "".join(
-        f"{COURSE},{entry['student_key']},true,{entry['password']}\n" for entry in students))
     cli(config, "init")
-    cli(config, "student", "import", str(root / "roster.csv"))
+    state = PlatformStateStore(AppPaths(root / "state").ensure().database)
+    initialize_web_roster(state)
+    members = StudentRegistration(state)
+    roster = "student_key\n" + "".join(f"{entry['student_key']}\n" for entry in students)
+    members.upload_eligibility(COURSE, roster.encode())
+    for entry in students:
+        key = entry["student_key"]
+        account = members.register(key, entry["password"])
+        members.request_course(account, COURSE)
+        code = members.issue_token(COURSE, key, "activate", actor="fixture", reason="Synthetic Code-OSS login")
+        account = members.activate_token(account, code["token"])
+        if account["student_id"] is None:
+            raise RuntimeError("Synthetic membership did not match the course")
     example = REPOSITORY / "examples" / "hello-world"
     cli(config, "assignment", "bundle-add", "codeoss-cpp-e2e", "--assignment-id", ASSIGNMENT,
         "--release-id", "codeoss-cpp-e2e-v1", "--title", "[격리 E2E] C++ Hello World",

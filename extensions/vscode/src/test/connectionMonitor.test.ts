@@ -83,6 +83,28 @@ interface MonitorFixture {
 const CHECKED_AT = new Date("2026-09-06T03:04:05.000Z");
 const HEALTHY_RESPONSE = new TextEncoder().encode('{"status":"ok"}');
 
+test("learning home reuses the matching public check and ignores old, failed or disposed origins", async () => {
+  const transport = new FakeTransport("https://old.example.edu", async () => HEALTHY_RESPONSE);
+  const {monitor} = createMonitor(transport);
+  const updates: string[] = [];
+  monitor.onStatusChange = () => {updates.push(monitor.state!);};
+  assert.equal(monitor.state, undefined);
+  await monitor.checkNow();
+  assert.deepEqual(updates, ["checking", "connected"]);
+  transport.baseUrl = "https://new.example.edu";
+  assert.equal(monitor.state, undefined);
+  await monitor.handleAddressChange();
+  assert.deepEqual(updates, ["checking", "connected", "checking", "connected"]);
+  assert.ok(transport.calls.every(c => c.endpoint === "/healthz" && c.bearerToken === undefined));
+  assert.equal(transport.calls.length, 2);
+  monitor.onStatusChange = () => {throw new Error("editor closed");};
+  await monitor.checkNow();
+  assert.equal(monitor.state, "connected");
+  monitor.dispose();
+  assert.equal(monitor.state, undefined);
+  assert.equal(monitor.onStatusChange, undefined);
+});
+
 test("start immediately checks the unauthenticated health endpoint and schedules 30-second checks", async () => {
   const transport = new FakeTransport(
     "https://203.0.113.10:20000",
@@ -137,6 +159,7 @@ test("failed and malformed health responses are shown as a disconnected server",
     await fixture.monitor.checkNow();
 
     assert.match(fixture.statusBar.text, /서버: 연결 끊김/);
+    assert.equal(fixture.monitor.state, "disconnected");
     assert.match(fixture.statusBar.tooltip ?? "", /서버: https:\/\/grade\.example\.edu/);
     assert.match(fixture.statusBar.tooltip ?? "", /2026-09-06T03:04:05\.000Z/);
     fixture.monitor.dispose();

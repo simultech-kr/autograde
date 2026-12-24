@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';frame-src 'self' about:;script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>Autograde · Python 교수자 실습</title>
+<style>
+:root{color-scheme:light;--ink:#152b4b;--sub:#52647e;--paper:#fff;--wash:#f4f7fb;--line:#d6dfeb;--accent:#1657b4;--glow:#e5efff;--ink-on:#fff}
+*{box-sizing:border-box}body{margin:0;display:grid;height:100vh;height:100dvh;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--wash);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+[hidden]{display:none!important}
+header,nav{background:var(--paper)}header,header div,header b,button{display:flex;align-items:center;gap:10px}
+header{grid-column:1/-1;justify-content:space-between;padding:10px 22px;border-bottom:1px solid var(--line)}
+header b{font-size:19px;letter-spacing:-.04em}header b i{font:700 16px monospace;background:#1354aa;color:white;border-radius:7px;padding:6px}
+header span{border-left:1px solid var(--line);margin-left:10px;padding-left:18px;font-size:15px;font-weight:650}
+header small{font-size:13px;color:var(--sub);margin-right:10px}
+nav{grid-column:1;grid-row:2;border-right:1px solid var(--line);overflow:auto;padding:4px 12px 24px}
+nav p{font-size:13px;color:var(--sub);margin:24px 10px 8px;font-weight:600}
+button,select{font:inherit;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
+button{background:transparent;justify-content:center;border:1px solid transparent;border-radius:7px}
+nav button{width:100%;padding:9px 12px;justify-content:flex-start;margin-block:3px;letter-spacing:-.02em}
+nav button span{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px}
+button:not(:disabled):hover{background:var(--wash)}nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{color:var(--accent);background:var(--glow)}
+nav button[aria-pressed=true] span{color:inherit}
+header button,select{border:1px solid var(--line);padding:6px 16px}
+#next{background:var(--accent);border-color:var(--accent);color:var(--ink-on)}#next:hover{filter:brightness(.92)}
+button:disabled{color:var(--sub);background:var(--wash);cursor:default}
+:is(button,select):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select{display:none;border-radius:6px;min-width:0;background:var(--paper);color:var(--ink)}
+iframe{grid-column:2;grid-row:2;border:0;width:100%;height:100%;min-height:0}
+@media(max-width:1049px){
+ body{grid-template-columns:minmax(0,1fr)}iframe{grid-column:1}header{padding:8px 14px}nav{display:none}
+ header div{gap:7px}select{display:block;flex:1;max-width:285px;padding:6px 10px}header div:last-of-type{flex:1;justify-content:flex-end}
+ header span{display:none}header small{margin:0 0 0 8px}header button{padding:7px 12px}
+}
+@media(max-width:735px){
+ header{display:grid;grid-template-columns:minmax(0,1fr);padding:8px 12px 10px;gap:7px}
+ header b{font-size:16px}header b i{font-size:13px;padding:5px}header small{font-size:12px}
+ header div{justify-content:space-between}header div:last-of-type{justify-content:stretch}
+ select{max-width:none;font-size:14px;padding-left:6px}header button{padding:6px 9px;white-space:nowrap;font-size:14px}
+}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#eef4fe;--sub:#c1cfe5;--paper:#182435;--wash:#0f1b2c;--line:#3f526c;--accent:#abd0ff;--glow:#243e63;--ink-on:#0e2341}}
+@media(forced-colors:active){nav button[aria-pressed=true]{border:2px solid Highlight}}
+</style>
+<header>
+<div><b><i aria-hidden="true">&gt;_</i>Autograde</b><span>Python 교수자 실습</span></div>
+<div><small role="status" aria-live="polite">오프라인 실습 · R9.0</small>
+<select id="choose" aria-label="실습 단계 선택"><!-- choices --></select>
+<button id="previous" type="button" disabled>이전</button><button id="next" type="button">다음</button></div>
+</header>
+<nav aria-label="실습 단계"><!-- topics --></nav>
+<!-- screens -->
+<script>
+const tabs=Array.from(document.querySelectorAll("nav button")),frames=document.querySelectorAll("iframe");
+const pick=document.querySelector("#choose"),forward=document.querySelector("#next"),back=document.querySelector("#previous");
+const statusLine=document.querySelector("header small");
+let active=0;
+function show(index){
+ if(!tabs[index])return;
+ active=index;
+ tabs.forEach((t,j)=>{t.setAttribute("aria-pressed",String(index===j));frames[j].hidden=index!==j});
+ const current=frames[index];
+ if(current.dataset.content){current.srcdoc=current.dataset.content;current.removeAttribute("data-content")}
+ statusLine.textContent=tabs[index].dataset.caption;
+ pick.value=String(index);
+ back.disabled=index===0;
+ forward.textContent=index===tabs.length-1?"처음으로":"다음";
+}
+tabs.forEach((tab,i)=>{
+ tab.addEventListener("click",()=>show(i));
+ tab.addEventListener("keydown",event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const target={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:tabs.length-1}[event.key];
+  if(!Number.isInteger(target))return;
+  event.preventDefault();
+  const j=(target+tabs.length)%tabs.length;
+  tabs[j].focus();
+  show(j);
+ });
+});
+pick.addEventListener("change",()=>show(Number(pick.value)));
+back.addEventListener("click",()=>show(active-1));
+forward.addEventListener("click",()=>show((active+1)%tabs.length));
+show(0);
+</script>
+</html>

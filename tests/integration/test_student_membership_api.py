@@ -134,11 +134,11 @@ def test_csrf_unknown_fields_invalid_multi_course_and_withdraw_are_atomic(portal
     assert api(browser, 'enroll', {'csrf': 'wrong', 'course_keys': '["come3105"]'})[0] == 403
     assert api(browser, 'enroll', {'csrf': data['csrf'], 'course_keys': '["come3105"]', 'student_key': '20260001'})[0] == 400
     assert enroll(browser, data, ('come3105', 'not-a-course'))[0] == 400
-    assert facade.members.store.requests('come3105') == []
+    assert [row['student_key'] for row in facade.members.store.requests('come3105')] == ['20260001']
     assert enroll(browser, data, ('come3105', 'come2201'))[0] == 200
     assert api(browser, 'withdraw', {'csrf': data['csrf'], 'course_key': 'come3105'})[0] == 200
-    assert facade.members.store.requests('come3105') == []
-    assert len(facade.members.store.requests('come2201')) == 1
+    assert [row['student_key'] for row in facade.members.store.requests('come3105')] == ['20260001']
+    assert sorted(row['student_key'] for row in facade.members.store.requests('come2201')) == ['20260001', KEY]
     assert api(browser, 'withdraw', {'csrf': data['csrf'], 'course_key': 'come3105'})[0] == 409
 
 
@@ -253,14 +253,14 @@ def test_roster_preview_replace_is_scoped_single_use_and_does_not_revoke_enrollm
     api(browser, 'activate', {'csrf': data['csrf'], 'token': token})
     store = facade.members.store
     preview = store.preview_eligibility('come3105', b'student_key\n20269997\n20269997\n', 'replace', actor='teacher')
-    assert preview['added'] == 1 and preview['removed'] == 1 and preview['duplicates'] == 1
-    assert store.eligibility('come3105') == [KEY]
+    assert preview['added'] == 1 and preview['removed'] == 2 and preview['duplicates'] == 1
+    assert store.eligibility('come3105') == ['20260001', KEY]
     with pytest.raises(RegistrationError):
         store.apply_eligibility('come2201', preview['change_id'], actor='teacher')
     with pytest.raises(RegistrationError):
         store.apply_eligibility('come3105', preview['change_id'], actor='different-teacher')
     result = store.apply_eligibility('come3105', preview['change_id'], actor='teacher')
-    assert result == {'added': 1, 'removed': 1, 'matched': 0}
+    assert result == {'added': 1, 'removed': 2, 'matched': 0}
     assert b'name="assignment_id"' in browser.request('/courses/come3105')[2]
     with pytest.raises(RegistrationError):
         store.apply_eligibility('come3105', preview['change_id'], actor='teacher')
@@ -278,7 +278,7 @@ def test_roster_preview_detects_concurrent_change_and_rechecks_permission(portal
         raise PlatformAccessDenied()
     with pytest.raises(PlatformAccessDenied):
         store.apply_eligibility('come3105', preview['change_id'], actor='teacher', reauthorize=deny)
-    assert store.eligibility('come3105') == ['20269997']
+    assert store.eligibility('come3105') == ['20260001', '20269997']
 
 
 def test_api_logout_and_expiry_return_no_account_data(portal):

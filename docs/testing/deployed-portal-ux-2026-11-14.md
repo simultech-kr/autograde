@@ -46,12 +46,9 @@ printf 'include "%s/config/nginx-autograde-next.locations.conf.example";\n' "$(g
 ```
 
 출력된 include를 기존 Nginx의 `listen 20010 ssl;`이 있는 `server {}` 안에 추가한다.
-기존 설정·인증서·20000 API 블록은 교체하지 않는다. 예제는 `http {}`의 `portal_web` 요청 제한 zone을
-참조한다. 기존 zone이 있으면 중복 선언하지 않으며, 없다면 다음 정의가 필요하다.
-
-```nginx
-limit_req_zone $binary_remote_addr zone=portal_web:10m rate=10r/s;
-```
+기존 설정·인증서·20000 API 블록은 교체하지 않는다. 현재 예제로 다시 시험할 때는
+[프록시 적용 안내](../operations/pilot-full-stack-launcher.md#기존-https-주소에-연결)에 따라 `http {}`의
+`portal_web`, `portal_pages`, `portal_assets`, `portal_asset_connections` 네 영역을 확인하고 빠진 선언만 추가한다.
 
 ```sh
 sudo nginx -t && sudo nginx -s reload

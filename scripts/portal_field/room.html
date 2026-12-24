@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 실습실 점검 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap line"><strong lang="en">Autograde</strong><span>교수자</span><span class="right">오프라인</span></div></header>
+<main class="wrap">
+  <p role="alert" id="boot">점검 도구를 여는 중입니다. 이 안내가 사라지지 않으면 내려받은 원본을 최신 Chrome에서 열어 주세요.</p>
+  <section id="setup" hidden>
+    <h1 tabindex="-1" id="home">Python 실습실 점검</h1>
+    <p class="lead">학생 PC의 Python 실행부터 학교망 접속, 모의 수업까지 한 회차로 기록합니다.</p>
+    <section class="card trial" aria-labelledby="trial-title">
+      <div class="line split">
+        <div><h2 id="trial-title">이 PC에서 먼저 실행해 보기</h2>
+          <p>학생용과 같은 예제 3개와 한글 출력을 확인합니다. 좌석 점검 기록에는 남기지 않습니다.</p></div>
+        <button id="quick">이 PC 점검</button>
+      </div>
+      <p role="status" id="trial-result"></p>
+    </section>
+    <div class="intro">
+      <div class="card">
+        <h2>새 점검 시작</h2>
+        <form id="create" autocomplete="off" novalidate>
+          <label for="count">점검할 좌석 수</label>
+          <div class="row"><input id="count" type="text" value="30" inputmode="numeric" maxlength="3" required aria-describedby="count-help"><span>석</span></div>
+          <p id="count-help">1~120석 · 시작 후 8시간 동안 결과를 추가할 수 있습니다.</p>
+          <button class="primary wide">점검 시작</button>
+        </form>
+        <div class="line"><button id="open" class="wide">저장한 점검 이어서 열기</button></div>
+        <input id="record" type="file" hidden accept=".json">
+        <p role="alert" id="error"></p>
+      </div>
+      <div class="card"><h2>점검 순서</h2>
+        <ol>
+          <li><h3>좌석별 Python 실행</h3><p>학생 PC용 파일을 모든 좌석에 전달하세요. Chrome에서 실행한 뒤 좌석별 결과를 한 번에 가져옵니다.</p></li>
+          <li><h3>학교망 연결</h3><p>전산 담당자가 실습실에서 점검한 결과를 받아 학생 포털과 채점 서버의 연결 상태를 확인합니다.</p></li>
+          <li><h3>모의 수업</h3><p>교수자와 모의 학생이 과제를 주고받습니다. 도움이 필요했던 단계와 실패한 단계를 따로 기록합니다.</p></li>
+        </ol>
+      </div>
+    </div>
+    <p class="note">이 파일은 결과를 서버에 전송하거나 브라우저에 자동 저장하지 않습니다. 학번과 이름을 입력할 필요가 없습니다.</p>
+  </section>
+  <section id="live" hidden>
+    <div class="line split top">
+      <div><h1 id="title" tabindex="-1">Python 실습실 점검</h1><p id="info"></p></div>
+      <div class="line tools">
+        <button id="leave">처음으로</button><button id="print">인쇄</button><button id="save">점검 기록 저장</button>
+      </div>
+    </div>
+    <div class="line tools"><p id="saved" role="status"></p>
+      <button id="verify" hidden>저장 파일 확인</button>
+      <input id="proof" type="file" accept=".json" hidden>
+    </div>
+    <p id="expired" hidden>8시간이 지나거나 기기 시각이 맞지 않아 읽기 전용입니다. 기록을 저장하고 PC 시각을 확인한 뒤 새 점검을 시작하세요.</p>
+    <div class="priority line split" id="priority">
+      <div role="status"><h2 id="decision"></h2><p id="reason"></p></div>
+      <button id="next" class="tools"></button>
+    </div>
+    <nav aria-label="점검 화면">
+      <button id="seat-view" aria-pressed="true" aria-controls="seats">좌석별 실행 <span id="seat-count"></span></button>
+      <button id="network-view" aria-pressed="false" aria-controls="network">학교망 연결 <span id="network-count"></span></button>
+      <button id="task-view" aria-pressed="false" aria-controls="tasks">모의 수업 <span id="manual-count"></span></button>
+    </nav>
+    <section id="seats">
+      <div id="drop" class="card">
+        <div class="line split">
+          <div><h2 id="tip"></h2><p id="guide"></p></div>
+          <div class="line tools">
+            <button id="download">학생 PC용 파일 받기</button>
+            <button id="import">결과 파일 가져오기</button>
+            <input id="files" type="file" accept=".json" multiple hidden>
+          </div>
+        </div>
+        <p id="transfer" role="status"></p>
+      </div>
+      <div class="card overview">
+        <div class="line split">
+          <h2>좌석 현황</h2>
+          <div class="line filters" aria-label="좌석 필터" role="group">
+            <button data-filter="all" aria-pressed="true">전체 <b id="total"></b></button>
+            <button data-filter="recheck" aria-pressed="false">재점검 <b id="recheck"></b></button>
+            <button data-filter="failed" aria-pressed="false">확인 필요 <b id="failed"></b></button>
+            <button data-filter="missing" aria-pressed="false">미수집 <b id="missing"></b></button>
+            <button data-filter="passed" aria-pressed="false">통과 <b id="passed"></b></button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <p id="empty" hidden>선택한 조건의 좌석이 없습니다.</p>
+        <p id="pending"></p>
+        <p class="note tools">좌석을 누르면 조치 방법을 확인할 수 있습니다. 결과가 충돌하거나 PC 시각이 맞지 않으면 다시 점검해야 합니다.</p>
+      </div>
+    </section>
+    <section id="network" class="card" hidden>
+      <div class="line split">
+        <div><h2>실습실에서 학생 포털까지</h2><p>전산 담당자가 같은 실습실에서 진행한 연결 점검 결과를 받으세요.</p></div>
+        <button id="import-network" class="tools primary">연결 결과 가져오기</button>
+        <input type="file" id="station-file" accept=".json" hidden>
+      </div>
+      <p id="network-message" role="status" class="tools"></p>
+      <div id="network-result">
+        <h3 id="network-title"></h3>
+        <p id="network-time"></p>
+        <p id="network-scope"></p>
+        <dl id="routes"></dl>
+      </div>
+      <div class="tools">
+        <details id="instructions"><summary>전산 담당자에게 요청할 점검 방법</summary>
+          <p>이번 회차를 시작한 다음 기관 설치 ZIP의 Autograde-Station.pyz로 점검하세요. 기관이 제공한 HTTPS 주소와 사용하지 않은 파일 이름을 지정합니다.</p>
+          <pre tabindex="0">python3.12 -ISB Autograde-Station.pyz --portal-url https://portal.example.edu --api-url https://grader.example.edu --report routes.json</pre>
+          <p>Chrome의 Python 실행까지 확인하려면 Chrome과 Playwright가 설치된 환경에서 학생용 실습 ZIP을 같은 폴더에 두고 실행하세요.</p>
+          <pre tabindex="0">python3.12 -IB Autograde-Station.pyz --portal-url https://portal.example.edu --api-url https://grader.example.edu --lab Autograde-Python-Lab.zip --report browser.json</pre>
+          <p>최종 결과 JSON 하나를 교수자에게 전달하세요. 경고나 오류가 담긴 결과도 가져올 수 있습니다. 다시 점검할 때는 새 파일 이름을 사용하세요.</p>
+        </details>
+      </div>
+      <p class="note">결과 파일에는 학교나 좌석을 구별하는 정보가 없습니다. 점검 장소와 서버를 담당자에게 직접 확인하세요. 로그인과 제출은 모의 수업에서 확인합니다.</p>
+    </section>
+    <section id="tasks" class="card" hidden>
+      <h2>모의 분반에서 직접 확인</h2>
+      <p>시험 서버의 모의 계정으로만 진행하세요. 다른 사람이 대신 조작한 경우에는 독립 수행으로 기록하지 마세요.</p>
+      <div id="questions"></div>
+    </section>
+    <div class="line split bottom">
+      <p id="status"></p><button id="switch" class="tools"></button>
+    </div>
+    <p class="note">좌석 결과와 관찰 기록은 현장 참고용입니다. 좌석 번호는 직접 입력하므로 고유한 기기 수나 학생의 출석을 증명하지 않습니다. 기관 운영 승인은 별도로 진행하세요.</p>
+  </section>
+  <dialog id="detail" aria-labelledby="desk-title">
+    <div class="line split"><h2 id="desk-title"></h2><button id="close">닫기</button></div>
+    <p id="when"></p>
+    <dl id="findings"></dl>
+    <p id="advice"></p>
+    <button id="forget">이 좌석 결과 지우기</button>
+  </dialog>
+</main>
+<footer class="wrap">Autograde · R10.39 <details id="notices"><summary>Python 실행 환경과 오픈소스 고지</summary></details></footer>
+<script type="application/json" id="licenses">@@NOTICES@@</script>
+<script type="application/octet-stream" id="bundle">@@BUNDLE@@</script>
+<script>@@CODE@@</script>
+</body>
+</html>

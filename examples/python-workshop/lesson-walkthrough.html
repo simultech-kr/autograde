@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{{script}}'; base-uri 'none'; form-action 'none'">
+<title>Autograde · Python 실습 한 시간</title>
+<style>
+:root{color-scheme:light dark;--ink:#15294a;--secondary:#49617e;--paper:#fff;--bg:#f3f6fb;--line:#d1ddeb;--blue:#174fba;--soft:#e5edfc}
+@media(prefers-color-scheme:dark){:root{--ink:#f2f6ff;--secondary:#bad0ee;--paper:#172235;--bg:#101927;--line:#384b68;--blue:#a7c8ff;--soft:#223c60}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main{margin:auto;width:min(94%,1300px)}
+header,footer,figcaption{display:flex;align-items:center;gap:.7rem;justify-content:space-between}
+header{padding:1.25rem 0;color:var(--secondary);font-size:.9rem;flex-wrap:wrap}
+header strong{font-size:1.1rem;color:var(--ink)}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(1.45rem,3.4vw,2.3rem);letter-spacing:-.042em;line-height:1.27}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.45rem 0}
+button{font:inherit;cursor:pointer;min-height:44px;padding:.55rem 1rem;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:600}
+nav button{text-align:left}nav small{margin-right:1rem;font-variant-numeric:tabular-nums}
+[aria-pressed=true],#next{color:white;background:#1b52b4;border-color:#1b52b4}
+button:enabled:hover{outline:1px solid var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+article:not([hidden]){display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:1.4rem;align-items:start}
+aside,figure{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0}
+aside{padding:clamp(1rem,2.1vw,2rem);display:grid;gap:1.15rem}
+aside b{color:var(--blue);font-size:.95rem}
+aside p{color:var(--secondary)}
+h2{font-size:clamp(1.25rem,2.1vw,1.72rem);line-height:1.36;letter-spacing:-.03em}
+code{font:95% ui-monospace,monospace}
+.insight{padding:1rem;background:var(--soft);border-radius:6px;color:var(--ink)}
+footer{flex-wrap:wrap;justify-content:flex-start}
+#counter{font-size:.9rem;color:var(--secondary);margin-left:auto}
+figcaption{font-size:.9rem;color:var(--secondary);padding:.5rem 1rem}
+figcaption button{padding:.35rem .65rem;color:var(--blue);font-size:.9rem}
+.frame{overflow:auto;max-height:max(370px,calc(100dvh - 310px));border-radius:0 0 12px 12px}
+img{width:100%;height:auto;display:block}
+.wide img{min-width:984px}
+.note{font-size:.87rem;color:var(--secondary);padding:1.2rem 0 2rem}
+@media(max-width:820px){article:not([hidden]){grid-template-columns:1fr;gap:1rem}nav{grid-template-columns:repeat(2,1fr);margin:1rem 0}
+nav button{padding:.55rem;font-size:.92rem}nav small{margin-right:.55rem}aside{gap:.75rem}header{padding:1rem 0}
+.frame{max-height:75dvh}figcaption{padding:.5rem}.note{font-size:.83rem}}
+</style>
+</head>
+<body>
+<header><strong>Autograde　/　Python 입문</strong><span>교수자 시연 · 모의 학생 1명 · R9.3</span></header>
+<main>
+<h1>실습을 고르고, 학생이 고친 부분까지 확인하기</h1>
+<nav aria-label="시연 장면">
+<button aria-pressed="true"><small>01</small>실습 선택</button>
+<button aria-pressed="false"><small>02</small>문법 오류</button>
+<button aria-pressed="false"><small>03</small>부분 정답</button>
+<button aria-pressed="false"><small>04</small>재제출</button>
+</nav>
+<section aria-live="polite" aria-atomic="true">
+<article>
+<aside><b>출제 · 가장 긴 연속 수신 기록</b>
+<h2>70 이상인 신호가 몇 초 동안 이어졌나요?</h2>
+<p>교수자는 다섯 실습 중 반복문 문제를 선택합니다. 신호가 <code>75 70 99 62 35</code> 순서라면 처음 세 값이 70 이상이므로 답은 3초입니다.</p>
+<p class="insight">‘이 실습으로 초안 만들기’를 누르면 학생용 코드와 채점 자료를 함께 준비합니다. 정답과 오답의 점수를 검증한 뒤 교수자가 공개합니다.</p></aside>
+<figure><figcaption>교수자 · 새 과제 등록</figcaption><div class="frame"><img src="{{selection}}" alt="다섯 가지 실습 중 02번을 펼쳐 예제와 채점 테스트 5개를 확인한 화면"></div></figure>
+</article>
+<article hidden>
+<aside><b>첫 제출 · 0점 · 실행 전 점검 실패</b>
+<h2>문법 오류가 나면 다섯 테스트는 미검사로 남습니다.</h2>
+<p>모의 학생의 <code>if True</code> 줄 끝에 콜론이 빠졌습니다. 이 상태에서는 반복문을 이해했는지 판단할 수 없습니다.</p>
+<p class="insight">교수자는 ‘실행 전 점검 실패 1명 보기’에서 제출 코드와 이력을 엽니다. 학생에게 오류가 표시된 줄과 바로 위 줄을 확인하도록 안내합니다.</p></aside>
+<figure><figcaption>교수자 · 실행 전 점검</figcaption><div class="frame"><img src="{{precheck}}" alt="실행 전 점검 실패 1명, 다섯 테스트 모두 미검사. 문법과 들여쓰기 확인 안내"></div></figure>
+</article>
+<article hidden>
+<aside><b>두 번째 제출 · 60점 · 3개 통과</b>
+<h2>공개 예제 두 개를 맞혔는데 왜 60점일까요?</h2>
+<p>학생이 제출한 반복문은 신호가 중간에 끊겨도 앞 구간에 성공 횟수를 계속 더합니다. 테스트 4와 5에서 이 차이가 나타납니다.</p>
+<p class="insight">수업 질문　<code>80 20 90 90</code>은 총 세 번 성공했습니다. 가장 길게 이어진 구간은 몇 초인가요? 20을 만났을 때 어떤 값을 초기화할까요?</p></aside>
+<figure><figcaption>교수자 · 실패한 평가 요소</figcaption><div class="frame"><img src="{{partial}}" alt="테스트 4, 5는 실패, 테스트 1, 2, 3은 통과. 실행 전 점검 실패는 해소됨"></div></figure>
+</article>
+<article hidden>
+<aside><b>세 번째 제출 · 100점 · 이전 최고 60점</b>
+<h2>두 평가 요소가 실패에서 통과로 바뀌었습니다.</h2>
+<p>신호가 70보다 작으면 현재 길이만 0으로 돌리고, 가장 긴 기록은 유지합니다. 방금 질문의 답은 2초입니다.</p>
+<p class="insight">테스트 4와 5의 ‘실패 → 통과 1명’을 열면 해당 학생의 제출 이력을 볼 수 있습니다. 학기 말에는 과제 정산에서 점수표와 채점에 사용한 코드를 함께 확인합니다.</p></aside>
+<figure><figcaption>교수자 · 직전 제출과 비교</figcaption><div class="frame"><img src="{{fixed}}" alt="재제출로 만점 달성 1명. 테스트 4, 5가 실패에서 통과로 바뀜"></div></figure>
+</article>
+</section>
+<p class="note">격리된 수업에서 실제 채점한 화면입니다. 화면 안의 링크는 캡처입니다. 장면 버튼이나 ← → 키로 이동하고, 캡처 안에서 스크롤해 전체 결과를 확인하세요.</p>
+</main>
+<script>
+const scenes = [...document.querySelectorAll("article")];
+const steps = [...document.querySelectorAll("nav button")];
+const controls = document.createElement("footer");
+controls.innerHTML = '<button id="prev">이전</button><button id="next">다음</button><span id="counter"></span>';
+let current = 0;
+function move(index) {
+  current = (index + scenes.length) % scenes.length;
+  const target = scenes[current];
+  const active = document.activeElement;
+  scenes.forEach((scene, i) => {
+    scene.hidden = i !== current;
+    steps[i].setAttribute("aria-pressed", String(i === current));
+  });
+  target.querySelector("aside").append(controls);
+  controls.querySelector("#prev").disabled = current === 0;
+  controls.querySelector("#next").textContent = current === scenes.length - 1 ? "처음으로" : "다음";
+  controls.querySelector("#counter").textContent = (current + 1) + " / " + scenes.length;
+  const frame = target.querySelector(".frame");
+  frame.scrollTop = frame.scrollLeft = 0;
+  if (controls.contains(active)) (active.disabled ? steps[current] : active).focus({preventScroll:true});
+  if (document.querySelector("nav").getBoundingClientRect().top < 0) document.querySelector("nav").scrollIntoView();
+}
+scenes.forEach((scene,i) => {
+  steps[i].onclick = () => move(i);
+  const frame = scene.querySelector(".frame");
+  frame.tabIndex = 0;
+  const zoom = document.createElement("button");
+  zoom.textContent = "원본 크기";
+  zoom.onclick = () => {
+    zoom.textContent = frame.classList.toggle("wide") ? "폭 맞춤" : "원본 크기";
+  };
+  scene.querySelector("figcaption").append(zoom);
+});
+controls.querySelector("#next").onclick = () => move(current+1);
+controls.querySelector("#prev").onclick = () => move(current-1);
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest(".frame")) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  move(current + (event.key === "ArrowLeft" ? -1 : 1));
+  steps[current].focus({preventScroll:true});
+});
+move(0);
+</script>
+</body>
+</html>

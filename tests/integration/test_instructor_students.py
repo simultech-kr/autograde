@@ -20,6 +20,9 @@ def add_account(state, key, *, student_id=None, verified=True, active=True):
     with state._write() as db:
         db.execute('INSERT INTO student_accounts(student_key,password_hash,student_id,verified,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
                    (key, MEMBER_HASH, student_id, int(verified), int(active), utc_iso(), utc_iso()))
+        if student_id is not None:
+            state._set_student_password_hash_in_connection(db, student_id=student_id,
+                course_key='come2201', password_hash=MEMBER_HASH, now=utc_iso())
 
 
 def add_request(state, key, course='come2201', status='pending'):
@@ -54,21 +57,21 @@ def test_union_statuses_cover_roster_only_applicants_and_existing_students(setup
     assert access_status(rows['20261003'])['action'] == 'select'
     assert access_status(rows['20261004'])['action'] == 'roster'
     assert access_status(rows['20261005'])['member_ready']
-    assert access_status(rows['20261006'])['legacy_ready']
-    assert not access_status(rows['20261006'])['needs_action']
+    assert access_status(rows['20261006'])['label'] == '회원 가입 필요'
+    assert access_status(rows['20261006'])['needs_action']
     assert rows['20261001']['enrollment_id'] is None and rows['20261001']['account_active'] is None
     page = view(browser)
     assert page.status == 200
     assert '<dt>전체 학생</dt><dd>6<span>명</span>' in page.body
-    assert '<dt>수령 준비 완료</dt><dd>2<span>명</span>' in page.body
-    assert '회원 1명 · 기존 수업 로그인 1명' in page.body
-    assert '<dt>확인 필요</dt><dd>4<span>명</span>' in page.body
+    assert '<dt>수령 준비 완료</dt><dd>1<span>명</span>' in page.body
+    assert '기존 수업 로그인' not in page.body
+    assert '<dt>확인 필요</dt><dd>5<span>명</span>' in page.body
     assert '허용 명단 제외 · 기존 수강 유지' in page.body
     for secret in ('password_hash', MEMBER_HASH, '123456', '234567'):
         assert secret not in page.body and all(secret not in row for row in rows.values())
 
 
-def test_inactive_and_locked_states_take_precedence_without_revoking_legacy_access(setup):
+def test_inactive_and_locked_states_take_precedence_over_credentials(setup):
     browser, state, _, students, _ = setup
     store = StudentRegistration(state)
     for index in range(1, 6):
@@ -82,15 +85,15 @@ def test_inactive_and_locked_states_take_precedence_without_revoking_legacy_acce
         db.execute("UPDATE platform_student_passwords SET locked_until='2999-01-01T00:00:00+00:00' WHERE enrollment_id=(SELECT e.id FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE s.student_key='20262004')")
         db.execute("DELETE FROM platform_student_passwords WHERE enrollment_id=(SELECT e.id FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE s.student_key='20262005')")
     rows = {row['student_key']: row for row in store.roster_overview('come2201')}
-    assert access_status(rows['20262001'])['legacy_ready']
+    assert access_status(rows['20262001'])['label'] == '회원 계정 중지'
     assert not access_status(rows['20262001'])['member_ready']
     assert access_status(rows['20262002'])['label'] == '학생 이용 중지'
     assert access_status(rows['20262003'])['label'] == '수강 중지'
     assert access_status(rows['20262004'])['label'] == '인증 잠금'
     assert access_status(rows['20262005'])['label'] == '수업 인증 미설정'
-    assert '회원 계정 중지' not in view(browser, q='20262001').body  # Legacy path still works.
+    assert '회원 계정 중지' in view(browser, q='20262001').body
     assert '계정 중지' in view(browser, q='20262001').body
-    assert not access_status(rows['20262001'], 'archived')['legacy_ready']
+    assert not access_status(rows['20262001'], 'archived')['member_ready']
 
 
 def test_removed_roster_preserves_enrollment_and_does_not_change_credentials(setup):
@@ -120,9 +123,18 @@ def test_real_member_activation_transitions_without_creating_a_legacy_pin(setup)
     store.activate_token(account, issued['token'])
     ready = store.roster_overview('come2201')[0]
     assert ready['request_status'] == 'matched'
-    assert access_status(ready)['member_ready'] and not access_status(ready)['legacy_ready']
-    assert '검색 결과 0명' in view(browser, status='legacy').body
+    assert access_status(ready)['member_ready']
+    assert view(browser, status='legacy').status == 400
     assert '검색 결과 1명' in view(browser, status='ready').body
+    url = BASE + '/students/entry/' + str(ready['enrollment_id'])
+    assert '비밀번호 초기화' not in browser.get(url).body
+    for active in ('false', 'true'):
+        changed = browser.post(url + '/status', active=active, confirm='yes', reason='수강 상태 변경')
+        assert changed.status == 303 and changed.headers['Location'] == url
+        row = store.roster_overview('come2201')[0]
+        assert access_status(row)['member_ready'] == (active == 'true')
+    credential = state.get_student_password_credential(student_key='20263003', course_key='come2201')
+    assert credential.password_hash == store.account('20263003')['password_hash']
 
 
 def test_filters_search_escape_and_empty_state_do_not_search_other_courses(setup):
@@ -135,7 +147,7 @@ def test_filters_search_escape_and_empty_state_do_not_search_other_courses(setup
     add_request(state, '20264002', 'come3105')
     row = store.roster_overview('come2201')[0]
     assert row['student_key'] == 'old/key'
-    page = view(browser, q='<img src=x onerror=alert(1)>', status='legacy')
+    page = view(browser, q='<img src=x onerror=alert(1)>', status='no_account')
     assert page.status == 200 and '검색 결과 1명' in page.body
     assert '&lt;img src=x onerror=alert(1)&gt;' in page.body and '<img src=x onerror=alert(1)>' not in page.body
     assert f'/students/entry/{row["enrollment_id"]}' in page.body
@@ -163,11 +175,11 @@ def test_pagination_and_existing_forms_remain_separate_and_usable(setup):
     assert '<strong>20265000</strong>' not in second.body
     assert 'q=202650&amp;status=no_account&amp;page=1' in second.body
     for anchor in ('legacy-registration', 'legacy-import'):
-        assert f'id="{anchor}"' in first.body
-    assert browser.get(BASE + '/students/import/template').body.startswith('student_key,active,password,name')
+        assert f'id="{anchor}"' not in first.body
+    assert browser.get(BASE + '/students/import/template').status == 404
     assert browser.get(BASE + '/registrations/template.csv').body.startswith('student_key\n')
-    assert browser.post(BASE + '/students', student_key='20265999', name='Added', active='true', password='123456').status == 200
-    assert '기존 수업 로그인 가능' in view(browser, q='20265999').body
+    assert browser.post(BASE + '/students', student_key='20265999', name='Added', active='true', password='123456').status == 400
+    assert '검색 결과 0명' in view(browser, q='20265999').body
 
 
 def test_identity_action_prefills_only_current_course_student_and_preserves_csrf(setup):

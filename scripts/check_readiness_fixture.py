@@ -27,6 +27,8 @@ def health_server(*, missing_next=False):
             payload = ({'error': 'fixture_missing_proxy'} if missing else
                        {'ok': True, 'service': 'autograde-instructor-web', 'contract_version': '1'}
                        if self.path == '/app/healthz' else {'status': 'ready'})
+            if self.path == '/v1/healthz':
+                payload = {'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': '1'}
             body = json.dumps(payload).encode()
             self.send_response(404 if missing else 200)
             self.send_header('Content-Type', 'application/json')

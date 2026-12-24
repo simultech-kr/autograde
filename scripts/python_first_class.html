@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@style@@'; script-src '@@script@@'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>캠퍼스 카페 · Python 수업 준비 | Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f0;--paper:#fff;--ink:#172d2a;--soft:#50635d;--edge:#d8dfd9;--accent:#006354;--mild:#e3f3ea;--warm:#844815;--oat:#fff2df;--dark:#113e35;--ring:#2464bf;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.56 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+.wrap{width:min(1104px,92%);margin:auto}
+.row,.actions,.choice,.brand,.tag{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header .row{padding:17px 0}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.6px}
+.brand span{color:var(--soft);font-size:15px;font-weight:500;padding-left:12px;border-left:1px solid var(--edge)}
+.tag{color:var(--warm);font-size:14px;font-weight:700;gap:6px}
+main{padding:32px 0 48px}
+h1,h2,h3,p,pre{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.035em}
+h1{font-size:clamp(32px,4vw,44px)}
+h2{font-size:24px}h3{font-size:17px}
+p{color:var(--soft)}
+small,.small{font-size:14px;color:var(--soft)}
+button,a{font:inherit;font-weight:650;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:var(--accent);background:var(--paper);border:1px solid var(--edge);cursor:pointer;padding:9px 15px;text-decoration:none;text-align:center}
+button:hover,a:hover{background:var(--mild);border-color:var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.hero{background:var(--dark);color:white;border-radius:18px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hero p{color:#d3e8df;margin-top:8px}
+.hero .eyebrow{color:#f2ca91;letter-spacing:.06em;font-size:14px;font-weight:650;margin-bottom:8px}
+.cup{flex:none;width:186px;height:auto}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+nav button{padding:16px;justify-content:flex-start;text-align:left;color:var(--ink);gap:14px;font-size:18px}
+nav button[aria-pressed=true]{background:var(--mild);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+nav small{display:block;font-size:14px;font-weight:500}
+.index{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--bg);font-size:16px;font-variant-numeric:tabular-nums}
+nav button[aria-pressed=true] .index,.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.primary:hover{background:var(--ink);border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:22px;align-items:start}
+.panel{padding:26px;background:var(--paper);border:1px solid var(--edge);border-radius:16px;min-width:0}
+.label{font-size:14px;color:var(--accent);font-weight:700;margin-bottom:6px}
+#goal,aside h2+p{margin:9px 0 17px}
+.practice{border-top:1px solid var(--edge);margin:23px 0 4px;padding-top:19px}
+.choice{gap:4px}
+.choice button{min-height:40px;padding:6px 12px;font-size:15px;border-color:transparent;color:var(--soft)}
+.choice button[aria-pressed=true]{background:var(--mild);color:var(--accent)}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}
+.box{border-radius:10px;background:var(--bg);padding:14px;min-width:0}
+.box small{display:block;margin-bottom:5px}
+pre,code{font-family:"SFMono-Regular",Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+pre{line-height:1.5;font-size:15px}
+#guess{font-size:14px;padding:8px 11px}
+#exampleTitle{font-size:16px;font-weight:650;margin-top:12px}
+.note{margin-top:14px;border-radius:9px;padding:13px 15px;background:var(--mild);font-size:15px;color:var(--ink)}
+#two{margin:9px 0 17px;font-size:15px}
+#offline{margin-top:9px}
+ol{padding:0;list-style:none;counter-reset:step;margin:0}
+li{position:relative;padding-left:36px;margin:16px 0}
+li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;width:24px;height:24px;text-align:center;line-height:24px;border-radius:50%;background:var(--bg);color:var(--accent);font-weight:700;font-size:14px}
+li p{font-size:15px;margin:5px 0}
+li a{margin:6px 0}
+summary{font-size:15px;color:var(--accent);padding:10px 0;font-weight:650;cursor:pointer}
+details{border-top:1px solid var(--edge);margin-top:14px}
+details p{margin-bottom:8px;font-size:15px}
+.warning{background:var(--oat);padding:16px;border-radius:12px;margin-top:18px;color:var(--warm);font-size:15px}
+.warning button{margin-top:10px;color:var(--warm);border-color:currentColor;background:transparent}
+.warning button:hover{background:var(--paper)}
+footer{padding-top:18px;color:var(--soft);font-size:14px}
+dialog{border:none;border-radius:16px;padding:0;width:min(980px,95vw);max-height:90vh;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(6,22,19,.7)}
+.dialogHead{position:sticky;top:0;background:var(--paper);padding:16px 24px;border-bottom:1px solid var(--edge);z-index:1}
+.dialogHead h2{font-size:20px}
+.dialogBody{padding:20px 24px}
+.dialogBody h3{margin:12px 0}
+.dialogBody p{margin:6px 0}
+#codePair pre{margin-top:12px;tab-size:4;font-size:14px}
+#codePair mark{color:var(--ink);background:var(--oat);box-shadow:inset 0 -2px var(--warm);font-weight:700}
+#solution mark{background:var(--mild);box-shadow:inset 0 -2px var(--accent)}
+#codePair .row{gap:6px}
+#codePair .row a{padding:8px 12px;font-size:14px}
+#casePick{max-width:100%;min-height:44px;font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:6px}
+#casePanel{border-top:1px solid var(--edge);padding-top:12px;margin:16px 0}
+@media(max-width:920px){
+.layout{grid-template-columns:1fr}
+nav button{font-size:16px;padding:14px 10px;gap:8px}
+.cup{width:150px}
+}
+@media(max-width:720px){
+body{font-size:15px}
+main{padding:18px 0 28px}
+.brand span,.cup{display:none}
+.hero,.panel,.dialogBody,.dialogHead{padding:18px}
+nav{gap:8px;grid-template-columns:1fr;margin:14px 0}
+nav button{padding:9px 13px;gap:12px}
+nav small{display:inline;margin-right:10px}
+.index{width:32px;height:32px;font-size:14px}
+h2{font-size:22px}
+#codePair{grid-template-columns:1fr}
+.actions>*{flex:1 1 188px}
+}
+@media(max-width:460px){
+.io{grid-template-columns:1fr}
+.dialogHead{padding:10px 16px}
+.dialogHead h2{font-size:18px}
+nav small{display:block}
+.brand{font-size:17px;gap:6px}
+.tag{font-size:13px}
+}
+@media(prefers-color-scheme:dark){
+:root{--bg:#101b1a;--paper:#192725;--ink:#f3f7f4;--soft:#b6c8c3;--edge:#3f5752;--accent:#8ce4c5;--mild:#21453c;--warm:#ffcc90;--oat:#3f3024;--ring:#90caff}
+}
+@media print{dialog,dialog[open],.warning,button,a{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="row wrap">
+  <div class="brand"><svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006354"/><path d="m6 23 9-16h2l9 16m-16-4h12" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>Autograde <span>Python 수업 준비</span></div>
+  <div class="tag"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v3"/></svg>교수자 전용</div>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+  <div>
+    <div class="eyebrow">PYTHON &nbsp; / &nbsp; 기초 실습 3회</div>
+    <h1 id="title">캠퍼스 카페</h1>
+    <p>한 건의 주문부터 영수증 출력까지, 카페 주문 프로그램을 세 문제로 나눠 실습합니다.</p>
+  </div>
+  <svg class="cup" viewBox="0 0 200 125" fill="none" aria-hidden="true">
+    <ellipse cx="101" cy="108" rx="88" ry="10" fill="#0b3028"/>
+    <path d="M143 46h12c32 0 27 40-8 40h-6" stroke="#f3ca91" stroke-width="9"/>
+    <path d="M44 41h104v24a44 44 0 0 1-44 44H88a44 44 0 0 1-44-44Z" fill="#f4eada"/>
+    <ellipse cx="96" cy="41" rx="52" ry="10" fill="#fff8ef"/>
+    <ellipse cx="96" cy="42" rx="46" ry="7" fill="#8b5135"/>
+    <path d="M78 62 66 74l12 12m35-24 12 12-12 12m-13-27-9 31" stroke="#126755" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 28c5-8-10-11-3-20m19 17c6-10-10-11-3-21m18 23c7-7-8-9-2-17" stroke="#a1cfc0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M26 107h145" stroke="#f3ca91" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+</section>
+<noscript>실습을 선택하려면 JavaScript를 켜세요. 학생용 실습실은 student 폴더의 Autograde-Cafe.html입니다.</noscript>
+<nav id="choices" aria-label="수업 주제"></nav>
+<div class="layout">
+  <section class="panel" aria-labelledby="selected">
+    <div class="label" id="lessonNo"></div>
+    <h2 id="selected" aria-live="polite"></h2>
+    <p id="goal"></p>
+    <div class="actions">
+      <a class="primary" id="openLab" target="_blank" rel="noopener noreferrer">학생 실습실 열기 <span aria-hidden="true">↗</span></a>
+      <a id="handout" download>학생용 한 문제 ZIP 저장</a>
+    </div>
+    <p class="small" id="offline">새 창에서 세 문제를 연습합니다. 오프라인에서는 제출하거나 성적을 기록할 수 없습니다.</p>
+    <div class="practice">
+      <div class="row"><h3>출력 예측하기</h3>
+        <div class="choice" role="group" aria-label="공개 예제"><button id="first">예제 1</button><button id="second">예제 2</button></div>
+      </div>
+      <div id="exampleTitle"></div>
+      <div class="io">
+        <div class="box"><small>입력</small><pre id="input"></pre></div>
+        <div class="box"><small>예상 출력</small><button id="guess" aria-expanded="false" aria-controls="output">출력 확인</button><pre id="output" hidden></pre></div>
+      </div>
+      <p id="explain"></p>
+      <div class="note" id="question"></div>
+    </div>
+  </section>
+  <aside class="panel" aria-labelledby="official">
+    <div class="label">교수자 · Mac 시연 앱</div>
+    <h2 id="official">채점 수업 준비하기</h2>
+    <p id="two">공개 예제 2개와 비공개 테스트 3개로 채점합니다. 각 20점입니다.</p>
+    <ol>
+      <li><strong>비공개 초안을 만드세요.</strong>
+        <p>Autograde Python에서 새 과제 출제 → 캠퍼스 카페 실습 3회 → <strong id="presetAction"></strong>를 누르세요. 기존 초안은 미공개 초안 → 초안 열기에서 이어서 편집할 수 있습니다.</p>
+        <p class="small">실습 목록이 없으면 아래 ZIP을 받아 새 과제 출제 → 이전 과제 가져오기에서 선택하세요.</p>
+        <a id="privateFile" download></a>
+        <p class="small">정답이 포함되어 있습니다. 교수자만 보관하세요.</p>
+      </li>
+      <li><strong>검증한 뒤 공개하세요.</strong>
+        <p>초안에서 코드를 확인하고 ‘현재 저장 버전 검증 시작’을 누릅니다. 학생 미리보기를 확인한 뒤 공개하세요.</p>
+      </li>
+      <li><strong>학생 화면에서 제출하세요.</strong>
+        <p>앱에서 과제를 선택하고 ‘브라우저 실습 설정 열기’에서 실습과 웹 제출을 모두 허용한 뒤 ‘학생 화면 열기’를 누르세요.</p>
+      </li>
+    </ol>
+    <details id="batch"><summary>새 수업에 세 문제를 한 번에 가져오기</summary>
+      <p>기존 출제 자료가 없는 Mac 시연 수업에서 ‘학기 수업 보관’을 여세요. 아래 ZIP을 선택하고 ‘파일 확인’에서 3개를 확인한 뒤 ‘비공개 초안으로 복원’을 누르세요. 각 문제는 따로 검증하고 공개합니다.</p>
+      <a download id="allFile" href="instructor/Cafe-3-Instructor-Only.zip">교수자용 세 문제 ZIP 저장</a>
+    </details>
+    <div class="warning">공개 예제를 모두 통과해도 60점이 되는 답안과 수정한 답안을 비교할 수 있습니다.<br>
+      <button id="compare" aria-haspopup="dialog">교수자용 채점 예시 보기</button>
+    </div>
+  </aside>
+</div>
+<footer>학생에게는 <strong>student</strong> 폴더 안의 자료만 전달하세요. 이 페이지와 instructor 폴더에는 정답과 비공개 테스트가 들어 있습니다.</footer>
+</main>
+<dialog id="private" aria-labelledby="dialogTitle">
+  <div class="row dialogHead"><h2 id="dialogTitle">교수자용 채점 예시</h2><button id="close">닫기</button></div>
+  <div class="dialogBody">
+    <div id="notice"><h3>화면 공유를 멈춘 후 확인하세요.</h3><p>다음 화면에는 정답과 비공개 입력이 포함되어 있습니다. 창을 닫으면 다시 가려집니다.</p>
+      <button id="reveal" class="primary">공유 중지 확인 후 답안 보기</button>
+    </div>
+    <div id="answers" hidden>
+      <h3 id="answerTitle" tabindex="-1"></h3>
+      <p id="point"></p>
+      <div id="codePair" class="io">
+        <div class="box"><div class="row"><strong>첫 제출 · 60점</strong><a id="savePartial" download="main.py">main.py 저장</a></div><pre id="partial"></pre></div>
+        <div class="box"><div class="row"><strong>수정 후 · 100점</strong><a id="saveSolution" download="main.py">main.py 저장</a></div><pre id="solution"></pre></div>
+      </div>
+      <p class="small">같은 이름의 파일이 여러 개라면 별도 폴더에 보관하세요. 학생 화면에서 코드 입력란에 각 답안을 옮겨 차례대로 제출하세요.</p>
+      <section id="casePanel" aria-labelledby="caseTitle">
+        <div class="row"><h3 id="caseTitle">항목별 평가와 힌트</h3><select id="casePick" aria-label="채점 항목"></select></div>
+        <div id="caseDetail" aria-live="polite">
+          <p id="result"></p>
+          <div class="io">
+            <div class="box"><small>입력</small><pre id="caseIn"></pre></div>
+            <div class="box"><small>기대 출력</small><pre id="caseOut"></pre></div>
+          </div>
+          <p id="feedback"></p>
+        </div>
+      </section>
+      <p class="small">자동 채점은 프로그램의 출력을 확인합니다. 함수 분리와 예외 처리 방식은 제출 코드에서 직접 확인하세요.</p>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="data">@@lessons@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const lessons = JSON.parse($("data").textContent);
+const plans = [
+  ["주문별 결제 금액을 함수에서 반환합니다. 아메리카노는 2,500원, 라테는 3,500원입니다. 한 주문이 세 잔 이상이면 500원을 한 번 뺍니다.",
+   "함께 생각하기 · 두 잔과 네 잔에서 모두 맞았다면 다음에는 몇 잔으로 시험하면 좋을까요?",
+   "첫 답안은 세 잔을 할인에서 제외합니다. 합계가 3과 같을 때도 500원을 한 번 빼도록 조건을 바꿉니다."],
+  ["공백으로 나눈 항목을 int로 변환하고 1부터 9까지의 정수만 더합니다. 유효한 수량의 합과 나머지 항목의 개수를 순서대로 출력합니다.",
+   "함께 생각하기 · 수량을 정수로 바꿀 수 있다면 모두 유효한 주문일까요?",
+   "첫 답안은 9를 범위에서 제외합니다. 최댓값까지 허용한 뒤 +9와 0009도 같은 수로 처리하는지 확인합니다."],
+  ["단가에 수량을 곱해 총액을 구하고 총액의 5%를 반올림합니다. TOTAL과 POINTS를 두 줄로 출력하고 숫자에 천 단위 쉼표를 넣습니다.",
+   "함께 생각하기 · 품목별로 반올림한 다음 더하면 전체 금액으로 한 번 반올림한 값과 같을까요?",
+   "첫 답안은 소수 부분을 모두 버립니다. 총액을 20으로 나눈 나머지가 10 이상이면 1포인트를 더합니다."]
+];
+let current = 0, example = 0;
+const title = lesson => lesson.title.split(" · ")[1];
+const buttons = lessons.map((lesson,i) => {
+  const el = document.createElement("button");
+  const number = document.createElement("span"), label = document.createElement("span");
+  const topic = document.createElement("small");
+  number.className = "index";
+  number.textContent = lesson.key.slice(0,2);
+  topic.textContent = lesson.topic;
+  label.append(topic,title(lesson));
+  el.append(number,label);
+  el.onclick = () => { location.hash = lesson.key; };
+  $("choices").append(el);
+  return el;
+});
+function showSample(n) {
+  example = n;
+  const t = lessons[current].tests[n];
+  $("first").setAttribute("aria-pressed",String(n===0));
+  $("second").setAttribute("aria-pressed",String(n===1));
+  $("input").textContent = t.input.trimEnd();
+  $("exampleTitle").textContent = t.title;
+  $("output").textContent = "";
+  $("output").hidden = true;
+  $("guess").setAttribute("aria-expanded","false");
+  $("guess").textContent = "출력 확인";
+  $("explain").textContent = t.evaluation;
+}
+$("first").onclick = () => showSample(0);
+$("second").onclick = () => showSample(1);
+$("guess").onclick = () => {
+  const open = $("output").hidden;
+  $("output").hidden = !open;
+  $("guess").setAttribute("aria-expanded",String(open));
+  $("guess").textContent = open ? "다시 가리기" : "출력 확인";
+  $("output").textContent = open ? lessons[current].tests[example].output.trimEnd() : "";
+};
+function reset() {
+  $("answers").hidden = true;
+  $("notice").hidden = false;
+  for (const id of ["partial","solution","caseIn","caseOut","answerTitle","feedback","result","point","casePick"]) $(id).replaceChildren();
+  for (const id of ["savePartial","saveSolution"]) {
+    if ($(id).hasAttribute("href")) URL.revokeObjectURL($(id).href);
+    $(id).removeAttribute("href");
+  }
+}
+function hide() {
+  if ($("private").open) $("private").close();
+  reset();
+}
+function choose() {
+  hide();
+  current = Math.max(0,lessons.findIndex(l => location.hash === "#"+l.key));
+  buttons.forEach((b,i) => b.setAttribute("aria-pressed",String(current===i)));
+  const l = lessons[current];
+  $("selected").textContent = title(l);
+  $("lessonNo").textContent = "학생 실습 "+l.key.slice(0,2)+" · "+l.topic;
+  $("goal").textContent = plans[current][0];
+  $("question").textContent = plans[current][1];
+  $("openLab").href = "student/Autograde-Cafe.html#"+l.key;
+  $("handout").href = "student/Autograde-"+l.key+".zip";
+  $("presetAction").textContent = l.key.slice(0,2)+" 초안 만들기";
+  $("privateFile").href = "instructor/Cafe-"+l.key+"-Instructor-Only.zip";
+  $("privateFile").textContent = "교수자용 "+l.key.slice(0,2)+" ZIP 저장";
+  showSample(0);
+}
+function item() {
+  const i = $("casePick").selectedIndex, t = lessons[current].tests[i];
+  $("result").textContent = (i<3 ? "두 답안 모두 통과" : "수정 후 통과")+" · "+t.evaluation;
+  $("caseIn").textContent = t.input.trimEnd();
+  $("caseOut").textContent = t.output.trimEnd();
+  $("feedback").textContent = "학생 힌트 · "+t.hint;
+}
+$("casePick").onchange = item;
+$("compare").onclick = () => {
+  reset();
+  $("private").showModal();
+  $("private").scrollTop = 0;
+  $("close").focus();
+};
+function showChanges(id, source, other) {
+  const lines = source.split("\n"), comparison = other.split("\n");
+  let start = 0, end = 0;
+  while (start < lines.length && lines[start] === comparison[start]) start++;
+  while (end < Math.min(lines.length,comparison.length)-start && lines.at(-1-end) === comparison.at(-1-end)) end++;
+  $(id).replaceChildren();
+  lines.forEach((line,i) => {
+    if (i) $(id).append("\n");
+    if (i < start || i >= lines.length-end) $(id).append(line);
+    else {
+      const mark = document.createElement("mark");
+      mark.textContent = line;
+      $(id).append(mark);
+    }
+  });
+}
+$("reveal").onclick = () => {
+  const l = lessons[current];
+  $("notice").hidden = true;
+  $("answers").hidden = false;
+  $("answerTitle").textContent = l.title;
+  $("point").textContent = plans[current][2];
+  for (const [name,key] of [["savePartial","partial"],["saveSolution","solution"]]) {
+    showChanges(key,l[key],key === "partial" ? l.solution : l.partial);
+    $(name).href = URL.createObjectURL(new Blob([l[key]],{type:"text/plain;charset=utf-8"}));
+    $(name).setAttribute("aria-label",(key==="partial" ? "60점" : "100점")+" main.py 저장");
+  }
+  l.tests.forEach((t,i) => $("casePick").add(new Option((i+1)+". "+t.title+" · "+(t.public ? "공개" : "비공개")+" "+t.weight+"점",String(i))));
+  $("casePick").selectedIndex = 3;
+  item();
+  $("answerTitle").focus({preventScroll:true});
+};
+$("close").onclick = hide;
+$("private").oncancel = reset;
+$("private").onclose = () => { if (!$("private").open) reset(); };
+window.addEventListener("pagehide",hide);
+window.addEventListener("hashchange",choose);
+choose();
+</script>
+</body>
+</html>

@@ -56,7 +56,7 @@ def test_failed_course_service_creation_releases_lock_and_grader(tmp_path, monke
 
 @pytest.mark.parametrize('extra,expected', [
     ('', (False, 'csv')),
-    ('instructor_assignment_web_enabled,true\n', (True, 'csv')),
+    ('instructor_assignment_web_enabled,true\n', (True, 'web')),
     ('instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n', (True, 'web')),
     ('instructor_assignment_web_enabled,yes\n', None),
     ('roster_bootstrap_mode,web\n', None),

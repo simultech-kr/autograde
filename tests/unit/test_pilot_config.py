@@ -110,6 +110,14 @@ def test_asgi_selection_refuses_unknown_transport_local_grading_or_plain_http(tm
         load_pilot_config(write_config(tmp_path / "pilot.csv", extra=extra))
 
 
+def test_new_instructor_portal_starts_without_sample_courses_or_password_roster(tmp_path):
+    config = load_pilot_config(write_config(tmp_path / "portal.csv", extra=(
+        "web_public_base_url,http://127.0.0.1:18081\nweb_port,18081\n"
+        "instructor_assignment_web_enabled,true\n")))
+    assert config.values["roster_bootstrap_mode"] == "web"
+    assert config.values["seed_pilot_courses"] is False
+
+
 def test_empty_initial_course_list_requires_web_enrollment(tmp_path):
     path = tmp_path / "pilot.csv"
     base = "instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n"

@@ -1,4 +1,4 @@
-// Start check_student_portal_fixture.py --scenario workbench --auth-method course and its Next.js server first.
+// Start check_student_portal_fixture.py --scenario workbench and its Next.js server first.
 // node scripts/check_portal_controls.cjs LOOPBACK_ORIGIN [PLAYWRIGHT_MODULE] [CHROME_EXECUTABLE]
 const assert = require('node:assert/strict');
 const [input, modulePath = 'playwright', executablePath] = process.argv.slice(2);
@@ -69,7 +69,7 @@ async function check(browser, options) {
       await route.continue();
     }, {times:1});
     await student.fill('20260001');
-    await password.fill('000001');
+    await password.fill('synthetic portal password 1');
     await login.click();
     await Promise.race([requestHeld, page.waitForTimeout(8000).then(() => { throw new Error('Synthetic login did not reach its route'); })]);
     const pending = page.locator('form button:disabled');
@@ -132,7 +132,7 @@ async function publishedHandoff(browser) {
     page.setDefaultTimeout(8000);
     await page.goto(grades);
     await page.locator('input[name=student_key]').fill('20260001');
-    await page.locator('input[name=password]').fill('000001');
+    await page.locator('input[name=password]').fill('synthetic portal password 1');
     await page.locator('form').getByRole('button',{name:'로그인',exact:true}).click();
     await page.addLocatorHandler(page.getByRole('dialog'),async()=>page.getByRole('button',{name:'나중에 선택',exact:true}).click());
     await page.getByText('미입력',{exact:true}).waitFor();

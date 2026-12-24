@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · Python 수업 시연</title>
+<style>
+:root{color-scheme:light dark;--ink:#142c44;--muted:#485c70;--back:#f3f6fa;--paper:white;--edge:#cdd8e5;--key:#134fba;--positive:#00684e;--tint:#eaf2ff}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5ff;--muted:#c0cede;--back:#101925;--paper:#172536;--edge:#364961;--key:#a4c6ff;--positive:#7ee0c0;--tint:#223853}}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:17px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1130px;margin:auto;padding:0 clamp(16px,4vw,46px) 45px}
+header,.line,.choices{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}header{padding:19px 0;border-bottom:1px solid var(--edge);color:var(--muted);font-size:15px}
+header strong{color:var(--key);font-size:21px;letter-spacing:-.7px}h1,h2,p{margin:0}h1{text-wrap:balance;font-size:clamp(27px,4vw,39px);letter-spacing:-1px;line-height:1.25;margin:31px 0 10px}h2{font-size:20px;line-height:1.4}
+p,.sub{color:var(--muted)}.choices{margin:19px 0;gap:7px}button,a{font:inherit;font-weight:630;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--edge);border-radius:7px;color:var(--key);text-decoration:none;background:var(--paper);padding:9px 15px;cursor:pointer}
+button:hover,a:hover{border-color:var(--key)}button[aria-pressed=true],a.primary{background:#144cba;color:#fff;border-color:#144cba}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:4px}
+.board{display:grid;grid-template-columns:1.15fr 1fr;background:var(--paper);border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.board section{padding:clamp(17px,3vw,30px);min-width:0}.board section+section{border-left:1px solid var(--edge)}.tag{color:var(--key);font-size:15px;font-weight:650}
+strong.mark{font-size:46px;line-height:1.2;letter-spacing:-2px}small{font-size:15px;color:var(--muted)}.gain{color:var(--positive);font-weight:700}
+code,pre{font:15px/1.75 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#112640;color:#edf3ff;border-radius:7px;padding:15px 12px;margin:18px 0 12px}mark{background:transparent;color:#8eefd1;font-weight:700}
+#lesson{margin:10px 0 14px}#action{color:var(--key);background:var(--tint);padding:14px 16px;border-radius:6px}
+dl{display:flex;margin:0;gap:16px;flex-wrap:wrap}dt{font-size:14px;color:var(--muted)}dd{margin:0;font-weight:700}
+details{padding:12px 0;border-bottom:1px solid var(--edge)}summary{cursor:pointer;font-weight:650;color:var(--key);min-height:44px;padding:9px 0}
+img{display:block;max-width:100%;margin:16px auto}h2.start{margin:25px 0 6px}.bottom{margin:15px 0 8px}.note{font-size:15px;margin-top:12px}.choices button{flex:1;justify-content:center}
+@media(max-width:750px){.board{grid-template-columns:1fr}.board section+section{border:0;border-top:1px solid var(--edge)}body{font-size:16px}.choices button{padding:8px 4px}.bottom a{width:100%;justify-content:center}pre{font-size:clamp(11px,3.2vw,14px)}}
+#lab{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:20px}
+#lab label{font-weight:650}#lab .unit{display:inline-flex;align-items:center;gap:5px}
+#minutes{font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--edge);border-radius:6px;min-height:44px;width:6em;padding:5px 10px;background:var(--paper);color:var(--ink)}
+#minutes:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+#minutes[aria-invalid=true]{border-color:currentColor}
+#lab button{padding:6px 11px;min-width:44px;justify-content:center;white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
+@media(max-width:390px){.board section{padding:14px 10px}pre{padding:13px 7px;font-family:Menlo,Consolas,monospace}}
+#lab .choices{margin:0 0 0 5px}
+#verdict{font-size:16px;margin-top:15px;font-weight:650;color:var(--key)}
+#inputs{font-size:14px;margin-top:8px}#inputs[role=alert]{color:var(--ink);font-weight:670}
+.inst .choices a{font-size:15px}.mark{font-variant-numeric:tabular-nums}
+@media(max-width:570px){#lab .choices{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#lab button{padding:6px 1px;font-size:14px}#versions button{font-size:15px}#lab{justify-content:space-between}}
+</style>
+<main><header><strong>Autograde</strong><span>Python 입문 수업　/　교수자 시연　·　R10.28</span></header>
+<h1>무료 시간이 끝나고 1분이 지나면 얼마일까요?</h1>
+<p>캠퍼스 자전거는 처음 30분이 무료입니다. 이후 10분 단위로 500원씩, 최대 3,000원까지 부과합니다. 1분만 넘어도 한 구간으로 셉니다.</p>
+<div id="lab">
+<label for="minutes">이용 시간</label>
+<span class="unit"><input id="minutes" type="text" value="31" inputmode="numeric" autocomplete="off" aria-describedby="inputs">분</span>
+<div class="choices" role="group" aria-label="예시 입력">
+<button data-value="30">30분</button><button data-value="31">31분</button><button data-value="40">40분</button><button data-value="41">41분</button><button data-value="90">90분</button>
+</div></div>
+<p id="inputs">1~1,440분 중 정수를 입력하세요. 실행 결과만 바뀌고 각 제출본의 채점 점수는 유지됩니다.</p>
+<div class="choices" id="versions" role="group" aria-label="제출 버전 선택"><button id="one" aria-pressed="true">첫 제출　60점</button><button id="two" aria-pressed="false">재제출　100점</button></div>
+<div class="board" aria-live="polite">
+<section><div class="line"><h2 id="version">버전 1</h2><span id="status" class="tag"></span></div>
+<pre>extra_minutes = max(0, minutes - 30)
+<mark id="formula"></mark>
+return min(blocks * 500, 3000)</pre>
+<dl><div><dt>입력</dt><dd id="input">31분</dd></div><div><dt>유료 시간</dt><dd id="extra">1분</dd></div><div><dt>실행 결과</dt><dd id="amount"></dd></div><div><dt>예상 결과</dt><dd id="expected">500원</dd></div></dl><p id="verdict"></p></section>
+<section><div class="line"><span><strong class="mark" id="score"></strong> <small>/ 100점</small></span><span class="gain" id="delta"></span></div><p id="lesson"></p><div id="action"></div></section></div>
+<details id="evidence"><summary id="caption">학생 화면 보기</summary><p>모의 학생으로 로그인해 캡처한 실제 화면입니다. 이미지 안의 버튼은 작동하지 않습니다.</p><img id="first" src="@FIRST@" alt="버전 1, 테스트 3과 4의 오류 및 수정 힌트"><img hidden id="second" src="@SECOND@" alt="버전 2, 100점과 직전 대비 40점 상승"></details>
+<details><summary>두 번째 제출 뒤 최신 점수와 이전 최고점 비교</summary><img src="@SCORES@" alt="두 번째 제출 100점, 이전 최고점 60점, 직전 대비 40점 상승"></details>
+<h2 class="start">실제 채점으로 시연하기</h2>
+<p>위 예시는 채점 결과를 재구성한 미리보기입니다. 실제 실행은 Apple Silicon Mac에서 Python 3.12, Git, Docker Desktop을 준비하고 교수자 ZIP을 새 폴더에 푼 뒤 <b>Start.command</b>를 여세요.</p>
+<div class="choices bottom"><a href="시연-안내.txt">5분 진행 순서</a><a class="primary" href="instructor/Autograde-Python-Class.zip" download>교수자용 Mac ZIP</a><a href="student/starter.zip" download>학생용 시작 파일</a></div>
+<p class="note">교수자 ZIP에는 정답과 비공개 테스트가 들어 있습니다. 학생에게는 <b>student/starter.zip</b>만 전달하세요. 교수자 화면을 공유하지 마세요.</p>
+<details class="inst"><summary>기관 담당자용 설치·복귀 검증</summary>
+<p>R10.28에는 R10.27과 같은 Python 채점 프로그램이 들어 있습니다. 운영에 앞서 별도 시험 장비에서 신규 설치와 이전 버전 복귀를 확인하세요. 기관 설치 파일을 풀고 START-HERE.md의 9절을 참고하세요.</p>
+<div class="choices"><a href="Autograde-Institution-Python.tar.gz" download>기관 설치 파일</a>
+<a href="check-python-institution.pyz" download>검증 도구</a><a href="검증-결과.md">검증 보고서</a><a href="verification/installation.json">설치 기록</a><a href="verification/class-40.json">40명 동시 시험 기록</a><a href="SHA256SUMS">파일 검증값</a></div>
+</details>
+</main><style>[hidden]{display:none!important}</style>
+<script>
+const el=id=>document.getElementById(id);
+let second=false;
+const instructions=el('inputs').textContent;
+const fmt=new Intl.NumberFormat('ko-KR');
+function calculate(minutes, corrected){
+    const extra=Math.max(0,minutes-30);
+    const blocks=Math.floor((extra+(corrected?9:0))/10);
+    return Math.min(blocks*500,3000);
+}
+function runExample(){
+    const raw=el('minutes').value.trim(), m=Number(raw);
+    const valid=/^[0-9]{1,4}$/.test(raw) && m>=1 && m<=1440;
+    el('minutes').setAttribute('aria-invalid',String(!valid));
+    for(const b of document.querySelectorAll('[data-value]')){
+        b.setAttribute('aria-pressed',String(valid && m===Number(b.dataset.value)));
+    }
+    if(!valid){
+        el('inputs').setAttribute('role','alert');
+        el('inputs').textContent='1부터 1,440까지의 정수를 입력하세요. 쉼표와 단위는 빼 주세요.';
+        for(const field of ['input','extra','amount','expected']) el(field).textContent='—';
+        el('verdict').textContent='';
+        return;
+    }
+    el('inputs').removeAttribute('role');
+    el('inputs').textContent=instructions;
+    const fee=calculate(m,second), expected=calculate(m,true);
+    el('input').textContent=fmt.format(m)+'분';
+    el('extra').textContent=fmt.format(Math.max(m-30,0))+'분';
+    el('amount').textContent=fmt.format(fee)+'원';
+    el('expected').textContent=fmt.format(expected)+'원';
+    el('verdict').textContent=fee!==expected?'불일치 · 마지막 '+((m-30)%10)+'분의 요금이 빠졌습니다.':
+        m<=30?'일치 · 무료 시간 안에 반납했습니다.':
+        m>=90?'일치 · 최대 요금 3,000원이 적용됩니다.':
+        (m-30)%10===0?'일치 · 초과 시간이 정확히 10분 단위입니다.':
+        '일치 · 남은 '+((m-30)%10)+'분을 한 구간으로 셌습니다.';
+}
+el('minutes').addEventListener('input',runExample);
+for(const b of document.querySelectorAll('[data-value]')) b.onclick=()=>{
+    el('minutes').value=b.dataset.value;
+    runExample();
+};
+function show(done){
+second=done;
+el('one').setAttribute('aria-pressed',String(!done));el('two').setAttribute('aria-pressed',String(done));
+el('version').textContent=done?'버전 2':'버전 1';
+el('status').textContent=done?'테스트 5개 모두 통과':'테스트 2개 수정 필요';
+el('formula').textContent=done?'blocks = (extra_minutes + 9) // 10':'blocks = extra_minutes // 10';
+runExample();el('score').textContent=done?'100':'60';el('delta').textContent=done?'직전 대비 +40점':'';
+el('lesson').textContent=done?'수정본은 남는 분까지 한 구간으로 셉니다. 40분은 한 구간, 41분은 두 구간입니다.':'첫 답안은 10으로 나눈 몫만 셉니다. 이 계산으로는 31분을 이용해도 무료로 처리합니다.';
+el('action').textContent=done?'이전 최고점은 60점입니다. 이전 버전을 다시 열어 어떤 항목을 고쳤는지 비교할 수 있습니다.':'수정 힌트　40분과 41분을 각각 입력해 보세요. 몫이 같아도 나머지가 있다면 구간 수는 어떻게 달라져야 할까요?';
+el('first').hidden=done;el('second').hidden=!done;
+el('caption').textContent=done?'버전 2 학생 화면 보기 · 항목별 평가':'버전 1 학생 화면 보기 · 평가 요소와 수정 힌트';
+}
+el('one').onclick=()=>show(false);el('two').onclick=()=>show(true);show(false);
+</script></html>

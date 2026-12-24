@@ -1,0 +1,27 @@
+{
+  "schema": "autograde.recovery-trial.v1",
+  "release": "R10.11",
+  "mode": "latest",
+  "passed": true,
+  "synthetic": true,
+  "production_approved": false,
+  "kit_sha256": "b0a1243eb175ec4c4946b9949a3a802105a6cb2c436f7fd1e1cd742325b8fea1",
+  "source_seconds": 47.42,
+  "recovery_seconds": 38.93,
+  "checks": [
+    "separate_host",
+    "source",
+    "tls",
+    "mfa",
+    "integrity",
+    "repeat",
+    "session",
+    "draft",
+    "history",
+    "semester",
+    "material",
+    "logout",
+    "rotation",
+    "withdrawal"
+  ]
+}

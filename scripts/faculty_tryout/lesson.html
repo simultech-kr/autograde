@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<title>31분의 요금 · Python 실습 | Autograde</title>
+<style>@@CSS@@</style></head>
+<body>
+<header><div class="wrap top"><div class="brand"><span aria-hidden="true">&gt;_</span>Autograde</div>
+<span class="context">Python 수업 체험</span>
+<button id="open-record">교수자 화면 보기 <span aria-hidden="true">↗</span></button></div></header>
+<main class="wrap">
+<div class="heading">
+<div><small>PYTHON 3.12　 /　 정수 나눗셈과 올림</small>
+<h1>31분을 타면 얼마일까요?</h1></div><span class="badge">오프라인 실습 · 성적 미반영</span></div>
+<div class="columns">
+<section class="task" aria-labelledby="prompt"><h2 id="prompt">캠퍼스 자전거 대여료</h2>
+<p>이용 시간을 분 단위로 입력하면 대여료를 원 단위로 출력합니다. 예제 코드에서 요금이 잘못 계산되는 줄을 찾아보세요.</p>
+<dl><div><dt>처음 30분</dt><dd>무료</dd></div><div><dt>이후 10분당</dt><dd>500원</dd></div><div><dt>최대 요금</dt><dd>3,000원</dd></div></dl>
+<p class="tip"><b>10분을 다 채우지 않아도</b> 한 구간으로 계산합니다. 31분이면 무료 시간보다 1분 더 이용했으므로 500원입니다.</p>
+<h3>실습 순서</h3>
+<ol><li>코드를 그대로 실행합니다.</li><li>틀린 예제의 출력과 힌트를 확인합니다.</li><li>코드를 수정한 뒤 다시 실행합니다.</li></ol>
+</section>
+<div class="work">
+<section class="editor" aria-label="Python 편집기">
+<div class="bar"><label for="source">main.py</label>
+<input id="file" type="file" accept=".py" hidden>
+<button id="pick">파일 열기</button><button id="save" aria-describedby="privacy">파일 저장</button></div>
+<textarea id="source" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="shortcut"></textarea>
+<div class="bar"><span id="shortcut">Ctrl 또는 ⌘ + Enter</span><button id="restore">처음으로</button><button class="primary" id="run">▶　예제 실행</button><button hidden id="stop">실행 중지</button></div>
+</section>
+<p id="file-error" role="alert" hidden></p>
+<section class="feedback" aria-labelledby="feedback-title"><div class="bar"><h2 id="feedback-title">공개 예제</h2><strong id="result" role="status">실행 전</strong></div>
+<div id="cases"></div>
+<p id="more" hidden></p>
+<button hidden id="apply">힌트대로 한 줄 수정</button></section>
+</div></div>
+<section class="log"><h2>실행 기록</h2><div id="history"></div></section>
+<p class="privacy" id="privacy">코드와 기록은 이 탭에서만 유지됩니다. 공용 PC에 저장한 파일은 다음 사용자에게 보일 수 있습니다. 개인 저장 공간에 보관하고 PC에 남은 사본을 정리하세요.</p>
+<details id="notices"><summary>Python 실행 환경과 오픈소스 고지 14건</summary>
+<p>Python 3.12.7 · Pyodide 0.27.7 · 실행 제한 12초 · 외부 패키지 설치 미지원</p></details>
+<footer>Autograde　/　교수자 체험판 R10.41</footer>
+</main>
+<dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">처음부터 다시 실습할까요?</h2>
+<p>편집한 코드와 실행 기록은 지워집니다. PC에 저장한 파일은 남습니다.</p><div class="actions"><button autofocus data-close>취소</button><button id="confirm-restore" class="primary">코드와 기록 초기화</button></div></dialog>
+<dialog id="import" aria-labelledby="import-title"><h2 id="import-title">저장한 코드 확인</h2><p>현재 편집 내용을 바꿉니다. 신뢰하는 코드인지 먼저 확인하세요. 파일을 열어도 자동으로 실행되지 않습니다.</p>
+<pre id="preview"></pre><div class="actions"><button autofocus data-close>취소</button><button id="confirm-import" class="primary">편집기에 적용</button></div></dialog>
+<dialog id="record" aria-labelledby="demo-title">
+<div class="bar"><h2 id="demo-title">수업에서 사용하는 화면</h2><button id="close-record" autofocus data-close>닫기</button></div>
+<p>시험 서버의 모의 수업 기록입니다. 여기에서 실행한 코드는 서버에 전송되지 않습니다.</p>
+<h3>1　과제를 배포하기 전에</h3><p>예제·학생용 ZIP·실습 서버를 점검하고, 과제마다 연습 자료 배포와 웹 제출을 따로 허용합니다.</p>
+<img src="@@READY@@" alt="과제 사전 점검 세 항목 통과"><img src="@@SETUP@@" alt="연습 ZIP과 웹 공식 제출 모두 허용">
+<h3>2　학생의 제출과 피드백</h3><p>학생은 포털의 제출 창에서 main.py를 선택하고 <b>선택한 파일로 실습</b>을 눌러 이어서 작업합니다. <b>제출 전 확인하기</b>에서 수정한 답안을 검토하고 본인 작성 여부를 확인한 뒤 공식 제출합니다.</p>
+<div class="split"><img src="@@HINT@@" alt="학생이 받는 31분 예제의 실제 채점 피드백">
+<p>포털 채점에는 연습에 없는 비공개 항목도 포함됩니다. 자전거 과제의 첫 공식 점수는 60점이었고 수정 후 100점으로 올랐습니다. 이번 점수와 이전 최고점을 함께 확인할 수 있습니다.</p></div>
+<h3>3　학기 전체 제출물 내려받기</h3><p>다른 모의 과제에서 60점, 100점, 60점 순으로 제출했습니다. 최신 기준은 3차 답안, 공개 최고점 기준은 2차 답안이 포함됩니다. 같은 기준으로 받은 CSV와 ZIP을 대조하면 파일과 성적의 일치 여부를 확인할 수 있습니다.</p>
+<img src="@@CHECK@@" alt="학기 정산 원본 대조 결과 일치">
+</dialog>
+<script type="application/json" id="runtime">@@RUNTIME@@</script>
+<script>@@SCRIPT@@</script></body></html>

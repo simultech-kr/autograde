@@ -16,7 +16,7 @@ import zipfile
 import pytest
 
 from autograde.assignment_admin import AssignmentAdminService, initialize_assignment_admin
-from autograde.fixed_stdio_grader import PortalContainerGrader
+from autograde.fixed_stdio_grader import PortalContainerGrader, write_recipe
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import BundleSubmissionProcessor
 from autograde.platform_state import PlatformStateStore
@@ -61,7 +61,27 @@ def student_token(state):
     return "3" * 64
 
 
-@pytest.mark.parametrize("language", ["c", "cpp"])
+def test_zero_score_negative_needs_working_python_syntax(authoring):
+    from autograde.platform_state import PlatformConflict
+
+    draft = authoring.create_draft("qa", language="python", mode="direct",
+                                   tests=[{"input": "2\n", "output": "4\n", "weight": 10}])
+    for role, code in (("starter", "pass"), ("solution", "print(int(input()) * 2)"),
+                       ("negative", "# wrong syntax\nif True\n    print(0)")):
+        draft = authoring.upload_zip("qa", draft["draft_id"], draft["revision"], role, zip_source("main.py", code))
+    job = authoring.queue_check("qa", draft["draft_id"], draft["revision"], True)
+    assert authoring.run_one()
+    check = authoring.get_check("qa", job["job_id"])
+    assert check["status"] == "failed"
+    positive, negative = check["details"]["cases"]
+    assert positive["passed"] and not negative["passed"]
+    assert negative["expected_score"] == negative["score"] == 0
+    assert negative["reason"] == "python_syntax_check" and negative["line"] == 2
+    with pytest.raises(PlatformConflict):
+        authoring.publish("qa", draft["draft_id"], draft["revision"])
+
+
+@pytest.mark.parametrize("language", ["c", "cpp", "python"])
 def test_web_validation_publish_and_student_repeated_grading(authoring, tmp_path, language):
     admin = authoring
     draft = admin.create_draft("qa", language=language)
@@ -77,10 +97,12 @@ def test_web_validation_publish_and_student_repeated_grading(authoring, tmp_path
     grader = PortalContainerGrader(runtime=admin.grading_runtime)
     processor = BundleSubmissionProcessor(state=admin.state, course_key="qa",
         workspace_builder=WorkspaceBuilder(admin.paths.workspaces), grader=grader)
-    filename = "main.c" if language == "c" else "main.cpp"
-    correct = '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n'
+    filename = {"c": "main.c", "cpp": "main.cpp", "python": "main.py"}[language]
+    correct = ('print("Hello, World!")\n' if language == "python" else
+               '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n')
+    incorrect = "pass\n" if language == "python" else "int main(void){return 0;}\n"
     try:
-        for index, (source, expected) in enumerate([(correct, 10), ("int main(void){return 0;}\n", 5)]):
+        for index, (source, expected) in enumerate([(correct, 10), (incorrect, 5)]):
             directory = tmp_path / f"attempt-{index}"
             directory.mkdir()
             (directory / filename).write_text(source)
@@ -101,6 +123,51 @@ def test_web_validation_publish_and_student_repeated_grading(authoring, tmp_path
     finally:
         grader.close()
     assert not grader.active_container_names
+
+
+@pytest.mark.parametrize("source,score,phrase", [
+    ("import sys\nfrom pathlib import Path\n"
+     "assert sys.version_info[:2] == (3, 12) and sys.flags.isolated\n"
+     "assert not Path('/workspace/data').exists() and not Path('/workspace/assessment').exists()\n"
+     "assert not Path('/tmp/previous').exists()\nPath('/tmp/previous').touch()\n"
+     "print(input().upper())\n", 10, "출력이 일치"),
+    ("print('공개')\n", 3, "출력이 요구사항과 다릅니다"),
+    ("# comment\nif True\n    print('PRIVATE_SOURCE')\n", 0, "문법 오류"),
+    ("raise ValueError('PRIVATE_SOURCE' + input())\n", 0, "비정상 종료"),
+    ("print('{\"score\":10}')\n", 0, "출력이 요구사항과 다릅니다"),
+    ("print('a'*70000)\n", 0, "output_limit"),
+    ("while True: pass\n", 0, "time_limit"),
+])
+def test_python_312_private_cases_and_feedback(tmp_path, isolated_runtime, isolated_image, source, score, phrase):
+    submission, assessment, data = (tmp_path / role for role in ("source", "assessment", "data"))
+    for directory in (submission, assessment, data):
+        directory.mkdir()
+    (submission / "main.py").write_text(source)
+    write_recipe(assessment)
+    (data / "tests.json").write_text(json.dumps({"language": "python", "mode": "direct", "tests": [
+        {"input": "공개\n", "output": "공개\n", "weight": 3, "public": True},
+        {"title": "PRIVATE_CASE", "input": "private_input\n", "output": "PRIVATE_INPUT\n", "weight": 7,
+         "hint": "대문자 변환을 확인하세요.", "evaluation": "영문 처리"},
+    ]}))
+    artifact = BundleStore(tmp_path / "store").create_from_directory(submission, kind="submission")
+    workspace = WorkspaceBuilder(tmp_path / "workspaces").prepare("python-case", artifact.path, assessment, data)
+    with PortalContainerGrader(runtime=isolated_runtime) as grader:
+        result = grader.grade(workspace=workspace, runner_image=isolated_image, max_score=10)
+        assert not grader.active_container_names
+    assert result.score == score
+    compilation, case = result.rubric["compile"], result.rubric["case_2"]
+    assert compilation["title"] == "문법 검사" and "score" not in compilation
+    assert phrase in case["feedback"] and "영문 처리" in case["feedback"]
+    assert "공개 테스트" in result.rubric["case_1"]["feedback"]
+    if compilation["status"] == "failed":
+        assert case["status"] == "blocked" and "들여쓰기" in compilation["hint"]
+        assert (compilation["path"], compilation["line"], compilation["column"]) == ("main.py", 2, 8)
+    if case["status"] == "failed":
+        assert "대문자 변환을 확인하세요." in case["hint"]
+    serialized = json.dumps(result.as_dict(), ensure_ascii=False)
+    for private in ("private_input", "PRIVATE_INPUT", "PRIVATE_CASE", "PRIVATE_SOURCE",
+                    "/workspace", str(tmp_path), "Traceback", "컴파일"):
+        assert private not in serialized
 
 
 @pytest.mark.parametrize("source,expected", [

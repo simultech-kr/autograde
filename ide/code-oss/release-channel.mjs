@@ -113,6 +113,51 @@ export function verifyDocument(envelope, trustedKeys) {
   if (key.asymmetricKeyType !== 'ed25519' || !verify(null, Buffer.from(canonical(envelope.document)), key, Buffer.from(envelope.signature, 'base64'))) fail('Release signature verification failed');
   return envelope.document;
 }
+// The production review is signed as part of the institution approval. Only
+// opaque references travel with the update, never the underlying documents.
+function productionSbom(release) {
+  const profile = release.institutionProfilePath;
+  const name = path.posix.join(path.posix.dirname(profile), 'sbom.cdx.json');
+  const file = release.files.find(entry => entry.path === name);
+  if (path.posix.basename(profile) !== 'institution-profile.json' || file?.type !== 'file'
+    || file.size < 1 || file.size > 8 * 1024 * 1024 || typeof file.sha256 !== 'string')
+    fail('Production requires a signed sbom.cdx.json next to institution-profile.json');
+  return file;
+}
+function requireSeparateKeys(context) {
+  // Compare the actual keys across both trust stores, including rotation aliases.
+  const fingerprints = keys => Object.values(keys).map(pem => {
+    if (typeof pem !== 'string' || !pem.trim().startsWith('-----BEGIN PUBLIC KEY-----')) fail('Public signing keys required');
+    const key = createPublicKey(pem);
+    if (key.asymmetricKeyType !== 'ed25519') fail('Ed25519 public key required');
+    return digest(key.export({type: 'spki', format: 'der'}));
+  });
+  const publishers = new Set(fingerprints(context.publisherKeys)), institution = fingerprints(context.institutionKeys);
+  if (!publishers.size || !institution.length || institution.some(key => publishers.has(key)))
+    fail('Production requires distinct publisher and institution signing keys');
+}
+function reviewTemplate(release, context, releaseSha256, evidenceSha256) {
+  if (typeof context.institutionId !== 'string' || !ID.test(context.institutionId)) fail('Invalid production institution ID');
+  return {kind: 'autograde.ide-license-review.v1', institutionId: context.institutionId,
+    releaseSha256, sbomSha256: productionSbom(release).sha256, evidenceSha256,
+    decision: 'pending', reviewerRef: '', reviewedAt: ''};
+}
+function validateReview(release, approval, context, now) {
+  requireSeparateKeys(context);
+  const review = approval.licenseReview;
+  const expected = reviewTemplate(release, context, approval.releaseSha256, review?.evidenceSha256);
+  if (typeof review?.evidenceSha256 !== 'string' || !HASH.test(review.evidenceSha256)
+    || ['0'.repeat(64), digest(''), expected.releaseSha256, expected.sbomSha256].includes(review.evidenceSha256)
+    || typeof review.reviewerRef !== 'string' || !ID.test(review.reviewerRef)
+    || typeof review.reviewedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(review.reviewedAt)
+    || canonical(review) !== canonical({...expected, decision: 'approved', reviewerRef: review.reviewerRef, reviewedAt: review.reviewedAt}))
+    fail('Production license review is missing, incomplete or mismatched');
+  const reviewed = Date.parse(review.reviewedAt);
+  if (!Number.isFinite(reviewed) || !Number.isFinite(now) || reviewed < Date.parse(release.createdAt)
+    || reviewed > now || reviewed >= Date.parse(approval.expiresAt)
+    || new Date(reviewed).toISOString() !== review.reviewedAt.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z'))
+    fail('Invalid or stale license review date');
+}
 export function authorize(releaseEnvelope, approvalEnvelope, context, now = Date.now()) {
   const release = validateRelease(verifyDocument(releaseEnvelope, context.publisherKeys));
   const approval = verifyDocument(approvalEnvelope, context.institutionKeys);
@@ -123,6 +168,7 @@ export function authorize(releaseEnvelope, approvalEnvelope, context, now = Date
   if (release.platform !== context.platform || release.architecture !== context.architecture
     || !release.serverReleases.includes(context.serverRelease) || !extensionCompatible(release, context)
     || release.institutionProfileSha256 !== context.institutionProfileSha256) fail('Release is incompatible with institution, OS, server or extension');
+  if (context.channel === 'production') validateReview(release, approval, context, now);
   return release;
 }
 function extensionCompatible(release, context) {
@@ -131,12 +177,27 @@ function extensionCompatible(release, context) {
   return context.extensionVersionPolicy === 'institution-approved'
     || context.extensionVersionPolicy === undefined && release.extensionVersion === context.extensionVersion;
 }
-export function verifyPayload(payload, release) {
+export function verifyPayload(payload, release, context) {
   if (canonical(inventory(payload)) !== canonical(release.files)) fail('Release file digest, mode or inventory mismatch');
-  verifyProfile(payload, release);
+  verifyProfile(payload, release, context);
+  if (context?.channel === 'production') {
+    const sbom = productionSbom(release);
+    const raw = regular(path.join(payload, sbom.path), 8 * 1024 * 1024);
+    let bom;
+    try { bom = JSON.parse(raw); } catch { fail('Unreadable CycloneDX SBOM'); }
+    const matches = (ref, version) => {
+      const rows = bom.components.filter(row => row?.['bom-ref'] === ref);
+      return rows.length === 1 && rows[0].version === version;
+    };
+    if (digest(raw) !== sbom.sha256 || bom?.bomFormat !== 'CycloneDX' || bom.specVersion !== '1.6'
+      || !Array.isArray(bom.components) || !matches('autograde-ide', release.ideVersion)
+      || !matches('autograde-extension', release.extensionVersion)) fail('CycloneDX SBOM differs from the approved release');
+  }
 }
-function verifyProfile(payload, release) {
-  if (digest(canonical(json(path.join(payload, relativeFile(release.institutionProfilePath))))) !== release.institutionProfileSha256) fail('Packaged institution profile digest differs from approved profile');
+function verifyProfile(payload, release, context) {
+  const profile = json(path.join(payload, relativeFile(release.institutionProfilePath)));
+  if (digest(canonical(profile)) !== release.institutionProfileSha256) fail('Packaged institution profile digest differs from approved profile');
+  if (context?.channel === 'production' && profile?.institutionId !== context.institutionId) fail('Packaged institution differs from the review target');
 }
 export function nativeSignatureGate(payload, release, context) {
   if (context.channel !== 'production') return {status: 'pilot-unverified', deploymentReady: false};
@@ -199,17 +260,17 @@ function loadStaged(store, id, context, now) {
   const root = stagePath(store, id); realDirectory(root);
   const release = authorize(json(path.join(root, 'release.json')), json(path.join(root, 'approval.json')), context, now);
   if (release.releaseId !== id) fail('Staged release identity mismatch');
-  const payload = path.join(root, 'payload'); verifyPayload(payload, release); return {root, payload, release};
+  const payload = path.join(root, 'payload'); verifyPayload(payload, release, context); return {root, payload, release};
 }
 export function stageRelease({store, payload, releaseEnvelope, approvalEnvelope, context, now}) {
   if (within(path.resolve(payload), path.resolve(store))) fail('Release store must be outside the source payload');
   return locked(store, root => {
-    const release = authorize(releaseEnvelope, approvalEnvelope, context, now); verifyPayload(payload, release);
+    const release = authorize(releaseEnvelope, approvalEnvelope, context, now); verifyPayload(payload, release, context);
     const target = stagePath(root, release.releaseId); if (fs.existsSync(target)) fail('Release already staged; immutable releases cannot be overwritten');
     const temporary = path.join(root, 'releases', `.stage-${randomUUID()}`); fs.mkdirSync(temporary, {mode: 0o700});
     try {
       fs.cpSync(payload, path.join(temporary, 'payload'), {recursive: true, dereference: false, verbatimSymlinks: true, errorOnExist: true});
-      verifyPayload(path.join(temporary, 'payload'), release);
+      verifyPayload(path.join(temporary, 'payload'), release, context);
       exclusiveJson(path.join(temporary, 'release.json'), releaseEnvelope); exclusiveJson(path.join(temporary, 'approval.json'), approvalEnvelope);
       fs.renameSync(temporary, target);
     } finally { fs.rmSync(temporary, {recursive: true, force: true}); }
@@ -229,7 +290,7 @@ export function activateRelease({store, releaseId, context, rollback = false, no
     try {
       beforeSwitch?.(staged);
       atomicJson(stateFile, active);
-      verifyPayload(staged.payload, staged.release); afterSwitch?.(staged);
+      verifyPayload(staged.payload, staged.release, context); afterSwitch?.(staged);
     } catch (error) {
       if (previous) atomicJson(stateFile, previous); else fs.rmSync(stateFile, {force: true});
       throw new Error(`Activation failed; previous selection restored: ${error.message}`);
@@ -280,6 +341,20 @@ export async function launchActive({store, context, nativeGate = nativeSignature
 // Shared by the automatic updater; all mutations keep the same store lock and
 // activation/cleanup gates as manual operator commands.
 export { locked as withReleaseStore, sessionGate as assertSessionIdle, loadStaged as inspectStagedRelease };
+function approvalTarget(args, context) {
+  const release = validateRelease(verifyDocument(json(args.release), context.publisherKeys));
+  if (!['pilot', 'production'].includes(context.channel) || release.platform !== context.platform
+    || release.architecture !== context.architecture || !release.serverReleases.includes(context.serverRelease)
+    || !extensionCompatible(release, context) || release.institutionProfileSha256 !== context.institutionProfileSha256)
+    fail('Cannot approve an incompatible release');
+  return release;
+}
+function evidenceDigest(file) {
+  if (!file) fail('Specify --review-evidence with the external review evidence file');
+  const info = fs.lstatSync(file);
+  if (!info.isFile() || info.nlink !== 1 || !info.size) fail('A nonempty regular evidence file is required');
+  return fileDigest(file);
+}
 async function main(argv) {
   const [command, ...pairs] = argv, args = {};
   if (pairs.length % 2) fail('Arguments must be --name value pairs');
@@ -288,14 +363,27 @@ async function main(argv) {
   let result;
   if (command === 'manifest') result = createRelease(args.payload, json(args.metadata));
   else if (command === 'fingerprint') result = {sha256: digest(canonical(json(args.document)))};
+  else if (command === 'review-request') {
+    if (context.channel !== 'production') fail('Review requests require a production context');
+    const release = approvalTarget(args, context);
+    requireSeparateKeys(context);
+    verifyPayload(args.payload, release, context);
+    result = reviewTemplate(release, context, digest(canonical(release)), evidenceDigest(args['review-evidence']));
+  }
   else if (command === 'approval') {
-    const release = validateRelease(verifyDocument(json(args.release), context.publisherKeys));
+    const release = approvalTarget(args, context);
     result = {kind: 'autograde.institution-approval.v1', institutionId: context.institutionId, releaseSha256: digest(canonical(release)),
       channel: context.channel, notBefore: args['not-before'], expiresAt: args.expires};
     // Validate dates and all compatibility constraints before handing the document to the institution signer.
     if (!Number.isFinite(Date.parse(result.notBefore)) || !Number.isFinite(Date.parse(result.expiresAt)) || Date.parse(result.notBefore) >= Date.parse(result.expiresAt)) fail('Approval validity dates are required');
-    if (release.platform !== context.platform || release.architecture !== context.architecture || !release.serverReleases.includes(context.serverRelease)
-      || !extensionCompatible(release, context) || release.institutionProfileSha256 !== context.institutionProfileSha256) fail('Cannot approve an incompatible release');
+    if (context.channel === 'production') {
+      if (!args['license-review']) fail('Production approval requires --license-review');
+      try { result.licenseReview = JSON.parse(regular(args['license-review'], 4096)); }
+      catch { fail('Invalid license review JSON'); }
+      validateReview(release, result, context, Date.now());
+      if (result.licenseReview.evidenceSha256 !== evidenceDigest(args['review-evidence']))
+        fail('External evidence differs from the license review');
+    } else if (args['license-review'] || args['review-evidence']) fail('Review evidence requires a production context');
   }
   else if (command === 'sign') {
     const info = fs.lstatSync(args.key);
@@ -306,7 +394,7 @@ async function main(argv) {
   else if (command === 'stage') result = stageRelease({store: args.store, payload: args.payload, releaseEnvelope: json(args.release), approvalEnvelope: json(args.approval), context});
   else if (command === 'activate' || command === 'rollback') result = activateRelease({store: args.store, releaseId: args.id, context, rollback: command === 'rollback'});
   else if (command === 'launch') result = await launchActive({store: args.store, context});
-  else fail('Use manifest, fingerprint, approval, sign, verify, stage, activate, rollback or launch');
+  else fail('Use manifest, fingerprint, review-request, approval, sign, verify, stage, activate, rollback or launch');
   if (args.output) exclusiveJson(args.output, result); else process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });

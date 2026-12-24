@@ -3,9 +3,8 @@
 **2026-09-11 변경:** `bundle-add`는 초안만 등록합니다. 아래 다운로드 시험 전에
 `bundle-check`와 `bundle-ready`를 완료하세요. [등록·검증·공개 절차](course-assignment-management.md).
 
-> 이 문서의 교수자 발급 활성화 코드 흐름은 loopback·호환 시험용입니다. 학생이 웹에서
-> 학번과 Autograde 전용 비밀번호를 확인하고 과제를 받는 권장 외부 흐름은
-> [웹 과제 수령 파일럿 가이드](web-assignment-claim-pilot.md)를 사용하세요.
+> 이 문서는 단일 과목 CLI의 로컬 시험용입니다. 새 수업은 [학생 포털의 회원가입·수강 명단 안내](student-membership.md)를 따르세요.
+> 학생은 직접 정한 개인 비밀번호로 로그인하고 IDE에 과제 수령 코드를 입력합니다.
 
 이 가이드는 한 컴퓨터에서 교수자 등록 → VS Code 다운로드 → 직접 제출 → 결과 조회 →
 교수자 dashboard까지 기능을 확인하는 파일럿 절차입니다. GitHub와 Docker/Podman을 사용하지

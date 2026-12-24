@@ -42,7 +42,19 @@ production-safe하게 만들지는 않습니다.
 
 ## 학생 웹·Extension 인증
 
-- 권장 흐름은 active course enrollment별 **Autograde 전용 비밀번호**로 HTTPS 과제 page에서
+### 교수자·학생 포털
+
+- 교수자는 분반별 허용 명단에 학번을 등록합니다. 명단에는 비밀번호를 넣지 않습니다.
+- 학생은 학번과 본인이 정한 8~128자 개인 비밀번호로 가입한 뒤 수업을 신청합니다.
+  본인 확인 코드로 계정 활성화를 마치고 허용 명단과 학번이 일치해야 수강할 수 있습니다.
+- 수업·과제·자료 링크에서도 같은 개인 계정을 사용합니다. 계정 활성화 코드는 웹에서,
+  과제 수령 코드는 IDE에서 사용합니다. [회원가입과 계정 지원 절차](student-membership.md)를 따르세요.
+
+### 별도 단일 과목 CLI 시험 환경
+
+아래 명단 비밀번호 규칙은 `autograde-platform`의 단일 과목 파일럿에만 적용합니다.
+
+- 이 환경에서는 active course enrollment별 **Autograde 전용 비밀번호**로 HTTPS 과제 page에서
   10분·1회용 수령 코드를 발급하는 방식입니다. 학교 포털 비밀번호를 수집·재사용하지 않습니다.
   GitHub numeric user ID/login은 repository 배정·표시 metadata이며 인증 근거가 아닙니다.
 - 전용 비밀번호는 `000000`부터 `999999`까지의 **ASCII 숫자 6자리**만 허용하고, random salt를

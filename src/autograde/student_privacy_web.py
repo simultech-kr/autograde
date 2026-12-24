@@ -73,12 +73,7 @@ def request(portal, method, path, form, cookies, origin):
                         return _json(403, code='invalid_request', message='학생 포털에서 다시 시도하세요.')
                     if form['policy_version'] != POLICY_VERSION:
                         return _json(400, code='invalid_request', message='새 안내 내용을 확인해 주세요.')
-                if member.course_credentials:
-                    result = portal.privacy.overview_for_credentials(member.student_key, member.course_credentials,
-                                                                     allowed_courses=set(portal.services))
-                else:
-                    result = portal.privacy.overview(member.member_verifier, allowed_courses=set(portal.services))
-                # Use the same cached WebSessions as the legacy course pages.
+                result = portal.privacy.overview(member.member_verifier, allowed_courses=set(portal.services))
                 # These reminders last only for this login; no consent is stored.
                 sessions = [(row, portal._session(row['course_key'], cookies)[1]) for row in result['consents']]
                 if dismiss_all:
@@ -118,10 +113,8 @@ def request(portal, method, path, form, cookies, origin):
             return PlatformResponse(303, None, {'Location': f'/courses/{course}/privacy', **portal._login_headers(course, raw)})
         with portal.lock:
             _, session = portal._session(course, cookies)
-            member_verifier = None
-            if session.member_session:
-                _, member, _account = portal.members.session(cookies)
-                member_verifier = member.member_verifier
+            _, member, _account = portal.members.session(cookies)
+            member_verifier = member.member_verifier
             if method == 'POST':
                 expected = {'csrf', 'policy_version'} if dismiss else {'csrf', 'decision', 'policy_version', 'revision'}
                 if set(form) != expected or not all(isinstance(value, str) for value in form.values()):
@@ -132,8 +125,7 @@ def request(portal, method, path, form, cookies, origin):
                     if form['policy_version'] != POLICY_VERSION:
                         raise ValueError('새 안내 내용을 확인한 뒤 선택하세요.')
                     portal.privacy.snapshot(session.credential, member_verifier=member_verifier)
-                    if session.member_session:
-                        member.privacy_prompt_dismissed[course] = POLICY_VERSION
+                    member.privacy_prompt_dismissed[course] = POLICY_VERSION
                     session.privacy_prompt_dismissed = POLICY_VERSION
                     return _json(200, {'dismissed': True, 'policy_version': POLICY_VERSION})
                 if not re.fullmatch(r'0|[1-9][0-9]{0,9}', form['revision']):

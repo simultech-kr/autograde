@@ -25,6 +25,21 @@ internal static class ResultPresentationChecks
             Check(model.Percent == null && model.Score == "점수 미공개" && model.Criteria.Count == 0 &&
                 model.DiagnosticPreview.Count == 0 && !model.Details.Contains("check newline"), "no provisional result leak " + state);
         }
+        var interrupted = JObject.Parse(@"{""submission_id"":""bsub_stopped"",""state"":""infra_failed"",""delivery_mode"":""bundle"",
+          ""failure"":{""code"":""worker_interrupted"",""message"":""PRIVATE_DIAGNOSTICS""},""score"":0,""max_score"":10}");
+        var safe = GradingPoller.ReceiptResult(interrupted);
+        model = ResultPresentation.From(safe);
+        Check(!safe.ToString().Contains("PRIVATE_DIAGNOSTICS") && model.Score == "점수 미공개" &&
+            model.Headline == "채점 중단 · 접수 유지" && model.Details.Contains("bsub_stopped"), "isolated interruption receipt");
+        Check(model.NextStep.Contains("0점으로 처리되지") && model.NextStep.Contains("자동으로 재개되지") &&
+            model.NextStep.Contains("교수자에게 접수번호"), "manual recovery guidance");
+        interrupted["failure"]["code"] = "workspace_preparation_failed";
+        Check(!GradingPoller.IsInterrupted(interrupted), "unavailable source is not an interrupted runtime");
+        interrupted["failure"]["code"] = "sandbox_execution_failed";
+        Check(ResultPresentation.From(GradingPoller.ReceiptResult(interrupted)).NextStep == model.NextStep,
+            "sandbox execution failure has the same manual recovery guidance");
+        interrupted["delivery_mode"] = "git";
+        Check(GradingPoller.ReceiptResult(interrupted)["grading_interrupted"] == null, "legacy git interruption cannot use bundle recovery");
         result["state"] = "published"; result["score"] = 10;
         Check(ResultPresentation.From(result).Headline == "결과 확인이 필요합니다", "contradictory full score with failed criterion");
         result["rubric"] = new JObject();

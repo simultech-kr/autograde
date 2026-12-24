@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src '{{STYLE_HASH}}'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Python 수업 자료 확인 · {{RELEASE}} | Autograde</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header><div><b><span class="mark" aria-hidden="true">&gt;_</span>Autograde</b><span class="tag">Python 수업 · {{RELEASE}}</span></div></header>
+<main>
+<h1>수업용 ZIP을 확인하세요</h1>
+<p class="intro">압축을 풀기 전에 받은 파일을 선택하세요. 파일은 이 기기에서만 읽습니다.</p>
+<div class="columns">
+<section aria-labelledby="inputs">
+<h2 id="inputs">확인 방법</h2>
+<div class="methods" role="group" aria-label="확인 방법">
+<button id="signed" aria-pressed="true">배포자 서명 확인</button>
+<button id="rehearsal" aria-pressed="false">시연본 파일 대조</button>
+</div>
+<p class="hint" id="mode-note"></p>
+<label for="audience">수령 대상</label>
+<select id="audience">
+<option value="student">학생</option>
+<option value="instructor">교수자</option>
+</select>
+<label for="artifact">받은 ZIP 파일</label>
+<p id="expected" class="hint"></p>
+<input type="file" accept=".zip" id="artifact" aria-describedby="expected hint">
+<p id="hint" class="hint"></p>
+<div id="proof">
+<label for="signature">통합본 서명 파일</label>
+<input id="signature" type="file" accept=".sig" aria-describedby="sig-note">
+<p class="hint" id="sig-note">배포 담당자에게 받은 통합본용 delivery.json.sig를 선택하세요.</p>
+<label for="fingerprint">배포자 공개키 지문</label>
+<input id="fingerprint" maxlength="96" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SHA256:…" aria-describedby="key-note">
+<p class="hint" id="key-note">학교에서 다른 경로로 확인한 지문만 입력하세요. 비밀번호나 개인키는 필요 없습니다.</p>
+</div>
+<button type="button" class="primary" id="verify">서명과 파일 확인</button>
+</section>
+<aside aria-labelledby="checks">
+<div class="line"><h2 id="checks">확인 결과</h2><button id="reset">입력 지우기</button></div>
+<div id="result" role="status" data-state="idle" aria-live="polite" aria-atomic="true">
+<h3 id="headline">파일을 선택하세요</h3><p id="explain">수령 대상과 일치하는 ZIP을 선택하세요.</p>
+</div>
+<ol>
+<li id="who"><span>수령 대상과 파일명</span><strong>대기</strong></li>
+<li id="trust"><span>배포자 서명</span><strong>대기</strong></li>
+<li id="content"><span>용량과 파일 내용</span><strong>대기</strong></li>
+</ol>
+<div id="receipt" hidden>
+<h3 id="next-title"></h3>
+<p id="next"></p>
+<details id="digest"><summary>파일명과 SHA-256 보기</summary>
+<b id="checked"></b><code id="hash"></code></details>
+</div>
+</aside>
+</div>
+<details><summary>어떤 파일을 확인할 수 있나요?</summary>
+<p>학교가 미리 확인한 이 화면에서 교수자 통합 ZIP과 학생용 실습 ZIP을 대조합니다. 서버 설치본과 이전 시연본은 해당 자료실의 검증 화면을 사용하세요.</p>
+<p>파일과 함께 받은 지문만으로는 배포자를 확인할 수 없습니다. 서명이 없거나 일치하지 않으면 배포 담당자에게 확인하세요. 시연본 파일 대조는 서명 확인을 대신할 수 없습니다.</p>
+</details>
+<footer>Autograde · 기관 평가용 · 학교의 배포 승인은 별도로 확인하세요.</footer>
+</main>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

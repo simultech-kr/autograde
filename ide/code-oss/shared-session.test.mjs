@@ -380,6 +380,37 @@ test('a launcher signal bounds TERM-ignoring child shutdown without signalling t
   }
 });
 
+for (const remains of [true, false]) {
+  test('denied crash cleanup waits for group disappearance; still present=' + remains, async t => {
+    if (process.platform === 'win32') return t.skip('POSIX detached process supervisor');
+    const f = fixture(t), a = prepareSharedSession(f.layout(), defaults);
+    const child = Object.assign(new EventEmitter(), { pid: 1999000001 });
+    markSessionLaunching(a);
+    recordSessionProcess(a, child.pid);
+    const attempted = [];
+    let alive = true;
+    const realKill = process.kill.bind(process);
+    t.mock.method(process, 'kill', (pid, signal) => {
+      if (Math.abs(pid) !== child.pid) return realKill(pid, signal);
+      if (signal !== 0) attempted.push(signal);
+      const code = pid > 0 || !alive ? 'ESRCH' : 'EPERM';
+      throw Object.assign(new Error(code), {code});
+    });
+    const completion = superviseSharedChild(child, a, {shutdownTimeoutMs: 75});
+    child.emit('close', null, 'SIGKILL');
+    assert.equal(fs.existsSync(a.root), true);
+    if (remains) {
+      await assert.rejects(completion, {code:'EPERM'});
+      assert.equal(fs.existsSync(path.join(a.root, SESSION_MARKER)), true);
+    } else {
+      alive = false;
+      assert.deepEqual(await completion, {code:1, signal:'SIGKILL'});
+      assert.equal(fs.existsSync(a.root), false);
+    }
+    assert.deepEqual(attempted, ['SIGTERM']);
+  });
+}
+
 test('unknown shutdown ownership retains session and lease instead of claiming cleanup', async t => {
   const f = fixture(t), a = prepareSharedSession(f.layout(), defaults); markSessionLaunching(a);
   const child = new EventEmitter(), shutdown = new AbortController();

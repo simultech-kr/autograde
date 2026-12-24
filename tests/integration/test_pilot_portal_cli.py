@@ -34,7 +34,7 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
             f"public_base_url,http://127.0.0.1:{api_port}\nlisten,127.0.0.1\nport,{api_port}\n"
             f"web_public_base_url,http://127.0.0.1:{web_port}\nweb_port,{web_port}\n"
             f"next_web_port,{next_port}\n"
-            f"instructor_assignment_web_enabled,{str(admin_enabled).lower()}\n")
+            f"instructor_assignment_web_enabled,{str(admin_enabled).lower()}\nseed_pilot_courses,true\n")
         roster = tmp_path / "student_roster.csv"
         roster.write_text("course_key,student_key,active,password\ncome3105,001234,true,042731\ncome2201,001234,true,072731\n")
         roster.chmod(0o600)
@@ -131,7 +131,7 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
                     assert all('HTTP 200' in value for value in cards['external']['details'][1:])
             finally:
                 connection.close()
-            # Verify initialization is actually usable through the new web listener.
+            # A per-course password must not issue a student session, even if a CSV exists.
             for course, password in (("come3105", "042731"), ("come2201", "072731")):
                 connection = http.client.HTTPConnection("127.0.0.1", web_port, timeout=5)
                 try:
@@ -144,8 +144,9 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
                         {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
                          "Origin": f"http://127.0.0.1:{web_port}"})
                     response = connection.getresponse()
-                    assert response.status == 200
-                    assert "과제 선택" in response.read().decode()
+                    assert response.status == 403
+                    assert "autograde_member=" not in (response.getheader("Set-Cookie") or "")
+                    assert "과제 선택" not in response.read().decode()
                 finally:
                     connection.close()
             process.terminate()
@@ -153,7 +154,7 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
             assert process.returncode == 0, errors
             assert json.loads(output)["courses"] == ["come3105", "come2201"]
             assert json.loads(output)["workers"] == 4
-            assert json.loads(output)["roster"]["enrollment_count"] == 2
+            assert json.loads(output)["roster"]["enrollment_count"] == (0 if admin_enabled else 2)
         finally:
             if process.poll() is None:
                 process.kill()

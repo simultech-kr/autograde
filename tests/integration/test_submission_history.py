@@ -2,7 +2,7 @@
 import json
 import re
 
-from test_course_portal import portal, claim, connect, request, login, cookie, csrf, WEB
+from test_course_portal import portal, claim, connect, request, login, cookie, csrf, WEB, register_member
 
 
 def accepted(portal, tmp_path):
@@ -51,14 +51,12 @@ def test_history_and_source_deny_other_student_course_and_inactive(portal, tmp_p
     source = f"/v1/submissions/{submission_id}/source"
     for endpoint in (history, source):
         assert request(api, endpoint)[0] == 401
-    _, other_course = connect(api, claim(web, "come2201", "000002"))
+    _, other_course = connect(api, claim(web, "come2201"))
     for endpoint in (history, source):
         assert request(api, endpoint, token=other_course["access_token"])[0] in (403, 404)
     state = services["come3105"].state
-    other = state.upsert_local_student(student_key="20260002", auth_subject="local:20260002")
-    state.upsert_enrollment(student_id=other.id, course_key="come3105")
-    services["come3105"].set_student_password(student_key="20260002", password="123456")
-    _, other_session = connect(api, claim(web, "come3105", "123456", "20260002"))
+    register_member(state, "20260002", ["come3105"])
+    _, other_session = connect(api, claim(web, "come3105", student="20260002"))
     assert json.loads(request(api, history, token=other_session["access_token"])[2])["submissions"] == []
     assert request(api, source, token=other_session["access_token"])[0] == 404
     credential = state.get_student_password_credential(course_key="come3105", student_key="20260001")

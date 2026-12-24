@@ -69,11 +69,11 @@ def http_setup(setup):
 
 def test_actual_csv_multipart_preview_then_apply(http_setup):
     server, browser, state, courses, students, assignments = http_setup
-    mime, body = multipart([('csrf', browser.csrf), ('auto_generate', 'yes'),
-                            ('file', b'student_key,active,password\n001,true,\n')])
-    status, headers, html = send(server, BASE + '/students/import/preview', body, mime, browser=browser)
+    mime, body = multipart([('csrf', browser.csrf), ('mode', 'add'),
+                            ('file', b'student_key\n0001\n')])
+    status, headers, html = send(server, BASE + '/registrations/roster', body, mime, browser=browser)
     assert status == 200, html
-    assert b'/students/import/apply' in html
+    assert b'/registrations/roster/confirm' in html
     assert headers['Referrer-Policy'] == 'same-origin'
     assert headers['Cache-Control'] == 'no-store'
     assert not students.list_students('come2201')
@@ -181,18 +181,18 @@ def test_authenticated_grading_template_download_and_upload(http_setup):
                                                          (AUTH, None, 403), (AUTH, 'null', 403)])
 def test_reject_auth_before_reading_oversized_upload(http_setup, authorization, origin, expected):
     server, browser, *_ = http_setup
-    status, _, _ = send(server, BASE + '/students/import/preview', b'', 'multipart/form-data; boundary=x',
+    status, _, _ = send(server, BASE + '/registrations/roster', b'', 'multipart/form-data; boundary=x',
                          browser=browser, authorization=authorization, origin=origin, length=9 * 1024 * 1024)
     assert status == expected
 
 
 def test_limits_and_truncated_upload_leave_no_enrollment(http_setup):
     server, browser, state, courses, students, _ = http_setup
-    status, _, _ = send(server, BASE + '/students/import/preview', b'', 'multipart/form-data; boundary=x',
+    status, _, _ = send(server, BASE + '/registrations/roster', b'', 'multipart/form-data; boundary=x',
                          browser=browser, length=2 * 1024 * 1024)
     assert status == 413
     mime, body = multipart([('csrf', browser.csrf), ('file', b'private-invalid-csv')], ending=False)
-    status, _, html = send(server, BASE + '/students/import/preview', body, mime, browser=browser)
+    status, _, html = send(server, BASE + '/registrations/roster', body, mime, browser=browser)
     assert status == 400 and b'private-invalid-csv' not in html
     assert not students.list_students('come2201')
 
@@ -209,7 +209,7 @@ def test_parser_rejects_duplicate_unknown_and_oversized_parts(fields):
 
 def test_plaintext_student_form_limits_unchanged(http_setup):
     server, browser, *_ = http_setup
-    status, _, _ = send(server, '/courses/come2201/login', urlencode({'password': 'bad\nvalue'}).encode(),
+    status, _, _ = send(server, '/student/login', urlencode({'password': 'bad\nvalue'}).encode(),
                          'application/x-www-form-urlencoded', browser=browser)
     assert status == 400
 

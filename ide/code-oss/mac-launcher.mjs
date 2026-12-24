@@ -70,11 +70,12 @@ export function macLaunchSpec(bundle, layout, inherited = process.env) {
     args: [bundle.source, '--user-data-dir', path.join(layout.runtime, 'user-data'),
       '--extensions-dir', path.join(layout.runtime, 'extensions'), '--new-window',
       '--shared-data-dir', path.join(layout.runtime, 'shared-data'),
+      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
       '--disable-extension=vscode.vscode-api-tests', layout.workspace],
     options: { cwd: bundle.source, detached: true, shell: false, stdio: 'ignore',
       env: { ...learnerEnvironment(layout, cleanLaunchEnvironment(inherited)),
-        TMPDIR: temp, TMP: temp, TEMP: temp, VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development' } },
+        TMPDIR: temp, TMP: temp, TEMP: temp, VSCODE_CLI: '1', NODE_ENV: 'production' } },
   };
 }
 
@@ -86,7 +87,12 @@ export async function runMacSession(bundle, { runtimeBase = macRuntimeBase(), in
   let layout = sharedSessionLayout(runtimeBase, 'shared-mac-seat', bundle.manifest.policy);
   const spec = macLaunchSpec(bundle, layout, inherited);
   if (discovery) spec.options.env.AUTOGRADE_DISCOVERY_PROFILE_PATH = discovery.path;
-  layout = prepareSharedSession(layout, {...bundle.defaults, 'autograde.discovery.enabled': true, ...discovery?.settings});
+  // The local rehearsal passes null explicitly. An absent institution file on a
+  // regular lab seat still permits discovery, using the bundled public defaults.
+  const discoverySettings = discoveryProfilePath === null
+    ? {'autograde.discovery.enabled': false, 'autograde.discovery.trustedServers': []}
+    : {'autograde.discovery.enabled': true, ...discovery?.settings};
+  layout = prepareSharedSession(layout, {...bundle.defaults, ...discoverySettings});
   try {
     // Do not silently start a student next to retained data from an older mode.
     if (layout.preservedLegacyProfiles) throw new Error('이전 개인 실습 폴더가 남아 있습니다. 담당자가 보관 위치를 정리한 뒤 다시 시작해 주세요.');

@@ -225,7 +225,7 @@ def _revision_controls(ui, course, material, session, filters=None, recovery_act
 def listing(ui, course, session):
     path = _path(ui, course)
     body = ('<p>시험지·개별 피드백·실습 자료를 학번에 맞춰 배포합니다. '
-            '학생은 학번·전용 비밀번호로 로그인하여 자신에게 배정된 PDF 또는 ZIP만 내려받습니다. '
+            '학생은 학생 포털에 학번과 개인 비밀번호로 로그인하여 자신에게 배정된 PDF 또는 ZIP만 내려받습니다. '
             '자료 배포는 과제 수락·제출·자동 채점과 별도입니다.</p>'
             '<p>1. 안내·기간 저장 → 2. 학번별 파일 등록·대상 확인 → 3. 공개</p>')
     body += '<div class="material-share">' + _student_link(ui, course) + '<p class="hint">링크 주소를 복사해 학생에게 안내하세요. 학생은 본인에게 배정된 자료만 확인합니다.</p></div>'

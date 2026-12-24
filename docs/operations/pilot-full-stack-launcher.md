@@ -20,6 +20,35 @@
 
 이전 실행기에서 Node.js 26에 대해 `>=24.0.0 <25` 오류가 표시되었다면 수정된 저장소 코드를 적용한 뒤 `--build`로 다시 시작합니다. 버전 검사를 삭제하거나 기존 CSV를 변경할 필요는 없습니다. Node 주 버전을 바꿀 때도 `--build`로 의존성과 빌드를 다시 준비합니다.
 
+## 가상환경 오류로 시작이 중단될 때
+
+셸 실행기는 저장소의 `.venv/pyvenv.cfg`, `.venv/bin/python`과 실제로 선택된 Python 가상환경이 일치하는지 확인합니다.
+설정 파일이 사라지면 `.venv/bin/python`이 남아 있어도 시스템 Python으로 실행될 수 있습니다.
+이때 기존 폴더를 삭제하거나 그 경로로 `pip install`을 실행하지 마세요. 셸 실행기는 가상환경을 자동 수정하지 않습니다.
+
+**다른 정상 서버 가상환경이 있는 경우** 저장소 루트에서 해당 환경의 Python을 직접 지정합니다.
+아래 경로와 CSV를 실제 값으로 바꿉니다. `--isolated`를 사용하던 서버라면 점검과 실제 실행에 같은 옵션을 추가합니다.
+
+```sh
+/path/to/venv/bin/python scripts/run_portal.py --config pilot/portal.https.local --check
+```
+
+**새 환경이 필요한 경우** 저장소 루트에서 빈 전용 폴더를 만들고 그 안에만 의존성을 설치합니다.
+아래는 내장 서버의 로컬 채점용 예시입니다. 컨테이너 채점은 마지막 명령에 `--isolated`를 추가하세요. `http_server,uvicorn-asgi`인 경우에는 패키지 설치도 `-e '.[server]'`로 바꿔야 합니다. [ASGI 설치와 복귀](asgi-portal.md)에 별도 환경에서 사용하는 전체 명령이 있습니다. 아래 명령은 기존 `.venv`, 운영 데이터, 시스템 Python을 변경하지 않습니다. 첫 줄에 출력되는 새 경로를 기록하세요.
+
+```sh
+portal_env="$(mktemp -d "$HOME/autograde-portal.XXXXXXXX")" &&
+  printf '%s\n' "$portal_env" &&
+  python3 -m venv "$portal_env" &&
+  "$portal_env/bin/python" -c 'import sys; sys.exit(sys.prefix == sys.base_prefix)' &&
+  "$portal_env/bin/python" -m pip install -e . &&
+  "$portal_env/bin/python" -m pip check &&
+  "$portal_env/bin/python" scripts/run_portal.py --config pilot/portal.https.local --check
+```
+
+점검을 통과하면 같은 명령의 마지막 줄에서 `--check`를 빼고 실행합니다. 기존 웹 빌드가 없다면 `--build`를 사용합니다.
+별도 환경을 계속 사용할 때는 셸 실행기 대신 해당 환경의 Python으로 `scripts/run_portal.py`를 실행합니다.
+
 ## 실행 전 확인과 종료
 
 ```sh
@@ -36,6 +65,8 @@ Python의 API·웹 listen 주소와 포트는 지정한 CSV에서 읽습니다. 
 
 실행기는 두 서버의 준비 상태를 확인하고 접속·상태 확인 주소를 출력합니다. 실행기 메시지는 `[launcher]` 접두사로 구분하고 각 서버의 로그는 현재 터미널의 표준 출력·표준 오류로 전달합니다. 로그 파일은 자동 생성하지 않습니다. 터미널에서 `Ctrl+C`를 누르면 이 실행기가 시작한 프로세스만 종료하며, 정상 종료를 최대 90초 기다린 뒤 남은 프로세스를 정리합니다. 시작·종료 대기 시간은 `--startup-timeout`·`--stop-timeout`으로 초 단위 지정할 수 있으며 기본값은 각각 90초입니다.
 
+CSV에 `http_server,uvicorn-asgi`를 선택하고 `--isolated`로 실행한 경우, 종료 시 Python 포털에 먼저 종료 신호를 보냅니다. 포털이 현재 제출 접수와 Git 저장, 채점 작업을 마치는 동안 해당 작업의 하위 프로세스는 계속 실행할 수 있습니다. 포털이 종료되거나 유예 시간이 끝나면 남은 하위 프로세스를 정리합니다. Next.js는 종료 요청과 동시에 하위 프로세스까지 종료 신호를 받습니다. 시연이나 수업을 끝낼 때는 마지막 제출 결과를 확인하고 중지한 뒤 실행기가 종료될 때까지 기다리세요.
+
 시작 중 어느 서버든 준비되지 못하면 함께 시작한 프로세스를 정리합니다. 준비 완료 후 Python 서버가 종료되면 Next.js도 종료합니다. 준비 완료 후 Next.js만 종료되면 장애를 알리고 Python 서버를 계속 유지해 기존 학생 제출 API와 Python 포털을 사용할 수 있게 합니다. 웹을 복구하려면 운영 상황을 확인한 뒤 정상 종료하고 다시 실행합니다.
 
 ## 기존 HTTPS 주소에 연결
@@ -44,13 +75,18 @@ Python의 API·웹 listen 주소와 포트는 지정한 CSV에서 읽습니다. 
 
 시작 안내는 현재 저장소의 `config/nginx-autograde-next.locations.conf.example`을 가리키는 절대 include 경로를 출력합니다. 해당 설정을 검토한 뒤 기존 웹 **20010 `server` 블록 안**에 추가합니다. API 20000 블록에는 추가하지 않습니다. 기존 도메인·인증서·학생 제출 경로는 유지합니다.
 
-해당 include는 `http` 문맥에 정의된 `portal_web` 요청 제한 영역을 필요로 합니다. [기존 포털 예제](../../config/nginx-autograde-portal.conf.example)와 같이 정의되어 있는지 확인하고, 이미 있으면 중복 추가하지 않습니다.
+같은 교실의 여러 PC가 한 IP를 쓸 때 화면 파일을 받느라 로그인 한도를 소진하지 않도록 요청 종류별로 영역을 분리합니다. **include를 교체하거나 Git에서 직접 참조한 설정을 다시 불러오기 전에** 아래 네 영역을 `http` 문맥에서 확인하세요. [포털 예제](../../config/nginx-autograde-portal.conf.example)에 이미 있는 항목은 중복 추가하지 않습니다. 이 설정은 `server` 블록 바깥에 둡니다.
 
 ```nginx
 limit_req_zone $binary_remote_addr zone=portal_web:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=portal_pages:2m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=portal_assets:2m rate=120r/s;
+limit_conn_zone $binary_remote_addr zone=portal_asset_connections:2m;
 ```
 
 [Next.js 경로 예제](../../config/nginx-autograde-next.locations.conf.example)는 `/app`·`/app/`을 `127.0.0.1:18082`로, Python 웹 API를 `127.0.0.1:18081`로 전달합니다. 실제 CSV의 `next_web_port` 또는 `listen`·`web_port`가 다르면 설치할 include의 upstream도 각각 실제 주소와 일치시켜야 합니다. `/instructor/api/v1/`·`/student/api/`는 Python 웹 주소를 사용하며 Next.js용 포트로 바꾸지 않습니다. 실행기는 예제 파일의 포트를 자동 수정하지 않습니다.
+
+분반 직접 링크를 사용하는 수업은 [수령 코드 발급 경로 설정](asgi-portal.md#분반-링크의-수령-코드-발급)도 확인하세요. 이 경로와 `portal_course` 영역은 포털 전체 예제에 있으며 Next.js include만 바꾸면 적용되지 않습니다.
 
 설정을 확인한 뒤 운영자가 적용합니다.
 

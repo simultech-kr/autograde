@@ -122,8 +122,8 @@ def test_batch_updates_only_changed_student_and_adds_new_recipient_without_repub
     path = publish_material(env, filename="students.zip", batch=True,
                             content=zip_bytes([("20260001.pdf", PDF), ("20260002.pdf", OTHER_PDF)]))
     first = student_login(env)
-    second = student_login(env, key="20260002", password="234567")
-    added = student_login(env, key="20260003", password="345678")
+    second = student_login(env, key="20260002")
+    added = student_login(env, key="20260003")
     assert_file(first.post(download_path(path)))
     assert_file(second.post(download_path(path)), content=OTHER_PDF)
     assert added.post(download_path(path))[0] == 404

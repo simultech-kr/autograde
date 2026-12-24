@@ -3,9 +3,9 @@
 Run the production Next server separately, then run this script. All accounts,
 submissions and marks are synthetic. Stopping this process deletes its database.
 
-For the student workbench, use --scenario workbench --auth-method course.
-For paired instructor/student acceptance, use --scenario roles --auth-method course.
-Open http://127.0.0.1:18186/app/student and sign in with 20260001 / 000001.
+For the student workbench, use --scenario workbench.
+For paired instructor/student acceptance, use --scenario roles.
+Open http://127.0.0.1:18186/app/student and sign in with 20260001 / synthetic portal password 1.
 The Next listener defaults to 127.0.0.1:18185; this script never builds or starts it.
 """
 import argparse
@@ -24,9 +24,8 @@ import zipfile
 import check_nextjs_pilot as pilot
 from autograde.student_materials import StudentMaterialService
 
-STUDENT_PASSWORD = 'synthetic portal password'
+STUDENT_PASSWORD = pilot.student_password(1)
 STUDENT_KEY = '20260001'
-COURSE_PASSWORD = '000001'
 
 
 def accept_assignment(api, credential, assignment):
@@ -37,16 +36,12 @@ def accept_assignment(api, credential, assignment):
     return api.exchange_device_authorization({'device_code': device['device_code']})['access_token']
 
 
-def seed(fixture, *, auth_method='member', scenario='basic'):
+def seed(fixture, *, scenario='basic'):
     for key, name in [('come2201', '소프트웨어 설계'), ('come3105', '시스템 프로그래밍')]:
         fixture.courses.update_course(key, name=name)
     credential = fixture.state.get_student_password_credential(student_key='20260001', course_key='come2201')
-    if auth_method == 'member':
-        fixture.portal.members.store.register('20260001', STUDENT_PASSWORD, credential=credential)
     fixture.portal.members.store.upload_eligibility('come3105', b'student_key\n20260001\n')
     if scenario == 'priorities':
-        if auth_method != 'member':
-            raise ValueError('Student priorities fixture requires member authentication')
         data = seed_workbench(fixture, past_assignments=101)
         accept_assignment(fixture.services[pilot.COURSE], credential, data['assignments']['urgent'])
         # A saved result link may outlive the instructor's publication.
@@ -187,7 +182,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=18186)
     parser.add_argument('--next-port', type=int, default=18185)
-    parser.add_argument('--auth-method', choices=('member', 'course'), default='member')
     parser.add_argument('--scenario', choices=('basic', 'workbench', 'roles', 'priorities'), default='basic')
     options = parser.parse_args()
     if not 1024 <= options.port <= 65535 or not 1024 <= options.next_port <= 65535:
@@ -201,7 +195,7 @@ def main():
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     with tempfile.TemporaryDirectory(prefix='autograde-student-portal-') as root, ExitStack() as stack:
         fixture = pilot.PilotFixture(Path(root))
-        metadata = seed(fixture, auth_method=options.auth_method, scenario=options.scenario)
+        metadata = seed(fixture, scenario=options.scenario)
         backend = stack.enter_context(pilot.serving(fixture.portal, origin))
         ide_backend = stack.enter_context(pilot.serving(fixture.api, origin))
         class Proxy(BaseHTTPRequestHandler):
@@ -245,9 +239,8 @@ def main():
         proxy = ThreadingHTTPServer(('127.0.0.1', options.port), Proxy)
         thread = threading.Thread(target=proxy.serve_forever, daemon=True)
         thread.start()
-        password = COURSE_PASSWORD if options.auth_method == 'course' else STUDENT_PASSWORD
-        print(json.dumps({'url': origin+'/app/student', 'auth_method': options.auth_method,
-            'student_key': STUDENT_KEY, 'password': password, 'course_key': pilot.COURSE,
+        print(json.dumps({'url': origin+'/app/student',
+            'student_key': STUDENT_KEY, 'password': STUDENT_PASSWORD, 'course_key': pilot.COURSE,
             'scenario': options.scenario, 'fixture': metadata}, ensure_ascii=False), flush=True)
         try:
             stop.wait()

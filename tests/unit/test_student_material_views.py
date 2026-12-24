@@ -7,15 +7,18 @@ from types import SimpleNamespace
 import pytest
 
 from autograde import instructor_student_materials as instructor
+from autograde import student_exam_portal as exam
 from autograde import student_material_portal as student
+from autograde import student_registration_web as registration
 from autograde.instructor_web import InstructorWeb
 from autograde.platform_portal import CoursePortal
-from autograde.platform_service import PlatformAPIError, PlatformFileResponse, PlatformResponse
+from autograde.platform_service import PlatformFileResponse, PlatformResponse
 from autograde.platform_state import PlatformNotFound
 
 
 ID = 'mat_' + 'a' * 32
 BASE = '/courses/come2201/materials'
+DOWNLOAD_VIEWS = [(student, 'materials', ID), (exam, 'exam-papers', 'ep_' + 'a' * 32)]
 WEB = 'https://grade.example.edu:20010'
 COURSE = {'course_key': 'come2201', 'status': 'active'}
 MATERIAL = dict(material_id=ID, title='Individual <script>paper</script>', instructions='Read <b>carefully</b>',
@@ -90,21 +93,30 @@ def ui():
 
 
 @pytest.fixture
-def portal():
-    service = MaterialService()
-    session = SimpleNamespace(credential=SimpleNamespace(student_id=7, student_key='0001'),
-                              csrf='csrf-token', member_session=False)
-    obj = SimpleNamespace(student_materials=service, web_url=WEB, services={'come2201': object()},
-                          courses=None, lock=nullcontext(), exam_papers=object(), sessions={'session': session},
-                          members=None, secret=b'synthetic-cookie-secret',
-                          _page=CoursePortal._page, _course_label=lambda key: 'COME2201',
-                          _session=lambda course, cookies: ('session', session))
+def portal(monkeypatch):
+    # Keep persistence out of the view tests, but exercise the actual shared
+    # membership cookies, course sessions and revocation on both download pages.
+    account = dict(student_id=7, student_key='0001', verified=True, password_hash='synthetic')
+    credential = SimpleNamespace(**account, locked_until=None)
+    state = SimpleNamespace(get_student_password_credential=lambda **kwargs: credential)
+    store = SimpleNamespace(state=state, account=lambda key: account)
+    monkeypatch.setattr(registration, 'StudentRegistration', lambda state: store)
+    obj = SimpleNamespace(student_materials=MaterialService(), web_url=WEB,
+                          services={'come2201': SimpleNamespace(state=state)}, clock=lambda: 100,
+                          courses=None, lock=nullcontext(), exam_papers=object(), sessions={},
+                          secret=b's' * 32, _page=CoursePortal._page,
+                          _course_label=lambda key: 'COME2201')
+    obj.members = registration.StudentMembership(obj)
+    obj._session = obj.members.course_session
     obj._cookie = lambda course, raw, **kwargs: CoursePortal._cookie(obj, course, raw, **kwargs)
     obj._login_headers = lambda course, raw: CoursePortal._login_headers(obj, course, raw)
     obj._revoke_browser_sessions = lambda cookies: CoursePortal._revoke_browser_sessions(obj, cookies)
-    obj._logout_session = lambda *args, **kwargs: CoursePortal._logout_session(obj, *args, **kwargs)
+    token = obj.members.start(account, {})
+    obj.cookies = {'autograde_member': token}
+    _, session = obj._session('come2201', obj.cookies)
+    obj.csrf = session.csrf
     obj._entry = lambda course, message='', status=200, **kwargs: PlatformResponse(status, {'entry': kwargs, 'message': message}, {})
-    obj._login_session = lambda course, form, cookies, **kwargs: ('session-token', session)
+    obj._login_session = lambda course, form, cookies, **kwargs: (token, session)
     obj._student_nav = lambda course, current: CoursePortal._student_nav(obj, course, current)
     return obj
 
@@ -217,7 +229,7 @@ def test_instructor_download_uses_numeric_recipient_and_safe_attachment_filename
 
 
 def test_student_listing_uses_authenticated_student_and_escape(portal):
-    response = student.request(portal, 'GET', BASE, {}, {}, None)
+    response = student.request(portal, 'GET', BASE, {}, portal.cookies, None)
     assert response.status == 200
     assert portal.student_materials.calls == [('list_for_student', 'come2201', 7)]
     assert '0001.pdf' in response.body
@@ -231,45 +243,54 @@ def test_student_listing_uses_authenticated_student_and_escape(portal):
 
 
 def test_student_download_receives_own_file_and_session_identity(portal):
-    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', {'csrf': 'csrf-token'}, {}, WEB)
+    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', {'csrf': portal.csrf}, portal.cookies, WEB)
     assert isinstance(response, PlatformFileResponse)
     assert response.content_type == 'application/pdf'
     assert portal.student_materials.calls == [('download', 'come2201', ID, 7)]
     assert 'filename*=UTF-8\'\'0001.pdf' in response.headers['Content-Disposition']
 
 
-@pytest.mark.parametrize('form', [{'csrf': 'wrong'}, {'csrf': 'csrf-token', 'student_id': '8'}, {'csrf': ['csrf-token']}])
-def test_student_download_rejects_csrf_or_student_selector(portal, form):
-    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', form, {}, WEB)
+@pytest.mark.parametrize('overrides', [{'csrf': 'wrong'}, {'student_id': '8'}, {'csrf': ['csrf-token']}])
+def test_student_download_rejects_csrf_or_student_selector(portal, overrides):
+    form = {'csrf': portal.csrf, **overrides}
+    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', form, portal.cookies, WEB)
     assert response.status == 403
     assert not portal.student_materials.calls
 
 
 @pytest.mark.parametrize('origin', [None, 'null', 'https://grade.example.edu', 'https://attacker.example'])
 def test_student_download_rejects_wrong_origin(portal, origin):
-    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', {'csrf': 'csrf-token'}, {}, origin)
+    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', {'csrf': portal.csrf}, portal.cookies, origin)
     assert response.status == 403
     assert not portal.student_materials.calls
 
 
-def test_student_get_download_denied_and_post_login_redirects(portal):
-    response = student.request(portal, 'GET', f'{BASE}/{ID}/download', {}, {}, None)
+@pytest.mark.parametrize('view,section,resource', DOWNLOAD_VIEWS)
+def test_student_get_download_denied_and_post_login_redirects(portal, view, section, resource):
+    base = f'/courses/come2201/{section}'
+    target = f'{base}/{resource}/download'
+    response = view.request(portal, 'GET', target, {}, portal.cookies, None)
     assert response.status == 405
-    response = student.request(portal, 'POST', BASE + '/login', {}, {}, WEB)
-    assert response.status == 303 and response.headers['Location'] == BASE
+    response = view.request(portal, 'POST', base + '/login', {}, {}, WEB)
+    assert response.status == 303 and response.headers['Location'] == base
     assert response.headers['Set-Cookie'] == (
-        'autograde_portal_come2201=; Path=/courses/come2201; Max-Age=0; HttpOnly; SameSite=Lax; Secure',
-        'autograde_portal_come2201=session-token; Path=/; Max-Age=600; HttpOnly; SameSite=Lax; Secure',
+        'autograde_portal_come2201=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure',
+        'autograde_member_entry=; Path=/student; Max-Age=0; HttpOnly; SameSite=Lax; Secure',
+        f'autograde_member={portal.cookies["autograde_member"]}; Path=/; Max-Age=600; HttpOnly; SameSite=Lax; Secure',
     )
 
 
-def test_expired_session_returns_material_login_and_logout_invalidates(portal):
-    response = student.request(portal, 'POST', BASE + '/logout', {'csrf': 'csrf-token'}, {}, WEB)
-    assert response.status == 200 and response.body['entry']['destination'] == 'materials'
-    assert portal.sessions == {}
-    def expired(*args):
-        raise PlatformAPIError(403, 'expired', 'expired')
-    portal._session = expired
-    response = student.request(portal, 'POST', f'{BASE}/{ID}/download', {'csrf': 'csrf-token'}, {}, WEB)
-    assert response.status == 403 and response.body['entry']['destination'] == 'materials'
+@pytest.mark.parametrize('view,section,resource', DOWNLOAD_VIEWS)
+def test_logout_revokes_member_and_course_session_before_next_download(portal, view, section, resource):
+    base = f'/courses/come2201/{section}'
+    response = view.request(portal, 'POST', base + '/logout', {'csrf': portal.csrf}, portal.cookies, WEB)
+    assert response.status == 303 and response.headers['Location'] == '/student'
+    assert response.headers['Set-Cookie'] == (
+        'autograde_member_entry=; Path=/student; Max-Age=0; HttpOnly; SameSite=Lax; Secure',
+        'autograde_member=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure',
+    )
+    assert not portal.sessions and not portal.members.sessions
+    target = f'{base}/{resource}/download'
+    response = view.request(portal, 'POST', target, {'csrf': portal.csrf}, portal.cookies, WEB)
+    assert response.status == 403 and response.body['entry']['destination'] == section
     assert not portal.student_materials.calls

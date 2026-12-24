@@ -1,0 +1,83 @@
+<style>
+h1,h2{text-wrap:balance}
+.head p{max-width:44em}
+.items article h2{margin:3px 0 6px;font-size:18px}
+.items article small{font-size:13px;font-weight:700;color:var(--accent)}
+.example{margin-top:16px;grid-template-columns:1fr 1.4fr}
+.example figure{margin:0;padding:18px 22px;background:var(--tint)}
+figcaption{font-weight:650}
+pre{margin:10px 0 0;font:17px/1.5 monospace;white-space:pre-wrap}
+.example details p{margin:0;padding:0 20px 16px}
+.example details pre{margin:0;padding:0 20px 12px;color:var(--yes)}
+.example summary,footer summary{grid-template-columns:minmax(0,1fr) 16px;gap:12px;font-weight:650}
+.example summary:after,footer summary:after{grid-column:2;grid-row:1}
+.example details[open] summary{background:transparent}
+.guide{margin:10px 0 0;font-size:14px}
+.lesson{margin-top:18px}.lesson h2{margin-top:0}
+.lesson summary{font-size:16px;grid-template-columns:minmax(0,1fr) 16px;gap:12px;font-weight:650}
+.lesson summary:after{grid-column:2;grid-row:1}
+.lesson p{padding:0 20px 14px}
+.lesson .example{margin:0;border:none;border-top:1px solid var(--line);border-radius:0}
+.lesson .example details p{padding-top:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 20px}
+thead{font-size:14px;background:var(--tint)}
+tbody tr+tr{border-top:1px solid var(--line)}
+th:first-child{text-align:left}
+th small{font-weight:400;color:var(--sub);display:block}
+footer code{overflow-wrap:anywhere}
+@media(max-width:740px){.example{grid-template-columns:1fr}.example figure{padding:14px}.example details p,.example details pre{padding-inline:14px}}
+@media(max-width:430px){.tag{font-size:12px}th,td{padding:10px 7px;font-size:14px}}
+@media print{.items{grid-template-columns:repeat(3,1fr)}article{padding:10px}h1{font-size:26px}table{break-inside:avoid}}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · $release</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">Python 입문 &nbsp; / &nbsp; 설치·복귀 시험 &nbsp; · &nbsp; $date</div>
+<h1>테스트 표로 Python 과제 만들기</h1>
+<p>스프레드시트의 테스트 두 개를 과제에 추가하고 한 개만 연습용으로 공개해 보세요. 학생이 어떤 피드백을 받는지, 제출 후 결과를 보기까지 얼마나 걸리는지 확인할 수 있습니다.</p></div>
+<span class="ok">설치·복귀 $count개 시나리오 통과</span>
+</div>
+<div class="items">
+<article><small>01 &nbsp; 교수자</small><h2>표에서 여러 테스트 추가</h2><p>제목, 입력, 예상 출력, 배점 순서로 셀을 복사합니다. 편집기에서 60점과 40점인 두 행을 추가한 뒤 공개할 행을 선택합니다.</p></article>
+<article><small>02 &nbsp; 교수자</small><h2>공개 범위 확인</h2><p>테스트를 저장하고 정답과 오답을 검증합니다. 학생 미리보기에서 공개 예제와 힌트를 확인한 뒤 과제를 공개합니다.</p></article>
+<article><small>03 &nbsp; 학생</small><h2>힌트를 보고 재제출</h2><p>두 정수의 합을 구하는 예시에서 부호를 잘못 처리하면 60점입니다. 코드를 고치고 다시 제출해 이번 100점과 이전 최고 60점을 확인하세요.</p></article>
+</div>
+<div class="panel lesson">
+<details><summary>교수자 화면에서 직접 해 보려면</summary>
+<p><strong>과제 관리 → 새 과제 등록</strong>에서 Python 3.12로 과제를 만들고 학생용 코드와 채점용 코드를 저장합니다. 예제 코드는 이 ZIP의 README.md에 있습니다. 정답과 비공개 정보가 있으므로 화면 공유를 먼저 중지하세요.</p>
+<p><strong>테스트·배점 직접 편집 → 표에서 여러 테스트 추가 → 덧셈 예시 넣기</strong>에서 두 행을 추가합니다. 새 행은 모두 비공개입니다. 첫 행만 <strong>학생에게 공개</strong>와 <strong>제출 전 연습 예제로 제공</strong>을 선택하세요. 비공개 테스트도 평가 요소와 실패 시 힌트는 학생에게 보입니다.</p>
+<p>오답 기대 점수를 60으로 지정하고 <strong>테스트·배점 저장</strong>을 누르세요. 검증이 끝나면 학생 미리보기에서 두 번째 입력이 보이지 않는지 확인합니다.</p>
+</details>
+<details><summary>문법 오류를 수업에서 설명하려면</summary>
+<p>$detail 실제 수업에서는 <strong>$title</strong>로 연 별도 설명 탭만 공유하세요. 아래 예시는 보고서 안에서 열리며 코드를 실행하거나 기록하지 않습니다.</p>
+<section class="example" aria-label="문법 점검 예시 미리보기">
+<figure><figcaption>조건식 뒤에 무엇이 빠졌나요?</figcaption><pre>n = 7
+if n &gt; 5
+    print(n)</pre></figure>
+<div>
+<details><summary>힌트 보기</summary><p>조건식과 그 아래에서 실행할 문장을 구분하는 기호를 찾아보세요.</p></details>
+<details><summary>수정 예시 보기</summary><pre>n = 7
+if n &gt; 5:
+    print(n)</pre><p>조건식 끝에 콜론을 붙이면 7이 출력됩니다.</p></details>
+</div>
+</section>
+</details>
+</div>
+<h2>접수 후 점수가 공개되기까지 얼마나 걸렸나요?</h2>
+<div class="panel">
+<table aria-label="모의 수업에서 접수부터 결과 공개까지 걸린 시간의 95번째 백분위">
+<thead><tr><th scope="col">시험 장비</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+<tbody>$timings</tbody>
+</table>
+</div>
+<p class="guide">각 장비에서 모의 학생이 제출한 기록을 빠른 순서로 정렬해 95% 지점의 시간(P95)을 표시했습니다. 학생 IDE가 결과를 읽고 표시하는 시간은 제외합니다. 상단에서 장비 이름을 선택하면 최대 대기 시간과 자동 재시도 횟수도 볼 수 있습니다.</p>
+<h2>설치하고 이전 버전으로 돌아가도 되나요?</h2>
+<p class="sub">$previous → $release → $previous 전환을 시험했습니다. 복귀 후에도 저장한 초안과 공개 범위, 기존 제출 코드와 점수를 확인했습니다. 표를 붙여넣어 추가하는 편집기는 $release에서 사용할 수 있습니다.</p>
+<div class="panel" style="margin-top:10px">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04 ARM64 가상 서버에서 모의 계정으로 시험했습니다. 자동 점검은 교수자 화면의 입력 도구와 HTTPS 저장 결과를 확인합니다. 실제 셀 복사와 붙여넣기는 브라우저에서 직접 확인하세요. 실제 교내망과 학생 IDE는 실습실에서 확인하세요. 설치 담당자는 README.md의 절차로 재시험할 수 있습니다.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>설치 시험 도구<code>$runner</code>공개 경로 연결 점검 도구<code>$public</code>배포 담당자가 별도로 전달한 검사값과 대조하세요.</details>
+</footer>
+</main>
+</html>

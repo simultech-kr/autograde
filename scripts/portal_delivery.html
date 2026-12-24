@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '{{CSS_HASH}}'; script-src '{{JS_HASH}}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Python 수업 자료 배포 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fc;--panel:#fff;--ink:#102340;--sub:#4c617d;--blue:#194fb4;--line:#d3deed;--wash:#edf4ff;--warn:#854209;--cream:#fff1d7;--ok:#006345;--mint:#dcf7eb;--err:#ac202a;--rose:#ffebed}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1625;--panel:#15243a;--ink:#f3f7ff;--sub:#becee4;--blue:#a9ccff;--line:#374e69;--wash:#1c3557;--warn:#ffdb91;--cream:#422f1a;--ok:#93f2c5;--mint:#0e3c36;--err:#ffb5ba;--rose:#4a2230}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
+h1,h2,p{margin:0}
+header,main,footer{width:min(1070px,92%);margin:auto}
+header,.brand,.action,.meta,.steps,.hero h2,.verify-link{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding:15px 0}
+.brand b{font-size:1.45rem;letter-spacing:-.05em;font-weight:850}
+.brand span,.meta,footer,#status{font-size:.9rem;color:var(--sub)}
+.tag{font-size:.83rem;font-weight:700;color:var(--blue);padding:4px 10px;background:var(--wash);border-radius:6px}
+a{color:var(--blue);font-weight:680;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible,.picker:focus-within{outline:3px solid var(--blue);outline-offset:4px}
+.hero,.grid,.roles{display:grid;gap:1.25rem}
+.hero{grid-template-columns:1.4fr 1fr;align-items:center;gap:2rem;margin:2.2rem 0}
+h1{font-size:clamp(2rem,4vw,2.8rem);letter-spacing:-.055em;line-height:1.23;margin-bottom:12px}
+h2{font-size:1.17rem;line-height:1.35;letter-spacing:-.03em}
+.lead{color:var(--sub);max-width:30em}
+.lead b{color:var(--ink)}
+#preview{display:flex;align-items:center;justify-content:space-between;gap:1.1rem;padding:19px 23px;background:#122b50;color:#fff;border:1px solid #315279;border-radius:14px;text-decoration:none}
+#preview:hover{background:#183967}
+#preview strong{display:block;font-size:1.1rem}
+#preview small{display:block;color:#cbdefa;font-size:.9rem;font-weight:500;margin-bottom:4px}
+#preview svg{flex:none;width:70px;color:#88ecc9}
+.roles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+button,.action,.picker{font:inherit;min-height:48px;cursor:pointer;font-weight:700;border-radius:9px}
+button{border:1px solid transparent;background:transparent;color:var(--sub);padding:7px}
+button:hover,.picker:hover{color:var(--blue);background:var(--wash)}
+button[aria-pressed=true],.action{background:#194fb4;color:white}
+#download[aria-disabled=true]{color:var(--sub);background:var(--bg);border-color:var(--line);cursor:not-allowed}
+.grid{grid-template-columns:1.15fr 1fr;margin:1.1rem 0}
+section{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(17px,2.8vw,30px)}
+.steps{gap:10px;margin-bottom:16px}
+.number{background:var(--wash);color:var(--blue);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:.9rem;font-weight:760;flex:none}
+.meta{gap:5px 10px;margin-bottom:4px}
+#filename{font-weight:730;letter-spacing:-.026em;line-height:1.38;font-size:1.1rem;user-select:all}
+#description,#check-help{color:var(--sub);margin:8px 0 16px}
+#warning,#status{border-radius:9px;padding:12px 14px}
+#warning{font-size:.94rem;background:var(--cream);color:var(--warn)}
+#warning[data-audience=student]{background:var(--wash);color:var(--blue)}
+#consent{display:flex;align-items:flex-start;gap:9px;font-size:.95rem;margin-top:12px;cursor:pointer}
+#confirm{flex:none;width:19px;height:19px;margin:3px 0;accent-color:#194fb4}
+.action{margin-top:18px;justify-content:center;gap:9px;width:100%;padding:10px 12px;text-decoration:none;border:1px solid transparent}
+.action[href]:hover{background:#103e95}
+.picker{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;color:var(--blue);border:1px dashed var(--blue);padding:16px 12px}
+#file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#status{margin-top:12px;background:var(--bg)}
+#status[data-state=success]{color:var(--ok);background:var(--mint)}
+#status[data-state=error],#unavailable{color:var(--err);background:var(--rose)}
+#unavailable{padding:14px}
+details{margin-top:14px}
+summary{cursor:pointer;font-size:.91rem;color:var(--blue);font-weight:660;padding:5px 0}
+code{display:block;font: .87rem/1.55 ui-monospace,monospace;word-break:break-all;user-select:all;margin-top:5px}
+footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 0 2rem}
+footer p{max-width:50em}
+.verify-link{gap:6px;padding:10px 0}
+@media(max-width:820px){.hero,.grid{grid-template-columns:1fr;gap:1rem}.hero{margin:1.5rem 0}.lead{max-width:none}#preview{padding:14px 18px}#preview svg{width:60px}}
+@media(max-width:460px){header{gap:5px}.brand{gap:7px}.brand span{font-size:.8rem}.brand b{font-size:1.23rem}.tag{font-size:.78rem;padding:3px 7px}.hero{margin:1.15rem 0}.roles{gap:3px;padding:4px}button{font-size:.91rem;padding:4px 2px}#preview svg{width:44px}#preview{gap:7px}#preview small{font-size:.83rem}.grid{margin:12px 0}.steps{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><b>autograde</b><span>교수자 자료실</span></div>
+<span class="tag">시연·시험용</span>
+</header>
+<main>
+<div class="hero">
+<div>
+<h1>Python 수업 자료 배포</h1>
+<p class="lead">받는 사람을 선택해 <b>해당 ZIP 한 개만</b> 보내세요. 이 폴더 전체에는 정답과 비공개 채점 자료가 들어 있습니다.</p>
+</div>
+<a id="preview" href="preview/START-HERE.html">
+<span><small>캠퍼스 자전거 대여료 · 오프라인</small><strong>교수자 시연 시작 <span aria-hidden="true">→</span></strong></span>
+<svg aria-hidden="true" viewBox="0 0 90 54" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="18" cy="35" r="15"/><circle cx="72" cy="35" r="15"/><path d="M18 35 33 14 46 35H18M46 35 61 14H33L29 7H22M72 35 57 5H68M28 7H36"/></svg>
+</a>
+</div>
+<p id="unavailable" role="alert">파일 목록을 표시할 수 없습니다. 전체 압축을 풀고 JavaScript가 켜진 최신 Chrome에서 다시 여세요.</p>
+<div id="delivery" hidden>
+<div class="roles" role="group" aria-label="받는 사람 선택">
+<button type="button" id="student" data-audience="student" aria-pressed="true">학생</button>
+<button type="button" id="instructor" data-audience="instructor" aria-pressed="false">교수자</button>
+<button type="button" id="institution" data-audience="institution" aria-pressed="false">전산 담당자</button>
+</div>
+<div class="grid">
+<section aria-labelledby="audience">
+<div class="steps"><span class="number" aria-hidden="true">1</span><h2 id="audience" aria-live="polite"></h2></div>
+<div class="meta"><span id="release"></span><span aria-hidden="true">·</span><span id="size"></span></div>
+<p id="filename"></p>
+<p id="description"></p>
+<p id="warning"></p>
+<label id="consent" hidden><input type="checkbox" id="confirm" autocomplete="off"><span>정답과 비공개 채점 자료가 포함된 파일을 교수자에게만 전달하겠습니다.</span></label>
+<a id="download" class="action" aria-disabled="true" aria-describedby="filename warning">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+<span id="button-text"></span></a>
+</section>
+<section aria-labelledby="check-title">
+<div class="steps"><span class="number" aria-hidden="true">2</span><h2 id="check-title">보내기 전 파일 대조</h2></div>
+<p id="check-help">전달할 ZIP을 선택하면 이 화면에서 파일명, 크기와 SHA-256을 비교합니다. 파일은 외부로 전송되지 않습니다.</p>
+<label class="picker"><input id="file" type="file" aria-describedby="check-help status" autocomplete="off">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V5h7l2 3h9v5M3 18l2-7h16l-2 8H3Z"/></svg>
+전달할 ZIP 선택</label>
+<p id="status" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></p>
+<details id="fingerprint"><summary>이 자료의 SHA-256 보기</summary><code id="sha256"></code></details>
+</section>
+</div>
+</div>
+</main>
+<footer>
+<p><b>시연용 미서명 자료입니다.</b> 파일이 일치해도 발행자 신원이나 배포 승인을 확인할 수 없습니다. 공식 배포에는 별도의 발행자 서명이 필요하며 이 묶음에는 포함되지 않았습니다.</p>
+<a class="verify-link" id="verify" href="verification/VERIFY.html">수신자용 검증 화면 열기 <span aria-hidden="true">→</span></a>
+</footer>
+<script>
+"use strict";
+const manifest = {{MANIFEST}};
+const get = id => document.getElementById(id);
+const roles = {
+  student: {
+    title: "학생용 연습 자료", button: "학생용 ZIP 받기",
+    description: "압축을 풀고 Autograde-Python-Lab.html을 열면 공개 예제 3개로 연습하고 main.py를 저장할 수 있습니다.",
+    warning: "학생에게는 연습용 ZIP만 보내세요. 공식 점수는 과제를 제출한 뒤 확인할 수 있습니다."
+  },
+  instructor: {
+    title: "교수자용 시연 자료", button: "교수자용 ZIP 받기",
+    description: "압축을 풀고 START-HERE.html에서 답안 수정, 재제출과 학기 정산을 시연합니다.",
+    warning: "학생에게 전달 금지 · 정답과 비공개 채점 항목이 포함되어 있습니다."
+  },
+  institution: {
+    title: "전산 담당자용 설치 자료", button: "전산 담당자용 ZIP 받기",
+    description: "{{HOST}} 압축을 풀고 START.html에서 포털 설치와 Linux {{GRADER}} 채점기 점검을 시작하세요.",
+    warning: "{{IT_WARNING}}"
+  }
+};
+const names = Object.keys(roles);
+const files = new Map();
+let selected;
+let generation = 0;
+function statusText(state, text) {
+  get("status").dataset.state = state;
+  get("status").textContent = text;
+}
+function allowDownload() {
+  const link = get("download");
+  const allowed = selected.audience !== "instructor" || get("confirm").checked;
+  link.setAttribute("aria-disabled", String(!allowed));
+  if (allowed) {
+    link.setAttribute("download", selected.name);
+    link.setAttribute("href", selected.audience + "/" + selected.name);
+  } else {
+    link.removeAttribute("href");
+    link.removeAttribute("download");
+  }
+}
+function choose(audience) {
+  generation++;
+  selected = files.get(audience);
+  const role = roles[audience];
+  for (const name of names) get(name).setAttribute("aria-pressed", String(name === audience));
+  get("audience").textContent = role.title;
+  get("verify").setAttribute("href", "verification/VERIFY.html#" + audience);
+  get("filename").textContent = selected.name;
+  get("release").textContent = selected.release;
+  get("size").textContent = selected.size.toLocaleString("ko-KR") + " 바이트";
+  get("description").textContent = role.description;
+  get("warning").textContent = role.warning;
+  get("warning").dataset.audience = audience;
+  get("confirm").checked = false;
+  get("consent").hidden = audience !== "instructor";
+  get("button-text").textContent = role.button;
+  get("fingerprint").open = false;
+  get("sha256").textContent = selected.sha256;
+  get("file").value = "";
+  statusText("idle", "선택한 자료와 전달할 ZIP이 일치하는지 확인하세요.");
+  allowDownload();
+}
+async function checkFile() {
+  const ticket = ++generation;
+  const expected = selected;
+  const file = get("file").files[0];
+  get("file").value = "";
+  if (!file) return statusText("idle", "검사할 파일을 선택하세요.");
+  if (file.name !== expected.name) return statusText("error", "파일명이 다릅니다. 받는 사람과 ZIP 파일명을 확인하세요.");
+  if (file.size !== expected.size) return statusText("error", "파일 크기가 다릅니다. 전송을 멈추고 원래 ZIP을 다시 받으세요.");
+  if (!window.crypto || !crypto.subtle) return statusText("error", "이 환경에서는 SHA-256을 계산할 수 없습니다. 압축을 풀고 최신 Chrome에서 다시 여세요.");
+  statusText("checking", "파일 내용을 대조하고 있습니다…");
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    if (ticket !== generation) return;
+    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    if (hex === expected.sha256) {
+      statusText("success", "파일 내용 일치 · " + roles[expected.audience].title + "와 파일명, 크기, SHA-256이 일치합니다. 발행자 서명은 별도로 확인하세요.");
+    } else {
+      statusText("error", "파일 내용이 다릅니다. 전송을 멈추고 원본을 다시 받으세요.");
+    }
+  } catch {
+    if (ticket === generation) statusText("error", "파일을 읽지 못했습니다. 저장을 마친 ZIP을 다시 선택하세요.");
+  }
+}
+function start() {
+  if (manifest.schema !== "autograde.delivery.v1" || manifest.production_approved !== false ||
+      !Array.isArray(manifest.artifacts) || manifest.artifacts.length !== names.length) return;
+  for (const entry of manifest.artifacts) {
+    if (!entry || !names.includes(entry.audience) || files.has(entry.audience) ||
+        typeof entry.name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.+-]*\.zip$/.test(entry.name) ||
+        typeof entry.release !== "string" || !entry.release ||
+        typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256) ||
+        !Number.isSafeInteger(entry.size) || entry.size < 1) return;
+    files.set(entry.audience, entry);
+  }
+  for (const name of names) get(name).addEventListener("click", () => choose(name));
+  get("confirm").addEventListener("change", allowDownload);
+  get("file").addEventListener("change", checkFile);
+  window.addEventListener("pageshow", e => { if (e.persisted) choose("student"); });
+  choose("student");
+  get("unavailable").hidden = true;
+  get("delivery").hidden = false;
+}
+start();
+</script>
+</body>
+</html>

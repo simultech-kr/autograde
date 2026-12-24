@@ -67,7 +67,7 @@ def test_deadline_order_no_deadline_last_and_unavailable_hidden(portal):
     assert re.search(rb'<script data-student-enhancement>(.*?)</script>', body, re.S)[1] == SCRIPT.encode()
 
 
-def test_claim_has_copy_expiry_ide_guidance_and_explicit_reauthentication(portal):
+def test_claim_has_copy_expiry_ide_guidance_and_member_logout(portal):
     web, _, _, portal_web, _ = portal
     _, headers, body = login(web, 'come3105')
     status, issued_headers, body = request(web, '/courses/come3105/claims', method='POST', origin=WEB,
@@ -76,7 +76,8 @@ def test_claim_has_copy_expiry_ide_guidance_and_explicit_reauthentication(portal
     assert status == 200 and 'Max-Age=0' in issued_headers['Set-Cookie']
     assert b'data-copy-target="claim-code"' in body and b'data-copy-target="api-address"' in body
     assert '웹 접속 주소와 다릅니다' in text and 'Visual Studio 2022 / 2026' in text
-    assert '공용 PC 보호' in text and '다시 인증하여 새 코드 받기' in text
+    assert '공용 PC' in text and '학생 웹 로그아웃' in text
+    assert '다시 인증하여 새 코드 받기' not in text
     expires_at = re.search(rb'data-claim-expires="([^"]+)"', body)[1].decode()
     assert 0 < (datetime.fromisoformat(expires_at.replace('Z', '+00:00')) - datetime.now(timezone.utc)).total_seconds() <= 600
     assert not portal_web.sessions

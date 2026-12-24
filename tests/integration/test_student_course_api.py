@@ -2,15 +2,12 @@
 import json
 
 from test_course_portal import portal, request, cookie, claim, connect, WEB
-from test_student_registration import member_login, PASSWORD
+from test_student_registration import member_login
 from test_student_portal_home import submit
 
 
 def member(portal):
-    web, _, services, facade, _ = portal
-    credential = services['come3105'].state.get_student_password_credential(student_key='20260001', course_key='come3105')
-    facade.members.store.register('20260001', PASSWORD, credential=credential)
-    status, headers, _ = member_login(web, key='20260001')
+    status, headers, _ = member_login(portal[0], key='20260001', password='student-pass-2026')
     assert status == 303
     return cookie(headers)
 

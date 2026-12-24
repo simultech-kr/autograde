@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { diagnosticText, feedbackLocation, resultHtml, summarizeResult } from "../resultSummary";
+import { normalizeGradeResult } from "../helpers";
 import type { GradeResult } from "../types";
 
 const full: GradeResult = { state: "published", score: 10, maxScore: 10, rubric: [], diagnostics: [] };
@@ -168,6 +169,65 @@ test("an explicitly passed unscored compile stage remains a valid compact succes
   const html = resultHtml({id: "a", title: "Lab"}, grade, "new", "이번 제출");
   assert.match(html, /<details class="card criterion ">\n<summary><strong>충족 · 컴파일/);
   assert.doesNotMatch(html, /점수·판정 확인 필요/);
+});
+
+test("direct Python counts only weighted tests, including tests without public examples", () => {
+  const grade = normalizeGradeResult({result: {state:"published", score:60, max_score:100, rubric:{
+    compile:{title:"문법 검사", status:"passed", feedback:"Python 3.12 문법 검사를 통과했습니다."},
+    case_1:{title:"테스트 1", score:20, max_score:20, status:"passed"},
+    case_2:{title:"테스트 2", score:20, max_score:20, status:"passed"},
+    case_3:{title:"테스트 3", score:0, max_score:20, status:"failed", feedback:"공개 테스트: 무료 시간 직후 첫 1분"},
+    case_4:{title:"테스트 4", score:0, max_score:20, status:"failed", hint:"40분과 41분을 비교하세요."},
+    case_5:{title:"테스트 5", score:20, max_score:20, status:"passed"},
+  }}});
+  assert.ok(grade);
+  const view = summarizeResult(grade);
+  assert.equal(view.score, "60 / 100점");
+  assert.equal(view.summary, "결과가 공개된 테스트 5개 중 3개 충족 · 2개 수정 필요");
+  assert.equal(view.items.length, 6);
+  assert.deepEqual(view.prerequisites.map(item => item.title), ["문법 검사"]);
+  const html = resultHtml({id:"a",title:"Python"}, grade, "current", "이번 제출");
+  assert.match(html, /문법 검사 · 충족<\/strong> · 배점 없음/);
+  assert.match(html, /테스트 3[\s\S]*무료 시간 직후 첫 1분[\s\S]*테스트 4[\s\S]*40분과 41분/);
+  assert.match(html, /Python 3.12 문법 검사를 통과했습니다/);
+  assert.doesNotMatch(html, /6개 중|4개 충족|배점 정보 없음/);
+  const resubmitted = {...grade, score:100,
+    rubric:grade.rubric.map(item => ({...item, status:"passed" as const, score:item.maxScore}))};
+  assert.match(summarizeResult(resubmitted).summary,/테스트 5개 중 5개 충족 · 0개 수정 필요/);
+  assert.equal(summarizeResult({...grade,state:"queued"}).prerequisites.length,0);
+});
+
+test("failed prerequisites, blocked tests and inconsistent totals stay visible", () => {
+  const grade: GradeResult = {...full, score:0, rubric:[
+    {name:"문법 검사", status:"failed", feedback:"문법 오류", hint:"콜론을 확인하세요.", path:"main.py", line:4},
+    {name:"case_1", score:0, maxScore:5, status:"blocked"},
+    {name:"case_2", score:0, maxScore:5, status:"blocked"},
+  ]};
+  const view = summarizeResult(grade);
+  assert.match(view.summary, /테스트 2개 중 0개 충족 · 2개 선행 단계 해결 후 재검사/);
+  assert.match(view.next, /문법 검사 항목의 안내를 먼저 확인/);
+  assert.equal(view.items[0]?.needsWork, true);
+  const html = resultHtml({id:"a", title:"Lab"}, grade, "new", "이번 제출");
+  assert.match(html,/문법 검사 · 수정 필요<\/strong> · 배점 없음/);
+  assert.match(html,/main.py:4[\s\S]*콜론을 확인하세요/);
+  assert.equal(summarizeResult({...full,rubric:[{name:"compile",status:"failed"}]}).headline,"결과 확인이 필요합니다");
+});
+
+test("partial scores and projected results do not imply completion or hide non-test criteria", () => {
+  const grade: GradeResult = {...full, score:5, rubric:[
+    {name:"컴파일",status:"passed"},
+    {name:"case_1",score:5,maxScore:5,status:"passed"},
+  ]};
+  assert.match(summarizeResult(grade).next,/총점은 만점보다 낮습니다/);
+  const partial = summarizeResult({...grade,rubric:[...grade.rubric, {name:"case_2",score:2,maxScore:5,status:"partial"}],score:7});
+  assert.match(partial.summary, /테스트 2개 중 1개 충족 · 1개 수정 필요/);
+  assert.match(partial.items[0]!.label,/부분 충족/);
+  const custom = summarizeResult({...grade,rubric:[
+    {name:"컴파일",score:2,maxScore:2}, {name:"코드 가독성",status:"failed"},
+    {name:"검증 조건",feedback:"추가 안내"}, {name:"case_1",score:3,maxScore:8},
+  ]});
+  assert.equal(custom.prerequisites.length,0);
+  assert.match(custom.summary,/채점 항목 4개 중 1개 충족 · 2개 수정 필요 · 1개 판정 없음/);
 });
 
 test("missing feedback and score-only projections do not invent corrections or locations", () => {

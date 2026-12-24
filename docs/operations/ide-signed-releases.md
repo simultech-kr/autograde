@@ -102,21 +102,70 @@ node ide/code-oss/release-channel.mjs sign \
 }
 ```
 
-`pilot`은 OS 서명 검증을 완료했다는 뜻이 아니다. `production`으로 바꾸면 실제 대상 OS에서
-네이티브 서명 검증이 필수가 된다. 기관 승인은 릴리스 전체 해시·기관·채널·유효기간에 결속된다.
+`pilot`은 시범 운영용이다. `production`은 배포 전 라이선스 검토 기록을 요구하며,
+Mac과 Windows에서는 실제 대상 OS의 서명도 확인한다. 기관 승인은 릴리스 전체 해시·기관·채널·유효기간에 결속된다.
 기본값은 `extensionVersion`과 정확히 같은 확장만 허용한다. 자동 업데이트로 내장 확장도
 갱신하려면 기관 설정에 `"extensionVersionPolicy": "institution-approved"`를 명시한다.
 이 경우에도 새 앱 전체의 배포자 서명과 해당 릴리스에 대한 기관 승인은 반드시 필요하다.
+
+### 2.1 채널에 맞는 승인 문서 준비
+
+두 절차 중 해당하는 하나만 실행한다. 각 명령의 유효 기간은 실제 운영 일정에 맞춘다.
+
+**시범 운영**은 기존 `pilot` 설정을 사용한다.
 
 ```sh
 node ide/code-oss/release-channel.mjs approval --release release.json \
   --context release-context.json --not-before 2026-10-29T00:00:00Z \
   --expires 2027-02-28T00:00:00Z --output approval.unsigned.json
+```
+
+**운영 배포**는 `release-context.json`의 채널을 `production`으로 설정한다. 기관과 배포자의
+Ed25519 공개키 목록은 키 교체 중에도 서로 겹치지 않아야 한다. 키 ID가 달라도 실제 공개키가 같으면 거부된다.
+
+1. 검토자는 최종 서명 앱의 구성요소, 고지문, 네이티브 종속성, 사용·배포 범위를 대조하고 근거 자료를
+   관리자 보관소에 한 파일로 정리한다. [시연본의 검토 자료](python-license-review.md)는 조사에 참고할 수 있다.
+   자동 생성된 구성 목록이나 시험 결과만으로 결정을 대신하지 않는다.
+2. 기관 운영자는 아래 명령으로 검토 양식을 생성한다. `--review-evidence`는 실제 근거 자료의 경로로 바꾼다.
+   도구는 배포자 서명, 최종 파일 목록, 기관 프로필, 같은 폴더의 `sbom.cdx.json`과 IDE·확장 버전을 대조한다.
+   양식에는 기관 ID와 릴리스·SBOM·근거 파일의 SHA-256이 기록된다. 최초 결정은 `pending`이다.
+
+```sh
+node ide/code-oss/release-channel.mjs review-request \
+  --release release.json --context release-context.json --payload release-payload \
+  --review-evidence /operator-records/redistribution.zip --output license-review.json
+```
+
+3. 검토자가 이 배포물의 사용·재배포 조건을 확인한 경우에만 양식의 다음 세 필드를 수정한다.
+   `reviewerRef`에는 내부 대장과 연결되는 비식별 참조 ID를 넣는다. 영문자나 숫자로 시작하고
+   영문자·숫자·점·밑줄·하이픈으로 최대 96자까지 사용한다. `reviewedAt`에는 릴리스 생성 이후의
+   실제 검토 시각을 UTC로 기록한다(`YYYY-MM-DDTHH:mm:ssZ`). `decision`은 승인되었을 때만
+   `approved`로 변경한다. 이름·이메일·검토 원문·추가 필드는 넣지 않는다.
+4. 승인 문서 생성 시 같은 근거 파일의 해시를 다시 확인한다. 릴리스나 근거 자료를 바꾸면 새 양식으로
+   다시 검토한다. 승인 문서에는 검토 양식이 포함된다. 근거 파일과 담당자 대장은 고객 기기로 전송하지 않는다.
+
+```sh
+node ide/code-oss/release-channel.mjs approval --release release.json \
+  --context release-context.json --not-before 2026-12-15T00:00:00Z \
+  --expires 2027-02-28T00:00:00Z --license-review license-review.json \
+  --review-evidence /operator-records/redistribution.zip --output approval.unsigned.json
+```
+
+### 2.2 기관 서명과 검증
+
+기관 담당자는 승인 내용과 근거를 확인한 후 다음 명령을 실행한다.
+
+```sh
 node ide/code-oss/release-channel.mjs sign --document approval.unsigned.json \
   --key /operator-keys/school.pem --key-id school-2026 --output approval.json
 node ide/code-oss/release-channel.mjs verify --release release.json \
   --approval approval.json --context release-context.json
 ```
+
+`verify`는 서명된 두 문서의 결속과 유효 기간을 검사한다. 실제 설치 파일은 `stage`에서 대조한다.
+운영 채널은 활성화·실행·자동 업데이트·롤백 시에도 해당 버전의 검토 기록이 필요하다.
+기존 운영 채널을 전환할 때는 현재 버전과 롤백 후보 모두 새 형식의 승인 문서로 별도 저장소에서
+실행을 확인한 후 아이콘을 전환한다. 도구의 검증은 검토 내용의 타당성이나 기관 인수를 판정하지 않는다.
 
 ## 3. 수업 중에는 받기만 하고 종료 뒤 적용
 

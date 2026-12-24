@@ -13,7 +13,7 @@ const key = "20260001", courseKey = "come2201", csrf = "synthetic_csrf";
 const stamp = (offset = 0) => new Date(Date.now() + offset).toISOString();
 const course = {course_key:courseKey, code:"COME2201", name:"설계 실습", section:"01", status:"matched", request_status:"matched", enrolled:true, eligible:true, can_withdraw:false};
 const anonymous = () => ({ok:true, result:{authenticated:false, csrf, expires_at:null, server_time:stamp(), student:null, courses:[], api_base_url:"https://example.test:20000"}});
-const authenticated = () => ({ok:true, result:{authenticated:true, auth_method:"course", csrf, expires_at:stamp(600000), server_time:stamp(), student:{student_key:key, verified:true}, courses:[course], api_base_url:"https://example.test:20000"}});
+const authenticated = () => ({ok:true, result:{authenticated:true, csrf, expires_at:stamp(600000), server_time:stamp(), student:{student_key:key, verified:true}, courses:[course], api_base_url:"https://example.test:20000"}});
 const courseResult = () => ({ok:true, result:{schema_version:1, student_key:key, course, csrf, server_time:stamp(), api_base_url:"https://example.test:20000", links:{assignments:`/courses/${courseKey}/assignments`, materials:`/courses/${courseKey}/materials`}, overview:{assignments:[{assignment_id:"assignment_01", assignment_key:"hello", title:"Hello 실습", opens_at:null, due_at:stamp(86400000), accepted_at:null}], latest:[{submission_id:"submission_02", assignment_id:"assignment_01", assignment_key:"hello", title:"Hello 실습", received_at:stamp(-10000), state:"published", score:5, max_score:10, published_at:stamp(-5000), code_version:"b".repeat(64), version:2, previous_best_score:10, previous_best_max_score:10, previous_best_id:"submission_01", previous_best_at:stamp(-20000)}], history:[] as Receipt[], assignments_truncated:false, latest_truncated:false, history_truncated:false, limit:100}}});
 const homeResult = () => ({ok:true,result:{schema_version:1,student_key:key,server_time:stamp(),courses_truncated:false,
   courses:[{course_key:courseKey,overview:courseResult().result.overview}]}});
@@ -22,15 +22,17 @@ const materials = () => ({items:[{id:"mat_hello",kind:"material",title:"Hello �
   instructions:"제공한 예제로 실습하세요.",change_note:"",requested:false,download_path:`/student/api/course/${courseKey}/materials/mat_hello/download`}],truncated:false});
 const privacy = () => ({ok:true, result:{student_key:key, csrf, policy:Object.fromEntries(["version","title","purpose","items","retention","choice","withdrawal","scope","contact"].map(field=>[field,`synthetic ${field}`])), consents:[]}});
 
-test("course login contract is explicit and cannot include enrollment privileges or an unverified identity", () => {
-  assert.equal(parseBootstrap(authenticated()).auth_method, "course");
-  assert.equal(parseBootstrap(anonymous()).auth_method, "member");
+test("member bootstrap separates authentication, activation and enrollment", () => {
+  assert.equal(parseBootstrap(anonymous()).student, null);
+  assert.equal(parseBootstrap(authenticated()).student?.student_key, key);
+  const pending = {...authenticated().result, student:{student_key:key, verified:false},
+    courses:[{...course,status:"pending",request_status:"pending",enrolled:false,can_withdraw:true}]};
+  assert.equal(parseBootstrap({ok:true,result:pending}).student?.verified, false);
+  assert.equal(parseBootstrap({ok:true,result:pending}).courses[0].can_withdraw, true);
   for (const result of [
-    {...authenticated().result, auth_method:"admin"},
-    {...authenticated().result, student:{student_key:key, verified:false}},
-    {...authenticated().result, courses:[{...course, enrolled:false}]},
-    {...authenticated().result, courses:[{...course, can_withdraw:true}]},
-    {...anonymous().result, auth_method:"course"},
+    {...authenticated().result, student:null},
+    {...authenticated().result, expires_at:null},
+    {...anonymous().result, student:{student_key:key, verified:true}},
   ]) assert.throws(()=>parseBootstrap({ok:true,result}), StudentContractError);
 });
 
@@ -56,16 +58,16 @@ async function mount(initiallyAuthenticated=false, query="", catalog?: {courses:
   Object.defineProperty(dom.window.document,"visibilityState",{value:"visible"});
   dom.window.document.hasFocus=()=>true;
   for(const [name,value] of Object.entries({window:dom.window,document:dom.window.document,navigator:dom.window.navigator,HTMLElement:dom.window.HTMLElement,FormData:dom.window.FormData,IS_REACT_ACT_ENVIRONMENT:true,matchMedia:()=>({matches:false}),requestAnimationFrame:(callback:FrameRequestCallback)=>{callback(0);return 1;},setInterval:()=>1,clearInterval:()=>{}})) bind(name,value);
-  let logged=initiallyAuthenticated, authMethod=catalog ? "member" : "course";
-  const snapshot=()=>{const value=authenticated();return {...value,result:{...value.result,auth_method:authMethod,navigation_scope:(authMethod === "course" ? "a" : "b").repeat(64),courses:catalog?.courses ?? value.result.courses}};};
+  let logged=initiallyAuthenticated, sessionCsrf=csrf;
+  const snapshot=()=>{const value=authenticated();return {...value,result:{...value.result,csrf:sessionCsrf,navigation_scope:(catalog || sessionCsrf !== csrf ? "b" : "a").repeat(64),courses:catalog?.courses ?? value.result.courses}};};
   const requests:{url:string;fields:URLSearchParams}[]=[];
   bind("fetch",async(url:string,options?:RequestInit)=>{
     const fields=new URLSearchParams(String(options?.body||"")); requests.push({url,fields});
-    if(url==="/student/api/login") {assert.equal(fields.get("student_key"),key);assert.equal(fields.get("password"),"123456");assert.equal(fields.get("csrf"),csrf);logged=true;return Response.json(snapshot());}
+    if(url==="/student/api/login") {assert.equal(fields.get("student_key"),key);assert.equal(fields.get("password"),"personal-password");assert.equal(fields.get("csrf"),csrf);logged=true;return Response.json(snapshot());}
     if(url==="/student/api/bootstrap") return Response.json(logged ? snapshot() : anonymous());
     if(url==="/student/api/enroll" && catalog) return Response.json(snapshot());
     if(url==="/student/api/home") return Response.json(homeResult());
-    if(url==="/student/api/privacy") return Response.json(privacy());
+    if(url==="/student/api/privacy") {const value=privacy();value.result.csrf=sessionCsrf;return Response.json(value);}
     if(url===`/student/api/course/${courseKey}/claims`) return Response.json({ok:true,result:{student_key:key,claim:{assignment_id:"assignment_01",title:"Hello 실습",code:"SYNTHETIC-CODE",expires_at:stamp(180000),api_url:"https://example.test:20000"}}});
     const target = url.match(/^\/student\/api\/course\/come2201\/assignments\/([A-Za-z0-9_-]+)$/)?.[1];
     if (target) {
@@ -75,7 +77,7 @@ async function mount(initiallyAuthenticated=false, query="", catalog?: {courses:
         latest:overview.latest.filter(row=>row.assignment_id===target), history:overview.history.filter((row:{assignment_id:string})=>row.assignment_id===target)
       }}});
     }
-    if(url===`/student/api/course/${courseKey}`) {const value=getCourse();return Response.json({...value,result:{...value.result,materials:materials()}});}
+    if(url===`/student/api/course/${courseKey}`) {const value=getCourse();return Response.json({...value,result:{...value.result,csrf:sessionCsrf,materials:materials()}});}
     throw new Error(`Unexpected request ${url}`);
   });
   const {createRoot}=await import("react-dom/client");
@@ -83,27 +85,29 @@ async function mount(initiallyAuthenticated=false, query="", catalog?: {courses:
   await act(async()=>root.render(createElement(loadPortal())));
   return {document:dom.window.document,requests,
     async click(label:string){const button=Array.from(dom.window.document.querySelectorAll<HTMLElement>("a, button")).find(node=>node.textContent?.trim()===label);assert.ok(button,`button ${label}`);await act(async()=>button.click());},
-    async changeAuthentication(method:string){authMethod=method;await act(async()=>{dom.window.dispatchEvent(new dom.window.Event("focus"));});},
+    async refocus(nextCsrf = csrf){sessionCsrf=nextCsrf;await act(async()=>{dom.window.dispatchEvent(new dom.window.Event("focus"));});},
     async dispose(){await act(async()=>root.unmount());dom.window.close();for(const [name,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,name,descriptor);else Reflect.deleteProperty(globalThis,name);}}
   };
 }
 
-test("React: six-digit course password logs in without signup and retains claims, materials and own scores", async()=>{
+test("React: personal login grants enrollment navigation, claims, materials and own scores", async()=>{
   const app=await mount();
   try {
-    assert.match(app.document.body.textContent!,/별도 회원가입은 필요하지 않습니다/);
+    assert.match(app.document.body.textContent!, /개인 비밀번호/);
+    assert.doesNotMatch(app.document.body.textContent!, /수업 비밀번호|기존 수업|별도 회원가입/);
     const form=app.document.querySelector("form")!;
     const password=form.querySelector<HTMLInputElement>('input[name="password"]')!;
-    assert.equal(password.minLength,6);
+    assert.equal(password.minLength,8);
     form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value=key;
-    password.value="123456";
+    password.value="personal-password";
     assert.equal(form.checkValidity(),true);
     await act(async()=>form.requestSubmit());
     assert.equal(password.value,"");
     assert.equal(app.requests.filter(request=>request.url==="/student/api/login").length,1);
     assert.equal(app.requests.some(request=>request.url==="/student/api/register"),false);
     const buttons=Array.from(app.document.querySelectorAll("button, a")).map(button=>button.textContent?.trim());
-    for(const blocked of ["수강 선택","수업 추가","계정 활성화","신청 취소"]) assert.equal(buttons.includes(blocked),false);
+    for (const action of ["수강 선택", "수업 추가"]) assert.ok(buttons.includes(action));
+    for (const blocked of ["계정 활성화", "신청 취소"]) assert.equal(buttons.includes(blocked), false);
     assert.match(app.document.body.textContent!,/지금 확인할 실습/);
     assert.equal(app.requests.filter(request=>request.url==="/student/api/home").length,1);
     await app.click("수업 열기 →");
@@ -121,29 +125,27 @@ test("React: six-digit course password logs in without signup and retains claims
     const scores=app.document.querySelector('[data-score-assignment="assignment_01"]')!;
     assert.match(scores.textContent!,/5 \/ 10점/);assert.match(scores.textContent!,/10 \/ 10점/);
     await app.click("내 계정");
-    assert.match(app.document.body.textContent!,/수업 계정 · 수강 확인 완료/);
-    assert.equal(app.document.querySelector<HTMLInputElement>('input[name="current_password"]')?.minLength,6);
+    assert.match(app.document.body.textContent!,/활성화 완료/);
+    assert.equal(app.document.querySelector<HTMLInputElement>('input[name="current_password"]')?.minLength,8);
     assert.equal(app.document.querySelector<HTMLInputElement>('input[name="new_password"]')?.minLength,8);
     assert.equal(app.document.defaultView!.localStorage.length,0);assert.equal(app.document.defaultView!.sessionStorage.length,0);
   } finally {await app.dispose();}
 });
 
-test("React: a course-session catalog deep link resolves to usable classes without enrollment controls",async()=>{
+test("React: an authenticated catalog link opens course selection without submitting enrollment",async()=>{
   const app=await mount(true,"?view=catalog");
   try {
-    assert.equal(app.document.querySelector("main h1")?.textContent,"내 수업");
-    assert.ok(Array.from(app.document.querySelectorAll("button")).some(button=>button.textContent?.trim()==="수업 열기 →"));
-    assert.equal(app.document.querySelector('input[type="checkbox"]'),null);
+    assert.equal(app.document.querySelector("main h1")?.textContent,"수강할 수업 선택");
+    assert.match(app.document.body.textContent!,/설계 실습/);
     assert.equal(app.requests.some(request=>request.url.endsWith("/enroll")||request.url.endsWith("/activate")),false);
   } finally {await app.dispose();}
 });
 
-test("React: browser back to an old catalog entry normalizes a course session to home",async()=>{
+test("React: browser back preserves the catalog and does not enroll implicitly",async()=>{
   const app=await mount(true);
   try {
     const browser=app.document.defaultView!;
-    // Reproduce an entry left in browser history by an earlier member session.
-    browser.history.replaceState(null,"","/app/student?view=catalog");
+    await app.click("수강 선택");
     await app.click("내 계정");
     assert.equal(browser.location.search,"?view=account");
     await act(async()=>{
@@ -151,20 +153,18 @@ test("React: browser back to an old catalog entry normalizes a course session to
       browser.history.back();
       await navigated;
     });
-    assert.equal(app.document.querySelector("main h1")?.textContent,"내 수업");
-    assert.equal(browser.location.search,"");
-    assert.match(app.document.body.textContent!,/지금 확인할 실습/);
-    assert.equal(app.document.querySelector('input[type="checkbox"]'),null);
+    assert.equal(app.document.querySelector("main h1")?.textContent,"수강할 수업 선택");
+    assert.equal(browser.location.search,"?view=catalog");
     assert.equal(app.requests.some(request=>request.url.endsWith("/enroll")||request.url.endsWith("/activate")),false);
   } finally {await app.dispose();}
 });
 
-test("React: same student changing authentication source cannot inherit a prior claim",async()=>{
+test("React: a new session for the same student cannot inherit a prior claim",async()=>{
   const app=await mount(true,`?course_key=${courseKey}`);
   try {
     await app.click("수령 코드 발급");
     assert.equal(app.document.querySelector('[aria-label="발급한 수령 코드"]')?.textContent,"SYNTHETIC-CODE");
-    await app.changeAuthentication("member");
+    await app.refocus("new_csrf");
     assert.equal(app.document.querySelector('[aria-label="발급한 수령 코드"]'),null);
     assert.equal(app.requests.filter(request=>request.url.endsWith("/claims")).length,1);
     assert.ok(Array.from(app.document.querySelectorAll("a")).some(link=>link.textContent?.trim()==="수강 선택"));
@@ -212,7 +212,7 @@ test("React: malformed or ambiguous course links stay out of the dashboard befor
     try {
       const form = app.document.querySelector("form")!;
       form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value = key;
-      form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "123456";
+      form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "personal-password";
       await act(async () => form.requestSubmit());
       assert.match(app.document.body.textContent!, /과제 링크의 수업을 확인해 주세요/);
       assert.equal(app.document.querySelector('[data-score-assignment], [data-unavailable-assignment]'), null);
@@ -514,7 +514,7 @@ test("React: an instructor gradebook link opens the exam tab after login and can
     assert.equal(currentTab(), undefined);
     const form = app.document.querySelector("form")!;
     form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value = key;
-    form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "123456";
+    form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "personal-password";
     await act(async () => form.requestSubmit());
     assert.equal(currentTab(), "시험·출석 성적");
     await app.click("실습 제출 결과");
@@ -632,7 +632,7 @@ test("a same-name assignment keeps its distinguishing label from selection throu
   } finally { await app.dispose(); }
 });
 
-test("React: guest course login opens only the linked Python lab and never issues a code on a read", async () => {
+test("React: personal login opens only the linked Python lab and never issues a code on a read", async () => {
   const query = `?course_key=${courseKey}&assignment=assignment_01`;
   const label = "마감 2035-04-03 13:50 KST · 과제 구분 assignment_01";
   let closed = false;
@@ -650,7 +650,7 @@ test("React: guest course login opens only the linked Python lab and never issue
     assert.doesNotMatch(app.document.body.textContent!, /Hello 실습|Python 3.12/);
     const form = app.document.querySelector("form")!;
     form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value = key;
-    form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "123456";
+    form.querySelector<HTMLInputElement>('input[name="password"]')!.value = "personal-password";
     await act(async () => form.requestSubmit());
     assert.equal(browser.location.search, query);
     assert.equal(app.document.activeElement?.getAttribute("data-assignment"), "assignment_01");
@@ -659,7 +659,7 @@ test("React: guest course login opens only the linked Python lab and never issue
     assert.match(app.document.body.textContent!, /Python 3.12/);
     assert.doesNotMatch(app.document.body.textContent!, /다른 과제/);
     await app.click("상태 새로고침");
-    await app.changeAuthentication("course");
+    await app.refocus();
     assert.ok(app.requests.filter(row => row.url.endsWith("/assignments/assignment_01")).length >= 3);
     assert.equal(app.requests.some(row => row.url === "/student/api/home" || row.url === `/student/api/course/${courseKey}` || row.url.endsWith("/claims")), false);
     await app.click("수령 코드 발급");

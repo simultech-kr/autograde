@@ -66,6 +66,28 @@ test("graded and result-pending receipts identify the same current step and next
   assert.equal(receiptProgress("published").find(step => step.current)?.label, "결과 공개");
 });
 
+for (const code of ["worker_interrupted", "sandbox_execution_failed"]) {
+test(`only affected bundle receipts show the same manual recovery guidance in home and results for ${code}`, () => {
+  const raw = {submission_id:"bsub_current", state:"infra_failed", delivery_mode:"bundle",
+    failure:{code,message:"PRIVATE_DIAGNOSTIC"},score:0,max_score:100};
+  const latestSubmission = normalizeSubmission({submission:raw})!;
+  assert.equal(latestSubmission.gradingInterrupted, true);
+  assert.equal(normalizeSubmission({...raw, delivery_mode:"git"})?.gradingInterrupted, undefined);
+  assert.equal(normalizeSubmission({...raw, state:"running"})?.gradingInterrupted, undefined);
+  assert.equal(normalizeSubmission({...raw, failure:{code:"workspace_preparation_failed"}})?.gradingInterrupted, undefined);
+  const state = {...ready, assignment:{...assignment, latestSubmission}, hasAssignmentFolder:false};
+  assert.equal(learningNextStep(state).action, "result");
+  const home = renderLearningHome(state, "nonce");
+  const detail = resultHtml(assignment, {...latestSubmission, rubric:[], diagnostics:[]}, latestSubmission.id, "이번 제출");
+  for (const html of [home, detail]) {
+    assert.match(html, /채점 중단 · 접수 유지/);
+    assert.match(html, /bsub_current/);
+    assert.match(html, /0점으로 처리되지.*자동으로 재개되지.*교수자에게 접수번호.*같은 답안.*다시 확인/);
+    assert.doesNotMatch(html, /PRIVATE_DIAGNOSTIC|0 \/ 100점|공식 제출을 다시 진행/);
+  }
+});
+}
+
 test("student portal uses an explicit web origin and never converts an API port or accepts credentials", () => {
   assert.equal(configuredStudentPortalBase({globalValue: "https://school.example", workspaceValue: "https://attacker.example"}), "https://school.example");
   assert.equal(configuredStudentPortalBase({workspaceValue: "https://attacker.example", workspaceFolderValue: "https://other.example"}), "");

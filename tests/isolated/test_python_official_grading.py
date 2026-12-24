@@ -1,6 +1,8 @@
 """Submit the Python 3.12 starter and a solution through the official isolated grading path."""
 import json
 from pathlib import Path
+import runpy
+import secrets
 import subprocess
 import time
 from urllib.request import Request, urlopen
@@ -48,16 +50,15 @@ def test_local_practice_course_grades_python_submissions_in_oci(tmp_path, reques
         assessment_path=str(sample / "assessment"), assessment_digest=workspace.digest_instructor_tree(sample / "assessment").sha256,
         data_path=str(sample / "data"), dataset_digest=workspace.digest_instructor_tree(sample / "data").sha256,
         runner_image=image, rubric_version="v1", max_score=10, result_policy="immediate", ready=True)
-    student = state.upsert_local_student(student_key="QA-PY312", auth_subject="qa:py312")
-    state.upsert_enrollment(student_id=student.id, course_key=course)
+    demo = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts/demo_python_class.py"))
+    demo["seed_members"](state, course, {"99000312": secrets.token_hex(12)})
 
     with _course_grader({"grading_runtime": isolated_runtime}, paths, state, course, isolated=True) as grader:
         processor = BundleSubmissionProcessor(state=state, course_key=course, workspace_builder=workspace, grader=grader)
         worker = BundleSubmissionWorker(processor, course_key=course, worker_count=1)
         service = StudentPlatformService(state=state, server_secret=secret, course_key=course, bundle_store=bundles,
             public_base_url="http://127.0.0.1:18080", notify_bundle_submission=worker.notify)
-        service.set_student_password(student_key=student.student_key, password="781423")
-        credential = service.authenticate_student_password(student.student_key, "781423")
+        credential = state.get_student_password_credential(student_key="99000312", course_key=course)
         _, claim = service.create_authenticated_assignment_claim(credential, assignment)
         worker.start()
         try:

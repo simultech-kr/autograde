@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compiled IDE client against check_learning_runtime.py --serve.
-// Only invented fixture identity 20260003 / 000003 is used. Never production.
+// Only the invented fixture member 20260003 is used. Never production.
 // Run after compiling extensions/vscode; requires its normal dependencies.
 'use strict';
 
@@ -66,7 +66,7 @@ async function authenticate() {
   stage = 'fixture_web_entry';
   const entry = await webRequest(`/courses/${COURSE}`);
   stage = 'fixture_web_login';
-  const selected = await webRequest(`/courses/${COURSE}/login`, {csrf:csrf(entry),student_key:'20260003',password:'000003'});
+  const selected = await webRequest(`/courses/${COURSE}/login`, {csrf:csrf(entry),student_key:'20260003',password:'synthetic portal password 3'});
   stage = 'fixture_web_claim';
   const claimed = await webRequest(`/courses/${COURSE}/claims`, {csrf:csrf(selected),assignment_id:ASSIGNMENT});
   stage = 'fixture_web_code';

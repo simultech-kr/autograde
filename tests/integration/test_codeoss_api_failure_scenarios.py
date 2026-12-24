@@ -15,7 +15,7 @@ import tarfile
 
 import pytest
 
-from test_course_portal import WEB, cookie, csrf, login, portal, request
+from test_course_portal import WEB, cookie, csrf, login, portal, register_member, request
 from test_accepted_assignment_catalog import clone_release
 
 
@@ -53,7 +53,7 @@ def error(response, status, code):
     assert decoded(response, status)["error"]["code"] == code
 
 
-def claim(portal, assignment=FIRST, *, student="20260001", password="000001"):
+def claim(portal, assignment=FIRST, *, student="20260001", password="student-pass-2026"):
     status, headers, body = login(portal[0], COURSE, password, student)
     assert status == 200
     status, _, body = request(portal[0], f"/courses/{COURSE}/claims", method="POST",
@@ -172,10 +172,8 @@ def test_unauthenticated_other_course_and_other_student_cannot_download_or_read_
     assert api(portal[1], "/v1/assignments/asn_come2201/starter", token=token)[0] in {403, 404}
     receipt = decoded(submit(portal, token, bundle(portal, tmp_path)), 202)["submission"]
     service = portal[2][COURSE]
-    other = service.state.upsert_local_student(student_key="synthetic-other", auth_subject="local:synthetic-other")
-    service.state.upsert_enrollment(student_id=other.id, course_key=COURSE)
-    service.set_student_password(student_key="synthetic-other", password="900001")
-    other_token = connect(portal, student="synthetic-other", password="900001")["access_token"]
+    register_member(service.state, "20260002", [COURSE])
+    other_token = connect(portal, student="20260002")["access_token"]
     for suffix in ("", "/source", "/result"):
         assert api(portal[1], f"/v1/submissions/{receipt['submission_id']}{suffix}", token=other_token)[0] == 404
     assert decoded(api(portal[1], f"/v1/assignments/{FIRST}/history", token=other_token))["submissions"] == []

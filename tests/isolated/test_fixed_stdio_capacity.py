@@ -8,17 +8,22 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import http.client
+from importlib.resources import files
 import json
+from math import ceil
 import subprocess
 import threading
 import time
 from uuid import uuid4
+
+import pytest
 
 from autograde.fixed_stdio_grader import PortalContainerGrader
 from autograde.platform_auth import secret_digest
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import BundleSubmissionProcessor, BundleSubmissionWorker
 from autograde.platform_http import create_server
+from autograde.platform_grader import SubprocessExecutor
 from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import BundleSubmissionState
 from autograde.workspace import WorkspaceBuilder
@@ -32,15 +37,49 @@ COURSE = "qa"
 SECRET = b"isolated-capacity-synthetic-key!!"
 
 
+class MeasuredRuntime(SubprocessExecutor):
+    """Aggregate command durations without keeping names, arguments or student data."""
+
+    def __init__(self):
+        self.timings = {phase: [] for phase in ('inspect', 'create_admission', 'create', 'start', 'rm', 'grade')}
+        self.local = threading.local()
+        self.lock = threading.Lock()
+
+    def record(self, phase, elapsed):
+        with self.lock:
+            self.timings[phase].append(elapsed)
+
+    def run(self, argv, **kwargs):
+        phase = 'inspect' if argv[1] == 'image' else argv[1]
+        before = time.monotonic()
+        if phase == 'create':
+            # Includes argument construction and admission to the lifecycle lock.
+            self.record('create_admission', before - self.local.entered_case)
+        try:
+            return super().run(argv, **kwargs)
+        finally:
+            self.record(phase, time.monotonic() - before)
+
+    def summary(self):
+        return {phase: {'calls': len(samples), 'total_seconds': round(sum(samples), 3),
+                        'p95_ms': round(sorted(samples)[ceil(.95 * len(samples)) - 1] * 1000, 2)}
+                for phase, samples in self.timings.items() if samples}
+
+
 class MeasuredGrader(PortalContainerGrader):
     """Instrument the real grader without replacing compilation or execution."""
 
     def __init__(self, **kwargs):
-        super().__init__(**kwargs)
+        super().__init__(executor=MeasuredRuntime(), **kwargs)
         self.stats_lock = threading.Lock()
         self.active_jobs = self.peak_jobs = self.grade_calls = 0
 
+    def _execute_case(self, image, request, timeout):
+        self.executor.local.entered_case = time.monotonic()
+        return super()._execute_case(image, request, timeout)
+
     def grade(self, **request):
+        started = time.monotonic()
         with self.stats_lock:
             self.active_jobs += 1
             self.grade_calls += 1
@@ -48,6 +87,7 @@ class MeasuredGrader(PortalContainerGrader):
         try:
             return super().grade(**request)
         finally:
+            self.executor.record('grade', time.monotonic() - started)
             with self.stats_lock:
                 self.active_jobs -= 1
 
@@ -97,26 +137,44 @@ def request(server, method, path, token, body=None, headers=None):
         connection.close()
 
 
-def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_path, record_property):
+@pytest.mark.parametrize("language,workshop", [
+    pytest.param("c", False, id="c"), pytest.param("python", False, id="python"),
+    pytest.param("python", True, id="python-workshop"),
+])
+def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_path, record_property, language, workshop):
     admin, state = authoring, authoring.state
     preparation_started = time.monotonic()
-    draft = admin.create_draft(COURSE, language="c", title="Synthetic 25-student OCI capacity")
+    if workshop:
+        draft = admin.create_python_workshop(COURSE, creation_key=uuid4().hex)
+        private = files("autograde").joinpath("workshops").joinpath("python_bicycle").joinpath("instructor")
+    else:
+        draft = admin.create_draft(COURSE, language=language, title="Synthetic 25-student OCI capacity")
     check = admin.queue_check(COURSE, draft["draft_id"], draft["revision"], True)
     assert admin.run_one()
     validation = admin.get_check(COURSE, check["job_id"])
     assert validation["status"] == "succeeded", validation["details"]
     assignment = admin.publish(COURSE, draft["draft_id"], draft["revision"])
     bundles = BundleStore(admin.paths.bundles)
-    tokens, artifacts = [], []
+    tokens, artifacts, expected = [], [], []
     for index in range(STUDENTS):
         token = f"synthetic-capacity-access-{index:02d}-abcdef123456"
         create_session(state, index, token)
         tokens.append(token)
         source = tmp_path / f"student-{index:02d}"
         source.mkdir()
-        (source / "main.c").write_text(
-            '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n'
-            f"/* synthetic independent student {index} */\n")
+        expected.append((60 if index % 2 else 100) if workshop else 10)
+        if workshop:
+            answer = private.joinpath("partial.py" if index % 2 else "solution.py")
+            (source / "main.py").write_bytes(answer.read_bytes() + f"\n# student {index}\n".encode())
+        elif language == "python":
+            (source / "main.py").write_text(
+                'import sys\nassert sys.version_info[:2] == (3, 12) and sys.flags.isolated\n'
+                'print("Hello, World!")\n'
+                f"# synthetic independent student {index}\n")
+        else:
+            (source / "main.c").write_text(
+                '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n'
+                f"/* synthetic independent student {index} */\n")
         artifacts.append(bundles.create_from_directory(source, kind="submission"))
     assert len({item.digest for item in artifacts}) == STUDENTS
 
@@ -175,7 +233,7 @@ def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_
                 results = list(clients.map(lambda item: request(server, "GET",
                     f"/v1/submissions/{item[1]}/result", tokens[item[0]]), enumerate(identifiers)))
             assert all(status == 200 for status, _ in results), results
-            assert all(payload["result"]["score"] == 10 for _, payload in results)
+            assert [payload["result"]["score"] for _, payload in results] == expected
             receipts = [state.get_bundle_receipt(sid) for sid in identifiers]
             assert len({receipt.receipt_id for receipt in receipts}) == STUDENTS
             assert len({receipt.student_id for receipt in receipts}) == STUDENTS
@@ -184,7 +242,12 @@ def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_
             rows = state.list_bundle_dashboard_rows(course_key=COURSE)
             assert len(rows) == STUDENTS
             assert sum(row.submission_count for row in rows) == STUDENTS
-            assert all(row.latest_score == 10 for row in rows)
+            assert sorted(row.latest_score for row in rows) == sorted(expected)
+            if workshop:
+                from autograde.instructor_case_insights import render_case_insights
+                summary = render_case_insights(state, COURSE, assignment.assignment_id)
+                assert '집계 대상</dt><dd>25명' in summary and '최신 제출 만점</dt><dd>13명' in summary
+                assert summary.count('>12명<') == 2
             # Replay after publication must preserve both result and receipt,
             # without another grader invocation or another recorded submission.
             completed_replay = submit(0)
@@ -204,7 +267,16 @@ def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_
     inventory = subprocess.run([admin.grading_runtime, "ps", "-aq", "--filter", "label=io.autograde.managed=true",
         "--filter", "label=io.autograde.instance=" + instance], capture_output=True, text=True, timeout=15)
     assert inventory.returncode == 0 and not inventory.stdout.strip()
-    metrics = {"students": STUDENTS, "worker_count": WORKERS, "unique_receipts": len(receipts),
+    timing = grader.executor.summary()
+    if workshop:
+        # One fresh sandbox per input. The first runs probe and syntax checks
+        # before the first student process, without a separate startup.
+        assert timing['inspect']['calls'] == STUDENTS
+        for phase in ('create_admission', 'create', 'start', 'rm'):
+            assert timing[phase]['calls'] == 5 * STUDENTS
+    print("\nOCI_TIMING " + json.dumps(timing, sort_keys=True))
+    metrics = {"language": language, "students": STUDENTS, "worker_count": WORKERS, "unique_receipts": len(receipts),
+        "exercise": "bicycle" if workshop else "hello-world",
         "grade_calls": grader.grade_calls, "peak_grading_jobs": grader.peak_jobs,
         "peak_registered_containers": peak_registered_containers, "remaining_instance_containers": 0,
         "concurrent_admission_seconds": round(admissions_seconds, 3),

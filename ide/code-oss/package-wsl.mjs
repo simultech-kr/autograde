@@ -2,7 +2,8 @@
 // Build on Linux/WSL2. The installed payload needs neither npm nor a Node install.
 import * as fs from 'node:fs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
-import { prepareDistribution } from './distribution-inventory.mjs';
+import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
+import { prepareClassroomDistribution } from './distribution-inventory.mjs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -10,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { verify, readJson, repoRoot } from './manage.mjs';
 import { runtimePlan, isInside } from './package-macos.mjs';
 import { linuxNodePreflight } from './linux-node-preflight.mjs';
+import { checkPythonPackage } from './windows/check-python-package.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeFiles = ['wsl-launcher.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs', 'runtime-settings.json'];
@@ -134,12 +136,18 @@ export function assembleWslPackage({ source, node, nodeLicense, electronRoot, el
   copyFile(node, path.join(destination, 'runtime/bin/node'));
   copyFile(nodeLicense, path.join(destination, 'runtime/LICENSE'));
   for (const name of runtimeFiles) copyFile(path.join(launcherRoot, name), path.join(destination, 'autograde', name));
+  copyFile(path.join(here, 'windows/check-python.mjs'), path.join(destination, 'autograde/check-python.mjs'));
+  copyFile(path.join(repoRoot, 'extensions/vscode/scripts/local-practice-assets.mjs'), path.join(destination, 'autograde/local-practice-assets.mjs'));
   fs.mkdirSync(path.join(destination, 'bin'), { mode: 0o755 });
   fs.writeFileSync(path.join(destination, 'bin/autograde-ide'), wslEntryScript(), { flag: 'wx', mode: 0o755 });
+  // The generated launcher is a public asset. Keep the archive's entry mode stable
+  // under a private build umask without widening any session or directory modes.
+  fs.chmodSync(path.join(destination, 'bin/autograde-ide'), 0o755);
   fs.writeFileSync(path.join(destination, 'wsl-package.json'), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx', mode: 0o644 });
   fs.writeFileSync(path.join(destination, 'INSTALL-WSL.txt'),
     'Install the complete package in the configured non-root WSL2 user’s Linux filesystem.\n' +
     'The Windows shortcut runs bin/autograde-ide and waits until session cleanup finishes.\n' +
+    'Test local Python from the WSL package root: ./runtime/bin/node autograde/check-python.mjs\n' +
     'Never add --no-sandbox. A working Chromium user namespace or administrator-provisioned sandbox helper is required.\n' +
     'Node.js 26 requires the Linux libatomic runtime: install libatomic1 on Ubuntu/Debian, or libatomic on RPM-based distributions.\n' +
     'Packaging does not install WSL, compilers, Linux libraries, or modify the distribution.\n', { flag: 'wx', mode: 0o644 });
@@ -198,12 +206,14 @@ export function packageWsl({ source, node, output, institutionProfile, archive =
   const payload = path.join(staging, path.basename(output));
   try {
     assembleWslPackage({ source, node, nodeLicense, electronRoot, electronFiles, editorPlan, destination: payload, manifest });
-    prepareDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    bundleDesktopWorkbench(source, node, path.join(payload, 'editor/app/out'));
+    prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    const python = checkPythonPackage(payload, manifest, cleanBuildEnvironment());
     // Reserve a new empty destination before moving the owned build into place.
     fs.mkdirSync(output, { mode: 0o755 }); fs.renameSync(payload, output); fs.rmdirSync(staging);
     const result = archive ? archiveWslPackage(output, `${output}.tar.gz`) : {};
     return { directory: output, ...result, architecture: process.arch, extensionVersion: checked.extensionVersion,
-      node: 'bundled', lifecycle: 'shared', sandboxBypass: false, files: editorPlan.files.length + electronFiles.length };
+      node: 'bundled', lifecycle: 'shared', sandboxBypass: false, python, files: editorPlan.files.length + electronFiles.length };
   } catch (error) { throw new Error(`WSL package failed. Build files are preserved at ${staging}: ${error.message}`, { cause: error }); }
 }
 

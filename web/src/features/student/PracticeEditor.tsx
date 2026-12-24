@@ -354,7 +354,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
           || !event.currentTarget.contains(event.relatedTarget))) password.current.value = "";
       }}>
       <label>현재 비밀번호
-        <input ref={password} type="password" autoComplete="off" required disabled={renewBusy}
+        <input ref={password} type="password" autoComplete="off" minLength={8} maxLength={128} required disabled={renewBusy}
           aria-describedby={renewHint} data-testid="practice-editor-password" />
       </label>
       <div className={s.actions}>

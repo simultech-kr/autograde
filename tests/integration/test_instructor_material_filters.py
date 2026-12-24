@@ -126,7 +126,7 @@ def test_filter_context_survives_failed_and_successful_remove(populated_material
 def test_context_survives_zip_review_and_apply(material_http):
     env = material_http
     path = publish_material(env)
-    options = dict(q='Synthetic', assignment='assigned', requested='unrequested', student_status='active',
+    options = dict(q='202600', assignment='assigned', requested='unrequested', student_status='active',
                    recipients_page='2', requests_page='2')
     mime, body = material_multipart(env.admin.csrf, revision(env, path), 'distribution.zip',
                                     zip_bytes([('20260002.pdf', PDF)]))

@@ -3,6 +3,7 @@ export interface AcceptedAssignmentEntry {
   readonly assignmentId: string;
   readonly title: string;
   readonly courseKey: string;
+  readonly courseLabel?: string;
   readonly acceptedAt: string;
   readonly currentSessionAuthorized: boolean;
   readonly canReconnect: boolean;
@@ -29,7 +30,9 @@ export function parseAcceptedAssignments(payload: unknown): AcceptedAssignmentEn
     seen.add(id);
     if (item.can_submit && (!item.current_session_authorized || item.status !== "available")) return fail();
     if (item.can_reconnect && item.status !== "available") return fail();
+    const label = typeof item.course_name === "string" ? item.course_name.trim() : "";
     return { assignmentId: id, title: item.title as string, courseKey: item.course_key as string,
+      ...(label ? {courseLabel: label} : {}),
       acceptedAt: item.accepted_at as string, currentSessionAuthorized: item.current_session_authorized as boolean,
       canReconnect: item.can_reconnect as boolean, canSubmit: item.can_submit as boolean,
       status: item.status as AcceptedAssignmentEntry["status"] };

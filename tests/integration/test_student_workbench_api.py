@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from test_course_portal import portal, connect, claim, request
+from test_course_portal import portal, connect, claim
 from test_student_browser_sessions import CookieBrowser
 from test_legacy_student_portal_api import login, own, KEY, COURSE, OTHER
 from test_student_membership_api import api
@@ -67,9 +67,9 @@ def test_assignment_link_returns_only_its_own_public_receipts_or_an_indistinguis
     prefix = f'/student/api/course/{COURSE}/assignments/'
     browser = CookieBrowser(web)
     assert browser.request(prefix + target)[0] == 401
-    login(browser)
     published = make_result(portal, tmp_path)
     _, auth = connect(ide, claim(web, COURSE))
+    login(browser)
     queued = submit(portal, tmp_path, number=2, token=auth['access_token'])
     selected = read(browser, prefix + target)
     assert selected['assignment_scope'] == target
@@ -82,7 +82,10 @@ def test_assignment_link_returns_only_its_own_public_receipts_or_an_indistinguis
     assert latest['submission_id'] == queued and latest['score'] is None
     assert (latest['previous_best_id'], latest['previous_best_score']) == (published, 3)
     assert [row['submission_id'] for row in overview['history']] == [queued, published]
-    assert browser.request(f'/student/api/course/{OTHER}/assignments/{target}')[0] in (403, 404)
+    # Both courses are enrolled, but an assignment from another course has no visible results.
+    cross = read(browser, f'/student/api/course/{OTHER}/assignments/{target}')
+    assert all(cross['overview'][field] == [] for field in ('assignments', 'latest', 'history'))
+    assert published not in json.dumps(cross) and queued not in json.dumps(cross)
 
     def empty(key):
         result = read(browser, prefix + key)
@@ -134,7 +137,7 @@ def test_home_and_course_keep_current_work_and_resolve_links_beyond_overview_cut
     login(browser)
     detail = own(browser)['overview']
     assert detail['assignments_truncated'] and len(detail['assignments']) == 100
-    home = read(browser, '/student/api/home')['courses'][0]['overview']
+    home = next(row['overview'] for row in read(browser, '/student/api/home')['courses'] if row['course_key'] == COURSE)
     for overview in (home, detail):
         current, evaluated = overview['assignments'][:2]
         assert current['assignment_id'] == 'accepted_lab' and current['accepted_at'] and not current['has_submission']
@@ -195,14 +198,14 @@ def test_a_receipt_is_hidden_everywhere_before_the_assignment_opens(portal, tmp_
 
 def test_home_has_only_proven_courses_and_current_receipts_without_heavy_private_payload(portal, tmp_path):
     browser = CookieBrowser(portal[0])
-    login(browser)
     _, auth = connect(portal[1], claim(portal[0], COURSE))
+    login(browser)
     previous = submit(portal, tmp_path, number=1, token=auth['access_token'], score=9, published=True)
     current = submit(portal, tmp_path, number=2, token=auth['access_token'])
     result = read(browser, '/student/api/home')
     assert result['student_key'] == KEY and not result['courses_truncated']
-    assert [row['course_key'] for row in result['courses']] == [COURSE]
-    overview = result['courses'][0]['overview']
+    assert {row['course_key'] for row in result['courses']} == {COURSE, OTHER}
+    overview = next(row['overview'] for row in result['courses'] if row['course_key'] == COURSE)
     assert set(overview) == {'assignments', 'latest', 'assignments_truncated', 'latest_truncated', 'limit'}
     assert overview['latest'][0]['submission_id'] == current
     assert overview['latest'][0]['score'] is None
@@ -214,10 +217,10 @@ def test_home_has_only_proven_courses_and_current_receipts_without_heavy_private
 
 def test_home_never_falls_back_to_an_old_course_cookie_and_rechecks_authority(portal):
     browser = CookieBrowser(portal[0])
-    assert browser.legacy_login()[0] == 200
-    assert browser.request('/student/api/home')[0] == 401
-    login(browser)
-    portal[2][COURSE].set_student_password(student_key=KEY, password='123456')
+    assert browser.course_login()[0] == 200
+    assert browser.request('/student/api/home')[0] == 200
+    members = portal[3].members.store
+    members.change_password(members.account(KEY), 'student-pass-2026', 'new-member-password')
     assert browser.request('/student/api/home')[0] == 401
 
 
@@ -226,7 +229,6 @@ def test_home_is_bounded_and_marks_omitted_courses(portal, monkeypatch):
     login(browser)
     import autograde.student_workbench_api as workbench
     monkeypatch.setattr(workbench, 'MAX_HOME_COURSES', 1)
-    portal[2][OTHER].set_student_password(student_key=KEY, password='000001')
     login(browser)
     result = read(browser, '/student/api/home')
     assert len(result['courses']) == 1 and result['courses_truncated']
@@ -238,13 +240,12 @@ def test_home_limits_per_course_assignments_and_exposes_truncation(portal, tmp_p
     monkeypatch.setattr(workbench, 'MAX_HOME_ASSIGNMENTS', 1)
     browser = CookieBrowser(portal[0])
     login(browser)
-    overview = read(browser, '/student/api/home')['courses'][0]['overview']
+    overview = next(row['overview'] for row in read(browser, '/student/api/home')['courses'] if row['course_key'] == COURSE)
     assert len(overview['assignments']) == 1 and overview['assignments_truncated']
     assert overview['limit'] == 1
 
 
-@pytest.mark.parametrize('method', ['course', 'member'])
-def test_home_reserves_room_for_current_unsubmitted_work_before_cutoff(portal, tmp_path, method, monkeypatch):
+def test_home_reserves_room_for_current_unsubmitted_work_before_cutoff(portal, tmp_path, monkeypatch):
     web, _, services, facade, _ = portal
     state = services[COURSE].state
     submitted = make_result(portal, tmp_path)
@@ -263,14 +264,8 @@ def test_home_reserves_room_for_current_unsubmitted_work_before_cutoff(portal, t
     release('in_two_days', due=2)
     release('unlimited', due=None)
     release('future', due=4, opens=3)
-    password = '000001'
-    if method == 'member':
-        password = 'synthetic member home password'
-        credential = state.get_student_password_credential(student_key=KEY, course_key=COURSE)
-        facade.members.store.register(KEY, password, credential=credential)
     browser = CookieBrowser(web)
-    account, _ = login(browser, password=password)
-    assert account['auth_method'] == method
+    login(browser)
     overview = next(course['overview'] for course in read(browser, '/student/api/home')['courses']
                     if course['course_key'] == COURSE)
     choices = overview['assignments']
@@ -303,7 +298,7 @@ def test_material_catalog_downloads_actual_own_file_without_html_handoff(materia
     env = material_http
     publish_material(env, filename=filename, content=content)
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     result = own(browser, OTHER)
     item, = result['materials']['items']
     assert not result['materials']['truncated']
@@ -314,7 +309,7 @@ def test_material_catalog_downloads_actual_own_file_without_html_handoff(materia
     assert_file(browser.request(item['download_path'], data=pin(item, result['csrf'])),
                 content=content, content_type=mime, extension='.' + item['format'])
     other = CookieBrowser(env.server)
-    other_login, _ = login(other, key='20260002', password='234567')
+    other_login, _ = login(other, key='20260002')
     assert read(other, '/student/api/course/' + OTHER)['materials']['items'] == []
     assert other.request(item['download_path'], data=pin(item, other_login['csrf']))[0] == 404
 
@@ -323,7 +318,7 @@ def test_material_metadata_has_only_schedule_before_open_and_after_close(materia
     env = material_http
     publish_material(env)
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     for delta, expected in ((-timedelta(seconds=1), 'scheduled'), (timedelta(hours=1), 'closed')):
         from test_student_material_http import NOW
         env.clock[0] = NOW + delta
@@ -337,7 +332,7 @@ def test_material_download_rejects_csrf_origin_stale_revision_and_revoked_sessio
     env = material_http
     publish_material(env)
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     course = own(browser, OTHER)
     item, = course['materials']['items']
     payload = pin(item, course['csrf'])
@@ -374,7 +369,7 @@ def test_material_search_across_pages_keeps_all_visible_personal_and_common_file
         uploaded = papers.upload(OTHER, key, revision=item['revision'], data=PDF, actor="teacher")
         papers.publish(OTHER, key, revision=uploaded['revision'], actor="teacher")
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     course = own(browser, OTHER)
     initial = course['materials']
     assert initial['total'] == 202 and len(initial['items']) == initial['page_size'] == 10
@@ -419,7 +414,7 @@ def test_material_download_rechecks_password_after_file_verification(material_ht
     env = material_http
     publish_material(env)
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     course = own(browser, OTHER)
     item, = course['materials']['items']
     original = env.materials.download_snapshot
@@ -443,7 +438,7 @@ def test_exam_files_use_same_inline_download_contract(exam_http):
     env = exam_http
     publish_paper(env)
     browser = CookieBrowser(env.server)
-    login(browser, password='123456')
+    login(browser)
     course = own(browser, OTHER)
     item, = course['materials']['items']
     assert item['kind'] == 'exam' and item['filename'] == item['id'] + '.pdf'
@@ -467,7 +462,6 @@ def test_published_feedback_uses_public_allowlist_and_exact_submission(portal, t
     assert 'NOT_PUBLIC' not in json.dumps(body) and '/private/grader' not in json.dumps(body)
     assert 'path' not in body['result']['diagnostics'][0]
     assert browser.request(detail_path(sid) + '?student_key=20269999')[0] == 400
-    portal[2][OTHER].set_student_password(student_key=KEY, password='000001')
     login(browser)
     assert browser.request(detail_path(sid, OTHER))[0] == 404
 
@@ -495,16 +489,16 @@ def test_feedback_never_exposes_unpublished_or_score_only_rubric(portal, tmp_pat
 def test_feedback_blocks_other_students_archived_assignments_and_revoked_password(portal, tmp_path):
     sid = make_result(portal, tmp_path)
     state = portal[2][COURSE].state
-    other = state.upsert_local_student(student_key='20269999', auth_subject='local:20269999')
-    state.upsert_enrollment(student_id=other.id, course_key=COURSE)
-    portal[2][COURSE].set_student_password(student_key='20269999', password='123456')
+    from test_course_portal import register_member
+    register_member(state, '20269999', [COURSE])
     other_browser = CookieBrowser(portal[0])
-    login(other_browser, key='20269999', password='123456')
+    login(other_browser, key='20269999')
     assert other_browser.request(detail_path(sid))[0] == 404
     browser = CookieBrowser(portal[0])
     login(browser)
     with state._write() as db:
         db.execute('UPDATE bundle_assignment_releases SET active=0 WHERE assignment_id=?', ('asn_' + COURSE,))
     assert browser.request(detail_path(sid))[0] == 404
-    portal[2][COURSE].set_student_password(student_key=KEY, password='654321')
+    members = portal[3].members.store
+    members.change_password(members.account(KEY), 'student-pass-2026', 'changed-password')
     assert browser.request(detail_path(sid))[0] == 401

@@ -10,7 +10,7 @@ from autograde.course_admin import CourseAdminService
 from autograde.platform_service import PlatformAPIError, StudentPlatformService
 from autograde.platform_state import PlatformStateStore, utc_iso
 from autograde.settings import AppPaths
-from test_course_portal import portal, request, connect, csrf
+from test_course_portal import portal, request, connect, csrf, register_member
 from test_instructor_runtime import runtime, add_assignment, claim_assignment
 
 
@@ -34,9 +34,11 @@ def clone_release(portal, assignment_id, **overrides):
         assignment_key=assignment_id, release_id="v1", title="Accepted <" + assignment_id + ">", ready=True, **fields)
 
 
-def accept(portal, assignment_id=FIRST, *, course=COURSE, student="20260001", password=None):
+def accept(portal, assignment_id=FIRST, *, course=COURSE, student="20260001"):
     service = portal[2][course]
-    credential = service.authenticate_student_password(student, password or ("000001" if course == COURSE else "000002"))
+    members = portal[3].members
+    account = members.store.authenticate(student, "student-pass-2026")
+    credential = members.course_credential(account, course)
     _, code = service.create_authenticated_assignment_claim(credential, assignment_id)
     return connect(portal[1], code)[1]
 
@@ -62,10 +64,10 @@ def test_ide_shows_course_name_term_and_section_without_replacing_routing_key(ru
         code="py101", name="Python 프로그래밍 입문", year=2026, semester="2", section="02",
         description="not exposed to the IDE",
     )["course_key"]
-    runtime.students.add_student(key, student_key="010", password="654321")
     runtime.courses.set_status(key, "active")
+    register_member(runtime.state, "0010", [key])
     add_assignment(runtime, key)
-    _, tokens = connect(runtime.api, claim_assignment(runtime, key, "010", "654321"))
+    _, tokens = connect(runtime.api, claim_assignment(runtime, key, "0010", "student-pass-2026"))
     for name in ("Python 프로그래밍 입문", "Python 기초 실습"):
         if name == "Python 기초 실습":
             runtime.courses.update_course(key, name=name)
@@ -97,10 +99,8 @@ def test_catalog_deduplicates_same_student_course_acceptances_without_exposing_o
     clock[0] += timedelta(seconds=1)
     second = accept(portal, "asn_second")
     accept(portal, "asn_come2201", course="come2201")
-    other = service.state.upsert_local_student(student_key="20260002", auth_subject="local:catalog-other")
-    service.state.upsert_enrollment(student_id=other.id, course_key=COURSE)
-    service.set_student_password(student_key="20260002", password="900002")
-    accept(portal, "asn_never_accepted", student="20260002", password="900002")
+    register_member(service.state, "20260002", [COURSE])
+    accept(portal, "asn_never_accepted", student="20260002")
     before = audit_rows(service.state)
     clock[0] += timedelta(seconds=1)
     entries = catalog(portal, second)
@@ -249,7 +249,8 @@ def test_catalog_does_not_outlive_identity_or_session_revocation(portal, revocat
         service.state.upsert_enrollment(student_id=student.id, course_key=COURSE, active=False)
         service.state.upsert_enrollment(student_id=student.id, course_key=COURSE, active=True)
     elif revocation == "password":
-        service.set_student_password(student_key="20260001", password="000003")
+        store = portal[3].members.store
+        store.change_password(store.account("20260001"), "student-pass-2026", "changed-student-pass-2026")
     else:
         service.revoke_current(tokens["access_token"])
     assert request(portal[1], CATALOG, token=tokens["access_token"])[0] == 401

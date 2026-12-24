@@ -12,6 +12,7 @@ import {validateBaseline} from './windows-quick-baseline.mjs';
 import {discoverWindowsBuilds, newQuickOutput} from './windows-quick-discovery.mjs';
 import {prepare, verify, verifyCoreOverlay} from '../../ide/code-oss/manage.mjs';
 import {packageWindows, windowsWslInstallerFiles, windowsWslSupport} from '../../ide/code-oss/package-windows.mjs';
+import {verifyPythonReceipt} from '../../ide/code-oss/windows/check-python-package.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const usage = 'Usage: build-windows-quick.mjs [--source EXISTING_CODE_OSS] [--build-output COMPLETED_BUILD_OUTPUT] [--output NEW_DIRECTORY] [--archive]';
@@ -139,9 +140,15 @@ export function buildWindowsQuick(options, dependencies = {}) {
     stage('overlay-verification', () => (dependencies.verify ?? verify)(source));
     attempt = fs.mkdtempSync(path.join(path.dirname(destination), `.${path.basename(destination)}.quick-attempt-`));
     const payload = path.join(attempt, path.basename(destination));
-    stage('windows-package-and-native-lifecycle-checks', () => (dependencies.packageWindows ?? packageWindows)({source, node, output:payload, archive:false}));
+    const packaged = stage('windows-package-and-native-lifecycle-checks', () =>
+      (dependencies.packageWindows ?? packageWindows)({source, node, output:payload, archive:false}));
     const manifest = read(path.join(payload, 'windows-package.json'));
     const wsl = stage('windows-wsl2-launcher-checks', () => verifyWslPackage(payload, manifest));
+    // A reusable compiler baseline says nothing about the new Python runtime.
+    stage('windows-packaged-local-python', () => {
+      if (manifest.platform !== 'win32' || manifest.arch !== 'x64') throw new Error('Invalid native Windows Python target');
+      verifyPythonReceipt(manifest, packaged?.python);
+    });
     const executable = manifest.executable;
     if (typeof executable !== 'string' || !/^editor\/electron\/[^/\\:]+\.exe$/.test(executable)) throw new Error('Invalid packaged Windows executable');
     const app = path.join(payload, 'editor/app');

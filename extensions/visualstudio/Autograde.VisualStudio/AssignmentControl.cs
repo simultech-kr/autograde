@@ -29,7 +29,9 @@ namespace Autograde.VisualStudio
         sealed class HistoryItem
         {
             public JObject Value { get; set; }
-            public string Label => (string)Value["received_at"] + " · " + GradingPoller.Label((string)Value["state"]) + " · " + ((string)Value["source_sha256"]).Substring(7, 12);
+            public string Label => (string)Value["received_at"] + " · " +
+                (GradingPoller.IsInterrupted(Value) ? "채점 중단 · 접수 유지" : GradingPoller.Label((string)Value["state"])) +
+                " · " + ((string)Value["source_sha256"]).Substring(7, 12);
         }
         JObject SelectedVersion => (history.SelectedItem as HistoryItem)?.Value ?? throw new InvalidOperationException("제출 기록을 조회하고 복원할 항목을 선택하세요.");
         readonly TextBox folder = new TextBox { IsReadOnly = true };

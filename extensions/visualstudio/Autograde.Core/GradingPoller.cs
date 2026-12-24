@@ -25,8 +25,15 @@ namespace Autograde.Core
             }
             var state = (string)receipt["state"];
             result["state"] = state == "published" ? "result_pending" : state;
+            if (IsInterrupted(receipt)) result["grading_interrupted"] = true;
             return result;
         }
+
+        public static bool IsInterrupted(JObject receipt) =>
+            receipt["state"]?.Type == JTokenType.String && (string)receipt["state"] == "infra_failed" &&
+            receipt["delivery_mode"]?.Type == JTokenType.String && (string)receipt["delivery_mode"] == "bundle" &&
+            receipt["failure"] is JObject failure && failure["code"]?.Type == JTokenType.String &&
+            ((string)failure["code"] == "worker_interrupted" || (string)failure["code"] == "sandbox_execution_failed");
 
         public static string Label(string state)
         {

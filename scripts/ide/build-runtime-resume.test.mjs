@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { parseOptions, publishArchive, validateArtifact, builtExtensionPaths, nativeEnvironmentFingerprint, preserveQuickRuntimeProof, runtimeWslPolicy } from './build-runtime.mjs';
+import { parseOptions, publishArchive, validateArtifact, validatePackageCheckpoint, builtExtensionPaths, nativeEnvironmentFingerprint, preserveQuickRuntimeProof, runtimeWslPolicy } from './build-runtime.mjs';
 import { openBuildJournal, buildStateFilename } from './build-resume.mjs';
 import { snapshotPaths, snapshotMatches } from './build-inputs.mjs';
 
@@ -249,6 +249,41 @@ test('excluding regenerated source maps preserves JS validation for Windows exte
   fs.writeFileSync(script, 'changed JavaScript');
   assert.equal(snapshotMatches(f.source, snapshot), false);
 });
+
+for (const [kind, target, artifactTarget] of [['windows', 'windows-x64', 'windows-native'], ['wsl', 'linux-x64', 'windows-wsl2-payload']]) {
+  test(`resuming a ${kind} package without its own Python check reruns only packaging`, t => {
+    const f = fixture(t), identity = {target, node:process.versions.node, local:true};
+    fs.mkdirSync(f.source);
+    const staged = archive(f.directory, kind === 'windows' ? 'native.zip' : 'wsl.tar.gz');
+    const step = 'package-' + kind;
+    const checks = [step, kind + '-packaged-cli-version'];
+    if (kind === 'windows') checks.push('windows-native-job-acl-msvc-checks', 'windows-wsl2-launcher-checks');
+    let compiled = 0, packaged = 0;
+    function run(resume) {
+      const journal = openBuildJournal({...f, identity, resume});
+      try {
+        journal.step('compile', {key:'core'}, () => ++compiled);
+        return journal.step(step, {key:'package', deps:['compile'],
+          validate: value => validatePackageCheckpoint(f.output, kind, value)}, () => {
+          packaged++;
+          return {artifact:publishArchive(staged, f.output, artifactTarget),
+            checks:resume ? [...checks, kind + '-packaged-local-python'] : checks};
+        });
+      } finally { journal.close(); }
+    }
+    const legacy = run(false);
+    assert.ok(validateArtifact(f.output, legacy.artifact));
+    const foreign = kind === 'windows' ? 'wsl' : 'windows';
+    assert.equal(validatePackageCheckpoint(f.output, kind, {...legacy,
+      checks:[...checks, foreign + '-packaged-local-python']}), false);
+    const updated = run(true);
+    assert.notEqual(updated.artifact.file, legacy.artifact.file);
+    assert.deepEqual(run(true), updated);
+    assert.equal(compiled, 1);
+    assert.equal(packaged, 2);
+    assert.ok(validateArtifact(f.output, legacy.artifact));
+  });
+}
 
 for (const legacy of [false, true]) test(`a package failure retries only packaging and artifact tampering creates a new preserved publication (legacy output: ${legacy})`, t => {
   const f = fixture(t), identity = {target: 'linux-x64', node: process.versions.node, local: true};

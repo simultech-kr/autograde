@@ -111,10 +111,9 @@ def test_unpublished_best_and_cross_student_compare_are_denied(portal, tmp_path)
     grade(service.state, first, 10, publish=False)
     second = send(b, 'new')['submission']['submission_id']
     assert service.get_submission(token, second)['submission']['previous_best'] is None
-    other = service.state.upsert_local_student(student_key='other', auth_subject='local:other')
-    service.state.upsert_enrollment(student_id=other.id, course_key='come3105')
-    service.set_student_password(student_key='other', password='123456')
-    _, session = connect(portal[1], claim(portal[0], 'come3105', '123456', 'other'))
+    from test_course_portal import register_member
+    register_member(service.state, '20260002', ['come3105'])
+    _, session = connect(portal[1], claim(portal[0], 'come3105', student='20260002'))
     receipt = service.submit_bundle(session['access_token'], 'other-submit', 'asn_come3105', io.BytesIO(a.path.read_bytes()), a.compressed_bytes)
     sid = receipt['submission']['submission_id']
     assert service.get_submission(session['access_token'], sid)['submission']['previous_best'] is None

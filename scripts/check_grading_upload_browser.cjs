@@ -12,13 +12,18 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
-    let state = 'initial', posts = [], dialogs = [], submitted = [];
-    await page.exposeFunction('recordUploadSubmit', entry => submitted.push(entry));
+    let state = 'initial', posts = [], expectedAction;
+    const dialogs = [];
+    page.on('dialog', async dialog => {
+      if (dialog.type() !== 'beforeunload') dialogs.push(dialog.message());
+      await dialog.accept();
+    });
     await page.addInitScript(() => {
       window.invalidFields = [];
+      window.submitted = [];
       document.addEventListener('invalid', event => window.invalidFields.push(event.target.name), true);
-      window.addEventListener('submit', event => window.recordUploadSubmit({
-        cancelled: event.defaultPrevented,
+      window.addEventListener('submit', event => window.submitted.push({
+        inline: event.defaultPrevented,
         status: event.target.querySelector('[data-save-status]')?.textContent || '',
       }));
     });
@@ -27,9 +32,24 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
       assert.equal(new URL(request.url()).origin, new URL(fixture.url).origin);
       if (request.method() === 'POST') {
         const path = new URL(request.url()).pathname;
+        assert.equal(path, expectedAction, 'only the explicitly submitted section may write');
+        expectedAction = undefined;
+        assert.equal(request.resourceType(), 'fetch');
+        assert.equal(request.headers().accept, 'application/json');
         posts.push(path);
         state = path.endsWith('/uploads/starter') ? 'starter' : path.endsWith('/grading-template') ? 'grading' : 'problem';
-        await route.fulfill({status: 303, headers: {Location: fixture.url}, body: ''});
+        const receipt = fixture.receipts[state];
+        const payload = await new Response(request.postDataBuffer(), {
+          headers: {'content-type': request.headers()['content-type']}
+        }).formData();
+        assert.equal(payload.get('inline_save'), 'yes');
+        assert.equal(payload.get('revision'), String(receipt.previous_revision));
+        assert.match(payload.get('save_request'), /^[a-f0-9]{32}$/);
+        if (state !== 'problem') {
+          assert.equal(payload.get(state + '_confirm'), 'yes');
+          assert.equal(payload.get('file').name, state === 'starter' ? 'starter.zip' : 'grading-private.zip');
+        }
+        await route.fulfill({json: receipt});
       } else {
         assert.equal(request.method(), 'GET');
         await route.fulfill({contentType: 'text/html', headers: {'Content-Security-Policy': fixture.csp}, body: fixture.states[state]});
@@ -39,12 +59,19 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
     const status = () => upload().locator('[data-save-status]');
     const file = {name: 'grading-private.zip', mimeType: 'application/zip', buffer: Buffer.from('synthetic-never-sent-to-server')};
     const open = async value => {
-      state = value; posts = []; dialogs = []; submitted = [];
-      page.once('dialog', dialog => dialog.accept());
+      state = value; posts = [];
       await page.goto(fixture.url);
-      page.removeAllListeners('dialog');
     };
-    const submit = async button => Promise.all([page.waitForEvent('domcontentloaded'), button.click()]);
+    const submit = async button => {
+      const revision = Number(await page.locator('[data-draft-revision]').innerText());
+      expectedAction = await button.evaluate(element => element.form.getAttribute('action'));
+      await button.click();
+      await page.waitForFunction(next => document.querySelector('[data-draft-revision]').textContent === next,
+        String(revision + 1), {timeout: 5000});
+      assert.equal(expectedAction, undefined);
+      assert.match(await page.locator('[data-draft-save-overview]').innerText(), /서버 저장 완료/);
+    };
+    const unload = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', {cancelable: true})));
     const uploadButton = () => upload().getByRole('button', {name: '채점 템플릿 한 번에 저장', exact: true});
 
     await open('initial');
@@ -62,10 +89,13 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
     await upload().locator('[name=grading_confirm]').check();
     await submit(uploadButton());
     assert.equal(posts.length, 3);
-    assert.match(submitted[1].status, /업로드 중.*서버 저장 완료를 기다려/);
-    assert.match(submitted[2].status, /업로드 중.*서버 저장 완료를 기다려/);
-    assert.ok(submitted.every(item => !item.cancelled));
-    assert.match(await page.locator('.draft-summary').innerText(), /교수자 채점 자료\n서버 등록 완료/);
+    const submitted = await page.evaluate(() => window.submitted);
+    assert.equal(submitted.length, 3);
+    assert.match(submitted[1].status, /전송·서버 저장 확인 중.*아직 저장 완료가 아닙니다/);
+    assert.match(submitted[2].status, /전송·서버 저장 확인 중.*아직 저장 완료가 아닙니다/);
+    assert.ok(submitted.every(item => item.inline));
+    assert.equal(await unload(), false);
+    assert.match(await page.locator('.draft-summary').innerText(), /교수자 채점 자료\s*서버 등록 완료/);
     assert.match(await page.locator('main').innerText(), /저장 버전 4/); checks++;
 
     await open('starter');
@@ -95,16 +125,13 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
     await page.locator('form[data-form-kind=problem] [name=description]').fill('저장하지 않은 설명');
     await upload().locator('[type=file]').setInputFiles(file);
     await upload().locator('[name=grading_confirm]').check();
-    page.once('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.dismiss(); });
-    await uploadButton().click();
     assert.equal(posts.length, 0);
-    assert.equal(dialogs.length, 1);
-    assert.match(await status().innerText(), /저장을 취소했습니다.*서버로 전송되지/);
-    assert.equal(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', {cancelable: true}))), true); checks++;
-    page.once('dialog', dialog => dialog.accept());
+    // Unlike a full-page POST, an inline upload keeps unrelated edits intact.
     await submit(uploadButton());
     assert.equal(posts.length, 1);
-    assert.match(submitted.at(-1).status, /업로드 중/); checks++;
+    assert.equal(await page.locator('form[data-form-kind=problem] [name=description]').inputValue(), '저장하지 않은 설명');
+    assert.match(await page.locator('[data-draft-save-overview]').innerText(), /다른 미저장 입력/);
+    assert.equal(await unload(), true); checks++;
 
     await open('problem');
     const pendingStarter = page.locator('form[action$="/uploads/starter"]');
@@ -112,28 +139,47 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
     await pendingStarter.locator('[name=starter_confirm]').check();
     await upload().locator('[type=file]').setInputFiles(file);
     await upload().locator('[name=grading_confirm]').check();
-    page.once('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.accept(); });
     await submit(pendingStarter.getByRole('button', {name: '자료 등록', exact: true}));
     assert.equal(posts.length, 1);
-    assert.equal(dialogs.length, 1);
-    assert.match(dialogs[0], /파일 선택은 다음 화면에서 유지되지 않습니다.*파일은 영역별로 하나씩 저장/);
     assert.ok(posts[0].endsWith('/uploads/starter'));
+    assert.equal(await pendingStarter.locator('[type=file]').inputValue(), '');
+    assert.match(await upload().locator('[type=file]').inputValue(), /grading-private\.zip$/);
+    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), true);
+    assert.equal(await unload(), true); checks++;
+    await submit(uploadButton());
+    assert.equal(posts.length, 2);
+    assert.ok(posts[1].endsWith('/grading-template'));
     assert.equal(await upload().locator('[type=file]').inputValue(), '');
-    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), false); checks++;
+    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), false);
+    assert.equal(await unload(), false); checks++;
+
+    await open('invalidBeforeProblem');
+    await page.locator('form[data-form-kind=problem] [name=description]').fill('저장한 문제 설명');
+    await submit(page.getByRole('button', {name: '문제·일정 저장', exact: true}));
+    assert.match(await page.getByRole('alert').innerText(), /올바른 채점 템플릿 ZIP/);
+    assert.equal(await unload(), true); checks++;
 
     await open('invalid');
-    assert.match(await page.locator('[role=alert]').innerText(), /올바른 채점 템플릿 ZIP/);
+    assert.match(await page.getByRole('alert').innerText(), /올바른 채점 템플릿 ZIP/);
     assert.equal(await upload().locator('[type=file]').inputValue(), '');
-    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), true);
+    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), false);
     await uploadButton().click();
     assert.equal(posts.length, 0);
-    assert.deepEqual(await page.evaluate(() => invalidFields), ['file']);
-    assert.match(await status().innerText(), /ZIP 파일을 선택.*서버로 전송되지/); checks++;
+    assert.deepEqual(await page.evaluate(() => invalidFields), ['file', 'grading_confirm']);
+    assert.match(await status().innerText(), /ZIP 파일을 선택.*필수 검토 확인란.*서버로 전송되지/); checks++;
     await upload().locator('[type=file]').setInputFiles(file);
+    await upload().locator('[name=grading_confirm]').check();
+    await upload().locator('[type=file]').setInputFiles({...file, buffer: Buffer.from('replacement')});
+    assert.equal(await upload().locator('[name=grading_confirm]').isChecked(), false);
+    assert.equal(await page.locator('[data-draft-input-error]').count(), 1); checks++;
+    await upload().locator('[name=grading_confirm]').check();
     assert.match(await status().innerText(), /파일 선택됨.*아직 서버에 저장되지/);
     await submit(uploadButton());
     assert.equal(posts.length, 1);
-    assert.match(submitted.at(-1).status, /업로드 중/); checks++;
+    assert.equal(await page.locator('[data-draft-input-error]').count(), 0);
+    assert.equal(await page.getByRole('alert').count(), 0);
+    assert.match(await status().innerText(), /저장 완료 · 버전 4/); checks++;
+    assert.deepEqual(dialogs, []);
     assert.deepEqual(errors, []);
     console.log(`${checks} grading upload browser feedback checks passed`);
   } finally { await browser.close(); }

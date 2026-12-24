@@ -1,0 +1,72 @@
+<dialog id="author" aria-labelledby="author-title">
+  <div class="author-head">
+    <div><small>교수자 전용 · Python 3.12</small><h2 id="author-title">과제 작성</h2></div>
+    <button id="draft-save">초안 저장</button><button id="author-close">작성 닫기</button>
+  </div>
+  <nav aria-label="과제 작성 순서">
+    <button data-step="0">1 문제와 코드</button><button data-step="1">2 채점 기준</button><button data-step="2">3 검증과 배포</button>
+  </nav>
+  <div id="author-scroll">
+    <p id="author-feedback" role="status" tabindex="-1"></p>
+    <fieldset id="author-fields">
+      <section id="author-basics">
+        <div class="source-row">
+          <strong id="draft-origin">수업 실습 복사본</strong>
+          <button id="copy-current">현재 실습 복사</button>
+          <button id="draft-new">빈 과제</button>
+          <button id="draft-open">초안·등록 ZIP 열기</button>
+          <input id="draft-file" type="file" accept=".json,.zip" hidden>
+        </div>
+        <p class="fine" id="import-notice">교수자 초안 JSON이나 서버의 ‘등록 자료 전체’ ZIP을 열 수 있습니다. 수강 정보와 공개 일정은 가져오지 않습니다.</p>
+        <label>과제명<input id="draft-title" type="text" maxlength="200" required></label>
+        <label>학생용 문제 설명<textarea id="draft-task" rows="5" maxlength="20000" required></textarea></label>
+        <div class="source-title">
+          <h3>코드 작성</h3><small>표준 입력과 출력 · 파일마다 main.py 한 개</small>
+        </div>
+        <div id="source-codes">
+          <label>시작 코드 · 학생용<textarea id="draft-starter" rows="9" required></textarea></label>
+          <label>정답 · 교수자용<textarea id="draft-solution" rows="9" required></textarea></label>
+          <label>예시 오답 · 교수자용<textarea id="draft-negative" rows="9" required></textarea></label>
+        </div>
+        <p class="fine">실행 가능한 오답을 넣으세요. 오답이 통과한 항목의 배점을 합해 예상 점수를 계산합니다.</p>
+      </section>
+      <section id="author-cases" hidden>
+        <div class="source-row"><strong id="case-count"></strong><button id="add-case">평가 항목 추가</button></div>
+        <p class="fine">학생용 ZIP에는 ‘연습 예제’만 들어갑니다. ‘채점 후 공개’와 ‘비공개’ 입력은 강의 화면에 표시하지 않습니다. 서버에서는 평가 요소와 힌트가 학생에게 보일 수 있습니다.</p>
+        <p class="fine">입력·예상 출력의 마지막 줄바꿈은 그대로 비교합니다. Python의 print()로 출력할 때는 마지막 줄바꿈을 포함하세요.</p>
+        <div id="case-list"></div>
+      </section>
+      <section id="author-review" hidden>
+        <h3 id="review-title"></h3>
+        <p id="review-metrics" class="fine"></p>
+        <div id="feedback-audit" hidden>
+          <b>학생에게 전달할 설명을 보완할 수 있습니다.</b>
+          <p id="feedback-missing"></p>
+          <button id="complete-feedback" type="button">빠진 설명 작성</button>
+        </div>
+        <details id="public-preview"><summary>학생용 내용 확인</summary><div></div></details>
+        <p>아래 검증은 이 브라우저에서 시작 코드와 정답, 예시 오답을 실행합니다. 직접 확인한 코드만 실행하세요.</p>
+        <button id="run-check" class="primary">코드 3개 검증</button>
+      </section>
+    </fieldset>
+    <div id="check-progress" role="status" aria-live="polite"></div>
+    <button id="stop-check" hidden>검증 중지</button>
+    <div id="check-result"></div>
+    <div id="distribution" hidden>
+      <div class="release-box">
+        <h3>서버에 과제 등록</h3>
+        <p>정답과 채점 자료를 포함합니다. 서버의 <b>과제 관리 → 이전 과제 가져오기</b>로 비공개 초안을 만든 뒤 일정과 결과 공개 방식을 정하고 다시 검증하세요. 기본값은 일정 없음과 채점 결과 즉시 공개입니다.</p>
+        <button id="server-download">교수자용 등록 ZIP 저장</button>
+      </div>
+      <div class="release-box">
+        <h3>이 PC에서 강의하기</h3>
+        <p id="practice-note">학생에게 보일 설명·시작 코드·연습 예제를 확인하세요. 적용하면 이전에 만든 강의용 복사본 한 개를 교체합니다.</p>
+        <label class="approval"><input type="checkbox" id="public-approval">학생용 내용을 확인했고 이 과제를 수업에 사용할 수 있습니다.</label>
+        <button id="teach" class="primary" disabled>강의 화면에 적용</button>
+      </div>
+    </div>
+  </div>
+  <div class="author-footer">
+    <button id="author-back">이전</button><small id="draft-state">이 창에서만 보관</small><button id="author-next" class="primary">채점 기준으로</button>
+  </div>
+</dialog>

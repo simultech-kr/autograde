@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-@@style@@'; script-src 'sha256-@@script@@'">
+<title>Python 수업용 실험판 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f9;--paper:#fff;--fg:#172d43;--dim:#4a6177;--line:#cfdae2;--edge:#91a6b7;--brand:#006d59;--soft:#e2f5ef;--blue:#295a9d;--tint:#e3efff;--error:#a33c22;--primary:#006d59;--focus:#0571dc;
+font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1922;--paper:#162733;--fg:#f5f9ff;--dim:#b9ccda;--line:#395365;--edge:#7895a8;--brand:#8de7cf;--soft:#153f3c;--blue:#a3ceff;--tint:#233e60;--error:#ffb095;--focus:#f1bf64}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--fg);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.014em}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:8px;background:var(--paper);padding:9px 14px;min-height:46px;max-width:100%}
+button,select{font-weight:650;cursor:pointer}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--brand)}
+button:disabled{cursor:default;opacity:.5}
+button.primary{background:var(--primary);border-color:var(--primary);color:white}
+button.primary:hover:enabled{background:#005246;color:white}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+p,h1,h2,h3,dl,dd{margin:0}
+[hidden]{display:none!important}
+.wrap{width:min(1160px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap,.row,.identity,.buttons,.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap,.row{justify-content:space-between}
+header .wrap{padding:13px 0}
+.identity{font-size:19px;font-weight:750;letter-spacing:-.03em}
+.identity b{color:white;background:var(--primary);border-radius:9px;font:700 18px/36px ui-monospace,monospace;width:36px;text-align:center}
+.identity span{font-size:16px;font-weight:600;color:var(--dim);padding-left:14px;border-left:1px solid var(--line)}
+select{padding-right:14px}
+.intro{padding:clamp(24px,4vh,46px) 0 24px}
+.tag,h2,label,dt{font-weight:700}
+.tag{color:var(--brand);font-size:16px}
+h1{font-size:clamp(28px,3vw,41px);line-height:1.28;letter-spacing:-.045em;margin:7px 0 9px}
+#rules{color:var(--dim);font-size:clamp(16px,1.5vw,20px)}
+.grid{display:grid;grid-template-columns:minmax(300px, 33%) minmax(0,1fr);gap:20px}
+section{border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:clamp(18px,2vw,28px)}
+label,h2{font-size:19px;display:block}
+#input,#prediction{display:block;width:100%;font-size:21px;font-family:ui-monospace,Consolas,monospace;resize:vertical;margin:9px 0;letter-spacing:0}
+#input{max-height:148px}
+#input[aria-invalid=true]{border-color:var(--error)}
+.note,footer,dt{font-size:15px;color:var(--dim)}
+#issue{color:var(--error);font-weight:650}
+#choices{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 22px}
+#choices button{border:1px solid var(--line);background:var(--bg);font-size:16px;min-height:44px;padding:6px 11px}
+#choices [aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+#choices button:hover{border-color:var(--brand)}
+#prediction{font-family:inherit;font-size:18px}
+#begin{width:100%;margin-top:20px;min-height:50px}
+#work{display:flex;flex-direction:column;gap:14px}
+#steps-current{font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
+#diagram{background:var(--bg);padding:12px 16px;border-radius:10px;min-height:118px;display:flex;align-items:center;justify-content:center}
+#diagram svg{display:block;width:100%;height:auto;max-height:140px;overflow:visible}
+#diagram svg text{font:650 16px -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;fill:var(--dim)}
+.tokens{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.tokens span{line-height:1.4;background:var(--paper);border:1px solid var(--line);padding:10px 13px;border-radius:8px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.tokens [data-current]{background:var(--primary);color:white;border-color:var(--primary);outline:2px solid var(--brand);outline-offset:2px}
+h3{font-size:clamp(23px,2.25vw,30px);line-height:1.35;letter-spacing:-.035em;margin-bottom:7px}
+#detail{color:var(--dim);font-size:clamp(17px,1.5vw,20px)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;margin-top:16px}
+dl div{border-left:3px solid var(--brand);background:var(--soft);padding:10px 16px;border-radius:0 6px 6px 0}
+dd{font-size:clamp(21px,2.2vw,29px);font-weight:730;line-height:1.35;font-variant-numeric:tabular-nums}
+#result{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+#result .buttons{gap:8px;color:var(--brand);font-size:18px;font-weight:700}
+#answer{background:var(--soft);padding:1px 10px;border-radius:6px;font-size:24px}
+#feedback{margin-top:5px}
+.toolbar{margin-top:auto;padding-top:15px;border-top:1px solid var(--line)}
+#reset{margin-right:auto;border-color:transparent;color:var(--dim);padding-inline:4px}
+footer{padding:17px 0 24px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(258px,32%) minmax(0,1fr);gap:12px}
+.wrap{width:95%}.toolbar{gap:6px}.toolbar button{padding-inline:10px}.identity span{display:none}
+#diagram{padding:10px}dl{grid-template-columns:repeat(3,minmax(0,1fr))}dl div{padding:8px}}
+@media(max-width:700px){.wrap{width:calc(100% - 28px)}.grid{grid-template-columns:1fr}.intro{padding:20px 0 18px}
+select,.identity{font-size:16px}select{flex:auto}.identity{gap:7px}.identity b{width:29px;font:650 15px/29px monospace}
+section{padding:16px}#choices{margin-bottom:14px}#begin{margin-top:14px}#work{scroll-margin:10px}
+#diagram{min-height:90px}dl{grid-template-columns:repeat(auto-fit,minmax(102px,1fr))}.toolbar{font-size:16px}.toolbar button{padding-inline:8px}
+#keyboard{display:none}}
+@media(forced-colors:active){.tokens [data-current],#choices [aria-pressed=true]{outline:3px solid Highlight;outline-offset:1px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="identity"><b aria-hidden="true">&gt;_</b>Autograde<span>Python 수업용 실험판</span></div>
+<select id="topic" aria-label="실험 주제 선택">
+<option value="bike">01　자전거 요금</option><option value="signal">02　연속 신호</option><option value="votes">03　투표 집계</option>
+</select>
+</div></header>
+<main class="wrap">
+<div class="intro"><p class="tag" id="concept"></p><h1 id="question"></h1><p id="rules"></p></div>
+<div class="grid">
+<section aria-label="실험 설정">
+<label for="input" id="input-label"></label>
+<textarea id="input" rows="1" autocomplete="off" spellcheck="false" aria-describedby="issue input-note"></textarea>
+<p role="alert" id="issue" hidden></p><p class="note" id="input-note"></p>
+<div id="choices" role="group" aria-label="예시 입력 선택"></div>
+<label for="prediction">출력 예측 <span class="note">선택</span></label>
+<input id="prediction" type="text" spellcheck="false" autocomplete="off" maxlength="12" placeholder="예상한 값을 적어 보세요" aria-describedby="format">
+<p class="note" id="format"></p>
+<button class="primary" id="begin" type="button">한 단계씩 살펴보기 →</button>
+</section>
+<section id="work" aria-labelledby="work-title">
+<div class="row"><h2 id="work-title">입력 살펴보기</h2><span id="steps-current"></span></div>
+<div id="diagram"></div>
+<div aria-live="polite" aria-atomic="true"><h3 id="headline"></h3><p id="detail"></p>
+<dl id="values" hidden></dl>
+<div id="result" hidden>
+<div class="buttons"><span>출력</span><code id="answer"></code><span id="match"></span></div>
+<p id="feedback"></p></div></div>
+<div class="toolbar"><button id="reset" type="button">처음으로</button>
+<button id="previous" type="button" disabled>← 이전</button>
+<button class="primary" id="next" type="button" disabled>다음 →</button></div>
+</section>
+</div>
+</main>
+<footer class="wrap row"><span>공개 예제의 계산 과정을 보여줍니다. 코드를 실행하거나 입력을 저장·채점하지 않습니다.</span>
+<span id="keyboard">← → 단계 이동</span></footer>
+<script>
+"use strict";
+@@EXAMPLES@@
+const config = {
+  bike:{
+    concept:"조건문  ·  몫과 나머지", question:"자전거를 빌리면 얼마를 내야 할까요?",
+    rules:"처음 30분은 무료입니다. 이후 10분당 500원이며, 1분만 더 써도 새 구간으로 셉니다. 최대 요금은 3,000원입니다.",
+    label:"이용 시간 (분)", hint:"1부터 1,440까지 정수로 입력하세요.", format:"원 단위 숫자만 적습니다.",
+    initial:"31", presets:[["30분","30"],["31분","31"],["41분","41"],["95분","95"]],
+    prompt:"무료 시간이 끝나는 순간에 주목하세요.",
+    tip:"초과 시간을 10으로 나누면 무엇이 남을까요? 나머지가 0분일 때와 1분일 때를 비교하세요."
+  },
+  signal:{
+    concept:"반복문  ·  상태 갱신", question:"신호가 가장 오래 이어진 시간은 몇 초일까요?",
+    rules:"매초 신호 세기를 읽습니다. 70 이상이면 수신에 성공하고, 70 미만이면 연속 기록이 끊깁니다.",
+    label:"초마다 측정한 신호 세기", hint:"0~100 사이의 정수 1~12개를 공백이나 쉼표로 구분하세요.", format:"가장 긴 연속 기록을 초 단위 숫자로 적습니다.",
+    initial:"82 91 50 77", presets:[["중간 끊김","82 91 50 77"],["경계값","69 70 71"],["끝까지 성공","55 81 90 72"]],
+    prompt:"기록이 끊기면 무엇을 0으로 바꿀까요?",
+    tip:"현재까지 이어진 시간과 가장 오래 이어진 시간을 구분하세요. 왼쪽부터 한 번에 하나씩 읽습니다."
+  },
+  votes:{
+    concept:"딕셔너리  ·  누적과 동점 처리", question:"사진전에서 어떤 작품이 몇 점으로 뽑힐까요?",
+    rules:"작품별 점수를 모두 더합니다. 최고 점수가 같으면 알파벳 순서가 앞선 작품이 당선됩니다.",
+    label:"작품 코드와 점수", hint:"대문자 한 글자와 1~10점을 한 쌍으로 적습니다. 쉼표나 줄바꿈으로 최대 10표까지 구분하세요.",
+    format:"작품 코드와 총점 사이에 공백을 넣습니다.",
+    initial:"C 3, A 5, C 2", presets:[["동점","C 3, A 5, C 2"],["역전","B 2, A 4, B 3"],["세 작품","A 1, C 2, B 4, A 5"]],
+    prompt:"같은 작품의 표를 다시 만나면 어떻게 할까요?",
+    tip:"각 작품의 점수를 더해 둡니다. 마지막 표까지 읽은 후 총점이 같은 작품이 있는지 확인하세요."
+  }
+};
+const get = id => document.getElementById(id);
+const put = (id,value) => {get(id).textContent=value;};
+const topic=get("topic"),field=get("input"),prediction=get("prediction");
+let lesson,model,step=-1;
+
+function timeLine(minutes) {
+  const box=get("diagram");
+  const w=Math.max(220,box.clientWidth-32), l=27, r=w-26;
+  const scale=Math.max(50,minutes);
+  const pos=t=>l+(r-l)*t/scale;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 "+w+" 112");
+  svg.setAttribute("aria-label","이용 시간 "+minutes+"분, 무료 경계 30분");
+  svg.setAttribute("role","img");
+  function shape(kind,attrs,text) {
+    const node=document.createElementNS(svg.namespaceURI,kind);
+    for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
+    if(text)node.textContent=text;
+    svg.append(node);
+  }
+  const start=pos(30),point=pos(minutes);
+  shape("rect",{x:l,y:50,width:r-l,height:18,rx:5,fill:"var(--tint)"});
+  shape("rect",{x:l,y:50,width:start-l,height:18,rx:4,fill:"var(--brand)"});
+  if(scale<=120)for(let i=40;i<scale;i+=10)shape("rect",{x:pos(i),y:50,width:2,height:18,fill:"var(--edge)"});
+  shape("path",{d:"M "+point+" 32 V 70",stroke:"var(--fg)","stroke-width":2});
+  shape("circle",{cx:point,cy:59,r:6,fill:"var(--paper)",stroke:"var(--fg)","stroke-width":3});
+  shape("text",{x:Math.max(35,Math.min(w-38,point)),y:23,"text-anchor":"middle"},minutes+"분");
+  const tick=(x,t,align="middle")=>shape("text",{x,y:94,"text-anchor":align},t);
+  if(start-l>73)tick(l,"0");
+  tick(start,"무료 30분",start-l>73?"middle":"start");
+  if(r-start>140)tick((r+start)/2+15,"10분당 500원");
+  box.append(svg);
+}
+function diagram() {
+  const box=get("diagram");
+  box.replaceChildren();
+  if(!model){box.textContent="입력을 확인하면 여기에 표시됩니다.";return;}
+  if(topic.value==="bike"){timeLine(Number(field.value));return;}
+  const signal=topic.value==="signal";
+  const list=document.createElement("div");
+  list.className="tokens";
+  const parts=field.value.trim().split(signal?/[\s,]+/:/\s*[,\n]\s*/);
+  for(const [i,token] of parts.entries()){
+    const card=document.createElement("span");
+    card.textContent=signal?token:token.replace(/ +/," +")+"점";
+    if(model.steps[step]?.active===i){
+      card.setAttribute("data-current","");
+      card.setAttribute("aria-current","step");
+    }
+    list.append(card);
+  }
+  box.append(list);
+}
+function render(){
+  const stage=model?.steps[step], total=model?.steps.length||0;
+  const last=!!stage && step===total-1;
+  get("previous").disabled=step<0;
+  get("next").disabled=!stage||last;
+  get("begin").disabled=!model;
+  get("reset").disabled=step<0 && field.value===lesson.initial && !prediction.value;
+  put("begin",stage?"처음부터 다시 풀기":"한 단계씩 살펴보기 →");
+  put("work-title",stage?"계산 과정":"입력 살펴보기");
+  put("steps-current",total?(step+1)+" / "+total:"");
+  put("headline",stage?stage.headline:lesson.prompt);
+  put("detail",stage?stage.detail:lesson.tip);
+  diagram();
+  const values=get("values");
+  values.replaceChildren();
+  values.hidden=!stage;
+  if(stage)for(const [label,text] of stage.values){
+    const group=document.createElement("div");
+    const title=document.createElement("dt"),value=document.createElement("dd");
+    title.textContent=label;value.textContent=text;group.append(title,value);values.append(group);
+  }
+  get("result").hidden=!last;
+  put("answer",last?model.answer:"");
+  const guess=prediction.value.trim().replace(/ +/g," ");
+  put("feedback",last?(guess && guess!==model.answer ? model.check(guess) : model.feedback):"");
+  put("match",!last||!guess?"":guess===model.answer?"예측과 일치합니다.":"예측과 다릅니다. 계산을 비교해 보세요.");
+  for(const b of get("choices").children)b.setAttribute("aria-pressed",String(field.value===b.value));
+}
+function refresh() {
+  step=-1;
+  try{
+    model=simulate(topic.value,field.value);
+    get("issue").hidden=true;
+    put("issue","");
+    field.removeAttribute("aria-invalid");
+  }catch(e){
+    model=null;
+    get("issue").hidden=false;
+    put("issue",e.message);
+    field.setAttribute("aria-invalid","true");
+  }
+  render();
+}
+function clearPrediction(){prediction.value="";refresh();}
+function setup(){
+  lesson=config[topic.value];
+  for(const key of ["concept","question","rules","format"])put(key,lesson[key]);
+  put("input-label",lesson.label);put("input-note",lesson.hint);
+  field.rows=topic.value==="bike"?1:2;
+  field.inputMode=topic.value==="bike"?"numeric":"text";
+  field.value=lesson.initial;
+  prediction.inputMode=topic.value==="votes"?"text":"numeric";
+  get("choices").replaceChildren();
+  for(const [title,value] of lesson.presets){
+    const choice=document.createElement("button");
+    choice.type="button";choice.textContent=title;choice.value=value;
+    choice.onclick=()=>{field.value=value;clearPrediction();};
+    get("choices").append(choice);
+  }
+  clearPrediction();
+}
+function move(target){
+  if(!model || target< -1 || target>=model.steps.length)return;
+  step=target;
+  render();
+  if(step>=0 && get("next").disabled)get("previous").focus({preventScroll:true});
+  if(step<0)get("begin").focus({preventScroll:true});
+  const targetBox=get("work").getBoundingClientRect();
+  if(targetBox.bottom>innerHeight || targetBox.top<0)get("work").scrollIntoView({block:"nearest"});
+}
+topic.onchange=setup;
+field.oninput=clearPrediction;
+prediction.oninput=refresh;
+get("reset").onclick=()=>{setup();field.focus();};
+get("begin").onclick=()=>{
+  if(step>=0){clearPrediction();prediction.focus();return;}
+  move(0);
+  if(!get("next").disabled)get("next").focus({preventScroll:true});
+};
+get("previous").onclick=()=>move(step-1);
+get("next").onclick=()=>move(step+1);
+prediction.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)get("begin").click();};
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||
+     e.target.matches("input,textarea,select"))return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();move(step+(e.key==="ArrowLeft"?-1:1));
+  }
+});
+window.addEventListener("resize",diagram);
+window.addEventListener("pageshow",e=>{if(e.persisted)setup();});
+topic.value="bike";
+setup();
+</script>
+</body>
+</html>

@@ -1,9 +1,12 @@
 import { sha256Hex } from "./bundle";
+import { normalizeSubmission } from "./helpers";
+import type { SubmissionSummary } from "./types";
 
 export interface SubmissionVersion {
   readonly id: string;
   readonly assignmentId: string;
   readonly state: string;
+  readonly gradingInterrupted?: boolean;
   readonly receivedAt: string;
   readonly sourceDigest: string;
   readonly sourceSize: number;
@@ -26,9 +29,17 @@ export function parseSubmissionHistory(payload: unknown, assignmentId: string): 
         row.source_size_bytes > 25 * 1024 * 1024) throw new Error("제출 기록의 과제 또는 파일 정보가 일치하지 않습니다.");
     ids.add(row.submission_id);
     return { id: row.submission_id, assignmentId, state: row.state, receivedAt: row.received_at,
+      gradingInterrupted: normalizeSubmission(row)?.gradingInterrupted,
       sourceDigest: row.source_sha256.slice(7), sourceSize: row.source_size_bytes };
   });
   return { submissions, hasMore: value.has_more };
+}
+
+// Download verification uses raw hex. The receipt and result endpoints both
+// use the full algorithm-prefixed digest for this same immutable submission.
+export function historyReceipt(version: SubmissionVersion): SubmissionSummary {
+  return { id: version.id, state: version.state, receivedAt: version.receivedAt,
+    gradingInterrupted: version.gradingInterrupted, sourceDigest: `sha256:${version.sourceDigest}` };
 }
 
 export function verifySubmissionSource(bytes: Uint8Array, version: SubmissionVersion): void {

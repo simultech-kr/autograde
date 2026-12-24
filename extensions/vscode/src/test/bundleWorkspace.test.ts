@@ -180,15 +180,16 @@ test("starter preview rejects a symlinked README", async (context) => {
   }
 });
 
-test("starter preview prefers C++ then C then README in a Unicode/spaced path", async () => {
+test("starter preview prefers C++ then C then Python then README in a Unicode/spaced path", async () => {
   const root = await temporaryDirectory();
   const assignmentRoot = path.join(root, "실습 과제");
   try {
     await mkdir(assignmentRoot);
-    for (const name of ["main.cpp", "main.c", "README.md"]) {
-      await writeFile(path.join(assignmentRoot, name), "// lab\n");
+    const priority = ["main.cpp", "main.c", "main.py", "README.md"];
+    for (const name of priority) {
+      await writeFile(path.join(assignmentRoot, name), name === "main.py" ? "print(input())\n" : "// lab\n");
     }
-    for (const name of ["main.cpp", "main.c", "README.md"]) {
+    for (const name of priority) {
       assert.equal(await findSafeStarterPreview(assignmentRoot), path.join(assignmentRoot, name));
       await rm(path.join(assignmentRoot, name));
     }
@@ -203,6 +204,7 @@ test("starter preview skips oversized sources and directories without loading pr
   try {
     await writeFile(path.join(root, "main.cpp"), Buffer.alloc(2 * 1024 * 1024 + 1));
     await mkdir(path.join(root, "main.c"));
+    await writeFile(path.join(root, "main.py"), Buffer.alloc(2 * 1024 * 1024 + 1));
     await writeFile(path.join(root, "lab.sln"), "project");
     await writeFile(path.join(root, "README.txt"), "instructions");
     assert.equal(await findSafeStarterPreview(root), path.join(root, "README.txt"));
@@ -221,6 +223,7 @@ test("starter preview skips symlinked source and falls back to README", async (c
     await writeFile(path.join(root, "README"), "instructions");
     try {
       await symlink(path.join(outside, "secret.cpp"), path.join(root, "main.cpp"), "file");
+      await symlink(path.join(outside, "secret.cpp"), path.join(root, "main.py"), "file");
     } catch (error) {
       if (["EPERM", "EACCES", "ENOTSUP"].includes((error as NodeJS.ErrnoException).code ?? "")) {
         context.skip("file symlinks are unavailable on this platform");

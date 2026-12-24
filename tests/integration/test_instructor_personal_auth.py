@@ -125,8 +125,8 @@ def test_real_http_auth_scope_upload_and_credential_binding(personal):
         assert status == 200 and headers['Cache-Control'] == 'no-store'
         tokens = dict(part.split('=', 1) for part in cookie(headers).split('; ') if '=' in part)
         fake_browser = type('SyntheticBrowser', (), {'cookies': tokens})()
-        mime, payload = multipart([('csrf', csrf(body)), ('file', b'student_key,active\n001,true\n')])
-        status, _, _ = send(server, BASE.replace('come2201', 'come3105') + '/students/import/preview', payload, mime,
+        mime, payload = multipart([('csrf', csrf(body)), ('file', b'student_key\n0001\n')])
+        status, _, _ = send(server, BASE.replace('come2201', 'come3105') + '/registrations/roster', payload, mime,
                             browser=fake_browser, authorization=basic('teacher'))
         assert status == 404
         assert request(server, BASE.replace('come2201', 'come3105') + '/submissions', authorization=basic('teacher'))[0] == 404

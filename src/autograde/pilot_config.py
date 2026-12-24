@@ -172,12 +172,16 @@ def load_pilot_config(path: str | Path) -> PilotConfig:
         raise PilotConfigError("rubric web requires instructor_assignment_web_enabled=true")
     if values["instructor_rubric_web_enabled"] and not {"web_port", "web_public_base_url"} <= raw_values.keys():
         raise PilotConfigError("rubric web requires web_port and web_public_base_url")
-    mode = raw_values.get("roster_bootstrap_mode", "csv")
+    # New instructor-managed classes start empty. Only explicit pilot fixtures
+    # seed sample sections, and standalone CLI configurations retain CSV mode.
+    mode = raw_values.get("roster_bootstrap_mode", "web" if values["instructor_assignment_web_enabled"] else "csv")
     if mode not in {"csv", "web"}:
         raise PilotConfigError("roster_bootstrap_mode must be csv or web")
     if mode == "web" and not values["instructor_assignment_web_enabled"]:
         raise PilotConfigError("web roster bootstrap requires instructor_assignment_web_enabled=true")
     values["roster_bootstrap_mode"] = mode
+    if mode == "web":
+        values["seed_pilot_courses"] = False
     if "seed_pilot_courses" in raw_values:
         seed = raw_values["seed_pilot_courses"]
         if seed not in {"true", "false"}:

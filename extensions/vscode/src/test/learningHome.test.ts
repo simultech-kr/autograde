@@ -5,6 +5,15 @@ import test from "node:test";
 import { LEARNING_HOME_COMMAND, learningHomeAction, learningHomeBlockedReason, learningHomeCommand, renderLearningHome, shouldOpenLearningHome, type LearningHomeAction } from "../learningHome";
 
 const ready = { authenticated: true, trusted: true, hasWorkspace: true, serviceBaseUrl: "https://grade.example.test" };
+test("local-only classrooms hide discovery even if the panel was open and keep manual settings", () => {
+  const state = {...ready, authenticated: false, discoveryEnabled: false};
+  const html = renderLearningHome(state, "safe", {discoveryOpen: true});
+  assert.doesNotMatch(html, /id="server-discovery"|data-action="discoverServer"|수업 서버 찾기/);
+  assert.match(html, /id="server-settings"/);
+  assert.match(html, /id="claim-code"/);
+  assert.match(learningHomeBlockedReason("discoverServer", state) ?? "", /사용하지 않습니다/);
+  assert.match(renderLearningHome({...state, discoveryEnabled: true}, "safe"), /id="server-discovery"/);
+});
 const expected = {
   portal: "autograde.openStudentPortal",
   downloads: "autograde.openServerDownloads",
@@ -17,6 +26,7 @@ const expected = {
   materials: "autograde.studentMaterials",
   content: "autograde.syncContent",
   extensions: "autograde.manageCourseExtensions",
+  importPython: "autograde.importPython",
   remoteLearning: "autograde.remoteLearning", localPractice: "autograde.localPractice", closeRemotePractice: "autograde.closeRemotePractice",
   exportLearning: "autograde.exportLearning",
   checkpointSave: "autograde.saveLearningCheckpoint", checkpointRestore: "autograde.restoreLearningCheckpoint",
@@ -48,10 +58,34 @@ test("automatic home never takes over normal hosts, existing folders, workspace 
   }
 });
 
+test("a restricted folder offers manual workspace trust before the disabled claim", () => {
+  const restricted = {...ready, authenticated:false, trusted:false};
+  assert.equal(learningHomeCommand("manageTrust"), "workbench.trust.manage");
+  assert.equal(learningHomeBlockedReason("manageTrust", restricted), undefined);
+  assert.equal(learningHomeAction({type:"learningAction", action:"workbench.trust.manage"}), undefined);
+  assert.equal(learningHomeAction({type:"learningAction", action:"manageTrust", arguments:[true]}), undefined);
+  for (const sharedSession of [true, false]) {
+    const html = renderLearningHome({...restricted, sharedSession}, "safe", {initialForm:"claim"});
+    assert.match(html, /data-action="manageTrust" class="primary">작업 영역 신뢰 설정 열기/);
+    assert.ok(html.indexOf('data-action="manageTrust"') < html.indexOf('id="claim-code"'));
+    assert.match(html, /상위 폴더는 신뢰하지 마세요/);
+    assert.match(html, /학습 홈으로 돌아와 수령 코드를 입력/);
+    assert.match(html, /id="claim-code"[^>]* disabled/);
+    assert.doesNotMatch(html, /workbench\.trust\.|command:|data-action="claim" class="primary"(?! disabled)/);
+    assert.match(renderLearningHome({...restricted, sharedSession, busy:true}, "safe"), /data-action="manageTrust" class="primary" disabled/);
+    for (const state of [{...restricted, trusted:true}, {...restricted, hasWorkspace:false},
+      {...restricted, sharedSession:true, sessionNeedsRestart:true}]) {
+      assert.ok(learningHomeBlockedReason("manageTrust", state));
+      assert.doesNotMatch(renderLearningHome(state, "safe"), /data-action="manageTrust"/);
+    }
+  }
+});
+
 test("session, trust, workspace and busy restrictions are rechecked independently of button state", () => {
   for (const action of Object.keys(expected) as LearningHomeAction[]) {
     if (action === "endSession") continue;
-    const connected = {...ready, hasAssignmentFolder:true, assignment:{id:"a",title:"A",deliveryMode:"bundle",remotePracticeEnabled:true},remoteNeedsClose:true};
+    const connected = {...ready, hasAssignmentFolder:true, localPracticeAvailable: true, remoteNeedsClose:true,
+      assignment:{id:"a",title:"A",deliveryMode:"bundle",environmentPackage:"python-3.12",remotePracticeEnabled:true}};
     assert.equal(learningHomeBlockedReason(action, connected), undefined);
     assert.match(learningHomeBlockedReason(action, {...ready, busy: true})!, /이전 작업/);
   }
@@ -70,7 +104,7 @@ test("session, trust, workspace and busy restrictions are rechecked independentl
 
 test("rendered home is theme-aware, responsive, nonce-protected and never persists submitted codes", () => {
   const html = renderLearningHome(ready, "safe-nonce");
-  for (const action of Object.keys(expected).filter(action => !["endSession", "materials", "content", "localPractice", "remoteLearning", "closeRemotePractice"].includes(action))) assert.ok(html.includes(`data-action="${action}"`));
+  for (const action of Object.keys(expected).filter(action => !["endSession", "materials", "content", "importPython", "localPractice", "remoteLearning", "closeRemotePractice"].includes(action))) assert.ok(html.includes(`data-action="${action}"`));
   assert.match(html, /data-action="downloads" class="primary"/);
   assert.doesNotMatch(html, /data-action="(?:materials|content)"/);
   assert.match(html, /var\(--vscode-editor-background\)/);
@@ -130,6 +164,35 @@ test("shared home blocks identity replacement and keeps local export and exit av
   assert.match(learningHomeBlockedReason("endSession", ready)!, /공용 실습 실행기/);
 });
 
+test("configured reachability, claim authentication and trust are independent of classroom discovery", () => {
+  const student = {...ready, authenticated: false, serverConnection: "connected" as const};
+  for (const status of ["idle", "searching", "complete", "unavailable"] as const) {
+    const html = renderLearningHome({...student, discovery:{status, servers:[]}}, "safe");
+    assert.match(html, /채점 서버 연결됨<\/strong><code>https:\/\/grade.example.test/);
+    assert.match(html, /수령 코드 연결 필요 · 신뢰한 작업 영역/);
+    assert.doesNotMatch(html, /수령 코드 연결됨|등록된 수업 서버를 찾지 못했습니다/);
+    assert.match(html, /id="server-discovery" class="settings">/);
+    assert.ok(html.indexOf('id="claim-code"') < html.indexOf('id="server-discovery"'));
+    assert.ok(html.indexOf('id="claim-code"') < html.indexOf('data-action="downloads"'));
+    assert.match(html, /id="claim-code"(?![^>]* disabled)/);
+    assert.equal(html.match(/id="claim-code"/g)?.length, 1);
+  }
+  const restricted = renderLearningHome({...student, trusted:false, sharedSession:true}, "safe");
+  assert.match(restricted, /채점 서버 연결됨/);
+  assert.match(restricted, /수령 코드 연결 필요 · 제한 모드/);
+  assert.match(restricted, /id="claim-code"[^>]* disabled/);
+  const receiving = renderLearningHome({...ready, serverConnection:"disconnected"}, "safe");
+  assert.match(receiving, /채점 서버 연결 실패/);
+  assert.match(receiving, /수령 코드 연결됨/);
+  assert.match(receiving, /id="connection-help">네트워크/);
+  const unconfigured = renderLearningHome({...student, serviceBaseUrl:""}, "safe");
+  assert.match(unconfigured, /채점 서버 주소 설정 필요/);
+  assert.match(unconfigured, /id="server-discovery" class="settings" open/);
+  assert.match(unconfigured, /id="claim-code"[^>]* disabled/);
+  assert.doesNotMatch(unconfigured, /채점 서버 연결됨/);
+  assert.doesNotMatch(renderLearningHome({...ready, sharedSession:true}, "safe"), /id="claim-code"/);
+});
+
 test("server discovery lists only bounded IDs, escapes metadata, and provides progress and manual fallback", () => {
   const initial = renderLearningHome({...ready, authenticated: false}, "safe");
   assert.match(initial, /수업 서버 찾기/);
@@ -147,12 +210,12 @@ test("server discovery lists only bounded IDs, escapes metadata, and provides pr
   assert.match(searching, /data-action="discoverServer" disabled/);
   assert.match(searching, /data-discovery-id="school-1" disabled/);
   const empty = renderLearningHome({...ready, discovery: {status: "complete", servers: []}}, "safe");
-  assert.match(empty, /등록된 서버를 찾지 못했습니다/);
+  assert.match(empty, /주변 검색으로 찾은 서버가 없습니다/);
   const unavailable = renderLearningHome({...ready, discovery: {status: "unavailable", servers: []}}, "safe");
   assert.match(unavailable, /자동 검색을 사용할 수 없습니다/);
   const current = renderLearningHome({...ready, serviceBaseUrl: entry.apiUrl, studentPortalBaseUrl: entry.portalUrl,
     discovery: {status: "complete", servers: [entry]}}, "safe");
-  assert.match(current, /현재 주소 · 연결 확인 후 사용하세요/);
+  assert.match(current, /현재 설정한 주소/);
   assert.match(current, /data-discovery-id="school-1">연결 확인/);
   assert.doesNotMatch(current, /data-discovery-id="school-1" disabled/);
   const busyCurrent = renderLearningHome({...ready, busy: true, serviceBaseUrl: entry.apiUrl, studentPortalBaseUrl: entry.portalUrl,
@@ -188,4 +251,29 @@ test("connected bundle defaults to local practice and keeps official submission 
   assert.match(learningHomeBlockedReason("remoteLearning", state)!, /교수자/);
   assert.match(renderLearningHome({...state, assignment:{...assignment, remotePracticeEnabled:true}}, "n"), /data-action="remoteLearning">서버 실습 선택/);
   assert.doesNotMatch(renderLearningHome({...state, assignment:{...assignment, remotePracticeEnabled:true}}, "n"), /data-action="remoteLearning" class="primary"/);
+});
+
+test("browser Python work imports only into the current trusted, locally runnable Python bundle", () => {
+  const assignment = {id:"a", title:"Python 예제", deliveryMode:"bundle", environmentPackage:"python-3.12"};
+  const opened = {...ready, assignment, hasAssignmentFolder:true, localPracticeAvailable:true};
+  const html = renderLearningHome(opened, "n");
+  assert.equal(learningHomeBlockedReason("importPython", opened), undefined);
+  assert.equal(html.match(/data-action="importPython"/g)?.length, 1);
+  assert.match(html, /<button type="button" data-action="importPython" aria-describedby="python-import-help">연습한 \.py 가져오기<\/button>/);
+  assert.match(html, /id="python-import-help">[^<]+<code>main\.py<\/code>와 비교.+확인.+저장하지 않은 변경.+자동 실행이나 공식 제출은 하지 않습니다/);
+  assert.match(html, /data-action="localPractice" class="primary"/);
+  assert.match(html, /data-action="submit">공식 제출 · 서버 채점/);
+  assert.match(renderLearningHome({...opened, sharedSession:true}, "n"), /저장한 코드가 서버에 자동 백업/);
+  assert.match(renderLearningHome({...opened, busy:true}, "n"), /data-action="importPython"[^>]* disabled/);
+  for (const change of [
+    {authenticated:false}, {trusted:false}, {hasWorkspace:false}, {sessionNeedsRestart:true, sharedSession:true},
+    {hasAssignmentFolder:false}, {hasAssignmentFolder:undefined}, {assignment:undefined},
+    {localPracticeAvailable:false}, {localPracticeAvailable:undefined},
+    {assignment:{...assignment, deliveryMode:"git"}}, {assignment:{...assignment, environmentPackage:"cpp"}},
+    {assignment:{...assignment, environmentPackage:undefined}},
+  ]) {
+    const state = {...opened, ...change};
+    assert.ok(learningHomeBlockedReason("importPython", state));
+    assert.doesNotMatch(renderLearningHome(state, "n"), /data-action="importPython"|id="python-import-help"/);
+  }
 });

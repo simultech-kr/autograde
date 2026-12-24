@@ -336,8 +336,8 @@ def test_reset_actual_claims_submissions_preserves_other_course(portal, tmp_path
     with state._write() as connection:
         connection.execute("INSERT INTO platform_roster_bootstrap VALUES (1, 2, 'now')")
     tokens = {}
-    for course, password in (("come3105", "000001"), ("come2201", "000002")):
-        _, tokens[course] = connect(api, claim(web, course, password))
+    for course in ("come3105", "come2201"):
+        _, tokens[course] = connect(api, claim(web, course))
         token = tokens[course]["access_token"]
         assert request(api, f"/v1/assignments/asn_{course}/starter", token=token)[0] == 200
         services[course].report_download_diagnostic(token, 'asn_' + course, dict(

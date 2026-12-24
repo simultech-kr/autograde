@@ -57,7 +57,7 @@ def test_delete_over_http_then_restart_without_recreating_configured_course(tmp_
     config.write_text(f'key,value\ncourse_key,come2201\ndata_root,data\nlisten,127.0.0.1\n'
         f'port,{api_port}\npublic_base_url,http://127.0.0.1:{api_port}\n'
         f'web_port,{web_port}\nweb_public_base_url,{origin}\n'
-        'instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n')
+        'instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\nseed_pilot_courses,true\n')
     with launch(config, web_port) as web:
         token = (tmp_path/'data/platform-instructor-token').read_text().strip()
         auth = 'Basic ' + base64.b64encode(('instructor:' + token).encode()).decode()

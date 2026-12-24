@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'sha256-@STYLE@'; form-action 'none'">
+<title>Mac 학생 IDE · 구성요소 검토 기록 · R10.23</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#122943;--muted:#445972;--link:#006158;--panel:#e9f6f3;--line:#cad6de;--warning:#954c00;--review:#fff4e9}
+@media(prefers-color-scheme:dark){:root{--paper:#101921;--ink:#f0f5fc;--muted:#c2d2e2;--link:#77e3ce;--panel:#183c3d;--line:#3d5263;--warning:#ffcd92;--review:#342a20}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,footer,nav{margin:0 auto;width:min(92%,940px)}
+header,nav,footer{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:baseline}
+nav,footer{padding-block:19px;color:var(--muted)}
+nav{border-bottom:1px solid var(--line)}
+a,summary{color:var(--link);font-weight:650;text-underline-offset:4px;cursor:pointer}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.7rem,4.8vw,2.5rem);line-height:1.25;margin:6px 0 14px;letter-spacing:-.035em}
+h2{font-size:1.4rem}
+h3{font-size:1.13rem}
+article,section{scroll-margin-top:18px}
+section{margin-top:36px}
+article{border-bottom:1px solid var(--line);padding:24px 0}
+article:target{border-inline-start:4px solid var(--link);padding-inline-start:14px}
+strong,b{color:var(--link)}
+p{margin-top:9px}
+aside{border-radius:10px;padding:16px 20px;background:var(--review);margin:22px 0}
+aside b{color:var(--warning)}
+code,li{overflow-wrap:anywhere;word-break:break-all}
+code{color:var(--muted);display:block;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin-top:5px}
+header span{font-weight:600;font-size:.875rem;color:var(--muted)}
+.action{padding:12px 16px;background:var(--panel);border-radius:8px}
+.action b{margin-right:6px}
+summary{padding:9px 0;min-height:44px}
+details{margin-top:10px}
+#index .topics{display:grid;gap:4px 16px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));align-items:start}
+.topics details{border-bottom:1px solid var(--line);margin-top:0}
+.topics a,.back{display:block;padding-block:9px}
+.back{font-size:.89rem}
+ul{padding-inline-start:22px;margin:6px 0}
+li{margin:12px 0}
+li a{display:block}
+@media print{*{color:black!important;background:white!important}nav,footer,#index,.back{display:none}article{break-inside:avoid}body{font-size:11pt}}
+</style>
+</head>
+<body id="top">
+<nav aria-label="검토 기록"><strong>Autograde Class · R10.23</strong><a href="#nested">추가 경로 10개</a><a href="#priority">우선 검토 26건</a><a href="#source">원본 대조</a></nav>
+<main>
+<section>
+<strong>전산·배포 담당자용 · Apple Silicon Mac</strong>
+<h1>학생 IDE 구성요소 검토 기록</h1>
+<p>R10.23 앱에 내장된 학생 IDE 0.5.38을 다시 읽어 R10.20 검토본과 같은 파일임을 확인했습니다. 아래에서 각 설치 위치의 근거와 다음에 확인할 내용을 볼 수 있습니다.</p>
+<aside><b>재배포 검토 36건이 남아 있습니다.</b> 기술 대조 기록만 담았습니다. 배포 조건과 소유 권한 확인, 발행자 서명, Apple 공증, 기관 인수 시험이 필요합니다.</aside>
+</section>
+<section id="index" aria-labelledby="index-title">
+<h2 id="index-title">검토 목록</h2>
+<p>확인할 항목을 펼쳐 구성요소를 선택하세요. 브라우저의 찾기 기능으로 설치 경로를 검색할 수도 있습니다. 원문 링크는 새 탭으로 열립니다.</p>
+<div class="topics">@INDEX@</div>
+</section>
+<section id="nested" aria-labelledby="nested-title">
+<h2 id="nested-title">추가 경로 10개</h2>
+<p>기존 목록에서 연결되지 않은 경로를 다시 추적했습니다. 9개는 패키지 안에 포함된 고지 파일이고 1개는 파일 아이콘입니다. 같은 원문을 가리켜도 경로별로 기록했습니다.</p>
+@NESTED@
+</section>
+<section id="priority" aria-labelledby="priority-title">
+<h2 id="priority-title">우선 검토 26건</h2>
+<p>배포물의 선언과 소스, 내장 실행 모듈을 대조했습니다. 같은 구성요소라도 설치 위치가 다르면 별도로 표시합니다.</p>
+@PRIORITY@
+</section>
+<section id="source" aria-labelledby="source-title">
+<h2 id="source-title">원본 대조</h2>
+<p>IDE 내부 파일 117회, 기관 검토본 56회, 공개 원본 대조 자료 14회로 총 187회 확인했습니다. 여러 항목에서 사용한 근거를 포함한 횟수입니다.</p>
+<p>이 자료에는 검토에 필요한 고지와 대조 기록만 담았습니다. IDE 내부 파일은 원본 앱에서 확인하세요. IDE 또는 앱을 갱신하면 새 버전으로 다시 대조하세요.</p>
+@HASHES@
+<p><a href="report.json" download>검토 기록 JSON 저장</a> · <a href="SHA256SUMS" download>파일별 SHA-256 목록 저장</a></p>
+</section>
+</main>
+<footer>R10.23 · 내부 검토용<a href="#top">처음으로 ↑</a></footer>
+</body>
+</html>

@@ -81,7 +81,7 @@ def request(portal, method, path, form, cookies, origin):
                         or not hmac.compare_digest(session.csrf.encode(), supplied.encode())):
                     raise PlatformAPIError(403, 'invalid_csrf', '시험지 목록을 새로 열고 다시 시도하세요.')
                 if action == 'logout' and not download:
-                    return portal._logout_session(course, key, session, form, cookies, origin, destination='exam-papers')
+                    return portal.members.request('POST', '/student/logout', form, cookies, origin)
                 if download and action.startswith('ep_'):
                     artifact = portal.exam_papers.download(course, action, session.credential.student_id)
                     return PlatformFileResponse(200, artifact, 'application/pdf', {
@@ -90,7 +90,7 @@ def request(portal, method, path, form, cookies, origin):
     except (ValueError, InvalidSignedValue, PlatformAPIError) as exc:
         if action == 'login':
             status = exc.status if isinstance(exc, PlatformAPIError) else 403
-            message = '서버가 잠시 바쁩니다. 잠시 후 다시 시도하세요.' if status == 503 else '학번·전용 비밀번호와 접속 주소를 확인하고 다시 로그인하세요.'
+            message = '서버가 잠시 바쁩니다. 잠시 후 다시 시도하세요.' if status == 503 else '학번·개인 비밀번호와 접속 주소를 확인하고 다시 로그인하세요.'
             return portal._entry(course, message, status, destination='exam-papers')
         status = exc.status if isinstance(exc, PlatformAPIError) else 400
         message = str(exc) if isinstance(exc, PlatformAPIError) else '입력을 확인하고 다시 시도하세요.'

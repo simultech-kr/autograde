@@ -26,8 +26,10 @@ local path(예: `pilot/roster.local`)에 만들고, POSIX에서는 현재 교수
 
 정확한 초기화·과제 등록·활성화·Extension 시험 명령은
 [Local CSV 파일럿 실행 가이드](../docs/operations/direct-bundle-mvp.md)를 따릅니다.
-학생 웹에서 학번과 Autograde 전용 비밀번호를 확인한 뒤 VS Code가 과제를 바로 받는 권장 외부
-흐름은 [웹 과제 수령 파일럿 가이드](../docs/operations/web-assignment-claim-pilot.md)를 따릅니다.
+새 교수자 포털은 [HTTPS 설정 예시](portal.https.example.csv)로 시작합니다. 빈 수업 목록에서
+교수자가 수업을 만들고 수강 허용 명단을 등록합니다. 학생은 학번과 개인 비밀번호로 가입하고
+분반을 신청한 뒤 교수자가 발급한 코드로 본인 확인을 완료합니다.
+[학생 계정과 수강 신청](../docs/operations/student-membership.md)에서 절차를 확인하세요.
 공용 좌석에서는 서비스 URL만 지속하며 학생 token은 메모리 전용입니다. 외부 HTTPS 웹 수령
 흐름에서는 Activity Bar의 Autograde 아이콘을 열고 **수령 코드 입력 및 다운로드**를 사용합니다.
 이 동작이 기기 연결, 과제 수락과 다운로드를 이어서 처리하므로 별도 **지금 로그인**은 필요하지

@@ -1,4 +1,5 @@
 import { type ChildProcess, fork } from "node:child_process";
+import { isUtf8 } from "node:buffer";
 import * as path from "node:path";
 
 export const MAX_LOCAL_PRACTICE_FILES = 128;
@@ -25,6 +26,7 @@ export type LocalPracticeStatus =
 export interface LocalPracticeResult {
   readonly status: LocalPracticeStatus;
   readonly stdout: string;
+  readonly invalidOutputEncoding?: true;
   readonly stderr: string;
   readonly exitCode: number | null;
 }
@@ -145,7 +147,10 @@ export async function runLocalPractice(
       } else if (status === "runtime_error" && !errorText && exitCode === null) {
         errorText = "로컬 Python 실행기가 프로그램 실행 중 중단되었습니다.";
       }
-      resolve({ status, stdout: Buffer.concat(stdout).toString("utf8"), stderr: errorText, exitCode });
+      const bytes = Buffer.concat(stdout);
+      // A lossy decoder can make arbitrary bytes compare equal to a literal U+FFFD.
+      resolve({ status, stdout: bytes.toString("utf8"), stderr: errorText, exitCode,
+        ...(status === "completed" && !isUtf8(bytes) ? { invalidOutputEncoding: true as const } : {}) });
     });
     signal?.addEventListener("abort", onAbort, { once: true });
     child.send({ input, outputLimit: MAX_LOCAL_PRACTICE_OUTPUT_BYTES }, error => {

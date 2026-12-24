@@ -61,7 +61,8 @@ def test_responsive_pages(portal, setup, tmp_path, monkeypatch):
         assert page.index('id="student-results"') < page.index('id="student-management"') < page.index('id="assignment-links"')
         assert '<body class="responsive-instructor">' in page
         tables = Tables(page)
-        assert (tables.tables, tables.rowheaders, tables.labels) == (2, 4, 24)
+        assert ('전용 비밀번호' in page) is not portal_mode
+        assert (tables.tables, tables.rowheaders, tables.labels) == (2, 4, 23 if portal_mode else 24)
         assert page.count('class="result-score-value">7 / 10') == 1
         assert '최신 제출 점수' in page and '이전 최고점(현재 제출 제외)' in page
         assert 'class="result-status partial"' in page and '보완 필요' in page

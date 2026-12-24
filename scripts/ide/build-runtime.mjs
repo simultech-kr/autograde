@@ -17,8 +17,9 @@ export const windowsExtensionChecks = [
   'helpers', 'filesystemFixtures', 'learningEnvironment', 'learningExport', 'learningExportView',
   'sharedLearningSession', 'learningCheckpoint', 'managedExtensions', 'managedExtensionsApi', 'managedExtensionsView',
   'remoteLearning', 'remoteLearningView', 'localPractice', 'localPracticeView', 'nativePractice', 'screenShare', 'screenShareView',
-].map(name => `out/test/${name}.test.js`);
-export const windowsLauncherChecks = ['package-windows.test.mjs', 'windows-native-bootstrap.test.mjs', 'screen-share-sender.test.mjs'];
+].map(name => `out/test/${name}.test.js`).concat('../../scripts/ide/check-practice-build.test.mjs');
+export const windowsLauncherChecks = ['package-windows.test.mjs', 'windows-native-bootstrap.test.mjs',
+  'screen-share-sender.test.mjs', 'classroom-runtime.test.mjs'];
 
 export function sha256(file) {
   const hash = createHash('sha256'), buffer = Buffer.alloc(1024 * 1024), fd = fs.openSync(file, 'r');
@@ -125,6 +126,14 @@ export function validateArtifact(output, artifact) {
     return regular(archive).size === artifact.bytes && sha256(archive) === artifact.sha256
       && regular(`${archive}.sha256`) && fs.readFileSync(`${archive}.sha256`, 'utf8').trim() === `${artifact.sha256}  ${artifact.file}`;
   } catch { return false; }
+}
+
+export function validatePackageCheckpoint(output, kind, previous) {
+  const checks = previous?.checks;
+  if (!Array.isArray(checks) || !checks.includes(`package-${kind}`)) return false;
+  if (kind !== 'macos' && !checks.includes(`${kind}-packaged-local-python`)) return false;
+  if (kind === 'windows' && !checks.includes('windows-wsl2-launcher-checks')) return false;
+  return validateArtifact(output, previous.artifact);
 }
 
 /** A newly completed full build replaces the evidence used by quick reuse. */
@@ -315,9 +324,7 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
     const packageTarget = (kind, basename, suffix) => {
       const name = `package-${kind}`;
       const value = journal.step(name, {key: {basename, suffix, pipeline: inputs.pipeline, ide: inputs.ide}, deps: ['overlay-verification', 'launcher-and-policy-tests'],
-        validate: previous => validateArtifact(output, previous.artifact)
-          && (kind !== 'linux' || previous.checks?.includes('linux-packaged-local-python'))
-          && (kind !== 'windows' || previous.checks?.includes('windows-wsl2-launcher-checks'))}, () => {
+        validate: previous => validatePackageCheckpoint(output, kind, previous)}, () => {
         // Keep failed package trees outside the artifact directory: candidate
         // finalization must not traverse partial apps or their runtime links.
         const attempt = fs.mkdtempSync(path.join(path.dirname(output), `.${path.basename(output)}.package-attempt-`)), directory = path.join(attempt, basename);
@@ -327,14 +334,16 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
         else {
           const electron = path.join(directory, 'editor/electron', kind === 'windows' ? `${product.nameShort}.exe` : product.applicationName);
           const app = path.join(directory, 'editor/app');
-          const cliEnv = {...env, ELECTRON_RUN_AS_NODE: '1'};
-          if (kind === 'linux') Object.assign(cliEnv, {VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development'});
+          const cliEnv = {...env, ELECTRON_RUN_AS_NODE: '1', VSCODE_CLI: '1', NODE_ENV: 'production'};
+          delete cliEnv.VSCODE_DEV;
           run(electron, [path.join(app, 'out/cli.js'), app, '--version'], app, {env: cliEnv});
           checks.push(`${kind}-packaged-cli-version`);
           if (kind === 'linux') {
             run(electron, [path.join(root, 'scripts/ide/check-linux-practice.cjs'), directory], app, {env: cliEnv});
-            checks.push('linux-packaged-local-python');
           }
+          // Both Windows packagers require the bundled Python receipt after
+          // classroom preparation, before they can publish an archive.
+          checks.push(`${kind}-packaged-local-python`);
         }
         if (kind === 'windows') checks.push('windows-native-job-acl-msvc-checks', 'windows-wsl2-launcher-checks');
         const artifact = publishArchive(`${directory}${suffix}`, output,

@@ -1,6 +1,7 @@
 """Real HTTP with a browser-like cookie jar, including Secure/Path handling."""
 from http.cookiejar import CookieJar, Cookie
 import http.client
+import re
 from urllib.parse import urlencode
 from urllib.request import Request
 
@@ -47,10 +48,25 @@ class CookieBrowser:
             assert self.request('/student/enroll', data={'csrf': csrf(page), 'course_key': course})[0] == 200
         return response
 
-    def legacy_login(self, course='come3105', *, key='20260001', password='000001'):
+    def course_login(self, course='come3105', *, key='20260001', password='student-pass-2026'):
         _, _, body = self.request(f'/courses/{course}')
         return self.request(f'/courses/{course}/login', data={
             'csrf': csrf(body), 'student_key': key, 'password': password})
+
+
+def logout_csrf(body):
+    form = re.search(rb'<form [^>]*action="/courses/[^"]+/logout"[^>]*>(.*?)</form>', body, re.S)
+    assert form
+    return csrf(form[1])
+
+
+def assert_member_switched(browser, course, previous, headers):
+    current = browser.cookie('autograde_member')
+    assert current and current != previous
+    assert browser.cookie('autograde_member_entry') is None
+    assert browser.cookie(f'autograde_portal_{course}') is None
+    assert headers.get_all('Set-Cookie')[-1].startswith('autograde_member=')
+    assert request(browser.server, '/student/account', cookie=f'autograde_member={previous}')[0] == 403
 
 
 def test_entry_cookie_does_not_replace_authenticated_member_cookie(portal):
@@ -76,12 +92,12 @@ def test_entry_cookie_does_not_replace_authenticated_member_cookie(portal):
     assert account.path == '/'
 
 
-def test_previous_legacy_identity_cannot_return_after_next_student_logs_out(portal):
+def test_previous_course_identity_cannot_return_after_next_student_logs_out(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    assert browser.legacy_login()[0] == 200
-    old = browser.cookie('autograde_portal_come3105')
-    assert next(cookie for cookie in browser.jar if cookie.name == 'autograde_portal_come3105').path == '/'
+    assert browser.course_login()[0] == 200
+    old = browser.cookie('autograde_member')
+    assert old and browser.cookie('autograde_portal_come3105') is None
     assert browser.signup()[0] == 303
     _, _, body = browser.request('/student/account')
     status, headers, _ = browser.request('/student/logout', data={'csrf': csrf(body)})
@@ -90,35 +106,32 @@ def test_previous_legacy_identity_cannot_return_after_next_student_logs_out(port
     assert browser.cookie('autograde_member') is None
     assert b'name="assignment_id"' not in browser.request('/courses/come3105')[2]
     # Even a copied pre-switch grant has been revoked server-side.
-    assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=f'autograde_portal_come3105={old}')[2]
+    assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=f'autograde_member={old}')[2]
 
 
-def test_successful_legacy_login_replaces_common_identity_and_clears_cookie(portal):
+def test_successful_course_login_switches_member_and_clears_entry_cookie(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
     assert browser.signup()[0] == 303
     old_member = browser.cookie('autograde_member')
-    status, headers, body = browser.legacy_login()
+    status, headers, body = browser.course_login()
     assert status == 200 and b'name="assignment_id"' in body
-    assert browser.cookie('autograde_member') is None
-    assert browser.cookie('autograde_member_entry') is None
-    assert len(headers.get_all('Set-Cookie')) == 4
-    assert headers.get_all('Set-Cookie')[-1].startswith('autograde_portal_come3105=')
-    assert request(web, '/student/account', cookie=f'autograde_member={old_member}')[0] == 403
+    assert_member_switched(browser, 'come3105', old_member, headers)
     _, _, body = browser.request('/courses/come3105')
-    assert browser.request('/courses/come3105/logout', data={'csrf': csrf(body)})[0] == 200
+    assert browser.request('/courses/come3105/logout', data={'csrf': logout_csrf(body)})[0] == 303
+    assert browser.cookie('autograde_member') is None
     assert b'name="assignment_id"' not in browser.request('/courses/come3105')[2]
 
 
-def test_invalid_member_cookie_fails_closed_until_explicit_legacy_login(portal):
+def test_invalid_member_cookie_fails_closed_until_explicit_course_login(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    assert browser.legacy_login()[0] == 200
+    assert browser.course_login()[0] == 200
     browser.jar.set_cookie(Cookie(0, 'autograde_member', 'expired-member-cookie', None, False,
         'grade.example.edu', False, False, '/', True, True, None, True, None, None, {'HttpOnly': None}))
     assert b'name="assignment_id"' not in browser.request('/courses/come3105')[2]
-    assert browser.legacy_login()[0] == 200
-    assert browser.cookie('autograde_member') is None
+    assert browser.course_login()[0] == 200
+    assert browser.cookie('autograde_member') not in {None, 'expired-member-cookie'}
     assert b'name="assignment_id"' in browser.request('/courses/come3105')[2]
 
 
@@ -168,14 +181,14 @@ def test_session_rotation_does_not_happen_on_csrf_or_origin_rejection(portal):
 
 
 @pytest.mark.parametrize('origin', [None, 'null', 'https://other.example.edu', 'https://grade.example.edu:20000'])
-def test_legacy_web_post_requires_exact_origin_without_rotating_login(portal, origin):
+def test_course_web_post_requires_exact_origin_without_rotating_login(portal, origin):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    _, _, body = browser.legacy_login()
-    original = browser.cookie('autograde_portal_come3105')
-    status, headers, _ = browser.request('/courses/come3105/logout', data={'csrf': csrf(body)}, origin=origin)
+    _, _, body = browser.course_login()
+    original = browser.cookie('autograde_member')
+    status, headers, _ = browser.request('/courses/come3105/logout', data={'csrf': logout_csrf(body)}, origin=origin)
     assert status == 403 and not headers.get_all('Set-Cookie')
-    assert browser.cookie('autograde_portal_come3105') == original
+    assert browser.cookie('autograde_member') == original
     assert b'name="assignment_id"' in browser.request('/courses/come3105')[2]
 
 
@@ -184,32 +197,34 @@ def test_direct_distribution_login_replaces_common_member_and_preserves_origin_b
     env = request.getfixturevalue(fixture_name)
     browser = CookieBrowser(env.server)
     assert browser.signup(course='come2201')[0] == 303
+    old_member = browser.cookie('autograde_member')
     base = f'/courses/come2201/{destination}'
     _, _, body = browser.request(base)
     status, headers, _ = browser.request(base + '/login', data={
-        'csrf': csrf(body), 'student_key': '20260001', 'password': '123456'})
-    assert status == 303 and len(headers.get_all('Set-Cookie')) == 4
-    assert browser.cookie('autograde_member') is None
+        'csrf': csrf(body), 'student_key': '20260001', 'password': 'student-pass-2026'})
+    assert status == 303
+    assert_member_switched(browser, 'come2201', old_member, headers)
     _, _, body = browser.request(base)
-    original = browser.cookie('autograde_portal_come2201')
+    original = browser.cookie('autograde_member')
     status, headers, _ = browser.request(base + '/logout', data={'csrf': csrf(body)}, origin=None)
     assert status == 403 and not headers.get_all('Set-Cookie')
-    assert browser.cookie('autograde_portal_come2201') == original
-    assert browser.request(base + '/logout', data={'csrf': csrf(body)})[0] == 200
+    assert browser.cookie('autograde_member') == original
+    assert browser.request(base + '/logout', data={'csrf': csrf(body)})[0] == 303
     assert b'name="password"' in browser.request(base)[2]
 
 
-def test_direct_course_home_login_clears_member_cookie(portal):
+def test_direct_course_home_login_rotates_member_cookie(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
     assert browser.signup()[0] == 303
+    old_member = browser.cookie('autograde_member')
     _, _, body = browser.request('/courses/come3105/portal')
     status, headers, _ = browser.request('/courses/come3105/portal/login', data={
-        'csrf': csrf(body), 'student_key': '20260001', 'password': '000001'})
-    assert status == 303 and len(headers.get_all('Set-Cookie')) == 4
-    assert browser.cookie('autograde_member') is None
+        'csrf': csrf(body), 'student_key': '20260001', 'password': 'student-pass-2026'})
+    assert status == 303
+    assert_member_switched(browser, 'come3105', old_member, headers)
     assert b'20260001' in browser.request('/courses/come3105/portal')[2]
-    original = browser.cookie('autograde_portal_come3105')
+    original = browser.cookie('autograde_member')
     status, headers, _ = browser.request('/courses/come3105/portal/login', data={'csrf': 'unused'}, origin=None)
     assert status == 403 and not headers.get_all('Set-Cookie')
-    assert browser.cookie('autograde_portal_come3105') == original
+    assert browser.cookie('autograde_member') == original

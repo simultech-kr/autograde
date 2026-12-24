@@ -22,7 +22,7 @@ def test_running_portal_hot_disables_new_api_only(tmp_path):
     text = (f"key,value\ncourse_key,come2201\ndata_root,state\n"
             f"public_base_url,http://127.0.0.1:{api_port}\nlisten,127.0.0.1\nport,{api_port}\n"
             f"web_public_base_url,http://127.0.0.1:{web_port}\nweb_port,{web_port}\n"
-            "instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\n"
+            "instructor_assignment_web_enabled,true\nroster_bootstrap_mode,web\nseed_pilot_courses,true\n"
             "instructor_next_results_enabled,true\ninstructor_next_course_keys,come2201\n")
     config.write_text(text)
     process = subprocess.Popen(

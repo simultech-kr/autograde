@@ -28,7 +28,7 @@ from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformConflict, PlatformStateStore
 from autograde.settings import AppPaths
 from autograde.workspace import WorkspaceBuilder
-from test_course_portal import API, WEB, SECRET, connect, cookie, csrf, login, request, serving
+from test_course_portal import API, WEB, SECRET, connect, cookie, csrf, login, register_member, request, serving
 
 
 @pytest.fixture
@@ -110,16 +110,16 @@ def test_new_course_after_pool_started_real_http_acceptance_and_archive(runtime)
     assert key not in runtime.created
     assert request(runtime.web, '/courses/' + key)[0] == 403
     assert key.encode() not in request(runtime.web, '/student')[2]
-    runtime.students.add_student(key, student_key='001', password='123456')
     runtime.courses.set_status(key, 'active')
+    register_member(runtime.state, '0001', [key])
     add_assignment(runtime, key)
     assert runtime.created.count(key) == 1
-    assert key.encode() in request(runtime.web, '/student')[2]
-    _, tokens = connect(runtime.api, claim_assignment(runtime, key, '001', '123456'))
+    assert key.encode() in request(runtime.web, '/courses/' + key)[2]
+    _, tokens = connect(runtime.api, claim_assignment(runtime, key, '0001', 'student-pass-2026'))
     status, _, body = request(runtime.api, '/v1/accepted-assignments', token=tokens['access_token'])
     assert status == 200 and key.encode() in body
     assert request(runtime.api, '/v1/assignments/asn_come2201/starter', token=tokens['access_token'])[0] in (403, 404)
-    status, headers, body = login(runtime.web, key, '123456', '001')
+    status, headers, body = login(runtime.web, key, student='0001')
     old_cookie, old_csrf = cookie(headers), csrf(body)
     runtime.courses.set_status(key, 'archived')
     # Course archival erases personal records and permanently closes enrollment.
@@ -148,7 +148,7 @@ def test_twenty_five_real_http_submissions_across_dynamic_courses_fixed_pool(run
     for key in keys:
         add_assignment(runtime, key)
     for i in range(25):
-        runtime.students.add_student(keys[i % 3], student_key=f'{i:06}', password=f'{1000 + i:06}')
+        register_member(runtime.state, f'{i:06}', [keys[i % 3]])
     source = runtime.paths.root / 'solution'
     source.mkdir()
     (source / 'answer.txt').write_text('solution', encoding='utf-8')
@@ -157,7 +157,7 @@ def test_twenty_five_real_http_submissions_across_dynamic_courses_fixed_pool(run
 
     def submit(i):
         key = keys[i % 3]
-        _, tokens = connect(runtime.api, claim_assignment(runtime, key, f'{i:06}', f'{1000 + i:06}'))
+        _, tokens = connect(runtime.api, claim_assignment(runtime, key, f'{i:06}', 'student-pass-2026'))
         status, _, body = request(runtime.api, f'/v1/assignments/asn_{key}/submissions', method='POST',
                                   token=tokens['access_token'], raw=bundle)
         assert status == 202, body
@@ -176,7 +176,7 @@ def test_twenty_five_real_http_submissions_across_dynamic_courses_fixed_pool(run
         futures = [executor.submit(submit, i) for i in range(25)]
         added = runtime.courses.create_course(code='during-load', name='Added during student load', year=2026, semester='2')
         runtime.courses.set_status(added['course_key'], 'active')
-        runtime.students.add_student(added['course_key'], student_key='during-load', password='333333')
+        register_member(runtime.state, '20269999', [added['course_key']])
         ids = [future.result() for future in futures]
     assert len(set(ids)) == 25
     assert tuple(runtime.worker._threads) == threads
@@ -189,16 +189,16 @@ def test_twenty_five_real_http_submissions_across_dynamic_courses_fixed_pool(run
 @pytest.mark.parametrize('code', ['_lab', '-lab'])
 def test_every_permitted_course_code_gets_a_reachable_student_url(runtime, code):
     key = runtime.courses.create_course(code=code, name='Allowed code', year=2026, semester='2')['course_key']
-    runtime.students.add_student(key, student_key='0001', password='123456')
     runtime.courses.set_status(key, 'active')
+    register_member(runtime.state, '0001', [key])
     assert request(runtime.web, '/courses/' + key)[0] == 200
-    assert login(runtime.web, key, '123456', '0001')[0] == 200
+    assert login(runtime.web, key, student='0001')[0] == 200
 
 
 def test_metadata_edit_does_not_revoke_student_web_login(runtime):
-    runtime.students.add_student('come2201', student_key='0001', password='123456')
+    register_member(runtime.state, '0001', ['come2201'])
     add_assignment(runtime, 'come2201')
-    status, headers, body = login(runtime.web, 'come2201', '123456', '0001')
+    status, headers, body = login(runtime.web, 'come2201', student='0001')
     assert status == 200
     runtime.courses.update_course('come2201', name='Updated course title', description='Corrected description')
     status, _, body = request(runtime.web, '/courses/come2201/claims', method='POST', origin=WEB,
@@ -289,7 +289,7 @@ def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_
     while web_port == api_port:
         web_port = free_port()
     config = tmp_path / 'pilot.csv'
-    catalog = 'seed_pilot_courses,false\n' if empty_catalog else ''
+    catalog = '' if empty_catalog else 'seed_pilot_courses,true\n'
     config.write_text('key,value\ncourse_key,come2201\ndata_root,data\nlisten,127.0.0.1\n'
         f'port,{api_port}\npublic_base_url,http://127.0.0.1:{api_port}\n'
         f'web_port,{web_port}\nweb_public_base_url,http://127.0.0.1:{web_port}\n'
@@ -367,13 +367,36 @@ def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_
             cookie=instructor_cookie, data={'csrf': instructor_csrf, 'confirm': 'yes', 'status': 'active'})
         assert status == 303, body
         status, _, body = request(web, base + '/students', method='POST', authorization=auth, origin=origin,
-            cookie=instructor_cookie, data={'csrf': instructor_csrf, 'student_key': '0001', 'name': 'Pilot student',
-                                           'active': 'true', 'password': '123456'})
+            cookie=instructor_cookie, data={'csrf': instructor_csrf, 'student_key': '0001'})
         assert status == 200, body
-        status, headers, body = request(web, '/courses/' + key)
+        change_id = re.search(rb'name="change_id" value="([^"]+)"', body)[1].decode()
+        status, _, body = request(web, base + '/registrations/roster/confirm', method='POST', authorization=auth,
+            origin=origin, cookie=instructor_cookie, data={'csrf': instructor_csrf, 'change_id': change_id, 'confirm': 'yes'})
+        assert status == 200 and '추가 1명'.encode() in body
+        status, _, body = request(web, base + '/students', authorization=auth, cookie=instructor_cookie)
+        assert status == 200 and b'0001' in body and '회원 가입 필요'.encode() in body
+        # Join the new class through the student account and teacher verification flows.
+        status, headers, body = request(web, '/student/register')
+        assert status == 200
+        status, headers, body = request(web, '/student/register', method='POST', origin=origin, cookie=cookie(headers),
+            data={'csrf': csrf(body), 'student_key': '0001', 'password': 'student-pass-2026'})
+        assert status == 303, body
+        member_cookie = cookie(headers)
+        status, _, body = request(web, '/student/account', cookie=member_cookie)
         assert status == 200, body
-        status, _, body = request(web, '/courses/' + key + '/login', method='POST', origin=origin,
-            cookie=cookie(headers), data={'csrf': csrf(body), 'student_key': '0001', 'password': '123456'})
+        status, _, body = request(web, '/student/enroll', method='POST', origin=origin, cookie=member_cookie,
+            data={'csrf': csrf(body), 'course_key': key})
+        assert status == 200, body
+        member_csrf = csrf(body)
+        status, _, body = request(web, base + '/registrations/code', method='POST', authorization=auth, origin=origin,
+            cookie=instructor_cookie, data={'csrf': instructor_csrf, 'student_key': '0001', 'purpose': 'activate',
+                                           'reason': 'Synthetic identity verification', 'confirm': 'yes'})
+        assert status == 200, body
+        token = re.search(rb'<input readonly value="([^"]+)"', body)[1].decode()
+        status, _, body = request(web, '/student/activate', method='POST', origin=origin, cookie=member_cookie,
+            data={'csrf': member_csrf, 'token': token})
+        assert status == 200 and '본인 확인이 완료되었습니다'.encode() in body
+        status, _, body = request(web, '/courses/' + key, cookie=member_cookie)
         assert status == 200 and '학생 인증은 완료되었습니다'.encode() in body
         assert request(api, '/instructor', authorization=auth)[0] == 404
         assert not (tmp_path / 'student_roster.csv').exists()

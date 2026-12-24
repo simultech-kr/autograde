@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 진행 · Autograde Python</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f3f6f8;--paper:#fff;--text:#152b3e;--muted:#4c6275;--line:#d5dfe7;--brand:#006953;--tint:#e3f5ee;--alert:#963b20;--focus:#2377cb}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#101922;--paper:#192733;--text:#edf6ff;--muted:#b8cbd9;--line:#3c5265;--brand:#63e5c5;--tint:#123d36;--alert:#ffb29d;--focus:#76c2ff}
+}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+[hidden],#error:empty,#feedback:empty,#readiness:empty,#draft-warning:empty,#draft-notice:empty{display:none!important}
+h1,h2,h3,ol,p,dl,dd{margin:0}
+h1,p,dt,footer,.note{color:var(--muted)}
+p{margin-top:4px}
+strong,kbd{color:var(--text);font:inherit;font-weight:650}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{width:min(1080px,93%);margin:auto}
+.bar,.actions,.row,.badge,.confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar{min-height:66px;padding-block:10px}
+.logo{font-size:20px;letter-spacing:-.7px;font-weight:800}
+.mark{color:#fff;background:#00745f;border-radius:7px;font:700 17px/32px monospace;width:32px;text-align:center}
+h1{font-size:15px;font-weight:550;border-left:1px solid var(--line);padding-left:16px;margin-left:6px}
+.badge{color:var(--brand);font-size:14px;font-weight:650;max-width:44%;flex-wrap:nowrap;gap:7px;margin-left:auto;margin-right:10px}
+.badge::before{content:"";border-radius:50%;background:currentColor;width:8px;height:8px;flex:none}
+body[data-stage="preparing"] .badge::before{background:transparent;border:2px solid currentColor;border-right-color:transparent;width:11px;height:11px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.badge::before{animation:none!important}}
+body[data-stage="error"] .badge,#error{color:var(--alert)}
+button,select{border:1px solid var(--line);border-radius:8px;padding:10px 15px;background:var(--paper);color:inherit;font:inherit;font-size:14px;font-weight:670;line-height:1.3;cursor:pointer;min-height:42px}
+button:hover:enabled,select:hover:enabled{border-color:var(--brand);color:var(--brand);background:var(--tint)}
+:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.primary,.actions button[data-next]{background:#006e5a;color:white;border-color:#006e5a}
+.primary:hover:enabled,.actions button[data-next]:hover:enabled{background:#005347;color:white}
+.confirm{padding:16px 0;border-top:1px solid var(--line)}
+.confirm>div{flex:1 0 100%;min-width:0}
+.confirm button{min-height:44px}
+#cancel-finish{margin-left:auto}
+#confirm-finish{background:#9d341c;color:white;border-color:#9d341c}
+#confirm-finish:hover:enabled{background:#812a16}
+.picker{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;margin:24px auto 4px}
+.picker label{font-weight:680;margin-right:4px}
+.picker button,select{min-height:48px;font-size:15px}
+select{width:100%;min-width:0;font-size:20px;letter-spacing:-.5px;text-overflow:ellipsis}
+option{font-size:16px}
+summary{cursor:pointer;width:fit-content;padding:6px 0;color:var(--muted)}
+summary:hover,details[open] summary{color:var(--brand)}
+.guide-tools{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:6px 0 12px}
+#workflow{flex:1}
+#workflow summary{padding-block:10px}
+#workflow ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+#workflow li{border:0;padding-block:0}
+#workflow li::before{top:0}
+.guide-tools button{flex:none;display:flex;gap:7px;align-items:center}
+#review-toggle{background:var(--tint);color:var(--brand);border-color:transparent}
+.guide-tools button:hover:enabled,.guide-tools [aria-expanded=true]{border-color:var(--brand);color:var(--brand)}
+.guide-tools button::after{content:"";height:6px;width:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.guide-tools [aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#review-panel,#term-panel{margin-bottom:16px;padding-block:15px}
+#term-panel h2{font-size:18px}
+#term-private{color:var(--alert)}
+.term-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:12px}
+.term-options>div{border-top:1px solid var(--line);padding-top:12px}
+.term-options .row{justify-content:flex-start;margin-top:10px}
+#term-file{color:var(--muted);font:inherit;font-size:14px;min-width:0;max-width:100%;flex:1 1 200px}
+#term-file::file-selector-button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:650;min-height:42px;padding:8px 12px;margin-right:8px;cursor:pointer}
+#term-result{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--bg)}
+#term-result>div{flex:1 1 300px;min-width:0}
+#term-count,#term-notice{margin:0;font-size:14px}
+#term-count{font-weight:680;color:var(--text)}
+#term-notice[data-success]{color:var(--brand)}
+#term-notice[data-error]{color:var(--alert)}
+#term-transfer{margin-top:14px;border-radius:8px;background:var(--bg);padding:0 14px}
+#term-transfer summary{width:100%;padding-block:12px;color:var(--brand);font-weight:670}
+#term-transfer ol{margin:0;padding-bottom:14px}
+#term-transfer li{font-size:14px}
+#recovery{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+#recovery small{display:inline-block;margin-left:6px}
+#recovery-message,#recovery-warning{color:var(--brand);font-weight:650}
+#recovery-message:empty,#recovery-meta:empty{display:none}
+#recovery-message[data-error],#recovery-warning[data-error],#recovery-status[data-error],#recovery-delete{color:var(--alert)}
+#recovery-shortcut{background:var(--tint);color:var(--brand);border-color:transparent}
+#recovery-shortcut[data-error]{background:var(--paper);border-color:var(--alert);color:var(--alert)}
+#recovery-panel{background:var(--bg);border-radius:8px;padding:12px}
+#recovery-panel p:first-child{margin-top:0}
+#recovery-fields,#recovery-controls,#recovery-confirmation .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+#recovery-fields{margin-top:8px}
+#recovery-fields label{flex:1 1 160px;font-size:14px;font-weight:650;min-width:0}
+#recovery-fields input{display:block;margin-top:4px;min-height:42px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);padding:8px 10px;font:inherit;font-size:16px}
+#recovery-controls,#recovery-confirmation .row{margin-top:10px}
+#recovery-confirmation{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+#recovery-question{color:var(--text)}
+#recovery-confirm[data-delete]{background:#9d341c;color:white;border-color:#9d341c}
+#review-intro div{flex:1 1 550px}
+#review-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:14px}
+#review-summary div{background:var(--bg);padding:7px 12px;border-radius:7px;display:flex;gap:3px 8px;flex-wrap:wrap;justify-content:space-between;font-weight:670}
+#review-summary [aria-current]{background:var(--tint);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+#review-summary span{color:var(--muted);font-weight:500}
+.review-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);gap:16px;margin:14px 0}
+#review-task{font-size:18px}
+#review-check:disabled{background:var(--bg);color:var(--muted);border-color:var(--line);opacity:1}
+#review-example summary{font-weight:650;color:var(--brand)}
+#review-example label{display:block;margin-bottom:5px}
+#review-retry{margin-top:12px}
+#review-retry .note{margin-bottom:7px}
+#review-prompt{color:var(--text);margin-bottom:9px}
+.review-assess{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+.review-assess button{padding-inline:5px}
+.review-assess button[aria-pressed=true]{background:var(--tint);color:var(--brand);border-color:var(--brand)}
+.review-assess button[aria-pressed=true]::before{content:"✓ "}
+.review-assess h3,#review-check{grid-column:1/-1}
+.review-nav{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:11px;flex-wrap:wrap}
+#review-notice{flex:1;margin:0;color:var(--brand);font-weight:620;font-size:14px}
+#review-warning{color:var(--alert);font-weight:650}
+#feedback,#error{margin-bottom:14px;font-weight:620}
+#feedback{color:var(--brand)}
+#draft-panel{padding:8px 20px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#draft-heading{color:var(--text);font-size:17px;font-weight:680;width:100%}
+#draft-heading:hover{color:var(--brand)}
+#draft-help{display:inline-block;margin-left:10px;font-weight:400}
+#draft-notice{margin:0 0 12px}
+#draft-more{margin-block:4px}
+#draft-notice,#draft-warning,#published-warning,.draft-dirty{color:var(--alert);font-weight:650}
+.draft-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.draft-row:last-child{padding-bottom:0}
+.draft-row p{margin-top:2px}
+.draft-row button{margin-block:5px}
+.draft-row [data-backed]{color:var(--brand)}
+.draft-row [data-draft-save]{background:var(--tint);color:var(--brand)}
+.draft-row [data-draft-save]:disabled{background:var(--bg);color:var(--muted);opacity:1}
+.columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+section{padding:19px 22px;border-radius:12px;background:var(--paper);border:1px solid var(--line);min-width:0}
+.row{justify-content:space-between}
+h2{font-size:19px;line-height:1.35;letter-spacing:-.55px}
+h3{font-size:16px;letter-spacing:-.35px}
+small{color:var(--brand);font-size:14px;font-weight:680}
+ol{list-style:none;counter-reset:step;padding:0;margin-top:15px}
+li{position:relative;counter-increment:step;padding:14px 0 14px 36px;border-top:1px solid var(--line)}
+li::before{content:counter(step);position:absolute;left:0;top:14px;border-radius:50%;width:24px;line-height:24px;text-align:center;font-size:14px;font-weight:700;background:var(--tint);color:var(--brand)}
+li:last-child{padding-bottom:0}
+.actions{margin:12px 0 3px}
+.actions button{flex:1;min-width:132px}
+.note,summary,#workflow,#tip,footer{font-size:14px}
+#grade-label:not(:empty){display:block;margin-top:12px}
+#receipt-actions{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#receipt-actions .actions{margin:8px 0 0}
+#receipt-actions button{padding-inline:8px}
+#readiness{padding-top:12px;font-weight:650;color:var(--brand)}
+#blocked{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+#setup{margin-top:12px}
+#examples label{font-size:14px;font-weight:600;display:block;margin-block:10px 4px}
+textarea{display:block;width:100%;border-radius:8px;font:13px/1.55 ui-monospace,monospace;background:var(--bg);color:var(--text);padding:10px;border:1px solid var(--line);resize:vertical}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 10px}
+dl div{background:var(--bg);padding:10px 14px;border-radius:8px}
+dl div:first-child{background:var(--tint)}
+dt{font-size:14px}
+dd{font-size:26px;font-weight:720;font-variant-numeric:tabular-nums;line-height:1.35}
+dl div:first-child dd{color:var(--brand)}
+.teacher{margin-top:14px}
+.teacher button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;margin-top:8px}
+.teacher h2{margin-bottom:12px}
+.teacher p{margin-top:10px}
+.workspace{min-width:0;padding-top:0}
+.modes{display:flex;border-bottom:1px solid var(--line);gap:22px;margin-bottom:18px}
+.modes button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 2px 11px;
+  font-size:16px;color:var(--muted);font-weight:630;min-width:0}
+.modes [aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+#class-ratio{display:inline-block;border-radius:6px;background:var(--tint);color:var(--brand);
+  margin-left:6px;padding:2px 7px;font-size:13px;font-variant-numeric:tabular-nums}
+#class-counts{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#class-counts div{padding:10px}
+#class-counts dd{font-size:22px}
+#class-counts .roster{position:relative}
+#class-counts button{min-height:0;padding:0;background:transparent;color:inherit;font:inherit;
+  border:0;display:inline-flex;gap:7px;align-items:center}
+#class-counts button::before{content:"";position:absolute;inset:0;border-radius:8px}
+#class-counts button::after{content:"↗";font-size:15px;font-weight:600}
+#class-counts button:is(:focus-visible,:hover)::before{box-shadow:inset 0 0 0 2px var(--brand)}
+#class-progress{width:100%;height:7px;display:block;appearance:none;background:var(--bg);border:0;border-radius:6px;overflow:hidden}
+#class-progress::-webkit-progress-bar{background:var(--bg)}
+#class-progress::-webkit-progress-value{background:var(--brand)}
+#class-focus{margin-top:20px}
+#class-focus p{color:var(--text)}
+#class-controls,#board-tools{padding-top:14px;margin-top:15px;border-top:1px solid var(--line)}
+#class-example{padding-inline:12px}
+#class-confirm{padding:12px 14px;border-radius:8px;background:var(--bg)}
+#class-status{color:var(--brand);font-weight:650}
+#class-status[data-failed]{color:var(--alert)}
+#class-status:empty{display:none}
+footer{margin:14px auto 14px}
+@container (max-width:510px){
+  #class-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #class-counts div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+  .modes{gap:12px}
+  .modes button{font-size:15px}
+}
+#lesson-area{container-type:inline-size;min-width:0}
+@media(max-width:900px){
+  section{padding:17px}
+  .columns{gap:12px}
+  #workflow ol{grid-template-columns:1fr}
+  #review-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .review-body{grid-template-columns:1fr;gap:12px}
+  #review-notice:not(:empty){flex-basis:100%;order:-1}
+  #review-save{margin-right:auto}
+}
+@media(max-width:760px){
+  .confirm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .confirm>div,.confirm #semester-before-finish,.confirm #backup-before-finish{grid-column:1/-1}
+  #cancel-finish{margin-left:0}
+  .columns{grid-template-columns:minmax(0,1fr)}
+  .bar{gap:7px}
+  #finish{margin-left:auto}
+  .badge{order:1;max-width:100%;width:100%;margin:0}
+  button{min-height:44px}
+  .picker{grid-template-columns:1fr auto;gap:8px;margin-top:14px}
+  .picker select{grid-row:2;grid-column:1/-1;font-size:17px}
+  .picker button{font-size:14px;min-height:44px;padding:8px 10px}
+  #refresh{grid-column:2;grid-row:1}
+  #drafts{grid-row:3;grid-column:1}
+  #author{grid-row:3;grid-column:2}
+  .guide-tools{flex-wrap:wrap}
+  #workflow{flex-basis:100%}
+  #workflow summary{padding-bottom:0}
+  .term-options,#recovery{grid-template-columns:minmax(0,1fr);gap:12px}
+  #recovery-controls button,#recovery-confirmation button{flex:1 1 auto}
+  #term-result button,.term-options button{flex:auto}
+  #draft-panel{padding:8px 14px}
+  #draft-help{display:block;margin:4px 0 0}
+  .draft-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .draft-row div{grid-column:1/-1}
+  .draft-row button{padding-inline:6px}
+}
+@media(max-width:460px){
+  .bar{display:grid;grid-template-columns:auto 1fr auto;row-gap:5px}
+  .bar h1{grid-column:1/3}
+  .bar .badge{justify-self:end;max-width:100%;margin-right:0}
+  .guide-tools button{flex:1 1 auto;justify-content:space-between;padding-inline:10px}
+  #review-summary div{padding:7px 9px;flex-direction:column}
+  .review-assess button{padding-inline:2px}
+  #review-save{width:100%}
+  .review-nav button{flex:1 1 40%}
+  .review-nav #review-save{flex-basis:100%}
+  #review-notice:empty{display:none}
+  h1{order:1;border:0;padding:0;margin:0;font-size:14px}
+  .badge{width:auto;max-width:54%;margin-left:auto}
+  .logo{font-size:18px}
+  #student{width:100%}
+  .actions{gap:8px}
+  li{padding-left:32px}
+  dl div{padding:10px 12px}
+  dd{font-size:23px}
+  section{padding:17px 14px}
+}
+</style>
+</head>
+<body data-stage="preparing">
+<header>
+  <div class="wrap bar">
+    <span class="mark" aria-hidden="true">&gt;_</span><span class="logo">Autograde</span>
+    <h1>Python 수업 시연</h1>
+    <div class="badge" id="status" role="status">수업 준비 중</div>
+    <button type="button" id="finish" aria-controls="ending" aria-expanded="false">시연 종료</button>
+  </div>
+  <div class="wrap confirm" id="ending" role="group" aria-labelledby="end-title" aria-describedby="draft-warning published-warning review-warning recovery-warning end-note" hidden>
+    <div><strong id="end-title">임시 수업을 삭제하고 시연을 종료할까요?</strong>
+      <p id="draft-warning" role="status"></p>
+      <p id="published-warning" role="status" hidden></p>
+      <p id="recovery-warning" role="status" hidden></p>
+      <p id="review-warning" role="status" hidden>저장하지 않은 점검 기록이 삭제됩니다. 보관하려면 ‘계속 진행’ 후 ‘직접 해 보기’에서 기록을 저장하세요.</p>
+      <p class="note" id="end-note">종료하면 초안·과제·코드·성적이 바로 삭제됩니다. 학기 수업 보관에는 과제와 채점 자료만 들어갑니다. 성적표와 학생 답안은 정산 화면에서 별도로 저장하세요. 다운로드한 파일과 클립보드 내용은 남습니다.</p></div>
+    <button type="button" id="backup-before-finish" aria-controls="term-panel" hidden>학기 수업 보관 열기</button>
+    <button type="button" id="semester-before-finish" disabled>성적표·답안 정산 열기 <span aria-hidden="true">↗</span></button>
+    <button type="button" id="cancel-finish">계속 진행</button>
+    <button type="button" id="confirm-finish">종료하고 삭제</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="picker">
+    <label for="assignment">실습 과제</label>
+    <select id="assignment" aria-describedby="readiness" disabled></select>
+    <button type="button" id="refresh" disabled>목록 새로고침</button>
+    <button type="button" id="drafts" disabled>초안 목록 <span aria-hidden="true">↗</span></button>
+    <button type="button" class="primary" id="author" disabled><span aria-hidden="true">＋</span> 새 과제 출제</button>
+  </div>
+  <div class="guide-tools">
+    <details id="workflow">
+      <summary>직접 만든 과제로 시연하는 방법</summary>
+      <ol>
+        <li><strong>초안 작성</strong><p>‘새 과제 출제’에서 캠퍼스 카페 실습이나 덧셈을 선택하세요. 교수자용 ZIP도 가져올 수 있습니다. 작성하던 문제는 ‘미공개 초안’에서 이어서 편집하세요.</p></li>
+        <li><strong>검증과 공개</strong><p>정답과 오답을 검토하고 ‘현재 저장 버전 검증 시작’을 누르세요. 검증을 통과하면 ‘학생 공개’에서 직접 공개하세요.</p></li>
+        <li><strong>실습 시작</strong><p>‘브라우저 실습 설정’에서 연습 ZIP 공유와 웹 제출 성적 반영을 모두 허용하세요(2/2). Dock에서 Autograde를 누르고 자동 갱신된 목록에서 새 과제를 선택하세요.</p></li>
+      </ol>
+    </details>
+    <button type="button" id="recovery-shortcut" aria-controls="term-panel" hidden disabled>복구본 확인</button>
+    <button type="button" id="term-toggle" aria-expanded="false" aria-controls="term-panel" disabled>학기 수업 보관</button>
+    <button type="button" id="review-toggle" aria-expanded="false" aria-controls="review-panel" disabled>
+      직접 해 보기 <span id="review-count">4단계</span>
+    </button>
+  </div>
+  <section id="term-panel" aria-labelledby="term-toggle" hidden>
+    <div class="row">
+      <h2>교수자용 학기 ZIP</h2>
+      <button type="button" id="term-plan" disabled>Python 학기 일정 열기 <span aria-hidden="true">↗</span></button>
+    </div>
+    <p class="note" id="term-private">정답과 비공개 테스트가 들어 있습니다. 개인 PC에 보관하고 학생에게 공유하지 마세요.</p>
+    <div class="term-options">
+      <div>
+        <h3>이번 수업 보관</h3>
+        <p class="note">저장한 Python 초안과 공개 과제, 채점 자료를 한 파일로 묶습니다. 학생 명단·제출물·점수는 제외합니다.</p>
+        <div class="row"><button type="button" id="term-preview" disabled>보관할 과제 확인</button></div>
+      </div>
+      <div>
+        <h3><label for="term-file">새 수업에 비공개 초안으로 복원</label></h3>
+        <p class="note" id="term-help">이 Mac의 빈 모의 수업에 전체를 복원합니다. 미공개 학기 초안의 일정도 유지됩니다. 개별 과제 ZIP은 ‘새 과제 출제 → 이전 과제 가져오기’에서 여세요.</p>
+        <div class="row">
+          <input type="file" id="term-file" accept=".zip,application/zip" aria-describedby="term-help" disabled>
+          <button type="button" id="term-inspect" disabled>파일 확인</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" id="term-result" hidden>
+      <div role="status" aria-atomic="true">
+        <p id="term-count"></p>
+        <p id="term-notice"></p>
+      </div>
+      <button type="button" id="term-cancel" hidden disabled>취소</button>
+      <button type="button" class="primary" id="term-save" aria-describedby="term-private term-count" hidden disabled>학기 ZIP 저장</button>
+      <button type="button" class="primary" id="term-restore" aria-describedby="term-count term-help" hidden disabled>비공개 초안으로 복원</button>
+    </div>
+    <details id="term-transfer">
+      <summary>저장한 학기 ZIP을 학교 수업으로 옮기는 방법</summary>
+      <ol>
+        <li><strong>이 Mac에서 학기 ZIP 저장</strong><p>편집한 내용을 먼저 저장하고 ‘보관할 과제 확인 → 학기 ZIP 저장’을 누르세요. 다운로드 폴더의 최신 ZIP을 사용하세요. 정답과 비공개 테스트가 들어 있으니 학생에게 보내지 마세요.</p></li>
+        <li><strong>기관 교수자 포털에서 교과목과 분반 선택</strong><p>‘과제 관리 → Python 학기 ZIP 가져오기’에서 압축을 풀지 않고 파일을 선택한 뒤 ‘과제 목록 확인’을 누르세요. 필요한 과제만 선택하세요.</p></li>
+        <li><strong>새 일정과 분반 확인</strong><p>이전 일정과 수강 권한은 옮겨지지 않습니다. 새 수령 시작과 제출 마감을 정하고 ‘선택한 과제 가져오기’를 누르세요. 과제와 채점 자료는 비공개 초안으로 저장됩니다. 각 초안을 검증한 뒤 공개하세요.</p></li>
+      </ol>
+    </details>
+    <div id="recovery" role="group" aria-labelledby="recovery-heading" hidden>
+      <div>
+        <h3 id="recovery-heading">이 Mac에 자동 백업 <small id="recovery-status"></small></h3>
+        <p class="note" id="recovery-privacy"><strong>개인용 Mac에서만 켜세요.</strong> 교수자가 서버에 저장한 Python 과제와 채점 자료를 암호화해 한 개의 복구본으로 유지합니다. 저장하지 않은 편집 내용, 계정, 학생 정보, 제출물과 점수는 포함하지 않습니다.</p>
+        <p class="note">이번 시연에서만 자동 백업이 켜집니다. 변경을 저장하면 이전 복구본을 갱신합니다. 과제를 모두 지우거나 앱을 종료해도 마지막 복구본은 남습니다. 다른 기기로 옮기려면 학기 ZIP을 따로 저장하세요.</p>
+      </div>
+      <div id="recovery-panel">
+        <p id="recovery-message" class="note" role="status" aria-atomic="true" tabindex="-1"></p>
+        <p id="recovery-meta" class="note"></p>
+        <p id="recovery-help" class="note" hidden>복구용 비밀번호를 따로 정하세요. 10~128자로 입력하고 안전하게 보관하세요. <strong>비밀번호를 잊으면 복구할 수 없습니다.</strong></p>
+        <div id="recovery-fields" hidden>
+          <label>복구용 비밀번호
+            <input type="password" id="recovery-password" autocomplete="off" spellcheck="false" aria-describedby="recovery-help recovery-message" disabled>
+          </label>
+          <label id="recovery-repeat-label">비밀번호 확인
+            <input type="password" id="recovery-repeat" autocomplete="off" spellcheck="false" aria-describedby="recovery-help recovery-message" disabled>
+          </label>
+        </div>
+        <div id="recovery-controls">
+          <button type="button" class="primary" id="recovery-enable" aria-describedby="recovery-privacy recovery-help" hidden disabled>자동 백업 켜기</button>
+          <button type="button" class="primary" id="recovery-unlock" hidden disabled>복구본 잠금 해제</button>
+          <button type="button" class="primary" id="recovery-restore" hidden disabled>복원 내용 확인</button>
+          <button type="button" class="primary" id="recovery-resume" hidden disabled>자동 백업 재개</button>
+          <button type="button" id="recovery-save" hidden disabled>지금 백업</button>
+          <button type="button" id="recovery-pause" hidden disabled>자동 백업 중지</button>
+          <button type="button" id="recovery-lock" hidden disabled>다시 잠그기</button>
+          <button type="button" id="recovery-delete" hidden disabled>복구본 삭제</button>
+          <button type="button" id="recovery-retry" hidden disabled>다시 확인</button>
+        </div>
+        <div id="recovery-confirmation" role="group" aria-labelledby="recovery-question" hidden>
+          <p id="recovery-question" class="note"></p>
+          <div class="row">
+            <button type="button" id="recovery-cancel">취소</button>
+            <button type="button" class="primary" id="recovery-confirm" aria-describedby="recovery-question" disabled>확인</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="review-panel" aria-labelledby="review-toggle" hidden>
+    <div id="review-intro" class="row">
+      <div>
+        <h2>교수자 실습 점검</h2>
+        <p>먼저 덧셈 문제의 설명을 바꾸고 미공개 초안을 교수자용 ZIP으로 저장하세요. 앱을 다시 열어 <strong>새 모의 수업에서 점검을 시작하세요.</strong></p>
+        <p class="note">실제 학생 정보는 사용하지 마세요. 진행자가 단계마다 도움 여부를 기록하며 도중에도 기록을 저장할 수 있습니다.</p>
+      </div>
+      <button type="button" id="review-start" class="primary">점검 시작</button>
+    </div>
+    <div id="review-session" hidden>
+      <div id="review-summary" role="list" aria-label="단계별 수행 기록">
+        <div role="listitem">1 초안 복원<span></span></div>
+        <div role="listitem">2 학생 공개<span></span></div>
+        <div role="listitem">3 재제출<span></span></div>
+        <div role="listitem">4 정산 대조<span></span></div>
+      </div>
+      <div class="review-body">
+        <div>
+          <h2 id="review-task" tabindex="-1" aria-describedby="review-prompt"></h2>
+          <p id="review-prompt"></p>
+          <details id="review-example" hidden>
+            <summary>수정 연습용 첫 답안 보기</summary>
+            <label for="review-code" class="note">모의 학생의 첫 제출에만 쓰세요. 아래 두 줄을 복사해 실습 편집기에서 실행하고 결과를 비교하세요.</label>
+            <textarea id="review-code" rows="2" readonly spellcheck="false">x, y = map(int, input().split())
+print(max(0, x + y))</textarea>
+          </details>
+          <p class="note"><strong>시스템 확인</strong>　<span id="review-evidence"></span></p>
+          <p class="note"><strong>진행자 확인</strong>　<span id="review-observed"></span></p>
+          <div id="review-retry" hidden>
+            <p class="note" id="review-retry-help">추가 제출로 점수가 올랐나요? 새 답안을 확인하면 3·4단계의 수행 방식을 다시 기록하고 정산 파일도 새로 받아야 합니다. 1·2단계 기록은 유지됩니다.</p>
+            <button type="button" id="review-recheck" aria-describedby="review-retry-help">재제출 다시 확인</button>
+          </div>
+        </div>
+        <div class="review-assess" role="group" aria-labelledby="review-heading">
+          <button type="button" id="review-check" class="primary" aria-describedby="review-evidence">실제 결과 확인</button>
+          <h3 id="review-heading">진행자 기록</h3>
+          <button type="button" id="review-alone" aria-pressed="false">독립 수행</button>
+          <button type="button" id="review-helped" aria-pressed="false">도움 후 수행</button>
+          <button type="button" id="review-incomplete" aria-pressed="false">미완료</button>
+        </div>
+      </div>
+      <div class="review-nav">
+        <button type="button" id="review-save">점검 기록 저장 (JSON)</button>
+        <p id="review-notice" role="status"></p>
+        <button type="button" id="review-prev">이전 단계</button>
+        <button type="button" id="review-next">다음 단계</button>
+      </div>
+    </div>
+  </section>
+  <div id="error" role="alert"></div>
+  <p id="feedback" role="status"></p>
+  <p class="note" id="draft-notice" role="status"></p>
+  <details id="draft-panel" open hidden>
+    <summary id="draft-heading">
+      미공개 초안 <small id="draft-count"></small>
+      <span class="note" id="draft-help">초안을 열면 작성 중인 창으로 돌아갑니다. 다음 수업에 쓰려면 종료 전에 교수자용 ZIP을 저장하세요. 정답과 비공개 테스트가 들어 있습니다.</span>
+    </summary>
+    <div id="draft-list" role="list" aria-labelledby="draft-heading"></div>
+    <button id="draft-more" type="button" aria-expanded="false" aria-controls="draft-list">초안 모두 보기</button>
+  </details>
+  <template id="draft-template">
+    <div class="draft-row" role="listitem">
+      <div>
+        <h3></h3>
+        <p class="note draft-state"></p>
+        <p class="note draft-dirty" hidden>아직 저장하지 않은 변경이 있습니다. 초안을 열어 수정한 영역을 먼저 저장하세요.</p>
+      </div>
+      <button type="button" data-draft-open>초안 열기 <span aria-hidden="true">↗</span></button>
+      <button type="button" data-draft-save>ZIP 저장</button>
+    </div>
+  </template>
+  <div class="columns">
+    <section class="workspace" aria-label="모의 수업">
+    <div id="lesson-area">
+    <div class="modes" role="tablist" aria-label="실습과 분반 현황">
+      <button type="button" id="practice-tab" role="tab" aria-selected="true" aria-controls="practice-panel">학생 실습</button>
+      <button type="button" id="class-tab" role="tab" aria-selected="false" aria-controls="class-panel" tabindex="-1">분반 현황<span id="class-ratio" hidden></span></button>
+    </div>
+    <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab">
+      <div class="row">
+        <div><h2 id="try">학생으로 제출하기</h2><p class="note">모의 학생 990002</p></div>
+        <button type="button" id="student" disabled>학생 화면 열기 <span aria-hidden="true">↗</span></button>
+      </div>
+      <p id="readiness" role="status"></p>
+      <div id="blocked" hidden>
+        <h3>학생이 웹에서 풀고 제출할 수 있도록 설정하세요.</h3>
+        <p>교수자 화면에서 남은 항목을 확인하고 허용하세요. 설정이 2/2가 되면 이 창의 ‘학생 화면 열기’ 버튼이 활성화됩니다.</p>
+        <button type="button" id="setup" class="primary" disabled>브라우저 실습 설정 열기 <span aria-hidden="true">↗</span></button>
+      </div>
+      <ol id="steps" hidden>
+        <li>
+          <div id="sample" hidden>
+            <h3 id="sample-step"></h3>
+            <p id="sample-note"></p>
+            <div class="actions">
+              <button type="button" id="partial" disabled>60점 예시로 실습</button>
+              <button type="button" id="solution" disabled>100점 예시로 실습</button>
+            </div>
+            <details id="examples" hidden>
+              <summary>교수자용 코드 확인 · 직접 복사</summary>
+              <label id="partial-label" for="partial-source"></label>
+              <textarea rows="5" id="partial-source" spellcheck="false" readonly></textarea>
+              <label id="solution-label" for="solution-source"></label>
+              <textarea rows="5" id="solution-source" spellcheck="false" readonly></textarea>
+            </details>
+          </div>
+          <div id="custom" hidden>
+            <h3>학생 화면에서 코드를 작성하세요.</h3>
+            <p>선택한 과제의 실습 편집기를 열고 문제의 입력과 출력 형식을 확인하세요. 다른 과제로 전환해도 열어 둔 편집기의 코드는 유지됩니다.</p>
+          </div>
+        </li>
+        <li id="send-step"><h3>‘예제 실행’으로 확인한 뒤 공식 제출하세요.</h3>
+          <p>과제명과 코드를 확인하고 <strong>제출 전 확인하기 → 본인 작성 확인 → 이 코드로 공식 제출</strong> 순서로 진행하세요.</p></li>
+        <li><h3 id="result-step"></h3><p id="retry"></p></li>
+      </ol>
+    </div>
+    <div id="class-panel" role="tabpanel" aria-labelledby="class-tab" hidden>
+      <div class="row"><h2>과제 제출 현황</h2><small id="class-size"></small></div>
+      <p id="class-unavailable" role="status"></p>
+      <div id="class-data" hidden>
+        <dl id="class-counts">
+          <div class="roster"><dt>제출</dt><dd><button type="button" id="class-submitted" disabled>—</button></dd></div>
+          <div class="roster"><dt>미제출</dt><dd><button type="button" id="class-missing" disabled>—</button></dd></div>
+          <div><dt>최신 만점</dt><dd id="class-perfect">—</dd></div>
+          <div><dt>재제출로 만점</dt><dd id="class-improved">—</dd></div>
+        </dl>
+        <progress id="class-progress" aria-label="분반 과제 제출률"></progress>
+        <p class="note" id="class-basis"></p>
+        <div id="class-focus" aria-live="polite" aria-atomic="true">
+          <h3 id="class-topic"></h3><p id="class-concept"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="class-results" disabled>테스트별 현황 열기 <span aria-hidden="true">↗</span></button>
+          <button type="button" id="class-lesson" class="primary" hidden disabled>수업 설명 화면 열기 <span aria-hidden="true">↗</span></button>
+        </div>
+        <div id="class-controls" hidden>
+          <div id="class-intro">
+            <div class="row"><h3>다른 학생과 비교하기</h3>
+              <button type="button" id="class-example" aria-expanded="false" aria-controls="class-confirm">모의 학생 제출 추가</button>
+            </div>
+            <p class="note">이 분반의 다른 학생이 부분점수를 받고 수정한 뒤, 만점에 도달하는 과정을 보여줍니다.</p>
+          </div>
+          <div id="class-confirm" role="group" aria-labelledby="class-question" hidden>
+            <h3 id="class-question">모의 학생 한 명의 답안 두 건을 채점할까요?</h3>
+            <p>기본 자전거 요금 과제에 60점 예시와 100점 예시를 차례로 제출합니다. 이 임시 수업의 정산과 다운로드에 포함되며, 직접 실습한 코드는 그대로 유지됩니다.</p>
+            <div class="actions">
+              <button type="button" id="class-cancel">취소</button>
+              <button type="button" id="class-start" class="primary">두 답안 제출하기</button>
+            </div>
+          </div>
+          <p id="class-status" role="status" tabindex="-1"></p>
+        </div>
+      </div>
+      <div id="board-tools">
+        <div class="row"><h3>Python 개념 설명</h3>
+          <button type="button" id="board" disabled>수업용 실험판 열기 <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="note">자전거 요금·연속 신호·투표 집계의 입력을 바꾸고 중간값을 살펴봅니다. 학생 정보가 없는 예제 전용 창입니다.</p>
+      </div>
+    </div>
+    </div>
+    </section>
+    <aside>
+      <section aria-labelledby="scores">
+        <div class="row"><h2 id="scores">채점 결과</h2><small id="attempts"></small></div>
+        <dl aria-live="polite" aria-atomic="true">
+          <div><dt>최신 점수</dt><dd id="latest">—</dd></div>
+          <div><dt>최고점</dt><dd id="best">—</dd></div>
+        </dl>
+        <div role="status" aria-atomic="true"><strong id="grade-label"></strong><p id="tip"></p></div>
+        <div id="receipt-actions" role="group" aria-labelledby="receipt-title" hidden>
+          <h3 id="receipt-title">교수자 검토</h3>
+          <div class="actions">
+            <button type="button" id="review-latest" disabled>제출 코드와 피드백 <span aria-hidden="true">↗</span></button>
+            <button type="button" id="review-compare" disabled>직전 제출과 비교 <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="note" id="compare-hint"></p>
+        </div>
+      </section>
+      <section class="teacher" aria-labelledby="review">
+        <h2 id="review">교수자 도구</h2>
+        <button type="button" id="teacher" disabled>교수자 화면 열기 <span aria-hidden="true">↗</span></button>
+        <button type="button" id="semester" disabled>학기 과제 정산 열기 <span aria-hidden="true">↗</span></button>
+        <button type="button" id="downloads" disabled>과제 원본 보관 <span aria-hidden="true">↗</span></button>
+        <p class="note">종료 전에 <strong>‘등록 자료 전체’ ZIP</strong>을 저장하세요. 보관 전용이면 ‘가져오기용 ZIP’을 받으세요. 정답과 비공개 테스트가 있으니 학생에게 공유하지 마세요.</p>
+      </section>
+    </aside>
+  </div>
+  <footer>
+    <p><strong>창 전환</strong>　Dock에서 Autograde를 누르면 이 창으로 돌아옵니다. Chrome 창 전환은 <kbd>⌘ + &#96;</kbd> 키를 사용하세요.</p>
+    <p>시연 창을 모두 닫았다면 5분 안에 앱에서 ‘같은 수업 다시 열기’를 누르세요. 창에서 저장하지 않은 수정 내용은 사라질 수 있습니다.</p>
+    <p>이 Mac의 임시 수업입니다. 실제 학생 정보는 입력하지 마세요. 저장한 파일은 다운로드 폴더의 Autograde 하위 폴더에 남습니다.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const labels = {
+  preparing:"수업 준비 중",
+  ready:"시연 실행 중",
+  error:"수업 시작 실패",
+  closing:"시연 종료 중"
+};
+const emptyResult = {attempts:0, latest:null, best:null, maxScore:null, gradeLabel:"", resultHint:"", message:"",
+                     canReview:false, canCompare:false, thirdExample:false};
+const state = {stage:"preparing", assignments:[], selected:null, partial:"", solution:"", drafts:[], draftNotice:"", review:null, ...emptyResult};
+const actions = ["student","teacher","semester","author","drafts","downloads","refresh","partial","solution"];
+const samples = ["partial","solution"];
+let opening = false;
+let pending = null;
+const picker = get("assignment");
+let optionsKey = "";
+function text(id,value) {
+  if (get(id).textContent !== value) get(id).textContent = value;
+}
+function displayScore(value) {
+  return Number.isFinite(value) ? value + "점" : "—";
+}
+let classMode = false;
+let confirmingClass = null;
+const classStatus = {
+  running:"모의 학생이 과제를 수령하고 첫 답안을 채점받는 중입니다.",
+  partial:"첫 답안 60점 확인 · 수정한 답안을 채점하고 있습니다.",
+  done:"모의 학생이 첫 제출에서 60점, 재제출에서 100점을 받았습니다.",
+  failed:"모의 제출이 중단됐습니다. 중복 방지를 위해 재시도하지 않습니다. 교수자 화면에서 접수 내역과 채점 상태를 확인하세요."
+};
+function renderClass(active,task) {
+  const summary = task && state.classSummary;
+  const stage = state.cohortStage;
+  const eligible = summary && task.ready && task.sample && stage === "idle";
+  if (!eligible || confirmingClass !== task.token || !classMode) confirmingClass = null;
+  for (const name of ["class","practice"]) {
+    const selected = classMode === (name === "class");
+    const tab = get(name+"-tab");
+    tab.setAttribute("aria-selected",String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    get(name+"-panel").hidden = !selected;
+  }
+  text("scores",classMode ? "직접 실습한 결과" : "채점 결과");
+  get("class-unavailable").hidden = !!summary;
+  text("class-unavailable",summary ? "" : task ? "교수자 화면을 열어 수업 연결을 확인한 뒤 목록을 새로고침하세요." :
+    "위 목록에서 현황을 확인할 과제를 선택하세요.");
+  get("class-data").hidden = !summary;
+  get("class-ratio").hidden = !summary;
+  text("class-ratio",summary ? summary.submitted+"/"+summary.enrolled : "");
+  text("class-size",summary ? "수강 "+summary.enrolled+"명 · 자동 갱신" : "");
+  const number = value => Number.isInteger(value) ? value+"명" : "—";
+  text("class-submitted",number(summary?.submitted));
+  text("class-missing",number(summary ? summary.enrolled-summary.submitted : null));
+  for (const [name,label] of [["class-submitted","제출"],["class-missing","미제출"]]) {
+    const button = get(name);
+    button.disabled = !active || !summary;
+    button.setAttribute("aria-label",label+" "+button.textContent+" · 교수자 명단 열기");
+  }
+  text("class-perfect",number(summary?.perfect));
+  text("class-improved",number(summary?.improved));
+  get("class-progress").max = summary?.enrolled || 1;
+  get("class-progress").value = summary?.submitted || 0;
+  text("class-basis",!summary ? "" : summary.graded ?
+    "만점은 최신 제출의 테스트 결과가 공개된 "+summary.graded+"명 기준입니다." :
+    "공식 제출은 한 학생당 한 번만 셉니다. 공개된 테스트 결과가 있어야 만점을 집계합니다.");
+  const failed = summary?.missed > 0;
+  let topic = "", concept = "";
+  if (summary?.teachable) {
+    topic = failed ? (summary.focus ? "테스트 "+summary.focus+" · "+summary.missed+"명 미통과" :
+      "문법 점검 · "+summary.missed+"명 확인 필요") : "다 같이 복습하기 · 테스트 "+summary.focus;
+    concept = summary.label || "수업 설명 화면에서 이 항목의 평가 기준을 확인하세요.";
+  } else if (summary) {
+    topic = summary.submitted ? "공개된 테스트별 결과가 없습니다" : "아직 제출한 학생이 없습니다";
+    concept = summary.submitted ? "점수만 공개하는 과제는 테스트별 집계가 표시되지 않습니다. 그 외에는 채점 상태와 공개 일정을 확인하세요." :
+      "학생 실습에서 답안을 제출하면 이곳에 함께 설명할 평가 항목이 표시됩니다.";
+  }
+  text("class-topic",topic);
+  text("class-concept",concept);
+  get("class-results").disabled = !active || !summary;
+  get("board").disabled = !active;
+  get("class-results").hidden = !summary?.graded;
+  get("class-lesson").hidden = !summary?.teachable;
+  get("class-lesson").disabled = !active || !summary?.teachable;
+  get("class-controls").hidden = !eligible && !classStatus[stage];
+  get("class-intro").hidden = !eligible || !!confirmingClass;
+  get("class-confirm").hidden = !confirmingClass;
+  get("class-example").disabled = !active || !eligible;
+  get("class-example").setAttribute("aria-expanded",String(!!confirmingClass));
+  get("class-start").disabled = !active || !confirmingClass;
+  get("class-status").toggleAttribute("data-failed",stage === "failed");
+  text("class-status",classStatus[stage] || "");
+}
+for (const name of ["class","practice"]) {
+  const tab = get(name+"-tab");
+  tab.addEventListener("click",() => { classMode = name === "class"; render(); });
+  tab.addEventListener("keydown",event => {
+    if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    classMode = event.key === "End" || (event.key !== "Home" && !classMode);
+    render();
+    get(classMode ? "class-tab" : "practice-tab").focus();
+  });
+}
+function showClassConfirm(show) {
+  confirmingClass = show ? state.selected : null;
+  render();
+  get(show ? "class-cancel" : "class-example").focus();
+}
+get("class-example").addEventListener("click",() => showClassConfirm(true));
+get("board").addEventListener("click",() => invoke("board"));
+get("class-cancel").addEventListener("click",() => showClassConfirm(false));
+get("class-confirm").addEventListener("keydown",event => {
+  if (event.key === "Escape") {event.stopPropagation();showClassConfirm(false);}
+});
+for (const id of ["class-start","class-results","class-lesson","class-submitted","class-missing"]) {
+  get(id).addEventListener("click",() => invoke(id,[state.selected,id === "class-lesson" ? state.classSummary.focus : null]));
+}
+const draftRows = new Map();
+let draftSequence = 0;
+function createDraftRow(token) {
+  const row = get("draft-template").content.firstElementChild.cloneNode(true);
+  const info = row.querySelector("div");
+  info.id = "draft-info-" + ++draftSequence;
+  const edit = row.querySelector("[data-draft-open]");
+  const save = row.querySelector("[data-draft-save]");
+  for (const button of [edit,save]) button.setAttribute("aria-describedby",info.id);
+  edit.addEventListener("click",() => invoke("editDraft",token));
+  save.addEventListener("click",() => invoke("saveDraft",token));
+  return {row,edit,save,title:row.querySelector("h3"),status:row.querySelector(".draft-state"),dirty:row.querySelector(".draft-dirty")};
+}
+const visibleDrafts = 3;
+let showAllDrafts = false;
+function renderDrafts(active) {
+  // Keep existing row nodes and the user's place while the portal polls for changes.
+  const drafts = state.drafts;
+  const tokens = new Set(drafts.map(draft => draft.token));
+  for (const [token,{row}] of draftRows) {
+    if (tokens.has(token)) continue;
+    if (row.contains(document.activeElement)) get("drafts").focus({preventScroll:true});
+    row.remove();
+    draftRows.delete(token);
+  }
+  if (!drafts.length && document.activeElement === get("draft-heading")) get("drafts").focus({preventScroll:true});
+  get("draft-panel").hidden = !drafts.length;
+  text("draft-count",drafts.length ? drafts.length+"개" : "");
+  text("draft-notice",state.draftNotice || "");
+  const list = get("draft-list");
+  const more = get("draft-more");
+  if (drafts.length <= visibleDrafts) {
+    if (document.activeElement === more) get("draft-heading").focus({preventScroll:true});
+    showAllDrafts = false;
+  }
+  const focused = document.activeElement;
+  if (drafts.slice(visibleDrafts).some(d => draftRows.get(d.token)?.row.contains(focused))) showAllDrafts = true;
+  more.hidden = drafts.length <= visibleDrafts;
+  more.setAttribute("aria-expanded",String(showAllDrafts));
+  text("draft-more",showAllDrafts ? "최근 초안 "+visibleDrafts+"개만 보기" : "초안 "+drafts.length+"개 모두 보기");
+  let atRisk = 0, dirtyCount = 0;
+  for (const [index,draft] of drafts.entries()) {
+    if (!draftRows.has(draft.token)) draftRows.set(draft.token,createDraftRow(draft.token));
+    const {row,edit,save,title,status,dirty} = draftRows.get(draft.token);
+    const next = list.children[index] || null;
+    if (row !== next) {
+      if (row.isConnected && list.moveBefore) list.moveBefore(row,next);
+      else list.insertBefore(row,next);
+    }
+    row.hidden = !showAllDrafts && index >= visibleDrafts;
+    const saved = draft.bundled ? "수업 ZIP 보관 완료" : "ZIP 보관 완료";
+    const version = "버전 "+draft.revision+" · "+(draft.saved ? saved : "ZIP 미보관");
+    if (title.textContent !== draft.title) title.textContent = draft.title;
+    if (status.textContent !== version) status.textContent = version;
+    status.toggleAttribute("data-backed",draft.saved);
+    dirty.hidden = !draft.dirty;
+    edit.disabled = !active;
+    if (active && draft.dirty && document.activeElement === save) edit.focus({preventScroll:true});
+    save.disabled = !active || draft.dirty;
+    if (draft.dirty) dirtyCount++;
+    if (!draft.saved || draft.dirty) atRisk++;
+  }
+  if (list.contains(focused) && document.activeElement === document.body && !focused.disabled) focused.focus({preventScroll:true});
+  let warning = "";
+  if (atRisk) {
+    warning = "초안 "+atRisk+"개에 ZIP으로 보관하지 않은 변경이 있습니다. ";
+    warning += dirtyCount ? "‘계속 진행’을 누르고 수정 중인 초안 "+dirtyCount+"개의 각 영역을 먼저 저장한 후 ZIP을 받으세요." :
+      "‘계속 진행’을 누르고 필요한 초안의 ZIP을 저장하세요.";
+  }
+  if (state.draftNotice) warning += (warning ? " " : "")+state.draftNotice;
+  text("draft-warning",warning);
+  const risk = state.publishedRisk;
+  const caution = risk === null || risk > 0;
+  get("published-warning").hidden = !caution;
+  text("published-warning",!caution ? "" : risk === null ?
+    "공개 과제의 보관 상태를 확인하지 못했습니다. 교수자 화면에서 다시 연결한 뒤 확인하세요." :
+    "공개한 과제 "+risk+"개의 최신 버전을 이번 수업의 마지막 학기 ZIP이나 자동 백업에서 확인하지 못했습니다. 개별 저장한 ZIP은 직접 확인하세요.");
+  const shortcut = get("backup-before-finish");
+  if (!caution && document.activeElement === shortcut) get("cancel-finish").focus();
+  shortcut.hidden = !caution;
+  shortcut.disabled = !active || !!termRequest || !!recoveryRequest;
+}
+const termCommands = ["plan","preview","inspect","cancel","save","restore"];
+const termFile = get("term-file");
+let termRequest = null;
+let termResult = null;
+const recovery = part => get("recovery-"+part);
+const recoveryModes = {empty:"꺼짐", available:"잠김", active:"켜짐", unlocked:"잠금 해제", blocked:"확인 필요"};
+let recoveryRequest = null;
+let recoveryConfirm = null;
+let recoveryIssue = "";
+function clearRecoveryInput() {
+  recovery("password").value = recovery("repeat").value = "";
+  recoveryConfirm = null;
+  recoveryIssue = "";
+}
+function recoveryOptions(info) {
+  const {mode, canEnable, canRestore} = info;
+  const unlocked = mode === "unlocked";
+  const active = mode === "active";
+  return {enable:mode === "empty" && canEnable, unlock:mode === "available",
+    restore:(unlocked || active) && canRestore, resume:unlocked && canEnable,
+    save:active, pause:active, lock:unlocked, delete:unlocked,
+    retry:mode === "blocked" || mode === "available" || info.danger || !!recoveryIssue};
+}
+function renderRecovery(active) {
+  const info = state.recovery;
+  const shown = !!info && Object.hasOwn(recoveryModes,info.mode);
+  get("recovery").hidden = recovery("shortcut").hidden = recovery("warning").hidden = !shown;
+  if (!shown) return;
+  const {mode, count, savedAt} = info;
+  const options = recoveryOptions(info);
+  const fields = options.enable || options.unlock;
+  const busy = !!recoveryRequest;
+  const ready = active && !busy && !termRequest;
+  const failed = !!recoveryIssue || info.danger || mode === "blocked";
+  const status = mode === "active" && info.current ? "최신 복구본 저장됨" : recoveryModes[mode];
+  const shortcut = failed ? "백업 확인 필요" : mode === "active" ?
+    (info.current ? "자동 백업 완료" : "자동 백업 켜짐") : "복구본 확인";
+  text("recovery-status",status);
+  text("recovery-shortcut",shortcut);
+  for (const key of ["shortcut","status","message"]) recovery(key).toggleAttribute("data-error",failed);
+  recovery("shortcut").hidden = mode === "empty" && !failed;
+  recovery("shortcut").disabled = !active;
+  text("recovery-meta",[Number.isInteger(count) ? "복구본 과제 "+count+"개" : "", savedAt ? "저장 시각 "+savedAt : ""].filter(Boolean).join(" · "));
+  text("recovery-message",busy ? "복구본을 처리하고 있습니다." : recoveryIssue || info.message || "");
+  recovery("panel").setAttribute("aria-busy",String(busy));
+  recovery("fields").hidden = !fields;
+  recovery("repeat-label").hidden = recovery("help").hidden = !options.enable;
+  recovery("password").disabled = !ready || !fields;
+  recovery("repeat").disabled = !ready || !options.enable;
+  for (const [verb,visible] of Object.entries(options)) {
+    recovery(verb).hidden = !visible;
+    recovery(verb).disabled = !ready || !visible || !!recoveryConfirm;
+  }
+  recovery("controls").hidden = !!recoveryConfirm;
+  recovery("confirmation").hidden = !recoveryConfirm;
+  recovery("confirm").disabled = !ready || !recoveryConfirm;
+  const dirty = failed || ((mode === "active" || (mode === "unlocked" && info.canEnable)) && !info.current);
+  recovery("warning").hidden = mode === "empty" && !failed;
+  recovery("warning").toggleAttribute("data-error",dirty);
+  text("recovery-warning",dirty ?
+    "최신 복구본을 확인하지 못했습니다. 필요한 과제는 ‘계속 진행’ 후 ‘학기 수업 보관’에서 ZIP으로 저장하세요." :
+    "이 Mac의 암호화된 복구본은 남습니다. 저장하지 않은 편집 내용과 학생 제출 기록은 복원되지 않습니다.");
+}
+function recoveryFailed(request) {
+  if (request !== recoveryRequest) return;
+  clearTimeout(request.timer);
+  recoveryRequest = null;
+  recoveryIssue = "백업 결과를 확인하지 못했습니다. ‘다시 확인’으로 현재 상태를 확인하세요.";
+  render();
+}
+function receiveRecovery(info) {
+  const previous = state.recovery;
+  if (info?.token === previous?.token && info?.mode === previous?.mode) return;
+  clearRecoveryInput();
+  if (recoveryRequest && info?.token !== recoveryRequest.token) {
+    if (recoveryRequest.verb === "restore") {
+      termResult = null;
+      termFile.value = "";
+    }
+    clearTimeout(recoveryRequest.timer);
+    recoveryRequest = null;
+  }
+}
+function sendRecovery(verb,confirmed=false) {
+  const info = state.recovery;
+  if (!info || recoveryRequest || termRequest || opening || pending !== null ||
+      state.stage !== "ready" || get("term-panel").hidden || !recoveryOptions(info)[verb]) return;
+  if (verb === "delete" || verb === "restore") {
+    if (!confirmed) {
+      recoveryConfirm = {verb,token:info.token};
+      const remove = verb === "delete";
+      text("recovery-question",remove ?
+        "이 Mac의 복구본을 영구 삭제할까요? 삭제하면 되돌릴 수 없습니다. 현재 수업과 직접 저장한 ZIP은 유지됩니다." :
+        "기본 예제만 있는 빈 수업에 비공개 초안으로 복원할까요? 코드를 실행하거나 학생에게 공개하지 않습니다.");
+      text("recovery-confirm",remove ? "복구본 영구 삭제" : "비공개 초안으로 복원");
+      recovery("confirm").toggleAttribute("data-delete",remove);
+      render();
+      recovery("cancel").focus();
+      return;
+    }
+    if (recoveryConfirm?.verb !== verb || recoveryConfirm.token !== info.token) return;
+  } else if (recoveryConfirm) return;
+  let password = "";
+  if (verb === "enable" || verb === "unlock") {
+    password = recovery("password").value;
+    const size = Array.from(password).length;
+    const matches = verb !== "enable" || password === recovery("repeat").value;
+    if (size < 10 || size > 128 || !password.trim() || !matches) {
+      clearRecoveryInput();
+      recoveryIssue = !matches ? "두 비밀번호가 일치하지 않습니다. 다시 입력하세요." :
+        "복구용 비밀번호를 10~128자로 입력하세요. 공백만 사용할 수 없습니다.";
+      render();
+      recovery("password").focus();
+      return;
+    }
+  }
+  clearRecoveryInput();
+  const request = {verb,token:info.token};
+  recoveryRequest = request;
+  render();
+  // The bridge acknowledges queueing only. A new controller token signals completion.
+  request.timer = setTimeout(() => recoveryFailed(request),60000);
+  try {
+    Promise.resolve(window.trialAction("recovery",[verb,info.token,password])).catch(() => recoveryFailed(request));
+  } catch {
+    recoveryFailed(request);
+  }
+}
+for (const verb of Object.keys(recoveryOptions({}))) {
+  recovery(verb).addEventListener("click",() => sendRecovery(verb));
+}
+recovery("confirm").addEventListener("click",() => {
+  if (recoveryConfirm) sendRecovery(recoveryConfirm.verb,true);
+});
+recovery("cancel").addEventListener("click",() => {
+  const action = recoveryConfirm?.verb;
+  recoveryConfirm = null;
+  render();
+  if (action) recovery(action).focus();
+});
+for (const field of ["password","repeat"]) {
+  recovery(field).addEventListener("keydown",event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    if (field === "password" && state.recovery?.mode === "empty") recovery("repeat").focus();
+    else sendRecovery(state.recovery?.mode === "empty" ? "enable" : "unlock");
+  });
+}
+window.addEventListener("pagehide",clearRecoveryInput);
+recovery("shortcut").addEventListener("click",() => {
+  if (get("term-panel").hidden) get("term-toggle").click();
+  get("recovery").scrollIntoView({block:"nearest"});
+  const control = get("recovery").querySelector("input:enabled,button:enabled:not([hidden])");
+  if (control) control.focus({preventScroll:true});
+});
+function renderTerm(active) {
+  const ready = active && !termRequest;
+  const mode = termResult?.mode;
+  const selected = termFile.files.length === 1;
+  const confirm = mode === "save" || mode === "restore";
+  get("term-toggle").disabled = state.stage !== "ready";
+  termFile.disabled = !ready;
+  for (const verb of termCommands) {
+    const button = get("term-"+verb);
+    if (verb === "save" || verb === "restore") button.hidden = mode !== verb;
+    if (verb === "cancel") button.hidden = !confirm && !selected;
+    button.disabled = !ready || button.hidden || ((verb === "inspect" || verb === "restore") && !selected);
+  }
+  const note = termRequest ? "처리 중입니다." : termResult?.notice || "";
+  get("term-result").hidden = !note && !confirm && !selected;
+  text("term-count",confirm ? "과제 "+termResult.count+"개 · 학기 실습 "+termResult.lessons+"개 · 일정 포함 "+termResult.scheduled+"개" : "");
+  text("term-notice",note);
+  get("term-notice").toggleAttribute("data-success",termResult?.success === true);
+  get("term-notice").toggleAttribute("data-error",termResult?.success === false);
+}
+function receiveTerm(request, result) {
+  if (request !== termRequest) return;
+  clearTimeout(request.timer);
+  termRequest = null;
+  const verb = request.verb;
+  // Never re-enable confirmation from an unrelated guide refresh or a previous file.
+  if (result?.mode === "restore" && (verb !== "inspect" || !request.file || request.file !== termFile.files[0])) {
+    result = {notice:"복원할 파일을 다시 확인하세요."};
+  }
+  if (result?.mode === "save" && verb !== "preview") result = {notice:"보관할 과제를 다시 확인하세요."};
+  if (verb === "cancel" || (verb === "restore" && result?.success)) termFile.value = "";
+  if (verb === "restore" && result?.success && result.mode === "idle") {
+    result = {...result,notice:result.notice+" 학기 일정을 열어 확인하고, 수정 후에는 학기 ZIP을 새로 저장하세요."};
+  }
+  termResult = result;
+  render();
+  if (!get("term-panel").hidden && document.activeElement === document.body) {
+    const target = result?.mode === "save" || result?.mode === "restore" ? result.mode :
+      verb === "cancel" ? "file" : verb === "restore" ? "plan" : verb === "save" ? "preview" : verb;
+    get("term-"+target).focus({preventScroll:true});
+  }
+}
+async function submitTerm(verb) {
+  if (termRequest || !termCommands.includes(verb) || get("term-"+verb).disabled || get("term-panel").hidden) return;
+  const request = {verb,file:termFile.files[0]};
+  termRequest = request;
+  termResult = null;
+  render();
+  request.timer = setTimeout(() => receiveTerm(request,{success:false,
+    notice:"응답이 지연되고 있습니다. 다운로드 폴더와 초안 목록을 확인한 후 다시 시도하세요."}),60000);
+  try {
+    await window.trialAction("term",verb);
+  } catch {
+    receiveTerm(request,{success:false,notice:"시연 창과 연결하지 못했습니다. 잠시 후 다시 시도하세요."});
+  }
+}
+const reviewCommands = ["start","check","recheck","alone","helped","incomplete","prev","next","save"];
+const outcomes = {alone:"독립 수행",helped:"도움 후 수행",incomplete:"미완료"};
+let reviewing = null;
+function renderReview(active) {
+  const task = state.review;
+  const busy = reviewing !== null;
+  get("review-toggle").disabled = state.stage !== "ready";
+  get("review-intro").hidden = !!task;
+  get("review-session").hidden = !task;
+  get("review-warning").hidden = !task?.dirty;
+  get("review-retry").hidden = !task?.canRecheck;
+  for (const verb of reviewCommands) {
+    const unavailable = verb === "start" ? !!task : !task ||
+      (verb === "check" && task.verified) ||
+      (verb === "recheck" && !task.canRecheck) ||
+      ((verb === "alone" || verb === "helped") && !task.verified) ||
+      (verb === "prev" && task.index === 0) || (verb === "next" && task.index === task.outcomes.length-1);
+    get("review-"+verb).disabled = !active || busy || unavailable;
+  }
+  if (!task) return;
+  const example = get("review-example");
+  example.hidden = task.index !== 2 || task.verified || !state.reviewTask || state.reviewTask !== state.selected ||
+    pending !== null || !state.assignments.some(row => row.token === state.reviewTask && row.ready);
+  if (example.hidden) example.open = false;
+  text("review-count",task.outcomes.filter(Boolean).length+"/4 기록");
+  for (const [index,step] of [...get("review-summary").children].entries()) {
+    if (index === task.index) step.setAttribute("aria-current","step");
+    else step.removeAttribute("aria-current");
+    const result = outcomes[task.outcomes[index]] || "미기록";
+    if (step.firstElementChild.textContent !== result) step.firstElementChild.textContent = result;
+  }
+  for (const key of ["prompt","evidence","observed"]) text("review-"+key,task[key]);
+  text("review-task",task.title);
+  text("review-check",task.verified ? "실제 결과 확인 완료" : "실제 결과 확인");
+  text("review-notice",busy ? "처리 중입니다." : task.notice);
+  for (const outcome of Object.keys(outcomes)) {
+    get("review-"+outcome).setAttribute("aria-pressed",String(task.outcomes[task.index] === outcome));
+  }
+}
+function renderOptions(current) {
+  // Leave the native dropdown and keyboard focus intact during score updates.
+  const options = state.assignments.map(task => [
+    task.token, task.title + (task.ready ? "" : task.closed ? " · 마감" : " · 설정 필요")
+  ]);
+  if (!current) options.unshift(["",state.stage === "preparing" ? "과제 불러오는 중" :
+    (options.length ? "실습할 과제를 선택하세요" : "공개된 과제 없음")]);
+  const key = JSON.stringify(options);
+  if (key !== optionsKey) {
+    optionsKey = key;
+    picker.replaceChildren(...options.map(([token, title]) => {
+      const option = document.createElement("option");
+      option.value = token;
+      option.textContent = title;
+      option.disabled = !token;
+      return option;
+    }));
+  }
+  const value = current?.token || "";
+  if (picker.value !== value) picker.value = value;
+}
+const cafeLessons = new Map([
+  ["python-cafe-01-functions", ["세 잔을 주문하면 할인될까요?", "정확히 세 잔인 주문에도 할인이 적용되는지 비교하세요."]],
+  ["python-cafe-02-validation", ["주문할 수 있는 최대 수량도 허용할까요?", "최댓값을 주문했을 때 조건식이 참인지 비교하세요."]],
+  ["python-cafe-03-receipt", ["적립금의 소수 부분이 0.5일 때 어떻게 계산할까요?", "소수 부분이 0.5 이상이면 올리는지 비교하세요."]]
+]);
+function practiceSteps(sample, unpublished) {
+  const cafe = sample && cafeLessons.get(state.cafe);
+  text("partial-label",cafe ? "60점 · 공개 예제 두 개를 통과하는 첫 답안" : "60점 · 31분을 무료로 계산하는 코드");
+  text("solution-label",cafe ? "100점 · 다섯 항목을 통과하는 수정 답안" : "100점 · 초과 시간을 10분 단위로 올린 코드");
+  let action = "", title = "", note = "";
+  let result = "이번 제출의 처리 상태와 점수를 확인하세요.";
+  let next = "코드를 수정해 다시 제출하면 최신 점수와 최고점을 비교할 수 있습니다.";
+  let promptSubmit = true;
+  if (unpublished) {
+    title = "이번 제출의 처리 상태를 확인하세요.";
+    note = state.resultHint || "학생 화면에서 이번 제출의 처리 상태를 확인하세요.";
+    result = "최고점은 이미 공개된 답안 기준입니다.";
+    next = "이번 제출의 점수는 아직 표시되지 않습니다.";
+    promptSubmit = false;
+  } else if (sample && !state.attempts) {
+    title = "첫 실습은 60점 예시로 시작하세요.";
+    note = cafe ? cafe[0]+" 공개 예제 두 개를 통과해도 공식 채점에서는 결과가 달라집니다. 직접 작성한 코드는 유지합니다." :
+      "학생 편집기에서 31분 요금을 확인하세요. 직접 작성한 코드는 덮어쓰지 않습니다.";
+    action = "partial";
+    next = "결과가 공개되면 이 창으로 돌아와 수정한 답안을 제출하세요.";
+  } else if (cafe && state.latest === state.maxScore && state.canCompare) {
+    title = "두 답안을 ‘직전 제출과 비교’에서 확인하세요.";
+    note = cafe[1];
+    result = "분반 현황에서 재제출로 만점에 도달한 학생을 확인하세요.";
+    next = "성적표와 학생 답안은 ‘학기 과제 정산 열기’에서 내려받을 수 있습니다.";
+    promptSubmit = false;
+  } else if (sample && state.thirdExample) {
+    title = "1차와 2차를 비교한 뒤 세 번째 답안을 열어 보세요.";
+    note = "‘직전 제출과 비교’에서 바뀐 항목을 확인하세요. 60점 예시에는 ‘# 세 번째 제출’ 주석을 추가했습니다.";
+    action = "partial";
+    result = "최신 점수와 최고점을 구분해 보세요.";
+    next = "이 예시를 제출하면 최신 점수는 60점, 최고점은 100점입니다.";
+  } else if (sample && !cafe && state.attempts >= 3) {
+    title = state.canCompare ? "‘직전 제출과 비교’에서 두 답안을 확인하세요." : "이번 답안의 채점 결과를 확인하세요.";
+    note = "최신 점수는 "+displayScore(state.latest)+", 최고점은 "+displayScore(state.best)+"입니다. 아래 예시로 다시 연습할 수 있습니다.";
+    result = "분반 현황과 학기 과제 정산을 확인하세요.";
+    next = "‘분반 현황’에서 제출 여부를 확인한 뒤 ‘학기 과제 정산 열기’에서 최신 제출과 공개 최고점 기준의 파일을 비교하세요.";
+    promptSubmit = false;
+  } else if (sample && state.latest === state.maxScore) {
+    title = "만점입니다. 두 풀이의 차이를 살펴보세요.";
+    note = "60점 예시를 제출하면 최신 점수와 최고점이 달라집니다.";
+    action = "partial";
+    next = "재제출 후 ‘직전 제출과 비교’에서 점수와 코드의 변화를 확인하세요.";
+  } else if (sample) {
+    title = "100점 예시로 수정한 답안을 열어 보세요.";
+    note = cafe ? cafe[1]+" 수정한 코드도 공개 예제 두 개를 통과합니다. 다시 제출한 뒤 평가 항목을 확인하세요." :
+      "초과 시간을 10으로 나눈 나머지가 있으면 한 구간을 더 세는 부분을 확인하세요.";
+    action = "solution";
+    next = "재제출 후 ‘직전 제출과 비교’에서 점수와 코드의 변화를 확인하세요.";
+  }
+  text("sample-step",title);
+  text("sample-note",note);
+  text("partial",sample && state.thirdExample ? "3차 · 60점 예시로 실습" : "60점 예시로 실습");
+  get("send-step").hidden = !promptSubmit;
+  text("result-step",result);
+  text("retry",next);
+  return action;
+}
+function render() {
+  const ready = state.stage === "ready";
+  const active = ready && !opening && !recoveryRequest && pending === null;
+  const current = state.assignments.find(task => task.token === (pending ?? state.selected));
+  const task = ready && pending === null ? current : null;
+  const playable = task?.ready === true;
+  const sample = playable && (task.sample === true || cafeLessons.has(state.cafe));
+  document.body.dataset.stage = state.stage;
+  text("status",labels[state.stage]);
+  text("feedback",pending === null ? state.message || "" : "과제를 전환하고 있습니다.");
+  renderOptions(current);
+  picker.disabled = !active || !state.assignments.length;
+  for (const id of ["author","drafts","refresh","semester"]) get(id).disabled = !active;
+  renderDrafts(active);
+  renderTerm(active);
+  renderRecovery(active);
+  renderReview(active);
+  renderClass(active,task);
+  for (const id of ["teacher","downloads"]) get(id).disabled = !active || !task;
+  get("student").disabled = !active || !playable;
+  get("student").classList.toggle("primary",playable && !sample);
+  get("finish").disabled = state.stage === "closing";
+  get("semester-before-finish").disabled = !active || !!termRequest;
+  get("confirm-finish").disabled = state.stage === "closing" || !!recoveryRequest;
+  text("readiness",task?.hint || (ready && pending === null && !task ?
+    (state.assignments.length ? "위 목록에서 과제를 선택하세요." : "새 과제를 출제하고 공개하세요.") : ""));
+  get("blocked").hidden = !task || playable || task.closed === true;
+  get("setup").disabled = !active || get("blocked").hidden;
+  get("steps").hidden = !playable;
+  get("sample").hidden = !sample;
+  get("custom").hidden = !playable || sample;
+  get("examples").hidden = !sample || !(state.partial || state.solution);
+  if (!sample) get("examples").open = false;
+  const unpublished = task && state.attempts && !Number.isFinite(state.latest);
+  const recommended = practiceSteps(sample, unpublished);
+  for (const id of samples) {
+    const box = get(id+"-source");
+    const code = sample ? state[id] : "";
+    if (box.value !== code) box.value = code;
+    get(id).disabled = !active || !code;
+    get(id).toggleAttribute("data-next",!!code && id === recommended);
+  }
+  const total = Number.isFinite(state.maxScore) ? " · "+state.maxScore+"점 만점" : "";
+  text("attempts",task ? "제출 "+state.attempts+"회"+total : "");
+  text("latest",displayScore(task ? state.latest : null));
+  text("best",displayScore(task ? state.best : null));
+  text("grade-label",task ? state.gradeLabel : "");
+  get("receipt-actions").hidden = !task || !state.canReview;
+  get("review-latest").disabled = !active || !task || !state.canReview;
+  get("review-compare").disabled = !active || !task || !state.canCompare;
+  text("compare-hint",state.canCompare ? (state.attempts-1)+"차와 "+state.attempts+"차 제출을 비교합니다." :
+    state.attempts === 1 && task?.closed ? "마감된 과제입니다. 제출이 한 건이라 비교할 이전 답안이 없습니다." :
+    state.attempts === 1 ? "다시 제출하고 점수가 공개되면 두 답안을 비교할 수 있습니다." :
+    "직전 제출의 공개 기록을 찾을 수 없습니다. 제출 이력에서 확인하세요.");
+  let hint = playable ? "공식 제출 후 처리 상태가 자동으로 표시됩니다." : "";
+  if (task && state.resultHint) hint = state.resultHint;
+  else if (task && state.canReview && !playable) hint = "‘제출 코드와 피드백’에서 이번 답안을 확인하세요.";
+  else if (task && Number.isFinite(state.latest)) hint = state.latest === state.maxScore ?
+    "만점입니다. 교수자 화면에서 제출 기록을 확인하세요." : "학생 화면에서 평가 항목별 결과와 힌트를 확인하세요.";
+  text("tip",hint);
+}
+window.updateTrial = patch => {
+  const returnToPicker = pending !== null && document.activeElement === document.body;
+  const previousStep = state.review?.index;
+  const verb = reviewing;
+  if ("review" in patch) reviewing = null;
+  if ("selected" in patch) {
+    if (patch.selected !== state.selected) {
+      get("examples").open = false;
+      Object.assign(state,emptyResult,{classSummary:null,cohortStage:null,cafe:null,partial:"",solution:""});
+    }
+    pending = null;
+  }
+  if (patch.stage && patch.stage !== state.stage) {
+    clearRecoveryInput();
+    pending = null;
+    state.message = "";
+  }
+  const classStarted = confirmingClass && patch.cohortStage && patch.cohortStage !== "idle";
+  if ("recovery" in patch) receiveRecovery(patch.recovery);
+  Object.assign(state,patch);
+  if ("term" in patch && termRequest) receiveTerm(termRequest,patch.term);
+  render();
+  if (returnToPicker && !picker.disabled) picker.focus({preventScroll:true});
+  if (classStarted && classMode) get("class-status").focus({preventScroll:true});
+  if (verb && !reviewing && !get("review-panel").hidden && document.activeElement === document.body) {
+    const control = get("review-"+verb);
+    if (state.review && (previousStep !== state.review.index || control.disabled)) get("review-task").focus();
+    else control.focus({preventScroll:true});
+  }
+};
+async function invoke(id, token) {
+  if (opening || state.stage === "closing") return;
+  if (id === "term") return submitTerm(token);
+  if (id === "select") {
+    if (picker.disabled || token === state.selected || !state.assignments.some(task => task.token === token)) return;
+    pending = token;
+  } else if (id === "review") {
+    if (!reviewCommands.includes(token) || get("review-"+token).disabled) return;
+    reviewing = token;
+  } else if (id === "editDraft" || id === "saveDraft") {
+    const row = draftRows.get(token);
+    if (!row || (id === "editDraft" ? row.edit : row.save).disabled) return;
+  } else if (id !== "finish" && get(id).disabled) return;
+  const origin = document.activeElement;
+  opening = true;
+  text("error","");
+  render();
+  try {
+    if (token !== undefined) await window.trialAction(id,token);
+    else await window.trialAction(id);
+  } catch {
+    pending = null;
+    if (id === "review") reviewing = null;
+    text("error",id === "review-latest" || id === "review-compare" ?
+      "목록을 새로고침하고 최신 제출 기록을 다시 확인하세요." : "시연 창과 연결하지 못했습니다. 잠시 후 다시 시도하세요.");
+  } finally {
+    opening = false;
+    render();
+    if (document.activeElement === document.body && !origin.disabled) origin.focus({preventScroll:true});
+  }
+}
+picker.addEventListener("change",() => invoke("select",picker.value));
+get("review-code").addEventListener("focus",event => event.target.select());
+for (const key of ["term","review"]) get(key+"-toggle").addEventListener("click",() => {
+  const panel = get(key+"-panel");
+  panel.hidden = !panel.hidden;
+  if (key === "term" && panel.hidden) {
+    clearRecoveryInput();
+    render();
+  }
+  get(key+"-toggle").setAttribute("aria-expanded",String(!panel.hidden));
+});
+for (const verb of termCommands) get("term-"+verb).addEventListener("click",() => invoke("term",verb));
+termFile.addEventListener("change",() => {
+  termResult = termFile.files.length ? {notice:"선택한 파일을 먼저 확인하세요."} : null;
+  render();
+});
+for (const verb of reviewCommands) get("review-"+verb).addEventListener("click",() => invoke("review",verb));
+get("draft-more").addEventListener("click",() => {
+  showAllDrafts = !showAllDrafts;
+  render();
+  if (showAllDrafts) get("draft-list").children[visibleDrafts].querySelector("button").focus();
+  else get("draft-heading").focus();
+});
+get("setup").addEventListener("click",() => invoke("teacher"));
+for (const id of ["review-latest","review-compare"]) {
+  get(id).addEventListener("click",() => invoke(id,[state.selected,state.attempts]));
+}
+for (const id of actions) get(id).addEventListener("click",() =>
+  invoke(id,samples.includes(id) ? [state.selected,state.attempts] : undefined));
+function confirmEnd(show) {
+  if (show) {
+    clearRecoveryInput();
+    render();
+  }
+  get("ending").hidden = !show;
+  get("finish").setAttribute("aria-expanded",String(show));
+  get(show ? "cancel-finish" : "finish").focus();
+}
+get("finish").addEventListener("click",() => confirmEnd(get("ending").hidden));
+get("cancel-finish").addEventListener("click",() => confirmEnd(false));
+get("semester-before-finish").addEventListener("click",() => {
+  confirmEnd(false);
+  invoke("semester");
+});
+get("backup-before-finish").addEventListener("click",() => {
+  confirmEnd(false);
+  if (get("term-panel").hidden) get("term-toggle").click();
+  get("term-preview").focus();
+});
+get("confirm-finish").addEventListener("click",() => invoke("finish"));
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape" && !get("ending").hidden) confirmEnd(false);
+  else if (event.key === "Escape" && recoveryConfirm) recovery("cancel").click();
+});
+render();
+</script>
+</body>
+</html>

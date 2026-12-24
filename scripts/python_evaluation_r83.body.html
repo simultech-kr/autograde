@@ -1,0 +1,43 @@
+<style>
+h1{text-wrap:balance;line-height:1.28}
+.tag time,.steps strong,.steps span{white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(max-content,1fr) auto) minmax(max-content,1fr);padding:20px 14px;gap:clamp(3px,.7vw,8px)}
+.steps strong{font-size:clamp(23px,3vw,32px)}
+.steps i{font-size:18px}
+@media(max-width:430px){
+  .tag{font-size:12px}
+  .steps{grid-template-columns:repeat(4,1fr);gap:0;padding:14px 5px}
+  .steps div~div{border-left:1px solid var(--line)}
+  .steps span{font-size:12px}
+  .steps strong{font-size:clamp(19px,5.5vw,24px);letter-spacing:-.7px}
+  .steps i{display:none}
+}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · $release</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">서버 $release &nbsp; / &nbsp; 합성 수업 기록 &nbsp; · &nbsp; <time>$date</time></div>
+<h1>서버를 갱신하고 되돌려도 제출 이력이 남았습니다</h1>
+<p>같은 모의 학생이 서버 갱신 전 두 번, 갱신 후 한 번, 이전 버전으로 복귀한 후 한 번 제출했습니다.</p></div>
+<span class="ok">$count개 시나리오 통과</span>
+</div>
+<section aria-label="한 학생의 네 번의 제출 이력">
+<div class="steps">
+<div><span>첫 제출</span><strong>60점</strong></div><i aria-hidden="true">→</i>
+<div><span>재제출</span><strong class="best">100점</strong></div><i aria-hidden="true">→</i>
+<div><span>갱신 후</span><strong>60점</strong></div><i aria-hidden="true">→</i>
+<div><span>복귀 후</span><strong>60점</strong></div>
+</div>
+<div class="end"><strong>최신 60점 · 이전 최고 100점</strong><p>학생 포털과 IDE용 API에서 점수를 대조했습니다. 네 번의 제출 이력과 각 코드의 검사값도 일치했습니다.</p></div>
+</section>
+<div class="items">
+<article class="panel"><h3>과제 배포</h3><p>교수자가 미리 본 설명과 시작 코드가 학생용 ZIP 및 IDE 수령 파일과 일치했습니다.</p></article>
+<article class="panel"><h3>학기 정산</h3><p>최신 점수와 최고점으로 각각 정산한 뒤 성적표의 점수에 맞는 코드가 ZIP에 담겼는지 확인했습니다.</p></article>
+<article class="panel"><h3>$title</h3><p>$detail</p></article>
+</div>
+<h2>실행 환경별 점검 항목</h2>
+<div class="panel">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04.5 ARM64 가상 서버에서 $previous → $release → $previous 전환을 시험했습니다. 이 기록은 시험 당시의 결과입니다. 실제 교내망과 Windows 좌석 점검, 기관 운영 승인은 별도입니다.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>설치 시험 도구<code>$runner</code>공개 경로 연결 점검 도구<code>$public</code>배포 담당자가 별도로 전달한 검사값과 대조하세요.</details>
+</footer></main></html>

@@ -100,10 +100,11 @@ export function windowsLaunchSpec(bundle, layout, inherited = process.env) {
     AUTOGRADE_NATIVE_TOOLCHAIN: layout.hasMsvc ? 'msvc' : 'remote',
     AUTOGRADE_LEARNER_WORKSPACE: layout.workspace, AUTOGRADE_LEARNER_MATERIALS: layout.materials,
     AUTOGRADE_SESSION_ROOT: layout.root, AUTOGRADE_SESSION_ID: layout.id,
-    VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development' });
+    VSCODE_PORTABLE: layout.runtime, VSCODE_CLI: '1', NODE_ENV: 'production' });
   return { executable: bundle.executable, args: [bundle.editor, '--user-data-dir', path.join(layout.runtime, 'user-data'),
     '--extensions-dir', path.join(layout.runtime, 'extensions'), '--shared-data-dir', path.join(layout.runtime, 'shared-data'),
-    '--new-window', '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
+    '--new-window', '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
+      '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
     '--disable-extension=vscode.vscode-api-tests', layout.workspace], options: { cwd: bundle.editor, env, shell: false, windowsHide: true, stdio: 'ignore' } };
 }
 

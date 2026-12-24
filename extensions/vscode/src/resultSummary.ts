@@ -1,5 +1,5 @@
 import { positiveResultPosition, safeResultPath } from "./helpers";
-import { awaitingPublication, publicationGuidance, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
+import { awaitingPublication, interruptionGuidance, publicationGuidance, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
 import type { Assignment, GradeResult, ResultDiagnostic, RubricItem } from "./types";
 
 const valid = (score?: number, max?: number): boolean => Number.isFinite(score) && Number.isFinite(max)
@@ -9,6 +9,14 @@ const escape = (text: unknown): string => String(text ?? "").replace(/[&<>"']/g,
 const criterionTitles: Record<string, string> = { compile: "컴파일", execution: "프로그램 실행", output: "출력 결과", correctness: "정확성" };
 const title = (key: string): string => criterionTitles[key]
   ?? (key.startsWith("case_") ? `테스트 ${key.slice(5)}` : key);
+
+// Direct assignments publish a separate unweighted prerequisite. Template
+// assignments can award points for the very same check. The normalized name
+// is the server's criterion title when supplied, otherwise its rubric key.
+function isPrerequisite(item: RubricItem): boolean {
+  return item.score === undefined && item.maxScore === undefined &&
+    ["compile", "컴파일", "문법 검사", "환경 점검", "환경 검사"].includes(item.name);
+}
 
 const statusLabels = { passed: "충족", partial: "부분 충족 · 수정 필요", failed: "수정 필요",
   blocked: "선행 단계 해결 후 재검사", unknown: "참고 · 판정 없음" };
@@ -52,33 +60,45 @@ export function summarizeResult(result: GradeResult) {
   const items = published ? result.rubric.map(item => {
     const status = criterionStatus(item);
     const mismatch = scoreStatusMismatch(item);
-    return { ...item, title: title(item.name), status, scoreStatusMismatch: mismatch,
+    return { ...item, title: title(item.name), status, scoreStatusMismatch: mismatch, prerequisite: isPrerequisite(item),
       label: `${statusLabels[status]}${mismatch ? " · 점수·판정 확인 필요" : ""}`,
       comparable: valid(item.score, item.maxScore), needsWork: status === "failed" || status === "partial" };
   }).sort((a, b) => {
     const rank = { failed: 0, partial: 0, blocked: 1, unknown: 2, passed: 3 };
     return rank[a.status] - rank[b.status];
   }) : [];
-  const passed = items.filter(item => item.status === "passed").length;
-  const needsWork = items.filter(item => item.needsWork).length;
-  const blocked = items.filter(item => item.status === "blocked").length;
-  const unknown = items.filter(item => item.status === "unknown").length;
+  const prerequisites = items.filter(item => item.prerequisite);
+  const firstFailure = prerequisites.find(item => item.needsWork);
+  const criteria = items.filter(item => !item.prerequisite);
+  const testsOnly = criteria.length > 0 && criteria.every(item => item.comparable && /^테스트 [1-9]\d*$/.test(item.title));
+  const passed = criteria.filter(item => item.status === "passed").length;
+  const needsWork = criteria.filter(item => item.needsWork).length;
+  const blocked = criteria.filter(item => item.status === "blocked").length;
+  const unknown = criteria.filter(item => item.status === "unknown").length;
   const full = valid(result.score, result.maxScore) && result.score === result.maxScore;
-  const inconsistent = items.some(item => item.scoreStatusMismatch) || (full && (needsWork > 0 || blocked > 0));
+  const inconsistent = items.some(item => item.scoreStatusMismatch || (full && (item.needsWork || item.status === "blocked")));
   const known = published && valid(result.score, result.maxScore) && !inconsistent;
-  const headline = !published ? submissionLabel(result.state) : !known ? "결과 확인이 필요합니다" :
+  const headline = !published ? submissionLabel(result.state, result.gradingInterrupted) : !known ? "결과 확인이 필요합니다" :
     full ? "자동채점 총점 기준 충족" : "수정이 필요합니다";
   const next = !published ? (awaitingPublication(result.state) ? publicationGuidance(result.state) :
+    result.state === "infra_failed" && result.gradingInterrupted ? interruptionGuidance :
     ["rejected", "infra_failed", "assessment_failed", "failed"].includes(result.state) ? "제출 안내를 확인하고 접수번호와 함께 교수자에게 문의하세요." :
     "접수된 제출은 서버에서 처리됩니다. 잠시 뒤 최신 결과를 확인하세요.") : inconsistent ?
     "점수와 항목 판정이 서로 맞지 않습니다. 공개된 피드백을 참고하고 교수자에게 확인하세요." : !known ?
     "점수 또는 항목별 결과가 충분하지 않습니다. 교수자에게 확인하세요." : full ?
     "자동채점은 만점입니다. 보고서·설계 설명 등 별도 요구사항과 제출한 코드가 최종본인지 확인하세요." :
+    firstFailure ? `${firstFailure.title} 항목의 안내를 먼저 확인하세요. 오류를 해결한 뒤 모두 저장하고 다시 제출하세요.` :
+    testsOnly && passed === criteria.length && prerequisites.every(item => item.status === "passed") ?
+    "공개된 테스트 결과는 모두 충족했지만 총점은 만점보다 낮습니다. 추가 평가 조건을 확인하고 교수자에게 문의하세요." :
     "수정 필요 항목과 공개된 피드백을 확인하고 코드 수정 → 모두 저장 → 다시 제출하세요. 상세 피드백이 없다면 교수자에게 문의하세요.";
-  return { headline, next, items, percent: published && valid(result.score, result.maxScore) ? result.score! / result.maxScore! * 100 : undefined,
+  return { headline, next, items, prerequisites, percent: published && valid(result.score, result.maxScore) ? result.score! / result.maxScore! * 100 : undefined,
     score: published ? valid(result.score, result.maxScore) ? `${result.score} / ${result.maxScore}점` : "점수 정보 확인 필요" : "점수 미공개",
-    summary: !published ? "아직 완성 여부를 판단할 수 없습니다." : items.length ?
-      `공개된 채점 항목 ${items.length}개 중 ${passed}개 충족 · ${needsWork}개 수정 필요${blocked ? ` · ${blocked}개 선행 단계 해결 후 재검사` : ""}${unknown ? ` · ${unknown}개 판정 없음` : ""}` :
+    summary: !published ? "아직 완성 여부를 판단할 수 없습니다." : criteria.length ?
+      `${testsOnly ? "결과가 공개된 테스트" : "공개된 채점 항목"} ${criteria.length}개 중 ${passed}개 충족` +
+      (needsWork || full ? ` · ${needsWork}개 수정 필요` : "") +
+      (blocked ? ` · ${blocked}개 선행 단계 해결 후 재검사` : "") +
+      (unknown ? ` · ${unknown}개 판정 없음` : "") :
+      prerequisites.length ? "선행 검사 외에 공개된 항목별 판정이 없습니다." :
       "항목별 판정은 제공되지 않았습니다. 총점만으로 표시하며 교수자의 최종 평가를 대신하지 않습니다.",
   };
 }
@@ -98,16 +118,18 @@ summary{cursor:pointer;padding:10px 0;overflow-wrap:anywhere}:focus-visible{outl
 .steps{display:flex;flex-wrap:wrap;gap:16px;list-style:none;padding:0}.steps li{color:var(--vscode-descriptionForeground);padding:6px 0;border-bottom:2px solid var(--vscode-panel-border)}.steps [aria-current=step]{color:var(--vscode-foreground);font-weight:600;border-color:var(--vscode-focusBorder)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.action{display:inline-block;padding:8px 12px;background:var(--vscode-button-background);color:var(--vscode-button-foreground);border-radius:0;text-decoration:none}.action.secondary{background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground)}
 @media(max-width:600px){body{padding:16px}}
 </style></head><body><p>${escape(assignment.courseLabel)} · ${escape(assignment.title)}</p><p class="hint">${escape(context)} · 접수번호 ${escape(receipt)}</p>
-<p class="hint">접수 시각 ${escape(submissionTime(result.receivedAt))} · 상태 ${escape(submissionLabel(result.state))}</p>
+<p class="hint">접수 시각 ${escape(submissionTime(result.receivedAt))} · 상태 ${escape(submissionLabel(result.state, result.gradingInterrupted))}</p>
 <ol class="steps" aria-label="채점 진행 단계">${receiptProgress(result.state).map(step => `<li${step.current ? ' aria-current="step"' : ''}>${step.complete ? "✓ " : ""}${step.label}</li>`).join("")}</ol>
 ${controls.notice ? `<p role="status" aria-live="polite">${escape(controls.notice)}</p>` : ""}
 ${controls.canRefresh || controls.canPause ? `<div class="actions">${controls.canRefresh ? '<a class="action" href="command:autograde.refreshDisplayedResult">결과 다시 확인</a>' : ""}${controls.canPause ? '<a class="action secondary" href="command:autograde.pauseDisplayedResult">자동 확인 중지</a>' : ""}</div>` : ""}
 <section class="card" aria-label="채점 결과 요약"><h1>${escape(view.headline)}</h1><p class="hint">이번 제출 점수</p><p class="score">${escape(view.score)}</p>
 ${view.percent === undefined ? "" : `<progress max="100" value="${view.percent}" aria-label="자동채점 총점 달성률"></progress>`}
-<p>${escape(view.summary)}</p><h2>다음 할 일</h2><p>${escape(view.next)}</p></section>
+<p>${escape(view.summary)}</p>
+${view.prerequisites.map(item => `<p class="prerequisite"><strong>${escape(item.title)} · ${escape(item.label)}</strong> · 배점 없음</p>`).join("")}
+<h2>다음 할 일</h2><p>${escape(view.next)}</p></section>
 ${view.items.length ? '<h2>항목별 결과와 수정 가이드</h2>' : ""}
 ${view.items.map(item => `<details class="card criterion ${item.needsWork ? "needs-work" : item.status === "blocked" ? "blocked" : ""}"${item.status === "passed" ? "" : " open"}>
-<summary><strong>${escape(item.label)} · ${escape(item.title)}</strong><span class="criterion-score">${item.comparable ? `${item.score} / ${item.maxScore}점` : "배점 정보 없음"}</span></summary>
+<summary><strong>${escape(item.label)} · ${escape(item.title)}</strong><span class="criterion-score">${item.comparable ? `${item.score} / ${item.maxScore}점` : item.prerequisite ? "선행 검사 · 배점 없음" : "배점 정보 없음"}</span></summary>
 ${item.scoreStatusMismatch ? '<p class="hint">이 항목의 점수와 판정이 서로 맞지 않습니다. 교수자에게 확인하세요.</p>' : ""}
 ${item.status === "blocked" ? '<p class="hint">이 항목에는 아직 독립적인 통과·실패 판정이 없습니다. 아래 공개된 안내를 확인한 뒤 다시 제출하세요.</p>' : ""}
 ${feedbackLocation(item) ? `<p>소스 위치: <code>${escape(feedbackLocation(item))}</code></p>` : ""}

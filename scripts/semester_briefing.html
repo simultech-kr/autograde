@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-@STYLE@'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 시연 · Autograde Class</title>
+<style>
+:root{color-scheme:light dark;--ink:#172943;--muted:#4a6076;--line:#d7e0e5;--tint:#f1f6f8;--accent:#005b56;--wash:#daf1ea;--bg:white}
+@media(prefers-color-scheme:dark){:root{--ink:#eef4fb;--muted:#b2c4d4;--line:#384754;--tint:#172532;--accent:#79ddc3;--wash:#183d39;--bg:#101b26}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{width:min(1040px,91%);margin:auto}
+header,footer{padding:22px 0;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px}
+header{border-bottom:1px solid var(--line);font-size:18px}
+header b{display:flex;align-items:center;gap:10px}
+svg{width:31px;height:31px;color:var(--accent)}
+header span,footer,.note,figcaption{font-size:14px;color:var(--muted)}
+section{border-bottom:1px solid var(--line);padding:32px 0}
+h1,h2,p,figure{margin:0}
+h1,h2{letter-spacing:-.04em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(28px,3.8vw,45px);margin-bottom:12px}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
+p{color:var(--muted);max-width:70ch}
+.eyebrow{color:var(--accent);font-size:14px;font-weight:750;margin-bottom:8px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center}
+.grid>*,.links>*{min-width:0}
+.task{background:var(--tint);border-radius:12px;padding:22px 24px}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.track b{text-align:center;padding:10px 0;border-radius:6px;font-size:20px;background:var(--wash);color:var(--accent)}
+.track b:nth-child(3){color:var(--muted);border:1px dashed var(--muted);background:var(--bg)}
+.task summary{font-size:15px}
+a,summary{color:var(--accent);font-weight:650;cursor:pointer;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #458cfb;outline-offset:4px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin:21px 0 12px}
+.links a{border:1px solid var(--line);min-height:46px;padding:9px 16px;border-radius:8px;text-decoration:none}
+.links .primary{color:white;background:#00665f;border-color:#00665f}
+a:hover,summary:hover{text-decoration:underline}
+summary{padding:11px 0;min-height:46px}
+ol{padding-left:1.4em;margin:16px 0 0}
+li{padding:4px 0 4px 4px}
+li::marker{font-weight:700;color:var(--accent)}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px}
+figcaption{margin-top:8px}
+figure.score{width:min(100%,455px)}
+.score img{background:#111;padding:14px}
+.schedule{max-width:780px;margin-top:8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline;margin:14px 0}
+dt{font-weight:700}dd{margin:0;color:var(--muted)}
+@media(max-width:790px){.grid{grid-template-columns:100%;gap:20px}section{padding:24px 0}.task{padding:16px}.track b{font-size:18px}}
+@media(max-width:480px){.links a{flex:1 0 100%;text-align:center}dl{display:block}dd{margin-bottom:8px}}
+@PLAN_STYLE@</style>
+</head><body id="top">
+<header><b><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M6 22 15 8l5 8m-8 2 5 5 9-13" stroke="var(--bg)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/></svg>Autograde Class</b><span>Python 입문 · 교수자 전용</span></header>
+<main>
+<section class="grid" aria-labelledby="lesson">
+<div><p class="eyebrow">01 &nbsp; 반복문 실습 · 약 3분</p>
+<h1 id="lesson">오답 한 줄이 점수를 어떻게 바꿀까요?</h1>
+<p>실습 02에서 오답을 채점하고 실패한 입력을 살펴보세요. 코드를 수정한 뒤 다시 채점하면 새로 통과한 사례를 볼 수 있습니다.</p>
+<div class="links"><a class="primary" target="_blank" rel="noopener" href="Autograde-Python-Faculty.html#02-signal">실습 시작 ↗</a><a download href="Autograde-Python-02-signal.zip">학생용 예제 ZIP ↓</a></div>
+<p class="note">Chrome 새 탭에서 열립니다. 브라우저 연습 점수는 서버에 저장되지 않습니다. 학생에게는 예제 ZIP만 전달하세요.</p></div>
+<div class="task">
+<strong>성공한 신호가 가장 길게 이어진 구간은?</strong>
+<div class="track" aria-label="수신한 신호 다섯 개"><b>82</b><b>91</b><b>50</b><b>77</b><b>80</b></div>
+<p>70 이상이면 성공입니다. 신호가 끊어지면 어떤 값을 초기화해야 할까요?</p>
+<details><summary>풀이와 시연 순서 보기</summary>
+<p>성공은 총 4번이지만 가장 긴 연속 기록은 2번입니다. 실패할 때 현재 길이만 0으로 되돌리고 최고 기록은 유지합니다.</p>
+<ol><li><b>예시 오답 → 채점해 보기</b>에서 60점과 실패 사례를 확인합니다.</li>
+<li>반복문 안에 <code>else:</code>를 넣고 그 아래에 <code>current = 0</code>을 들여쓰거나 <b>정답 보기</b>를 누릅니다.</li>
+<li><b>다시 채점해 보기</b>에서 100점과 새로 통과한 두 사례를 확인합니다.</li></ol></details>
+</div></section>
+@PLAN@
+<section class="grid" aria-labelledby="results">
+<div><p class="eyebrow">03 &nbsp; 학기 정산</p><h2 id="results">재제출 후 점수가 낮아졌다면?</h2>
+<p>실습 10에서 모의 학생이 IDE로 세 번 제출해 80점, 100점, 80점을 받았습니다. 정산 기준에 따라 성적표와 함께 받는 코드도 달라집니다.</p>
+<dl><dt>최신 제출</dt><dd>80점 · 세 번째 코드</dd><dt>최고점</dt><dd>100점 · 두 번째 코드</dd></dl>
+<p class="note">전체 학생의 CSV와 제출물 ZIP에서 점수와 원본 코드를 대조했습니다. 개별 학생의 제출 이력에서는 세 버전을 모두 확인했습니다.</p></div>
+<figure class="score"><img src="data:image/png;base64,@SCORE@" alt="이번 제출 점수 80점, 이전 제출 중 최고점 100점"><figcaption>학생 IDE의 세 번째 채점 결과입니다. 위의 실습 02와 별개로 진행한 서버 제출 시험입니다.</figcaption></figure>
+</section>
+</main>
+<footer><span>@RELEASE@ · 2026.12.16 합성 수업 기록 · 일정과 정산은 실제 시험 화면입니다.</span><a href="#top">처음으로 ↑</a></footer>
+</body></html>

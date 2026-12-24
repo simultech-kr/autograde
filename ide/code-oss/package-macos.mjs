@@ -2,7 +2,10 @@
 // Build-time tool only. The resulting app runs without a checkout, npm or installed Node.
 import * as fs from 'node:fs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
-import { prepareDistribution } from './distribution-inventory.mjs';
+import { protectMacBuild } from './mac-build-privacy.mjs';
+import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
+import { agentDependency } from './classroom-runtime.mjs';
+import { prepareClassroomDistribution } from './distribution-inventory.mjs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -32,8 +35,25 @@ function addFile(files, root, file) {
   if (!isInside(root, file)) throw new Error(`Runtime file escaped source: ${file}`);
   files.add(path.relative(root, file).split(path.sep).join('/'));
 }
-function collectTree(files, source, tree, { extension = false, dependency = false, level = 0, linkRoot = tree } = {}) {
+// Generated recipes and object/dependency files can contain absolute build paths.
+// Match only known intermediates. Helpers, native libraries and other runtime
+// assets can live alongside them, even inside obj.target on Linux.
+function gypIntermediate(build, file) {
+  const relative = path.relative(build, file).split(path.sep).join('/');
+  return /^(?:Makefile|binding\.Makefile|config\.gypi|gyp-mac-tool|binding\.sln|[^/]+\.vcxproj(?:\.filters)?)$/.test(relative)
+    || /^(?:deps\/)?[^/]+\.(?:target|host)\.mk$/.test(relative)
+    || /^deps\/[^/]+\.Makefile$/.test(relative)
+    || /^(?:Release|Debug)\/\.deps\/.+\.d(?:\.raw)?$/.test(relative)
+    || /^(?:Release|Debug)\/obj(?:\.target|\.host)?\/.+\.(?:o|obj|stamp)$/.test(relative);
+}
+function collectTree(files, source, tree, { extension = false, dependency = false, level = 0, linkRoot = tree, gypBuild } = {}) {
   directory(tree);
+  if (dependency && level === 0
+      && fs.lstatSync(path.join(tree, 'binding.gyp'), { throwIfNoEntry: false })?.isFile()
+      && fs.lstatSync(path.join(tree, 'build'), { throwIfNoEntry: false })?.isDirectory()
+      && fs.lstatSync(path.join(tree, 'build', 'config.gypi'), { throwIfNoEntry: false })?.isFile()) {
+    gypBuild = path.join(tree, 'build');
+  }
   for (const name of fs.readdirSync(tree).sort()) {
     const file = path.join(tree, name), stat = fs.lstatSync(file);
     if (excludedDirectories.has(name) || name === '.bin' || knownSecrets.test(name)) continue;
@@ -42,13 +62,15 @@ function collectTree(files, source, tree, { extension = false, dependency = fals
       if (!dependency || !isInside(linkRoot, resolved) || knownSecrets.test(path.basename(resolved)) || !fs.statSync(resolved).isFile()) {
         throw new Error(`Runtime input contains an external or non-file symlink: ${file}`);
       }
+      if (gypBuild && (gypIntermediate(gypBuild, file) || gypIntermediate(gypBuild, resolved))) continue;
       files.add(path.relative(source, file).split(path.sep).join('/'));
       continue;
     }
     if (stat.isDirectory()) {
       if ((extension && level === 0 && extensionBuildDirectories.has(name)) || (dependency && name === 'node_modules')) continue;
-      collectTree(files, source, file, { extension, dependency, level: level + 1, linkRoot });
+      collectTree(files, source, file, { extension, dependency, level: level + 1, linkRoot, gypBuild });
     } else {
+      if (gypBuild && gypIntermediate(gypBuild, file)) continue;
       if (/\.(?:map|tsbuildinfo)$/.test(name) || /^(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|tsconfig.*\.json|\.eslintrc.*|\.vscodeignore)$/.test(name)) continue;
       addFile(files, source, file);
     }
@@ -63,6 +85,10 @@ export function collectProductionDependencies(source, packageRoot, files = new S
   const requests = { ...manifest.dependencies, ...manifest.optionalDependencies, ...manifest.peerDependencies };
   for (const name of Object.keys(requests).sort()) {
     if (!dependencyName.test(name)) throw new Error(`Invalid dependency name: ${name}`);
+    if (agentDependency(name)) {
+      if (source !== packageRoot) throw new Error('Unexpected dependency on an agent SDK in ' + manifest.name);
+      continue;
+    }
     let current = packageRoot, resolved;
     while (isInside(source, current)) {
       const candidate = path.join(current, 'node_modules', name);
@@ -210,6 +236,8 @@ export function packageMacos({ source, node, output, institutionProfile, zip = t
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.symlinkSync(target, destination);
     }
+    bundleDesktopWorkbench(source, node, path.join(resources, 'editor/app/out'));
+    const buildPrivacy = protectMacBuild(path.join(resources, 'editor/app'), source);
     // Framework symlinks are part of the upstream Electron application; ditto
     // preserves that known bundle, rather than dereferencing its Frameworks tree.
     execFileSync('/usr/bin/ditto', [electronApp, path.join(resources, 'editor/Autograde IDE.app')]);
@@ -234,7 +262,7 @@ export function packageMacos({ source, node, output, institutionProfile, zip = t
     // Updating the copied Info.plist invalidates its previous resource seal.
     // Preserve Electron's identity and execution policy, then seal the outer app.
     execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', '--preserve-metadata=identifier,entitlements,flags,runtime', copiedElectronApp], {stdio: 'inherit'});
-    prepareDistribution(app, path.join(resources, 'autograde'), {ideVersion: version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    prepareClassroomDistribution(app, path.join(resources, 'autograde'), {ideVersion: version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
     // Local pilot signing makes the generated native executable runnable. This
     // is not Developer ID signing/notarization and does not bypass Gatekeeper.
     execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', app], { stdio: 'inherit' });
@@ -248,7 +276,7 @@ export function packageMacos({ source, node, output, institutionProfile, zip = t
     }
     fs.rmdirSync(staging);
     return { app: output, zip: zip ? `${output}.zip` : null, architecture: process.arch,
-      extensionVersion: checked.extensionVersion, files: plan.files.length, signing: 'ad-hoc-pilot', node: 'bundled' };
+      extensionVersion: checked.extensionVersion, files: plan.files.length, signing: 'ad-hoc-pilot', node: 'bundled', buildPrivacy };
   } catch (error) {
     // Keep failed build artifacts for diagnosis; never delete an unknown target.
     throw new Error(`Mac package failed. Build files are preserved at ${staging}: ${error.message}`, { cause: error });

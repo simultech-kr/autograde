@@ -35,7 +35,7 @@ def body(response):
 def accept(web, api, number, assignment):
     entry = checked(request(web, f"/courses/{COURSE}"))
     logged = checked(request(web, f"/courses/{COURSE}/login", method="POST", cookie=cookie(entry),
-        fields=dict(csrf=csrf(entry), student_key=f"2026{number:04d}", password=f"{number:06d}")))
+        fields=dict(csrf=csrf(entry), student_key=f"2026{number:04d}", password=pilot_fixture.student_password(number))))
     claimed = checked(request(web, f"/courses/{COURSE}/claims", method="POST", cookie=cookie(logged),
         fields=dict(csrf=csrf(logged), assignment_id=assignment)))
     code = re.search(rb"<code>(AK1-[A-Z0-9-]+)</code>", claimed["body"]).group(1).decode()
@@ -324,7 +324,7 @@ def main():
                     # this fixture at an existing data root or public interface.
                     print(json.dumps({"web": f"http://127.0.0.1:{web.server_address[1]}",
                         "api": f"http://127.0.0.1:{api.server_address[1]}", "fixture_root": str(root),
-                        "student": "20260001", "password": "000001", "assignment": fixture.assignment(0)}, ensure_ascii=False), flush=True)
+                        "student": "20260001", "password": pilot_fixture.student_password(1), "assignment": fixture.assignment(0)}, ensure_ascii=False), flush=True)
                     stop = threading.Event()
                     for number in (signal.SIGINT, signal.SIGTERM):
                         signal.signal(number, lambda *_: stop.set())

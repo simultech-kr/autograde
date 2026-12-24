@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 검증 결과 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f9;--paper:#fff;--ink:#152339;--sub:#536379;--line:#dce3eb;--accent:#164ebd;--tint:#eaf1ff;--yes:#00684d;--chip:#def6ec}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+nav,main{max-width:1024px;margin:auto;padding:0 32px}
+nav,.head,.steps,.end{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{min-height:66px;padding-block:12px;color:var(--sub);font-size:14px}
+b{font-size:20px;letter-spacing:-.6px;color:var(--ink)}
+mark{display:inline-grid;place-items:center;color:white;background:#194eba;font:bold 18px monospace;vertical-align:2px;width:31px;height:31px;border-radius:8px;margin-right:9px}
+main{padding-block:35px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.4px;line-height:1.32;margin:6px 0}
+h2{font-size:21px;letter-spacing:-.6px;margin:26px 0 10px}
+p,.sub{color:var(--sub)}
+.tag{color:var(--accent);font-weight:700;font-size:14px}
+.ok{color:var(--yes);background:var(--chip);display:inline-block;border-radius:6px;padding:4px 10px;font-weight:650;font-size:14px;white-space:nowrap}
+.head>.ok{padding:7px 14px}
+section,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+section{margin-top:22px;display:grid;grid-template-columns:1.35fr 1fr}
+.steps{padding:23px 28px;text-align:center}
+.steps div{flex:1}
+.steps strong{display:block;font-size:34px;line-height:1.5;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.steps span{font-size:14px;color:var(--sub)}
+.steps i{font-size:22px;color:var(--sub);font-style:normal}
+.steps .best{color:var(--yes)}
+.end{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:20px 26px;background:var(--tint)}
+.end strong{font-size:18px;color:var(--accent)}
+.end p{font-size:14px;color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+article{padding:17px 19px}
+h3{font-size:17px;margin-bottom:3px}
+h3:before{content:"✓";color:var(--yes);margin-right:6px}
+article p,li,footer,.sub{font-size:14px}
+details+details{border-top:1px solid var(--line)}
+summary{display:grid;align-items:center;grid-template-columns:1.12fr 1fr auto 16px;gap:18px;cursor:pointer;min-height:54px;padding:9px 20px}
+summary span:first-child{color:var(--sub)}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);width:7px;height:7px;transform:rotate(45deg);margin-top:-4px}
+[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+summary:hover,details[open] summary{background:var(--tint)}
+ul{padding:14px 24px 18px 42px;display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;margin:0}
+li::marker{color:var(--yes)}
+footer{margin-top:22px;color:var(--sub)}
+footer strong{color:var(--ink)}
+footer details{margin-top:12px}
+footer summary{grid-template-columns:1fr 16px;padding-left:4px}
+code{display:block;font:13px/1.7 monospace;word-break:break-all;margin:4px 0 12px}
+@media(max-width:740px){
+nav,main{padding-inline:18px}nav{font-size:12px;min-height:58px}main{padding-block:22px}
+.head{align-items:flex-start;flex-direction:column;gap:10px}
+.items,section,ul{grid-template-columns:1fr}
+.items{gap:8px}
+article,.end{padding:15px 17px}
+.steps{padding:16px 10px;gap:3px}.steps strong{font-size:27px}.steps span{font-size:13px}
+summary{grid-template-columns:1fr auto 12px;gap:1px 9px;padding:10px 14px}
+summary span:first-child{grid-column:1;grid-row:1;font-size:13px}
+summary strong{grid-column:1;grid-row:2}
+summary .ok{grid-column:2;grid-row:1/3}
+summary:after{grid-column:3;grid-row:1/3}
+.ok{font-size:13px}.head>.ok{padding:4px 10px}
+ul{padding-left:30px}
+}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--paper:#1b2534;--ink:#f1f5fc;--sub:#b8c6dc;--line:#354358;--accent:#aecaff;--tint:#21365b;--yes:#82eac8;--chip:#103f37}}
+@media print{
+:root{--bg:white;--paper:white;--ink:black;--sub:#333;--line:#aaa;--accent:#163479;--yes:#074b33}
+main{padding:8px}nav{min-height:38px;padding:0}
+header,section,article,details{break-inside:avoid}
+summary{min-height:32px;padding-block:4px}summary:after{display:none}
+h2{margin-top:12px}
+}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · R8.2</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">Python 입문 수업 &nbsp; / &nbsp; 합성 데이터 &nbsp; · &nbsp; $date</div>
+<h1>서버 이전 후 성적과 제출 코드를 확인했습니다</h1>
+<p>모의 학생이 두 번 제출한 뒤 새 Ubuntu 서버에서 수업을 복원하고 다시 제출했습니다.</p></div>
+<span class="ok">5개 시나리오 통과</span>
+</div>
+<section aria-label="모의 학생의 실제 시험 결과">
+<div class="steps">
+<div><span>첫 제출</span><strong>60점</strong></div><i aria-hidden="true">→</i>
+<div><span>재제출</span><strong class="best">100점</strong></div><i aria-hidden="true">→</i>
+<div><span>복원 후 제출</span><strong>60점</strong></div>
+</div>
+<div class="end"><strong>최신 60점 · 이전 최고 100점</strong><p>학생 포털과 IDE의 제출 이력에서 점수를 확인하고 세 번의 제출 코드를 대조했습니다.</p></div>
+</section>
+<div class="items">
+<article class="panel"><h3>과제 배포</h3><p>교수가 미리 본 설명과 시작 코드가 학생이 받은 파일과 일치했습니다.</p></article>
+<article class="panel"><h3>학기 정산</h3><p>성적표 CSV와 제출물 ZIP에서 모의 학생의 점수와 소스 코드를 대조했습니다.</p></article>
+<article class="panel"><h3>오류 감지</h3><p>필수 실습 파일이 사라진 경우 갱신을 중단하고, 오래된 백업의 복원을 거부했습니다.</p></article>
+</div>
+<h2>실행 환경별 점검 항목</h2>
+<div class="panel">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04.5 ARM64 가상 서버 두 대에서 진행한 합성 수업입니다. 갱신과 복귀는 R5와 이번 설치본 사이에서 시험했습니다. 실제 교내망·Windows 좌석 점검과 기관 운영 승인은 별도입니다.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>점검 도구<code>$runner</code>배포 담당자가 별도로 전달한 검사값과 대조하세요. 이 페이지는 시험 당시의 고정 기록입니다.</details>
+</footer></main></html>

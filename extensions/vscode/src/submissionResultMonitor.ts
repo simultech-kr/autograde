@@ -60,6 +60,7 @@ export class SubmissionResultMonitor {
     const initial = options.submission;
     const watch: Watch = { ...options, scope,
       result: { state: initial.state === "published" ? "result_pending" : initial.state,
+        gradingInterrupted: initial.gradingInterrupted,
         sourceDigest: initial.sourceDigest, headSha: initial.headSha, receivedAt: initial.receivedAt,
         previousBest: initial.previousBest, rubric: [], diagnostics: [] },
       failures: 0, expiresAt: this.now() + this.maxWatchMs, paused: false };
@@ -118,22 +119,23 @@ export class SubmissionResultMonitor {
       const submission = await this.client.getSubmission(watch.submission.id, controller.signal);
       if (!this.current(watch) || watch.paused) return;
       if (submission.id !== watch.submission.id ||
-          (watch.submission.sourceDigest && submission.sourceDigest && watch.submission.sourceDigest !== submission.sourceDigest) ||
+          (watch.submission.sourceDigest && watch.submission.sourceDigest !== submission.sourceDigest) ||
           (watch.submission.headSha && submission.headSha && watch.submission.headSha !== submission.headSha)) {
         throw new ApiError("조회한 결과의 접수번호 또는 제출 파일 정보가 다릅니다.", 409, "submission_mismatch");
       }
       let result: GradeResult = { state: submission.state, sourceDigest: submission.sourceDigest,
+        gradingInterrupted: submission.gradingInterrupted,
         headSha: submission.headSha, receivedAt: submission.receivedAt, previousBest: submission.previousBest, rubric: [], diagnostics: [] };
       if (["graded", "published"].includes(submission.state)) {
         try {
           result = await this.client.getResult(watch.submission.id, controller.signal);
           result = {...result, receivedAt: submission.receivedAt ?? result.receivedAt};
         } catch (error) {
-          if (!(error instanceof ApiError && [404, 409, 425].includes(error.status))) throw error;
+          if (!(error instanceof ApiError && error.code !== "submission_mismatch" && [404, 409, 425].includes(error.status))) throw error;
           result = { ...result, state: submission.state === "published" ? "result_pending" : "graded" };
         }
         if (!this.current(watch) || watch.paused) return;
-        if ((submission.sourceDigest && result.sourceDigest && submission.sourceDigest !== result.sourceDigest) ||
+        if ((submission.sourceDigest && submission.sourceDigest !== result.sourceDigest) ||
             (submission.headSha && result.headSha && submission.headSha !== result.headSha)) {
           throw new ApiError("조회한 채점 결과의 제출 파일 정보가 다릅니다.", 409, "submission_mismatch");
         }

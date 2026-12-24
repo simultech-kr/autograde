@@ -1,0 +1,15 @@
+#!/bin/bash
+# Launch a new local rehearsal. This file lives alongside the verified server directory.
+set -eu
+umask 077
+cd -P -- "$(/usr/bin/dirname "$0")"
+if [[ $# -ne 0 || -L server || -L server/scripts || -L server/scripts/prepare-python-demo.command ||
+      ! -x server/scripts/prepare-python-demo.command || ! -f server/offline/python-arm64.tar ]]; then
+  echo "교수자 ZIP을 새 폴더에 전부 풀고 teacher 폴더 안의 채점 실행 파일을 여세요." >&2
+  exit 1
+fi
+echo "Autograde · @@TITLE@@"
+echo "이 Mac에 시연용 수업을 준비합니다. 수업을 마칠 때까지 이 창을 열어 두세요."
+./server/scripts/prepare-python-demo.command --prepare-only
+exec ./server/scripts/teach-python.command --runtime docker --lab @@TOPIC@@ \
+  --browser-lab "$PWD/../student/Autograde-Python-Lab.html"

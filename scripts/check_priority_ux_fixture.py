@@ -13,6 +13,7 @@ import threading
 
 from autograde.platform_http import create_server
 from check_operations_fixture import build_fixture
+from demo_python_class import seed_members
 
 
 def seed(portal):
@@ -22,10 +23,13 @@ def seed(portal):
     admin.courses.update_course(course, year=2026, semester='2', section='01')
     roster.upload_eligibility(course, b'student_key\n20269001\n20269002\n')
     roster.register('20269002', 'synthetic pending password', course=course)
-    admin.students.add_student(course, student_key='20269003', name='합성 수강 학생', password='930003')
-    admin.students.add_student(course, student_key='20269004', name='합성 중지 학생', active=False)
-    credential = admin.students.state.get_student_password_credential(student_key='20269003', course_key=course)
-    roster.register('20269003', 'synthetic member password', credential=credential)
+    seed_members(admin.students.state, course, {
+        '20269003': 'synthetic member password',
+        '20269004': 'synthetic suspended password',
+    })
+    for student, name in [('20269003', '합성 수강 학생'), ('20269004', '합성 중지 학생')]:
+        admin.students.update_name(course, student, name=name, expected_name='', reason='합성 학생')
+    admin.students.set_active(course, '20269004', False, reason='합성 수강 중지')
     return admin.assignments.create_draft(course, mode='direct', title='합성 입력 보존 실습')
 
 

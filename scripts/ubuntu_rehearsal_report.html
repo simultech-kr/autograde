@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>$title · Python 수업 점검 · Autograde $release</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light dark;--paper:#fff;--line:#cedadf;--muted:#495d6c;--ink:#152e3d;--ok:#066454;--soft:#e8f6f1;--warn:#854007;--amber:#fff3df}
+@media screen and (prefers-color-scheme:dark){html{--paper:#11222d;--line:#40525e;--muted:#bfccd3;--ink:#f6fbfc;--ok:#8debd0;--soft:#153930;--warn:#ffc986;--amber:#49321b}}
+body{color:var(--ink);background:var(--paper);max-width:780px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 24px;font:16px/1.58 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:20px 0}
+header,footer,p{color:var(--muted);font-size:.92rem}header strong{color:var(--ink)}
+h1,h2{letter-spacing:-.035em;line-height:1.35}h1{font-size:clamp(1.8rem,5vw,2.2rem);margin:20px 0 0;color:var(--ok)}
+h2{font-size:1.16rem;margin:0}p,ul{margin:6px 0 0}ul{padding-left:1.2em}li+li{margin-top:4px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;padding:14px 0;text-align:center;border-block:1px solid var(--line)}
+dl div+div{border-left:1px solid var(--line)}dt{font-size:.9rem;color:var(--muted)}dd{margin:0;font-weight:700;font-size:1.55rem}
+table{border-collapse:collapse;width:100%;margin-top:12px}td,th{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}thead{font-size:.9rem;color:var(--muted);background:var(--soft)}
+section,footer,aside,h1+h2{margin-top:20px;break-inside:avoid}aside{padding:14px 18px;background:var(--soft);border-left:3px solid var(--ok)}
+aside p{color:var(--ink);font-size:1rem}.check h1{color:var(--warn)}.check aside{background:var(--amber);border-color:var(--warn)}
+@media(max-width:440px){body{font-size:15px}th,td{padding:6px 2px}thead,dt{font-size:.82rem}dd{font-size:1.3rem}}
+@page{size:A4;margin:16mm}
+@media print{body{font-size:11pt;padding:0}html{color-scheme:light}header{padding:6px 0}h1{font-size:20pt}section,footer,aside,dl{margin-top:13px}}
+</style>
+</head>
+<body class="$status">
+<header><strong>Autograde　Python 수업 점검</strong><span>$release · $environment</span></header>
+<main>
+<h1>$title</h1>
+$summary
+<aside><h2>다음 단계</h2><p>$action</p></aside>
+</main>
+<footer>실제 학생 정보 없이 웹 요청을 모의로 실행한 내부 점검입니다. 학교 네트워크와 실습실 PC에서의 동작, 운영 승인은 별도로 확인하세요.</footer>
+</body>
+</html>

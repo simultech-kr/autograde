@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @SCRIPT@; style-src @STYLE@; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>서버 설치본 대조 · Autograde @VERSIONS@</title>
+<style>
+:root{--fg:#15233d;--muted:#4b6077;--brand:#154eb9;--tint:#eaf2ff;--edge:#ccd6e4;--bg:#f4f7fb;--paper:#fff;--ok:#00664b;--okbg:#e1f7f0;--bad:#ad3029;--badbg:#ffedeb;--warn:#82440d;--warnbg:#fff0d9;--button:#164ebf}
+@media(prefers-color-scheme:dark){:root{--fg:#f2f6ff;--muted:#b8c5db;--brand:#accaff;--tint:#23385c;--edge:#405372;--bg:#0f1725;--paper:#182337;--ok:#87efd1;--okbg:#143c37;--bad:#ffb4b3;--badbg:#50282b;--warn:#ffd393;--warnbg:#45311e;--button:#2b5fca}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+.wrap{width:min(1080px,94%);margin:auto}
+nav,.bar,.identity,.actions,.group,.links,summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+nav,.bar{justify-content:space-between}
+nav{min-height:66px;padding:12px 0;color:var(--muted)}
+.identity{font-weight:750;color:var(--fg);font-size:19px;letter-spacing:-.45px;gap:9px}
+.icon{background:var(--button);color:white;font:bold 15px/32px ui-monospace,monospace;text-align:center;width:32px;border-radius:8px}
+.tag,.flag{border-radius:6px;padding:4px 9px;font-size:13px;color:var(--brand);background:var(--tint);font-weight:680;letter-spacing:0}
+.flag,.copy{background:var(--warnbg);color:var(--warn)}
+.revision{background:var(--bg);color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:-1.3px;line-height:1.3;margin:32px 0 8px}
+h2{font-size:21px;letter-spacing:-.55px}
+h3{font-size:16px}
+p,small{color:var(--muted)}
+small{font-size:13px}
+a{color:var(--brand);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.choose:focus-within{outline:3px solid var(--brand);outline-offset:4px}
+button,select,.choose{border:1px solid var(--edge);border-radius:7px;padding:9px 14px;min-height:43px;cursor:pointer;font:inherit;font-weight:620;background:var(--paper);color:var(--fg);max-width:100%}
+button:disabled{color:var(--muted);background:var(--bg);cursor:not-allowed}
+button:not(:disabled):hover,select:hover,.choose:hover{border-color:var(--brand)}
+.choose{position:relative;display:flex;align-items:center;justify-content:center;background:var(--button);border:1px solid transparent;color:#fff;gap:8px}
+.choose:hover{filter:brightness(1.08)}
+#file{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.check,.list,.info{background:var(--paper);border:1px solid var(--edge);border-radius:13px}
+.check{display:grid;grid-template-columns:1.12fr 1fr;gap:28px;padding:23px 26px;margin:22px 0 31px}
+.inspect{border-inline-start:1px solid var(--edge);padding-left:26px}
+label[for=platform],.title{display:block;font-weight:710}
+.auto{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14px}
+.auto input{width:18px;height:18px;accent-color:var(--button);margin:0}
+.auto input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#platform{margin:8px 0 10px;width:100%}
+#state{padding:12px 15px;background:var(--tint);color:var(--brand);border-radius:8px;min-height:83px;display:grid;align-content:center}
+#state[data-state=matched],.attested{background:var(--okbg);color:var(--ok)}
+#state[data-state=mismatch]{background:var(--badbg);color:var(--bad)}
+#message{font-size:14px}
+.actions{margin-top:16px}
+.actions>*{flex:auto}
+.check small{display:block;margin-top:10px}
+code{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);display:block;overflow-wrap:anywhere}
+.list{margin:15px 0}
+details+details{border-top:1px solid var(--edge)}
+summary{cursor:pointer;list-style:none;padding:17px 21px;gap:12px;display:grid;grid-template-columns:1fr auto 14px}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open] summary{background:var(--bg)}
+summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:0 2px 2px 0;margin:0 0 4px 2px}
+details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+summary b{font-size:16px;display:block}
+.body{padding:18px 22px;border-top:1px solid var(--edge)}
+.body p+p{margin-top:8px}
+.body b{color:var(--fg);margin-right:8px}
+.links{margin-top:12px;font-size:14px}
+.links a{display:inline-block;padding:7px 0}
+.info{padding:18px 22px;display:flex;align-items:start;gap:16px}
+.info p{font-size:14px}
+.info .flag{flex:none}
+footer{margin:16px 0 40px}
+footer a{font-size:14px}
+select{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.check{grid-template-columns:1fr;gap:18px;padding:18px}.inspect{border:0;padding:0}h1{margin-top:23px}
+}
+@media(max-width:540px){
+.wrap{width:calc(100% - 28px)}.identity{font-size:17px}nav{gap:7px}.flag,.tag{font-size:12px}
+.check{padding:14px;margin:16px 0 22px}.bar .group,.bar select{width:100%}.bar .group{align-items:stretch;flex-direction:column;gap:5px}
+.actions{gap:8px}.actions>*{padding:9px 6px;font-size:14px}summary{padding:13px 15px;grid-template-columns:1fr 13px;gap:6px}
+summary .tag{grid-column:1;justify-self:start}summary:after{grid-column:2;grid-row:1/3}.body,.info{padding:14px}.info{display:block}.info p{margin-top:9px}.links{gap:5px 13px}
+}
+@media print{header,.actions,.group,footer{display:none}body{background:white;color:black}.wrap{width:100%}.check,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="제품 정보"><div class="identity"><span class="icon" aria-hidden="true">A_</span>Autograde <span class="tag">@VERSIONS@</span></div><span class="flag">기관 평가용</span></nav></header>
+<main class="wrap">
+<h1>서버 설치본 대조</h1>
+<p>교내 서버에 설치할 ZIP을 선택하면 파일 내용과 대상 환경을 확인합니다. 파일은 이 브라우저에서만 읽습니다.</p>
+<section class="check" aria-label="설치 ZIP 확인">
+<div>
+<div id="state" data-state="idle" role="status" aria-live="polite" aria-atomic="true"><strong id="headline">설치 ZIP을 선택하세요</strong><span id="message">압축을 풀기 전의 전산 담당자용 파일을 준비하세요.</span></div>
+<div class="actions">
+<label class="choose"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6V4h8l3 3h9v13H2V6zm0 4h20"/></svg>ZIP 선택<input type="file" accept=".zip" id="file"></label>
+<button id="save" disabled>대조 기록 저장</button>
+</div>
+<small>일치하면 전산 담당자가 보관할 JSON 파일을 저장할 수 있습니다.</small>
+</div>
+<div class="inspect">
+<div class="bar"><label for="platform">설치 서버</label>
+<label class="auto"><input type="checkbox" id="auto" checked>ZIP에 맞춰 자동 선택</label></div>
+<select id="platform"></select>
+<p id="cpu"></p>
+<div class="title" id="filename"></div>
+<small>원본 SHA-256</small>
+<code id="hash"></code>
+</div>
+</section>
+<section aria-labelledby="packages">
+<div class="bar"><div><h2 id="packages">웹 패키지 출처</h2>
+<p>직접 고지 파일을 확인하지 못한 5건입니다. 항목을 열어 근거와 남은 작업을 확인하세요.</p></div>
+<div class="group"><label for="filter">대조 방식</label>
+<select id="filter">
+<option value="all">전체 5건</option>
+<option value="attested">빌드 출처 서명 3건</option>
+<option value="revision">저장소 기록 1건</option>
+<option value="copy">파일 사본 1건</option>
+</select></div></div>
+<div class="list" id="items"></div>
+</section>
+<aside class="info"><span class="flag">검토 필요</span><p>파일 일치는 배포본과 같은 바이트임을 뜻합니다. npm 패키지의 서명과 Autograde 발행자 서명은 별개입니다. 재배포 전에 고지 범위와 소스 제공 조건을 검토하고 발행자 서명과 기관 승인을 확인하세요.</p></aside>
+<footer class="bar"><div class="links"><a id="signature">서명 대조 기록</a><a id="catalog">출처 목록</a><a href="SHA256SUMS" target="_blank" rel="noopener">자료 해시</a></div><small>Autograde · 오프라인 검토 자료</small></footer>
+<noscript>파일 검사에는 JavaScript가 필요합니다. review.json에서 설치본별 해시와 검토 기록을 확인할 수 있습니다.</noscript>
+</main>
+<script>
+'use strict';
+const report = @DATA@;
+const $ = id => document.getElementById(id);
+const mk = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+const targets = report.targets;
+const labels = {attested:'빌드 출처 서명', revision:'저장소 기록', copy:'파일 사본'};
+const platform = $('platform');
+const file = $('file');
+const auto = $('auto');
+let generation = 0;
+let matched = '';
+function status(key, heading, detail) {
+  $('state').dataset.state = key;
+  $('headline').textContent = heading;
+  $('message').textContent = detail;
+  $('save').disabled = key !== 'matched';
+  matched = key === 'matched' ? platform.value : '';
+}
+function link(a, path) {
+  a.href = platform.value + '/' + path;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+function draw() {
+  const selected = targets[platform.value];
+  const cpu = {'linux-x64':'x86_64','linux-arm64':'aarch64',mac:'arm64'}[platform.value];
+  $('cpu').textContent = '설치 서버의 uname -m 출력이 ' + cpu + '인지 확인하세요.';
+  $('filename').textContent = selected.name;
+  $('hash').textContent = selected.sha256;
+  link($('signature'), 'verification.json');
+  link($('catalog'), 'catalog.json');
+  $('filter').value = 'all';
+  $('items').replaceChildren();
+  for (const item of selected.items) {
+    const card = mk('details', '');
+    card.dataset.key = item.key;
+    card.dataset.kind = item.kind;
+    const summary = mk('summary','');
+    const name = mk('div', '');
+    const scope = item.dev ? '개발 도구' : item.optional ? '선택 의존성 · 설치됨' : '일반 의존성';
+    name.append(mk('b', item.name), mk('small', item.version + '　·　' + item.license + '　·　' + scope));
+    summary.append(name, mk('span', labels[item.kind], 'tag ' + item.kind));
+    const body = mk('div', '', 'body');
+    const outcome = mk('p','');
+    outcome.append(mk('b', '확인한 근거'), item.summary);
+    const todo = mk('p','');
+    todo.append(mk('b','남은 검토'), item.remaining);
+    const docs = mk('div','','links');
+    for (const ref of item.links) docs.append(link(mk('a',ref.label),ref.path));
+    body.append(outcome, todo, docs);
+    card.append(summary, body);
+    $('items').append(card);
+  }
+}
+function reset() {
+  ++generation;
+  file.value = '';
+  status('idle','설치 ZIP을 선택하세요',auto.checked ?
+    '압축을 풀기 전의 전산 담당자용 파일을 준비하세요.' : '선택한 ' + targets[platform.value].label + '용 파일만 허용합니다.');
+  draw();
+}
+for (const key of ['linux-x64', 'linux-arm64', 'mac']) {
+  platform.add(new Option(targets[key].label, key));
+}
+platform.value = 'linux-x64';
+reset();
+platform.addEventListener('change', () => { auto.checked = false; reset(); });
+auto.addEventListener('change', reset);
+$('filter').addEventListener('change', e => {
+  for (const card of $('items').children)
+    card.hidden = e.target.value !== 'all' && card.dataset.kind !== e.target.value;
+});
+file.addEventListener('change', async () => {
+  const chosen = file.files[0];
+  if (!chosen) return reset();
+  const token = ++generation;
+  file.value = '';
+  status('busy','파일을 대조하고 있습니다','선택한 ZIP의 크기와 SHA-256을 확인합니다.');
+  if (!Object.values(targets).some(t => t.bytes === chosen.size)) {
+    return status('mismatch','설치 ZIP의 크기가 다릅니다','@RETRY@ ZIP을 다시 선택하세요. 교수자용과 학생용 ZIP은 검사 대상에서 제외됩니다.');
+  }
+  try {
+    const raw = await chosen.arrayBuffer();
+    if (token !== generation) return;
+    const result = await crypto.subtle.digest('SHA-256', raw);
+    if (token !== generation) return;
+    const hash = Array.from(new Uint8Array(result), n => n.toString(16).padStart(2, '0')).join('');
+    const key = Object.keys(targets).find(k => targets[k].sha256 === hash && targets[k].bytes === raw.byteLength);
+    if (!key) return status('mismatch','내용이 원본과 다릅니다','설치를 중단하고 배포 담당자에게 원본을 다시 요청하세요. 아래는 참조용 자료입니다.');
+    if (!auto.checked && key !== platform.value)
+      return status('mismatch','다른 서버용 ZIP입니다','이 파일은 ' + targets[key].label + '용입니다. 선택한 ' +
+        targets[platform.value].label + '용 ZIP을 준비하세요.');
+    platform.value = key;
+    draw();
+    status('matched','설치 ZIP이 원본과 일치합니다',targets[key].label + '용입니다. 설치 전에 운영체제와 CPU를 확인하세요.');
+  } catch {
+    if (token === generation)
+      status('mismatch','파일을 검사할 수 없습니다','Chrome에서 다시 열고 읽기 권한이 있는 파일을 선택하세요.');
+  }
+});
+$('save').addEventListener('click', () => {
+  if (!matched || matched !== platform.value) return;
+  const t = targets[matched];
+  const receipt = {
+    schema:'autograde.portal-match.v1', matched:true, release:@RELEASE@, platform:matched,
+    platform_selection:auto.checked ? 'automatic' : 'manual', host_checked:false,
+    zip_sha256:t.sha256, zip_bytes:t.bytes, expected_filename:t.name,
+    signature_record_sha256:t.signature_record_sha256,
+    production_approved:false, license_review_complete:false, publisher_signed:false,
+    pending:t.items.map(i => ({name:i.name, version:i.version, comparison:i.kind, remaining:i.remaining}))
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)+'\n'], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = @DOWNLOAD@ + matched + '-match.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+});
+window.addEventListener('pageshow', event => { if (event.persisted) reset(); });
+</script>
+</body>
+</html>

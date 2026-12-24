@@ -9,6 +9,7 @@ import pytest
 
 from autograde import python_lab_browser as lab, python_lab_sharing as sharing
 from autograde.platform_portal import CoursePortal
+from autograde.student_registration_web import COOKIE
 from autograde.platform_service import PlatformAPIError, StudentPlatformService
 from autograde.platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
 from test_python_lab_export import COURSE, RELEASE, publish  # noqa: F401
@@ -75,18 +76,21 @@ def logged_in(published):
     admin, store = published
     secret = b't' * 32
     state = admin.state
-    student = state.upsert_local_student(student_key='990001', auth_subject='local:990001')
-    state.upsert_enrollment(student_id=student.id, course_key=COURSE)
     service = StudentPlatformService(state=state, server_secret=secret, course_key=COURSE,
                                      public_base_url='https://course.example.edu:20000', bundle_store=store)
-    service.set_student_password(student_key='990001', password='123456')
     portal = CoursePortal({COURSE: service}, secret, 'https://course.example.edu:20010', service.public_base_url,
                           instructor=SimpleNamespace(assignments=admin, bundle_store=store))
-    raw, session = portal._authenticate_login(COURSE, {'student_key': '990001', 'password': '123456'}, {})
-    cookies = {'autograde_portal_' + COURSE: raw}
+    members = portal.members.store
+    password = 'student-pass-2026'
+    account = members.register('990001', password, course=COURSE)
+    members.upload_eligibility(COURSE, b'student_key\n990001\n')
+    token = members.issue_token(COURSE, '990001', 'activate', actor='teacher', reason='Synthetic verification')
+    members.activate_token(account, token['token'])
+    raw, session = portal._authenticate_login(COURSE, {'student_key': '990001', 'password': password}, {})
+    cookies = {COOKIE: raw}
 
     def download():
-        return sharing.download(portal, COURSE, RELEASE, cookies, {'csrf': session.csrf}, member_only=False)
+        return sharing.download(portal, COURSE, RELEASE, cookies, {'csrf': session.csrf})
 
     return portal, download
 
@@ -140,7 +144,7 @@ def test_revoked_while_preparing_never_responds_with_zip(published, logged_in, m
             if loss == 'reissued':
                 permission(published)
         elif loss == 'logout':
-            portal.sessions.clear()
+            portal.members.sessions.clear()
         elif loss == 'membership':
             with admin.state._write() as db:
                 db.execute('UPDATE platform_enrollments SET active=0 WHERE course_key=?', (COURSE,))

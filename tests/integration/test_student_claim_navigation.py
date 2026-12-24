@@ -1,4 +1,4 @@
-"""Claim completion tells each login mode the truth and keeps logout usable."""
+"""Claim completion tells students the truth and keeps logout usable."""
 from html.parser import HTMLParser
 
 from test_course_portal import portal, request, cookie, csrf, login, WEB
@@ -59,21 +59,18 @@ def test_common_member_claim_has_truthful_session_notice_and_real_logout(portal)
     assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=token)[2]
 
 
-def test_legacy_claim_is_already_logged_out_and_only_offers_reauthentication(portal):
+def test_direct_course_login_consumes_claim_form_but_keeps_member_signed_in(portal):
     web, _, _, _, _ = portal
     status, headers, body = login(web, 'come3105')
     assert status == 200
-    assert '/courses/come3105/password' in LinksAndForms(body).links
+    assert '/student/password' in LinksAndForms(body).links
+    assert '/courses/come3105/password' not in LinksAndForms(body).links
     token = cookie(headers)
-    status, _, home = request(web, '/courses/come3105/portal', cookie=token)
-    assert status == 200
-    assert '수업별 웹 로그인이 종료됩니다' in home.decode()
-    assert '공통 회원 로그인은 수령 코드 발급 후에도 유지됩니다' not in home.decode()
-    status, _, body = request(web, '/courses/come3105/claims', method='POST', origin=WEB, cookie=token,
-        data={'csrf': csrf(body), 'assignment_id': 'asn_come3105'})
-    assert status == 200
-    assert '수업별 웹 로그인은 코드 발급 후 종료되었습니다' in body.decode()
-    elements = LinksAndForms(body)
-    assert '/courses/come3105' in elements.links
-    assert not any(form.get('action') == '/student/logout' for form in elements.forms)
-    assert b'name="password"' in request(web, '/courses/come3105/portal', cookie=token)[2]
+    form = {'csrf': csrf(body), 'assignment_id': 'asn_come3105'}
+    for expected in (200, 403):
+        status, _, body = request(web, '/courses/come3105/claims', method='POST', origin=WEB, cookie=token, data=form)
+        assert status == expected
+        if expected == 200:
+            assert {'method': 'post', 'action': '/student/logout'} in LinksAndForms(body).forms
+    assert request(web, '/student/account', cookie=token)[0] == 200
+    assert b'name="password"' not in request(web, '/courses/come3105/portal', cookie=token)[2]

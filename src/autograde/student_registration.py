@@ -1,8 +1,8 @@
 """SQLite student accounts and course-scoped enrollment roster matching.
 
-Existing students may activate an account only after presenting a current
-course session. Explicit personal-password setup and password changes replace
-active course credentials and revoke earlier web/IDE authentication grants.
+Enrollment requires a personal account, an explicit course request, verified
+identity and a matching instructor roster. Password changes revoke earlier
+web and IDE authentication grants across active enrollments.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import threading
 import time
 
 from .platform_auth import hash_member_password, verify_student_password
-from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, _local_identity_columns, utc_iso
+from .platform_state import PlatformAccessDenied, PlatformNotFound, _local_identity_columns, utc_iso
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS student_accounts (
@@ -120,9 +120,7 @@ class StudentRegistration:
             db.execute('INSERT INTO student_account_attempts VALUES(?,?,1,?) '
                        'ON CONFLICT(scope,identity) DO UPDATE SET count=count+1', (scope, identity, now + seconds))
 
-    def register(self, key, password, *, course=None, credential=None, replace_course_passwords=False):
-        if replace_course_passwords and credential is None:
-            raise PlatformAccessDenied('수업 로그인 후 개인 비밀번호를 설정하세요.')
+    def register(self, key, password, *, course=None):
         key = student_key(key)
         self._attempt('signup-global', '*', limit=60, seconds=60)
         self._attempt('signup', key)
@@ -136,54 +134,19 @@ class StudentRegistration:
         finally:
             _SLOTS.release()
         with self.state._write() as db:
-            member = db.execute('SELECT * FROM student_accounts WHERE student_key=?', (key,)).fetchone()
-            if member and (credential is None or member['student_id'] is not None or not member['active']):
+            if (db.execute('SELECT 1 FROM student_accounts WHERE student_key=?', (key,)).fetchone()
+                    or db.execute('SELECT 1 FROM platform_students WHERE student_key=?', (key,)).fetchone()):
                 raise RegistrationError('이미 등록되었거나 등록을 진행할 수 없는 학번입니다. 로그인하거나 담당 교수자에게 문의하세요.', 409)
             if course is not None:
                 if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
                     raise PlatformNotFound('신청할 수 있는 수업이 아닙니다.')
-            existing = db.execute('SELECT * FROM platform_students WHERE student_key=?', (key,)).fetchone()
-            if existing:
-                current = db.execute('''SELECT pw.*,e.student_id,e.course_key,e.active AS enrolled
-                    FROM platform_student_passwords pw JOIN platform_enrollments e ON e.id=pw.enrollment_id
-                    JOIN admin_courses c ON c.course_key=e.course_key
-                    WHERE e.student_id=? AND e.course_key=? AND c.status='active' ''',
-                    (existing['id'], credential.course_key if credential else '')).fetchone()
-                eligible_without_credential = bool(course and existing['active'] and existing['identity_kind'] == 'local'
-                    and db.execute('SELECT 1 FROM student_course_eligibility WHERE course_key=? AND student_key=?', (course, key)).fetchone()
-                    and not db.execute('SELECT 1 FROM platform_student_passwords pw JOIN platform_enrollments e ON e.id=pw.enrollment_id WHERE e.student_id=?', (existing['id'],)).fetchone())
-                if not eligible_without_credential and (credential is None or not current or not current['enrolled'] or not existing['active']
-                        or credential.student_id != existing['id'] or credential.student_key != key
-                        or current['enrollment_id'] != credential.enrollment_id
-                        or not hmac.compare_digest(current['password_hash'], credential.password_hash)
-                        or current['locked_until'] and current['locked_until'] > utc_iso()):
-                    raise RegistrationError('기존 등록 학생은 수업의 전용 비밀번호로 로그인한 뒤 회원 계정을 만드세요.', 409)
-            elif credential is not None:
-                raise PlatformAccessDenied('학생 인증 상태가 변경되었습니다.')
             now = utc_iso()
-            if member:
-                # A current legacy credential may recover an unbound signup, but
-                # cannot rotate an already activated member account.
-                db.execute('UPDATE student_accounts SET password_hash=?,student_id=?,verified=1,updated_at=? WHERE student_key=?', (verifier, existing['id'], now, key))
-            else:
-                db.execute('INSERT INTO student_accounts(student_key,password_hash,student_id,active,created_at,updated_at,verified) VALUES(?,?,?,1,?,?,?)',
-                    (key, verifier, existing['id'] if existing else None, now, now, int(credential is not None)))
+            db.execute('INSERT INTO student_accounts(student_key,password_hash,student_id,active,created_at,updated_at,verified) VALUES(?,?,NULL,1,?,?,0)',
+                       (key, verifier, now, now))
             if course:
                 db.execute("INSERT INTO student_course_registrations VALUES(?,?,?,'pending',?,?,NULL)", ('sr_' + secrets.token_hex(16), key, course, now, now))
                 self._match_course(db, course)
-            elif credential:
-                for row in db.execute("SELECT DISTINCT course_key FROM student_course_registrations WHERE student_key=? AND status='pending'", (key,)).fetchall():
-                    self._match_course(db, row['course_key'])
-            if replace_course_passwords:
-                self._sync_course_passwords(db, existing['id'], verifier, now)
-                self._event(db, credential.course_key, key, 'student', 'password-setup',
-                            '개인 비밀번호 최초 설정 · 기존 웹·IDE 인증 만료')
         return self.account(key)
-
-    def setup_password(self, credential, password, confirmation):
-        confirm_password(password, confirmation)
-        return self.register(credential.student_key, password, credential=credential,
-                             replace_course_passwords=True)
 
     def _sync_course_passwords(self, db, student_id, verifier, now):
         if student_id is None:
@@ -221,7 +184,7 @@ class StudentRegistration:
             matched = verify_student_password(password, account['password_hash'] if account else _DUMMY)
         finally:
             _SLOTS.release()
-        if not account or not matched:
+        if not account or not matched or not isinstance(password, str) or not 8 <= len(password) <= 128:
             raise InvalidStudentCredentials()
         with self.state._write() as db:
             current = db.execute('SELECT active,password_hash FROM student_accounts WHERE student_key=?', (key,)).fetchone()
@@ -405,8 +368,7 @@ class StudentRegistration:
                     a.active AS account_active,a.verified,a.student_id AS account_student_id,
                     s.id AS student_id,s.active AS student_active,
                     e.id AS enrollment_id,e.active AS enrollment_active,
-                    CASE WHEN pw.enrollment_id IS NULL THEN 0 ELSE 1 END AS has_password,
-                    CASE WHEN pw.password_hash LIKE 'scrypt$v2$%' THEN 1 ELSE 0 END AS has_course_pin,
+                    CASE WHEN pw.password_hash=a.password_hash THEN 1 ELSE 0 END AS has_password,
                     pw.locked_until,r.status AS request_status,r.created_at AS requested_at,
                     CASE WHEN allowed.student_key IS NULL THEN 0 ELSE 1 END AS eligible
                 FROM scoped
@@ -539,11 +501,11 @@ class StudentRegistration:
             self._current(db, account)
             rows = db.execute('''SELECT c.*,r.status AS request_status,
                 CASE WHEN EXISTS (SELECT 1 FROM student_course_eligibility x WHERE x.course_key=c.course_key AND x.student_key=?) THEN 1 ELSE 0 END AS eligible,
-                CASE WHEN e.active=1 AND pw.enrollment_id IS NOT NULL THEN 1 ELSE 0 END AS enrolled
+                CASE WHEN e.active=1 AND pw.password_hash=? THEN 1 ELSE 0 END AS enrolled
                 FROM admin_courses c
                 LEFT JOIN student_course_registrations r ON r.course_key=c.course_key AND r.student_key=?
                 LEFT JOIN platform_enrollments e ON e.course_key=c.course_key AND e.student_id=?
                 LEFT JOIN platform_student_passwords pw ON pw.enrollment_id=e.id
                 WHERE c.status='active' ORDER BY c.code,c.year,c.semester,c.section''',
-                (account['student_key'], account['student_key'], account['student_id'])).fetchall()
+                (account['student_key'], account['password_hash'], account['student_key'], account['student_id'])).fetchall()
             return [dict(row) for row in rows]

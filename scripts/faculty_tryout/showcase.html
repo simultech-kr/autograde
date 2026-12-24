@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>Python 수업 시연 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--ink:#122b3e;--text:#465d70;--paper:#fff;--rule:#cad8de;--tag:#00644f;--tint:#eff8f4;--focus:#245fd9;--note:#8c4d0d}
+@media(prefers-color-scheme:dark){:root{--ink:#edf5ff;--text:#b6cbd6;--paper:#101c27;--rule:#364d5a;--tag:#89e8c7;--tint:#152f32;--focus:#afd6ff;--note:#ffd09e}}
+body{margin:auto;padding:0 clamp(20px,5vw,64px);max-width:1090px;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.018em;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+header,footer{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:21px 0}
+header{border-bottom:1px solid var(--rule)}
+header b{font-size:20px;letter-spacing:-.055em}
+header b:before{content:">_";font:700 15px monospace;color:white;background:#00644f;padding:6px;margin-right:9px;border-radius:6px}
+header span,footer,p{color:var(--text)}
+header span,footer{font-size:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4.6vw,50px);letter-spacing:-.045em;line-height:1.26;margin:10px 0 16px}
+h2{font-size:21px;line-height:1.4;margin:4px 0 8px}
+a{color:inherit;text-decoration:none;display:block}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+a:hover h2{text-decoration:underline;text-underline-offset:5px}
+.primary{padding:clamp(28px,5vw,54px) 0;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:32px}
+small{display:block;font-size:14px;color:var(--tag);font-weight:700}
+.action{display:inline-flex;align-items:center;padding:12px 22px;background:#00644f;color:white;border-radius:7px;font-weight:700;margin-top:24px}
+.action:hover{background:#00483c}
+figure{margin:0;background:var(--tint);border-radius:10px;padding:clamp(16px,3vw,29px)}
+figcaption{font-size:14px;font-weight:600}
+ol{display:flex;align-items:end;list-style:none;margin:26px 0 15px;padding:0;gap:10%}
+li{flex:1;font-size:13px;text-align:center;color:var(--text)}
+li b{display:block;font-size:20px;color:var(--ink)}
+li b:after{content:"";display:block;height:53px;margin:5px auto 6px;max-width:60px;border-radius:4px 4px 0 0;background:var(--text)}
+li:nth-child(2) b:after{height:88px;background:var(--tag)}
+figure p{border-top:1px solid var(--rule);padding-top:14px;font-size:15px;text-align:center;color:var(--ink)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+nav a{border-top:2px solid var(--rule);padding:20px 0 26px}
+nav a:hover{border-color:var(--tag)}
+nav a:last-child small{color:var(--note)}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:730px){.primary,nav{grid-template-columns:1fr}.primary{gap:24px}nav{gap:4px}.action{justify-content:center;width:100%}}
+</style>
+</head>
+<body>
+<header><b>Autograde</b><span>Python 수업 시연 · 10.48.0</span></header>
+<main>
+<section class="primary">
+<div><small>01　수업 미리보기 · 5단계</small>
+<h1>점수가 왜<br>다시 내려갔을까요?</h1>
+<p>자전거 대여료를 계산한 학생의 코드를 두 버전으로 비교해 보세요. 어떤 테스트에서 점수가 바뀌었는지 찾고, 학기 성적에 반영할 제출본을 선택할 수 있습니다.</p>
+<a class="action" href="lesson.html">학생 제출부터 살펴보기　→</a></div>
+<figure><figcaption>모의 학생 한 명의 제출 기록</figcaption>
+<ol><li><b>60점</b>첫 제출</li><li><b>100점</b>두 번째</li><li><b>60점</b>세 번째</li></ol>
+<p>최신 <strong>60점</strong>　·　최고 <strong>100점</strong></p></figure>
+</section>
+<nav aria-label="추가 시연">
+<a href="Autograde-Python-Classroom-20-Mac-R10.48.html"><small>02　모의 수업 측정 결과</small>
+<h2>학생 20명이 함께 제출하면?　→</h2><p>Mac에서 자동으로 제출한 40건의 채점 대기 시간과 결과 조회, 학기 정산 검증 내용을 확인하세요.</p></a>
+<a href="writing.html"><small>03　개발 전 화면 시안</small>
+<h2>팀 실험 보고서 함께 쓰기　→</h2><p>블록을 옮기고 팀원의 편집이 끝나면 변경분을 비교해 보세요. 공동 편집과 제출은 이 화면 안에서만 재현되며 새로고침하면 초기화됩니다.</p></a>
+</nav>
+</main>
+<footer><span>가상 수업 자료만 사용합니다. 이름이나 학번을 입력하지 마세요.</span><span>이 화면으로 돌아오려면 브라우저의 뒤로 가기를 누르세요.</span></footer>
+</body></html>

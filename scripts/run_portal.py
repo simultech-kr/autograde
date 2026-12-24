@@ -33,6 +33,7 @@ class Service:
     argv: list[str]
     cwd: Path
     readiness: tuple[tuple[str, dict], ...]
+    drain_before_children: bool = False
 
 
 @dataclass(frozen=True)
@@ -101,11 +102,17 @@ def stop_signals():
             signal.signal(sig, handler)
 
 
-def terminate_owned(children: list[subprocess.Popen], grace: float) -> None:
+def terminate_owned(children: list[subprocess.Popen], grace: float, *,
+                    draining_portal: subprocess.Popen | None = None) -> None:
     # Every group was created by this invocation. No port scans or saved PIDs.
     for child in children:
         try:
-            os.killpg(child.pid, signal.SIGTERM)
+            if child is draining_portal:
+                # The ASGI portal must be able to finish a Git checkpoint or
+                # wait for a grader before we clean up its remaining helpers.
+                child.terminate()
+            else:
+                os.killpg(child.pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
     deadline = time.monotonic() + grace
@@ -125,6 +132,7 @@ def terminate_owned(children: list[subprocess.Popen], grace: float) -> None:
 def run_services(services: list[Service], *, startup_timeout: float = 90,
                  stop_timeout: float = 90, poll_interval: float = 0.2) -> int:
     children: dict[str, subprocess.Popen] = {}
+    draining_portal = None
     if {service.name for service in services} != {'portal', 'next'} or len(services) != 2:
         raise ValueError('portal과 next 프로세스를 각각 하나씩 지정하세요.')
     with stop_signals() as stopping:
@@ -138,6 +146,8 @@ def run_services(services: list[Service], *, startup_timeout: float = 90,
                 children[service.name] = subprocess.Popen(
                     service.argv, cwd=service.cwd, env=environment,
                     stdin=subprocess.DEVNULL, start_new_session=True)
+                if service.name == 'portal' and service.drain_before_children:
+                    draining_portal = children['portal']
                 log(f'{service.name} 시작 · PID {children[service.name].pid}')
             deadline = time.monotonic() + startup_timeout
             while not stopping[0]:
@@ -177,7 +187,7 @@ def run_services(services: list[Service], *, startup_timeout: float = 90,
         finally:
             if children:
                 log(f'이 실행기의 서버를 종료합니다. 채점 작업 정리를 최대 {stop_timeout:g}초 기다립니다.')
-                terminate_owned(list(children.values()), stop_timeout)
+                terminate_owned(list(children.values()), stop_timeout, draining_portal=draining_portal)
 
 
 def parse_args(argv=None):
@@ -255,7 +265,8 @@ def prepare(args, *, root: Path = ROOT) -> Plan:
         portal.append('--isolated')
     services = [
         Service('portal', portal, root, tuple((f'http://{host}:{values[key]}/readyz', {'status': 'ready'})
-                                             for key in ('port', 'web_port'))),
+                                             for key in ('port', 'web_port')),
+                drain_before_children=values['http_server'] == 'uvicorn-asgi'),
         Service('next', [node, str(web / 'node_modules/next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', str(next_port)],
                 web, ((f'http://127.0.0.1:{next_port}/app/healthz', {'ok': True, 'service': 'autograde-instructor-web', 'contract_version': '1'}),)),
     ]

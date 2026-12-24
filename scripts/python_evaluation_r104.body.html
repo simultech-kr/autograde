@@ -1,0 +1,68 @@
+<style>
+h1,h2{text-wrap:balance}
+.head p{max-width:44em}
+.items article h2{margin:3px 0 6px;font-size:18px}
+.items article small{font-size:13px;font-weight:700;color:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 10px;gap:0}
+.steps div+div{border-left:1px solid var(--line)}
+.steps strong{font-size:clamp(21px,3.2vw,32px)}
+.steps span{white-space:nowrap}
+section{margin-top:12px}
+.guide{margin-top:18px}
+.guide summary,footer summary{grid-template-columns:minmax(0,1fr) 16px;gap:12px}
+.guide summary strong,.guide summary:after,footer summary:after{grid-column:auto;grid-row:auto}
+.guide summary:after,footer summary:after{grid-column:2}
+.guide p{font-size:15px;margin:12px 18px 16px}
+.guide strong{color:var(--ink)}
+footer code{overflow-wrap:anywhere}
+@media(max-width:430px){
+ .steps{padding:14px 2px}
+ .steps span{font-size:12px}
+ .steps strong{letter-spacing:-.7px;font-size:clamp(18px,5.5vw,23px)}
+ .tag{font-size:12px}
+}
+@media print{.items{grid-template-columns:repeat(3,1fr)}article{padding:10px}h1{font-size:26px}}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · $release</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">Python 입문 &nbsp; / &nbsp; 모의 수업 시험 &nbsp; · &nbsp; $date</div>
+<h1>연습부터 학기 정산까지</h1>
+<p>자전거를 30분까지 무료로 빌릴 수 있습니다. 31분에 반납하면 얼마일까요? 모의 학생이 경계값을 놓쳤다가 답안을 고친 과정을 따라갑니다.</p></div>
+<span class="ok">$count개 시나리오 통과</span>
+</div>
+<div class="items">
+<article class="panel"><small>01 &nbsp; 과제 배포</small><h2>$title</h2><p>$detail</p></article>
+<article class="panel"><small>02 &nbsp; 첫 제출 · 60점</small><h2>실패한 테스트 찾기</h2><p>모의 학생의 첫 답안이 테스트 5개 중 3개를 통과했습니다. 교수자 화면에서 당시 코드와 테스트 3·4의 힌트를 함께 확인했습니다.</p></article>
+<article class="panel"><small>03 &nbsp; 재제출 · 100점</small><h2>수정한 결과 확인하기</h2><p>초과한 1분에도 500원을 부과하도록 고쳤습니다. 다시 제출해 5개를 모두 통과했고, 첫 제출 기록도 남았습니다.</p></article>
+</div>
+<h2>재제출로 점수가 떨어지면 어떤 코드를 받나요?</h2>
+<p>서버를 갱신하고 이전 버전으로 되돌릴 때마다 60점 답안을 한 번씩 더 제출했습니다.</p>
+<section aria-label="모의 학생 한 명의 제출 순서와 정산 기준">
+<div class="steps">
+<div><span>첫 제출</span><strong>60점</strong></div>
+<div><span>재제출</span><strong class="best">100점</strong></div>
+<div><span>갱신 후</span><strong>60점</strong></div>
+<div><span>복귀 후</span><strong>60점</strong></div>
+</div>
+<div class="end"><strong>최신 60점 · 이전 최고 100점</strong><p>최신 제출로 정산하면 네 번째 답안, 공개 최고점으로 정산하면 두 번째 답안이 ZIP에 담깁니다. 두 기준 모두 성적표와 코드를 대조했습니다.</p></div>
+</section>
+<div class="panel guide">
+<details><summary><strong>교수자와 함께 연습 ZIP을 시연하려면</strong></summary>
+<p>실행 중인 시험 수업에서 공개 연습 예제가 있는 과제를 엽니다. <strong>학생용 연습 ZIP 받기</strong>로 내용을 먼저 확인하고 <strong>학생 포털에 배포</strong>를 선택하세요. 처음에는 꺼져 있습니다.</p>
+<p>모의 학생으로 로그인해 같은 과제에서 <strong>연습 ZIP 받기</strong>를 누르세요. 압축을 풀고 HTML을 Chrome으로 열어 예제를 실행합니다. <strong>저장</strong>으로 받은 답안의 내용을 학생 IDE의 같은 과제에 있는 <strong>main.py</strong>에 옮겨 저장하세요. <strong>공식 제출</strong> 후 새 접수번호와 점수를 확인합니다.</p>
+<p><strong>연습 ZIP 배포 중단</strong> 후에는 새로 받을 수 없습니다. 이미 받은 파일은 학생에게 남습니다. 자세한 시연 순서는 함께 받은 README.md에서 확인하세요.</p>
+</details>
+<details><summary><strong>동시에 제출한 학생이 얼마나 기다렸는지 보려면</strong></summary>
+<p>상단에서 <strong>Ubuntu 40명</strong> 또는 <strong>Mac 40명</strong>을 여세요. 장비별로 모의 학생 40명이 두 번씩 제출했습니다. 접수 응답 시간과 접수 후 채점 결과를 공개하기까지 걸린 시간을 따로 확인할 수 있습니다.</p>
+</details>
+</div>
+<h2>설치와 복귀 시험 기록</h2>
+<p class="sub">$previous → $release → $previous · 장비별로 항목을 열어 점검 내역을 확인하세요.</p>
+<div class="panel" style="margin-top:10px">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04 ARM64 가상 서버에서 모의 계정으로 제출 API와 채점기를 시험했습니다. 학생 IDE 화면과 실제 교내망의 동작은 수업 전 실습실에서 확인하세요.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>설치 시험 도구<code>$runner</code>공개 경로 연결 점검 도구<code>$public</code>배포 담당자가 별도로 전달한 검사값과 대조하세요.</details>
+</footer>
+</main>
+</html>

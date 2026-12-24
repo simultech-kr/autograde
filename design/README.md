@@ -3,6 +3,7 @@
 현재 기관 설치형의 기준 결정은 [ADR 0007 · 실습 실행 위치와 공식 채점](adr/0007-institution-practice-and-grading.md)에 있다. 학생 PC 실행, 수업별 원격 옵션, 서버 채점, 공용 좌석과 데이터 보관 범위를 함께 설명한다.
 
 - [공통 UX 설계·개발 지침](portal-ux-guidelines.md): 앞으로 개발하는 포털·IDE·실행기·플러그인에 적용할 필수/권장 규칙, 정보 구조·접근성·상태·복구·공용 PC·출시 기준.
+- [기술문서 공동 작성 설계](../docs/architecture/collaborative-technical-writing.md)와 [브라우저 화면 시안](prototypes/technical-writing.html)에서 블록 편집, Git 병합, 팀 기여 검토와 제출 흐름을 확인할 수 있다. 가상 데이터로 동작하는 설계 시안이다.
 - [UX 설계·검토 양식](templates/ux-design-review.md): 기능별로 복사해 사용자 과업·화면 상태·인수 조건·검증 증거·예외를 기록한다.
 
 - [Autograde 전용 IDE 개념연구](../docs/architecture/autograde-ide.md): SQLite 유지, Code-OSS와 내장 확장, 학습 홈, AI 정책과 OS·네트워크 통제의 분리, SES 클라이언트 대안과 배포 전 검증.

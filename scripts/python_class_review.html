@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '$style'; script-src '$script'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 배포 검토 · Autograde $release</title>
+<style>
+:root{color-scheme:light;--page:#f4f6fa;--surface:#fff;--text:#10233e;--dim:#50617a;--line:#d7dfea;--control:#9baac0;--blue:#134fcc;--soft:#eaf2ff;--good:#006753;--mint:#e0f7ef;--warn:#91410a;--sand:#fff1df}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0c1625;--surface:#19263b;--text:#f2f6ff;--dim:#b6c7de;--line:#40516b;--control:#7286a1;--blue:#99c3ff;--soft:#253d65;--good:#91eed2;--mint:#164139;--warn:#ffce95;--sand:#583514}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header>div,main,footer{margin:auto;width:min(1136px,93%)}
+header>div,.brand,.line,.buttons,.controls,.sources{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div,.line{justify-content:space-between}
+header>div{padding:14px 0}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.6px;gap:7px}
+svg{width:29px;color:var(--blue)}
+.brand span{letter-spacing:0;color:var(--dim);font-size:.9rem;border-left:1px solid var(--line);padding-left:12px;margin-left:6px}
+main{padding-top:28px}
+h1,h2,ul,p,dl,dd{margin:0}
+h1{font-size:clamp(1.6rem,3.8vw,2.12rem);line-height:1.3;letter-spacing:-.04em}
+h2{font-size:1.24rem;letter-spacing:-.025em}
+p,small,dd,.version,.links,footer{color:var(--dim)}
+p{margin-top:5px}
+a{color:var(--blue);font-weight:600;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;left:-200vw;background:var(--surface);padding:12px}
+.skip:focus{left:1rem;top:1rem}
+button,input,select,.sources a{background:var(--surface);color:var(--text);font:inherit;min-height:44px;padding:8px 13px;border-radius:8px;border:1px solid var(--control);min-width:0}
+button,summary,select{cursor:pointer}
+button,summary{font-weight:650}
+button:hover,.sources a:hover{background:var(--soft);border-color:var(--blue)}
+.status,.badge{display:inline-block;color:var(--warn);background:var(--sand);font-weight:650;font-size:.88rem;padding:4px 9px;border-radius:6px}
+.metrics,.panel{background:var(--surface);border:1px solid var(--line);border-radius:13px;margin-top:20px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0}
+.metrics>div{padding:0 22px}
+.metrics>div+div{border-left:1px solid var(--line)}
+.metrics dt{color:var(--dim);font-size:.92rem}
+.metrics dd{color:var(--text);font-size:1.68rem;line-height:1.3;font-weight:720;font-variant-numeric:tabular-nums;margin-top:3px}
+.metrics #review-focus{color:var(--blue);font-size:.88rem;min-height:36px;margin-left:8px;padding:4px 8px}
+.panel{padding:20px 23px}
+#files{scroll-margin-top:12px}
+.sources{margin:15px 0}
+.sources a{color:var(--blue);text-decoration:none;font-weight:650;font-size:.93rem}
+summary{line-height:1.5;padding:8px 0}
+ul{padding-left:1.3em;color:var(--dim)}
+li+li{margin-top:6px}
+dl.files>div{border-top:1px solid var(--line);padding:10px 0}
+dl.files dt{font-weight:650}
+dl.files dd{font-size:.92rem}
+code{font:500 .86rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;display:block}
+.buttons{gap:6px;margin:16px 0 12px}
+.buttons button{font-size:.92rem;padding:6px 11px;border-color:var(--line)}
+.buttons button b{font-variant-numeric:tabular-nums;margin-left:4px;color:var(--dim)}
+.buttons button[aria-pressed=true]{color:var(--blue);background:var(--soft);border-color:var(--blue)}
+.buttons button[aria-pressed=true] b{color:inherit}
+.controls{align-items:flex-end}
+label{font-size:.9rem;font-weight:640;min-width:0}
+label:first-child{flex:2 1 225px}
+label:nth-child(2){flex:1 1 130px}
+input,select{display:block;width:100%;font-size:1rem;font-weight:400;margin-top:5px}
+input::placeholder{color:var(--dim)}
+#result{min-height:24px;margin:15px 0 8px;font-size:.92rem}
+#empty{background:var(--page);padding:22px;text-align:center;border-radius:10px}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:.94rem}
+th,td{padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-size:.87rem;background:var(--page);color:var(--dim)}
+thead th:nth-child(1){width:38%}
+thead th:nth-child(2){width:14%}
+thead th:nth-child(3){width:24%}
+tbody th{font-weight:400}
+tbody tr:hover{background:var(--page)}
+small{font-size:.85rem;display:block;margin-top:3px}
+.badge{font-size:.82rem}
+[data-status="동봉"] .badge{background:var(--mint);color:var(--good)}
+[data-status="소스 원문"] .badge{background:var(--soft);color:var(--blue)}
+[data-status="상위 원문"] .badge{background:var(--sand);color:var(--warn)}
+[data-status="자체 제품"] .badge{background:var(--page);color:var(--dim)}
+.links a{display:inline-block;padding:2px 6px 6px 0;max-width:100%}
+footer{margin:20px auto 34px;font-size:.9rem}
+@media(max-width:760px){
+  main{padding-top:19px}.panel{padding:15px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;padding:14px 0}
+  .metrics>div{padding:0 15px}.metrics>div:nth-child(3){border:0}.metrics dd{font-size:1.35rem}
+  .controls{gap:8px}.controls label:first-child{flex-basis:100%}.controls button,select{padding:8px}
+  .buttons button{padding:6px 9px;font-size:.88rem}
+  table,tbody,tr,td,tbody th{display:block;width:100%}thead{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+  tbody tr{padding:9px 0;border-top:1px solid var(--line)}
+  th,td{padding:3px 0;border:none}tbody th strong{font-size:1rem}
+  td.group{display:inline-block;width:auto;float:right;margin-left:8px;font-size:.87rem;color:var(--dim)}
+  .links a{padding:7px 12px 7px 0}
+}
+@media print{
+  :root{color-scheme:light;--text:#000;--page:#fff;--surface:#fff;--dim:#222;--blue:#132747;--line:#bbb;--mint:#fff;--soft:#fff;--good:#111;--sand:#fff;--warn:#222}
+  body,table{font-size:10pt}header>div,main,footer{width:100%}
+  .filters,.sources,.skip,.nav,.print{display:none!important}
+  .metrics,.panel{border:none;padding:0}tr,dl.files>div{break-inside:avoid}
+  .links a::after{content:" " attr(href);font-size:8pt;display:block}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#catalog">구성요소 목록으로 건너뛰기</a>
+<header><div>
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--surface)" stroke-width="3"/></svg>Autograde<span>$release</span></div>
+<a class="nav" href="#files">배포 파일과 검토 범위 ↓</a>
+</div></header>
+<main>
+<div class="line"><h1>Python 수업 배포 검토</h1><span class="status">평가용 · 출시 승인 전</span></div>
+<p>학생 실습실과 교수자용 채점 도구에 어떤 소프트웨어가 포함됐는지 확인하세요. 고지 원문은 오프라인에서 열 수 있습니다.</p>
+<dl class="metrics">
+<div><dt>검토한 배포 파일</dt><dd>$kit_count개</dd></div>
+<div><dt>구성요소 목록</dt><dd>$count건</dd></div>
+<div><dt>연결한 원문 파일</dt><dd>$notices개</dd></div>
+<div><dt>$focus_label</dt><dd>$focus_count건<button id="review-focus" data-focus="$focus" hidden>보기 ↓</button></dd></div>
+</dl>
+<section id="catalog" class="panel" aria-labelledby="catalog-title">
+<div class="line"><h2 id="catalog-title">구성요소와 고지 원문</h2><button class="print" id="print" hidden>검색 결과 인쇄</button></div>
+<p>사용 위치별로 집계했습니다. ‘소스 원문’은 검토용으로 따로 확보한 자료입니다. ‘상위 원문’은 해당 구성요소를 포함하는 패키지의 고지입니다. 개별 적용 범위와 재배포 조건을 확인하세요.</p>
+<div id="filters" class="filters" hidden>
+<div class="buttons" role="group" aria-label="사용 위치">$choices</div>
+<div class="controls">
+<label>검색<input id="query" type="search" autocomplete="off" placeholder="이름, 버전, 경로, 라이선스"></label>
+<label>고지 상태<select id="status"><option value="">전체 상태</option>$options</select></label>
+<button type="button" id="reset">초기화</button>
+</div>
+</div>
+<noscript><p>검색하려면 브라우저의 페이지 찾기를 이용하세요.</p></noscript>
+<p id="result" role="status" aria-atomic="true">전체 $count건</p>
+<p id="empty" hidden>조건에 맞는 항목이 없습니다. 검색어나 고지 상태를 바꾸거나 초기화를 누르세요.</p>
+<table id="inventory" aria-labelledby="catalog-title">
+<thead><tr><th scope="col">구성요소 · 경로</th><th scope="col">사용 위치</th><th scope="col">고지 상태 · 선언</th><th scope="col">원문 열기 (새 탭)</th></tr></thead>
+<tbody>$components</tbody></table>
+</section>
+<section id="files" class="panel" aria-labelledby="files-title">
+<h2 id="files-title">배포 파일과 검토 범위</h2>
+<p>검토 자료를 열려면 압축을 모두 풀고 이 페이지와 하위 폴더를 함께 보관하세요. 배포 파일의 SHA-256은 같은 이름의 다른 버전을 구분할 때 사용합니다.</p>
+<nav aria-label="검토 자료" class="sources">
+<a href="report.json" download>전체 보고서</a>
+<a href="SBOM.cdx.json" download>소프트웨어 구성 명세서</a>
+<a href="SHA256SUMS" download>검토 자료 해시 목록</a>
+</nav>
+<details open><summary>추가로 확인할 사항</summary><ul>$limits</ul></details>
+<details><summary>배포 파일 $kit_count개의 크기와 SHA-256</summary><dl class="files">$artifacts</dl></details>
+</section>
+</main>
+<footer class="line"><span>Autograde · Python 수업 $release</span><a href="#catalog" class="nav">목록으로 돌아가기 ↑</a></footer>
+<script>
+(() => {
+  "use strict";
+  const id = name => document.getElementById(name);
+  const query = id("query"), status = id("status"), table = id("inventory");
+  const groups = Array.from(document.querySelectorAll(".buttons button"));
+  const norm = value => value.normalize("NFKC").toLowerCase();
+  const rows = Array.from(table.tBodies[0].rows, node => ({
+    node, key: norm(Array.from(node.cells, cell => cell.textContent).join(" "))
+  }));
+  let group = "";
+  function filter() {
+    const text = query.value.trim();
+    const terms = norm(text).split(/\s+/);
+    let shown = 0;
+    for (const {node,key} of rows) {
+      const match = (!group || group === node.dataset.group) &&
+        (!status.value || status.value === node.dataset.status) && terms.every(term => key.includes(term));
+      node.hidden = !match;
+      if (match) shown++;
+    }
+    groups.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.group === group)));
+    const choices = [group,status.value,text ? "‘"+text+"’" : ""].filter(Boolean);
+    id("result").textContent = (choices.length ? choices.join(" · ") + " · " : "") +
+      "전체 " + rows.length.toLocaleString("ko-KR") + "건 중 " + shown.toLocaleString("ko-KR") + "건";
+    table.hidden = !shown;
+    id("empty").hidden = Boolean(shown);
+  }
+  query.addEventListener("input", filter);
+  status.addEventListener("change", filter);
+  for (const button of groups) button.onclick = () => { group = button.dataset.group; filter(); };
+  id("reset").onclick = () => { query.value = status.value = group = ""; filter(); query.focus(); };
+  const focus = id("review-focus");
+  focus.hidden = !rows.some(row => row.node.dataset.status === focus.dataset.focus);
+  focus.onclick = () => {
+    query.value = group = "";
+    status.value = focus.dataset.focus;
+    filter();
+    status.focus();
+    id("catalog").scrollIntoView({block:"start"});
+  };
+  id("print").onclick = () => window.print();
+  id("filters").hidden = id("print").hidden = false;
+  filter();
+})();
+</script>
+</body>
+</html>

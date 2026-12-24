@@ -2,32 +2,42 @@
 import https from 'node:https';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import * as fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-const healthPaths = { portal: '/app/healthz', api: '/readyz' };
+const healthPaths = { portal: '/app/healthz', api: '/readyz', ideApi: '/v1/healthz' };
+const settings = { portal: 'autograde.studentPortalBaseUrl', api: 'autograde.serviceBaseUrl' };
 const bodyLimit = 8192;
 
 function networkFailure(code, detail, action) {
   return { ok: false, code, detail, action };
 }
 
-function healthEndpoint(kind, baseUrl) {
+export function serviceOrigin(baseUrl) {
   if (typeof baseUrl !== 'string' || baseUrl.length > 2048 ||
-      !/^https:\/\/[^\/\\\s@?#%]+\/?$/i.test(baseUrl)) return;
+      !/^https:\/\/[^\/\\\s@?#%\x00-\x1f\x7f]+\/?$/i.test(baseUrl) || /:\/?$/.test(baseUrl)) return;
   try {
     const url = new URL(baseUrl);
     if (url.port === '0' || url.origin === 'null') return;
-    return new URL(healthPaths[kind], url.origin);
+    return url.origin;
   } catch {
     return;
   }
 }
 
+function invalidOrigin() {
+  return networkFailure('invalid_url', '기관 HTTPS 주소가 없거나 형식이 올바르지 않습니다.',
+    '경로·계정 정보·검색 문자열을 제외한 HTTPS 도메인과 포트를 지정하세요.');
+}
+
 function serviceResponse(kind, payload) {
   if (kind === 'api') return payload?.status === 'ready';
+  if (kind === 'ideApi') return payload?.status === 'ok' && payload.service === 'autograde-ide-api' &&
+    payload.contract_version === '1' && Object.keys(payload).length === 3;
   return payload?.ok === true && payload.service === 'autograde-instructor-web' && payload.contract_version === '1';
 }
 
@@ -68,9 +78,9 @@ function connectionFailure(code, timedOut) {
 /** Check only the public status contract. No redirects, cookies, tokens or student submissions. */
 export async function checkService(kind, baseUrl, { timeoutMs = 5000, ca } = {}) {
   if (!Object.hasOwn(healthPaths, kind)) throw new Error('Unknown service kind');
-  const url = healthEndpoint(kind, baseUrl);
-  if (!url) return networkFailure('invalid_url', '기관 HTTPS 주소가 없거나 형식이 올바르지 않습니다.',
-    '경로·계정 정보·검색 문자열을 제외한 HTTPS 도메인과 포트를 지정하세요.');
+  const origin = serviceOrigin(baseUrl);
+  if (!origin) return invalidOrigin();
+  const url = new URL(healthPaths[kind], origin);
   const signal = AbortSignal.timeout(timeoutMs);
   const wrongService = () => networkFailure('invalid_response', 'Autograde 상태 확인 응답을 확인하지 못했습니다.',
     '포털·API 주소와 포트, 프록시가 연결한 서비스를 확인하세요.');
@@ -109,7 +119,47 @@ export async function checkService(kind, baseUrl, { timeoutMs = 5000, ca } = {})
   } finally {
     request?.destroy();
   }
-  return { ...result, target: url.href };
+  return result;
+}
+
+// Validate the pair before starting any network request. A valid requested
+// address which differs from a pinned setting only blocks its own service.
+export async function checkClassroomEndpoints({ portal, api, defaults }, { service = checkService, options } = {}) {
+  const web = serviceOrigin(portal), grading = serviceOrigin(api);
+  if (!web || !grading) {
+    function reason(value, valid) {
+      if (valid) return networkFailure('not_run', '다른 점검 주소에 문제가 있어 연결을 보류했습니다.',
+        '포털과 API의 HTTPS 주소를 확인한 뒤 다시 점검하세요.');
+      if (value == null || value === '') return networkFailure('missing_url', '점검 주소를 읽을 수 없습니다.',
+        '배포본의 autograde/runtime-settings.json 또는 점검 옵션에서 포털과 API 주소를 모두 지정하세요.');
+      return invalidOrigin();
+    }
+    return { portal: reason(portal, web), api: reason(api, grading) };
+  }
+  async function probe(kind, address) {
+    if (defaults !== undefined && serviceOrigin(defaults?.[settings[kind]]) !== address) {
+      return networkFailure('settings_mismatch', '설치한 IDE의 기본 주소와 점검 주소가 일치하지 않습니다.',
+        '입력한 주소와 배포본 autograde/runtime-settings.json의 ' + settings[kind] + ' 값을 대조하세요.');
+    }
+    try {
+      // Both listeners can answer /readyz. Require the IDE-specific contract too.
+      const [ready, route] = await Promise.all([service(kind, address, options),
+        kind === 'api' ? service('ideApi', address, options) : undefined]);
+      if (!ready.ok || kind === 'portal') {
+        const { ok, code, detail, action } = ready;
+        return { ok, code, detail, action };
+      }
+      if (route.ok) return { ok: true, code: 'ok', detail: '서버 준비 및 IDE API 연결 확인', action: '' };
+      const action = ['not_found', 'invalid_response'].includes(route.code)
+        ? '채점 API 포트, Nginx의 /v1/ 전달 대상과 서버의 /v1/healthz 지원 여부를 확인하세요.'
+        : route.action;
+      return networkFailure(route.code, 'IDE API 경로 /v1/healthz · ' + route.detail, action);
+    } catch {
+      return networkFailure('service_error', '연결 점검을 완료하지 못했습니다.', '기관 HTTPS 주소와 네트워크 연결을 확인하세요.');
+    }
+  }
+  const [portalResult, apiResult] = await Promise.all([probe('portal', web), probe('api', grading)]);
+  return { portal: portalResult, api: apiResult };
 }
 
 // Use the Linux IDE's nativePractice.ts compiler paths and language standards.
@@ -209,46 +259,172 @@ export async function checkCompiler(kind, {
   }
 }
 
+// This file also ships standalone with the Ubuntu installer. The Windows and
+// WSL2 probes import the same reviewed digests, independent of the local build.
+export function practiceDigests(version) {
+  // 0.5.36 changes the editor import flow, not these reviewed Python assets.
+  // The standalone 0.5.35 VSIX was never reviewed as an IDE package.
+  if (version === '0.5.34' || version === '0.5.36') return {
+    runner: 'c0d2488b166175723dd614ad26052e50660a1c5c9fb25b88a1e62b7200540153',
+    examples: '0c84280fdb7de1cd64daedfdfdec53070524b023417aecf26bd390aec1d3762a',
+  };
+  if (typeof version === 'string' && /^0\.5\.(2[6-9]|3[0-3])$/.test(version)) return {
+    runner: '831b6ca62e6d39e605a2bb1e42fb14cdea6f256ea9180e4992e9fd265577907e',
+  };
+  throw new Error('Unreviewed IDE version');
+}
+
+const pythonPins = {
+  worker: 'ae8be2827dcbb7144dacf532bc542e451fc687be1d524be183cec5a1bb3adbc3',
+  runtime: '93d9137edb6493c60e9c802198c5851764b8a1812817e45286c4574a9709dd6d',
+};
+
+// Packaging uses this same list before writing a release. A new runner must
+// have its own reviewed digest even if the runtime manifest is unchanged.
+export function practiceFiles(version) {
+  const { runner, examples } = practiceDigests(version);
+  return {
+    'out/localPractice.js': runner,
+    ...(examples ? { 'out/practiceExamples.js': examples } : {}),
+    'resources/local-practice-worker.mjs': pythonPins.worker,
+    'resources/local-python/runtime.json': pythonPins.runtime,
+  };
+}
+
+async function readPackageFile(root, relative, digest) {
+  const file = path.join(root, relative);
+  const stat = await fs.lstat(file);
+  if (!stat.isFile() || stat.size > 32 * 1024 * 1024 || await fs.realpath(file) !== file) {
+    throw new Error('Invalid package file');
+  }
+  const bytes = await fs.readFile(file);
+  if (digest && createHash('sha256').update(bytes).digest('hex') !== digest) {
+    throw new Error('Package file changed');
+  }
+  return bytes;
+}
+
+export async function checkBundledPython(packageDir) {
+  const reinstall = '좌석 관리자에게 승인된 IDE 배포본과 점검 도구의 버전을 확인하고 재설치해 달라고 요청하세요.';
+  let extension, version, pins;
+  try {
+    const root = await fs.realpath(packageDir);
+    const manifest = JSON.parse(await readPackageFile(root, 'linux-package.json'));
+    const prefix = 'editor/app/extensions/autograde/';
+    extension = path.join(root, prefix);
+    const pkg = JSON.parse(await readPackageFile(root, prefix + 'package.json'));
+    version = pkg.version;
+    if (manifest.platform !== 'linux' || manifest.editorRoot !== 'editor/app' ||
+        manifest.extensionVersion !== version || !/^\d+\.\d+\.\d+$/.test(version) ||
+        pkg.publisher !== 'autograde' || pkg.name !== 'autograde-vscode' ||
+        pkg.autogradePythonManifestSha256 !== pythonPins.runtime) {
+      return probeFailure('python_bundle_mismatch', '설치된 IDE와 Python 확장 정보가 맞지 않습니다.', reinstall);
+    }
+    pins = practiceDigests(version);
+    const runtime = prefix + 'resources/local-python/';
+    let index;
+    for (const [file, sha] of Object.entries(practiceFiles(version))) {
+      const verified = await readPackageFile(root, prefix + file, sha);
+      if (file === 'resources/local-python/runtime.json') index = JSON.parse(verified);
+    }
+    for (const [name, digest] of Object.entries(index.files)) await readPackageFile(root, runtime + name, digest);
+  } catch (error) {
+    return error.code === 'ENOENT'
+      ? probeFailure('python_missing', 'IDE에 내장된 Python 파일이 없습니다.', reinstall)
+      : probeFailure('python_bundle_invalid', 'Python 실행 파일 또는 표준 라이브러리 검증 실패', reinstall);
+  }
+  try {
+    // Same child process, WASI memory filesystem and time limits as student
+    // practice. No system Python, workspace, credential or server is used.
+    const load = createRequire(import.meta.url);
+    const { runLocalPractice } = load(path.join(extension, 'out/localPractice.js'));
+    const result = await runLocalPractice({
+      entrypoint: 'main.py', stdin: '21\n',
+      files: [
+        { path: 'main.py', content: 'import sys\nfrom helper import twice\nprint(sys.version_info[:2], "결과", twice(int(input())))' },
+        { path: 'helper.py', content: 'def twice(value): return 2 * value' },
+      ],
+    });
+    if (result.status === 'timeout')
+      return probeFailure('python_timeout', 'Python 예제 실행 시간 초과', '좌석의 CPU와 메모리 부하를 확인한 뒤 다시 점검하세요.');
+    if (result.status !== 'completed' || result.exitCode !== 0 || result.stdout !== '(3, 12) 결과 42\n' || result.stderr)
+      return probeFailure('python_run_failed', 'Python 버전·입력·모듈·출력 확인 실패', reinstall);
+    if (pins.examples) {
+      const { comparePracticeOutput } = load(path.join(extension, 'out/practiceExamples.js'));
+      const sample = await runLocalPractice({
+        entrypoint: 'main.py', stdin: '31\n',
+        files: [{ path: 'main.py', content: 'n = max(0, int(input()) - 30)\nprint(((n + 9) // 10) * 500)' }],
+      });
+      if (sample.status !== 'completed' || sample.exitCode !== 0 || sample.stderr || sample.stdout !== '500\n' ||
+          !comparePracticeOutput(sample.stdout, '500\n').match || comparePracticeOutput('0\n', sample.stdout).match)
+        return probeFailure('python_examples_failed', '공개 예제 출력 일치·불일치 확인 실패', reinstall);
+    }
+    const [major, minor, patch] = version.split('.').map(Number);
+    const note = major === 0 && (minor < 5 || (minor === 5 && patch < 28))
+      ? ' · Python 강의자료 동기화와 새 입력 화면을 함께 사용하려면 확장 0.5.28 이상이 포함된 IDE가 필요합니다.' : '';
+    return { ok: true, code: 'ok', detail: '내장 실행 · 입력 21 → 결과 42 · 확장 ' + version + note +
+      (pins.examples ? ' · 공개 예제 31 → 500 및 오답 구분 확인' : ''), action: '' };
+  } catch {
+    return probeFailure('python_run_failed', 'IDE의 Python 실행기를 시작하지 못했습니다.', reinstall);
+  }
+}
+
 async function main(args) {
   const [packageDir, ...options] = args;
   const overrides = new Map();
-  for (let i = 0; i < options.length; i += 2) {
-    if (!['--portal-url', '--api-url'].includes(options[i]) || !options[i + 1] || options[i + 1].startsWith('--')) {
-      throw new Error('점검 주소 옵션과 값을 확인하세요.');
+  for (let i = 0; i < options.length; i++) {
+    const key = options[i];
+    if (key === '--verify-settings' && !overrides.has(key)) {
+      overrides.set(key, true);
+      continue;
     }
-    overrides.set(options[i], options[i + 1]);
+    if (!['--portal-url', '--api-url', '--practice'].includes(key) || overrides.has(key) ||
+        !options[i + 1] || options[i + 1].startsWith('--')) {
+      throw new Error('점검 옵션과 값을 확인하세요.');
+    }
+    overrides.set(key, options[++i]);
   }
   if (!packageDir || packageDir.startsWith('--')) throw new Error('설치된 IDE 폴더를 지정하세요.');
+  const practice = overrides.get('--practice') ?? 'native';
+  if (!['native', 'python', 'all'].includes(practice)) throw new Error('--practice는 native, python, all 중 하나를 지정하세요.');
   let defaults;
   try {
-    defaults = JSON.parse(await fs.readFile(path.join(packageDir, 'autograde/runtime-settings.json'), 'utf8'));
+    defaults = JSON.parse(await readPackageFile(await fs.realpath(packageDir), 'autograde/runtime-settings.json'));
   } catch {
-    // Address overrides and both compiler checks still work with a missing settings file.
+    // Explicit addresses and local checks still work with a missing settings file.
   }
-  const service = (kind, setting) => {
-    const address = overrides.get('--' + kind + '-url') ?? defaults?.[setting];
-    if (!address) return networkFailure('missing_url', '배포본 설정에서 점검 주소를 읽을 수 없습니다.',
-      'IDE의 autograde/runtime-settings.json을 확인하거나 --' + kind + '-url로 점검할 주소를 지정하세요.');
-    return checkService(kind, address);
-  };
+  const strict = overrides.has('--verify-settings');
+  const temporary = !strict && Object.entries(settings).some(([kind, key]) => {
+    const override = serviceOrigin(overrides.get('--' + kind + '-url'));
+    return override && override !== serviceOrigin(defaults?.[key]);
+  });
+  if (temporary) console.log('임시 주소 점검 · 설치된 IDE의 기본 주소를 확인하지 않았습니다. 기본 주소와 대조하려면 --verify-settings를 지정하세요.');
+  const endpoints = checkClassroomEndpoints({
+    portal: overrides.get('--portal-url') ?? defaults?.[settings.portal],
+    api: overrides.get('--api-url') ?? defaults?.[settings.api],
+    defaults: strict ? (defaults ?? {}) : undefined,
+  });
 
-  console.log('수업 준비 점검 · 학생 계정 없이 포털, 채점 API, C와 C++을 확인합니다.');
+  const languages = { native: 'C/C++', python: 'Python', all: 'Python과 C/C++' };
+  console.log('수업 준비 점검 · 학생 계정 없이 포털, 채점 API, ' + languages[practice] + ' 실습 환경을 확인합니다.');
   const items = [
-    ['학생 포털', service('portal', 'autograde.studentPortalBaseUrl')],
-    ['채점 API', service('api', 'autograde.serviceBaseUrl')],
-    ['C17', checkCompiler('c')],
-    ['C++17', checkCompiler('cpp')],
+    ['학생 포털', endpoints.then(result => result.portal)],
+    ['채점 API', endpoints.then(result => result.api)],
   ];
+  if (practice !== 'native') items.push(['Python 3.12', checkBundledPython(packageDir)]);
+  if (practice !== 'python') items.push(['C17', checkCompiler('c')], ['C++17', checkCompiler('cpp')]);
   const results = await Promise.allSettled(items.map(([, check]) => check));
   let passed = 0;
   for (const [index, outcome] of results.entries()) {
     const result = outcome.status === 'fulfilled' ? outcome.value :
       { ok: false, code: 'probe_error', detail: '점검을 완료하지 못했습니다.', action: '점검 도구와 실행 환경을 확인하고 다시 실행하세요.' };
     if (result.ok) passed++;
-    console.log(`[${result.ok ? '정상' : '확인 필요'}] ${items[index][0]} · ${result.detail}${result.target ? ' · ' + result.target : ''}`);
+    console.log(`[${result.ok ? '정상' : '확인 필요'}] ${items[index][0]} · ${result.detail}`);
     if (!result.ok) console.log(`  ${result.code} · ${result.action}`);
   }
-  console.log(`수업 준비 상태 · ${passed === items.length ? '준비 완료' : '확인 필요'} (${passed}/${items.length} 정상)`);
+  const summary = temporary ? '임시 주소 점검' : '수업 준비 상태';
+  const completed = temporary ? '점검 통과' : '준비 완료';
+  console.log(`${summary} · ${passed === items.length ? completed : '확인 필요'} (${passed}/${items.length} 정상)`);
   return passed === items.length ? 0 : 2;
 }
 

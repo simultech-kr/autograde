@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{SCRIPT}}'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>가장 긴 연속 수신 기록 · Python 실습 02 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--paper:white;--ink:#17263c;--sub:#516079;--line:#ced8e3;--soft:#eaf0f6;
+--action:#1652c3;--wash:#e7efff;--yes:#006b59;--green:#098471;--cold:#8191aa;--focus:#bc5700;--explain:#fff4da;--brown:#814107}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.65rem);letter-spacing:-.045em;line-height:1.24;margin:8px 0 12px}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+nav,main{width:min(1120px,92%);margin:auto}
+nav,.row,.brand,footer,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{min-height:68px}.brand{font:750 1.18rem system-ui;letter-spacing:-.04em;gap:9px}
+.brand svg{width:30px;color:var(--action)}
+.muted,.foot,footer{color:var(--sub);font-size:.94rem}
+main{padding:clamp(22px,5vh,56px) 0 32px}
+.kicker{color:var(--action);font-weight:700;letter-spacing:.03em;font-size:.92rem}
+.lead{color:var(--sub);font-size:clamp(1rem,2vw,1.17rem)}
+.lead b{color:var(--ink)}
+button,a{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;font-weight:650;touch-action:manipulation}
+a{color:var(--action);display:inline-flex;align-items:center;text-decoration-thickness:1px;text-underline-offset:5px}
+button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 16px}
+button:hover{background:var(--wash);border-color:var(--action)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.switch{display:flex;gap:8px;margin:26px 0 14px;flex-wrap:wrap}
+.switch button{color:var(--sub);font-size:.98rem}
+.switch button[aria-pressed=true],.options button[aria-pressed=true]{background:var(--wash);color:var(--action);border-color:var(--action);box-shadow:inset 0 0 0 1px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(335px,1fr);gap:18px}
+article{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:clamp(18px,2.4vw,30px);min-width:0}
+h2{font-size:1.23rem;line-height:1.4;letter-spacing:-.02em}
+.row{flex-wrap:wrap}
+.key{display:flex;gap:14px;color:var(--sub);font-size:.92rem}
+.key span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--green);border-radius:50%}
+.key span+span:before{background:var(--cold);border-radius:2px}
+#plot{margin:36px 0 49px 32px;display:flex;position:relative;gap:6%;height:clamp(172px,25vh,244px);
+border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding-inline:3%;font-variant-numeric:tabular-nums}
+.axis{position:absolute;left:-36px;width:30px;text-align:right;font-size:.83rem;line-height:1;color:var(--sub);transform:translateY(50%)}
+.threshold{position:absolute;left:0;right:0;bottom:70%;border-top:2px dashed var(--sub)}
+.column{flex:1;min-width:0;position:relative;display:flex;align-items:end;justify-content:center}
+.bar{background:var(--green);border-radius:7px 7px 0 0;position:relative;width:min(100%,70px);color:white}
+.bar.weak{background:var(--cold)}
+.bar span{position:absolute;left:50%;transform:translateX(-50%);top:4px;font-weight:750;font-size:1.12rem}
+.bar.weak span{top:auto;bottom:100%;color:var(--ink);background:var(--paper);padding-inline:3px;line-height:1.45}
+.second{position:absolute;top:calc(100% + 6px);font-size:.93rem;color:var(--sub);white-space:nowrap}
+#trace{font-size:.99rem;min-height:64px;border-radius:10px;padding:10px 13px;background:var(--bg);border:1px solid var(--soft)}
+#trace b{color:var(--yes)}#trace span{display:block;font-variant-numeric:tabular-nums}
+.question{display:flex;flex-direction:column}
+.question h2{margin-top:10px;font-size:clamp(1.3rem,2.15vw,1.62rem)}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 14px}
+.options button{font-size:1.14rem;padding:8px;min-height:54px}
+.options:has(>button:last-child:nth-child(4)){grid-template-columns:repeat(2,1fr)}
+#reply{color:var(--sub);font-size:1rem;padding:8px 0 12px;line-height:1.54}
+#reply[data-kind]{border-radius:9px;padding:10px 12px;background:var(--explain);color:var(--brown)}
+#reply[data-kind=ok]{color:var(--yes);background:var(--bg)}
+#reply b{display:block}
+.controls{display:flex;gap:10px;margin-top:auto;padding-top:18px}
+#again{font-size:.94rem;padding:7px 12px}
+#next{flex:1;background:var(--action);color:white;border-color:transparent}
+#next:hover{filter:brightness(.94)}
+.foot{align-items:flex-start;margin-top:18px;flex-wrap:wrap}
+.foot p{max-width:710px;padding-top:10px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:16px;font-size:.87rem}
+@media(min-width:841px) and (max-height:850px){
+nav{min-height:56px}main{padding-top:22px}.switch{margin-top:15px}article{padding:20px 24px}
+#plot{height:clamp(140px,21vh,177px);margin-block:24px 40px}.options{margin-block:12px}.options button{min-height:48px}}
+@media(max-width:840px){.layout{grid-template-columns:1fr}nav,main{width:min(650px,93%)}.switch{margin-top:18px}
+#plot{height:160px;margin:22px 0 38px 28px}.options{margin:14px 0 6px}.layout{gap:12px}#trace{min-height:0}}
+@media(max-width:480px){.switch button{padding:5px 3px;font-size:.9rem;flex:1}.key{font-size:.83rem}.switch{gap:6px}
+nav{min-height:56px}.brand{font-size:1.05rem;gap:5px}.brand svg{width:24px}article{padding:16px}
+.muted{font-size:.82rem}.foot{gap:0}.second{font-size:.82rem}.bar span{font-size:1rem}.row{gap:4px}
+#plot{height:138px}.question h2{margin-top:4px}.options button{min-height:46px}}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--paper:#182536;--ink:#f1f5ff;--sub:#becce0;--line:#435569;--soft:#35465e;--action:#91bcff;--wash:#203c62;--green:#50cbb1;--cold:#8299b7;--yes:#71efd2;--explain:#46331c;--brown:#ffdaa4;--focus:#ffbd54}.bar,#next{color:#071524}}
+@media(forced-colors:active){.bar,.key span:before{border:2px solid CanvasText}.bar.weak{border-style:dashed}button[aria-pressed=true]{outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header><nav aria-label="수업 정보"><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--paper)" stroke-width="3"/></svg>Autograde</div><div class="muted">연습용 · 점수 미반영</div></nav></header>
+<main>
+<div class="kicker">Python 입문　/　실습 02</div>
+<h1>가장 오래 이어진 신호는 몇&nbsp;초일까요?</h1>
+<p class="lead">매초 측정한 신호가 <b>70 이상</b>이면 수신 성공입니다. 70보다 작으면 연속 기록이 끊깁니다.</p>
+<div class="switch" role="group" aria-label="연습 예제">
+<button type="button" aria-pressed="true">준비 문제</button><button type="button" aria-pressed="false">예제 1</button><button type="button" aria-pressed="false">예제 2</button>
+</div>
+<div class="layout">
+<article aria-labelledby="plot-title">
+<div class="row"><h2 id="plot-title">신호 세기</h2><div class="key" aria-hidden="true"><span>70 이상</span><span>70 미만</span></div></div>
+<div id="plot" role="img"></div>
+<div id="trace"></div>
+</article>
+<article class="question" aria-labelledby="ask">
+<p class="kicker" id="number"></p>
+<h2 id="ask">가장 긴 연속 수신 시간을 고르세요.</h2>
+<div class="options" role="group" aria-labelledby="ask"></div>
+<div role="status" aria-live="polite" aria-atomic="true" id="reply"></div>
+<div class="controls"><button id="again" type="button">다시 풀기</button><button id="next" type="button">다음 예제 →</button></div>
+</article>
+</div>
+<div class="foot"><p>Python으로 풀 때는 <b>longest_run</b> 함수를 완성하세요. 정수 리스트를 받아 가장 긴 시간을 정수로 반환합니다. 공식 제출은 IDE에서 진행합니다.</p>
+<a download="main.py" href="data:text/plain;base64,{{STARTER}}">시작 코드 받기 ↓</a></div>
+<footer>이 파일은 공개 예제만 사용합니다. 선택한 답은 저장하거나 전송하지 않습니다.</footer>
+<noscript>예제를 선택하려면 JavaScript를 지원하는 브라우저에서 이 파일을 열어 주세요.</noscript>
+</main>
+<script>
+"use strict";
+const examples = [
+  {values:[75,80,20,99],seconds:2,run:[1,2,0,1],best:[1,2,2,2],
+   tip:"20이 나온 시점에서 두 구간으로 나눠 보세요.",why:"첫 두 번이 연속 성공입니다. 20에서 기록이 끊기고 99부터 새로 시작합니다."},
+  {values:[75,70,99,62,35],seconds:3,run:[1,2,3,0,0],best:[1,2,3,3,3],
+   tip:"70도 성공입니다. 첫 번째로 70보다 작은 값이 나오는 지점을 찾아보세요.",why:"75, 70, 99가 연속 성공입니다. 62를 만나도 앞의 최고 기록은 유지합니다."},
+  {values:[0,69,15],seconds:0,run:[0,0,0],best:[0,0,0],
+   tip:"70 이상인 값이 한 번이라도 있는지 확인하세요.",why:"세 값이 모두 70 미만이므로 연속해서 성공한 시간은 0초입니다."}
+];
+const select = value => document.querySelector(value);
+const switches = Array.from(document.querySelectorAll(".switch button"));
+const plot = select("#plot");
+const trace = select("#trace");
+const reply = select("#reply");
+const options = select(".options");
+let position = 0;
+function element(tag, text, name) {
+  const e = document.createElement(tag);
+  if (name) e.className = name;
+  e.textContent = text;
+  return e;
+}
+function answer(item, selected, seconds) {
+  for (const b of options.children) b.setAttribute("aria-pressed", String(b === selected));
+  const correct = seconds === item.seconds;
+  reply.dataset.kind = correct ? "ok" : "retry";
+  reply.replaceChildren(element("b", correct ? "맞습니다. " + seconds + "초입니다." : "한 번 더 살펴보세요."),
+    document.createTextNode(correct ? item.why : item.tip));
+  if (correct) {
+    trace.replaceChildren(element("b","매초 달라지는 두 기록"),
+      element("span","현재 연속 시간　" + item.run.join(" → ")),
+      element("span","지금까지 최고　 " + item.best.join(" → ")));
+  } else trace.textContent = "신호 세기　" + item.values.join("　");
+}
+function show(index, focus = false) {
+  position = index;
+  const item = examples[index];
+  switches.forEach((b,i) => b.setAttribute("aria-pressed",String(i === index)));
+  select("#number").textContent = index === 0 ? "준비 문제" : "IDE 연습 예제 " + index + " / 2";
+  select("#next").textContent = index === examples.length - 1 ? "처음으로 ↺" : "다음 예제 →";
+  plot.replaceChildren(element("div","","threshold"));
+  plot.setAttribute("aria-label", switches[index].textContent + "의 초별 신호 세기 " + item.values.join(", "));
+  for (const mark of [100,70,0]) {
+    const label = element("span",String(mark),"axis");
+    label.style.bottom = mark + "%";
+    plot.append(label);
+  }
+  options.replaceChildren();
+  for (const [i,value] of item.values.entries()) {
+    const col = element("div","","column");
+    const bar = element("div","",value >= 70 ? "bar" : "bar weak");
+    bar.style.height = value + "%";
+    bar.append(element("span",String(value)));
+    col.append(bar,element("div",i+1+"초","second"));
+    plot.append(col);
+  }
+  for (let n=0;n<=item.values.length;n++) {
+    const choice = element("button",n+"초");
+    choice.type = "button";
+    choice.setAttribute("aria-pressed","false");
+    choice.addEventListener("click",() => answer(item,choice,n));
+    options.append(choice);
+  }
+  delete reply.dataset.kind;
+  reply.textContent = "첫 측정부터 마지막까지 순서대로 살펴보세요.";
+  trace.textContent = "신호 세기　" + item.values.join("　");
+  if (focus) switches[index].focus();
+}
+switches.forEach((b,i) => b.addEventListener("click",() => show(i)));
+select("#again").addEventListener("click",() => show(position,true));
+select("#next").addEventListener("click",() => show((position+1)%examples.length,true));
+show(0);
+</script>
+</body>
+</html>

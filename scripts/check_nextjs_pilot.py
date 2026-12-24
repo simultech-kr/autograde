@@ -29,6 +29,7 @@ import time
 from urllib.parse import urlencode
 
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+from autograde.domain import utc_iso
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.instructor_web import InstructorWeb
 from autograde.platform_bundle import BundleStore
@@ -45,6 +46,11 @@ WEB_ORIGIN = "http://127.0.0.1:18081"
 API_ORIGIN = "http://127.0.0.1:18080"
 API_PREFIX = "/instructor/api/v1"
 STUDENTS = 25
+
+
+def student_password(number):
+    """Only for the disposable loopback fixture."""
+    return f"synthetic portal password {number}"
 
 
 def require(condition, message):
@@ -167,12 +173,18 @@ class PilotFixture:
         self.portal = CoursePortal(self.services, SECRET, WEB_ORIGIN, API_ORIGIN,
                                    courses=self.courses, instructor=self.instructor)
         self.api = CourseAPI(self.services, SECRET, courses=self.courses)
+        members = self.portal.members.store
+        keys = [f"2026{number:04d}" for number in range(1, STUDENTS + 1)]
+        members.upload_eligibility(COURSE, ("student_key\n" + "\n".join(keys)).encode())
         self.students = []
-        for number in range(1, STUDENTS + 1):
-            key = f"2026{number:04d}"
-            student = self.state.upsert_local_student(student_key=key, auth_subject="local:" + key)
-            self.state.upsert_enrollment(student_id=student.id, course_key=COURSE)
-            self.services[COURSE].set_student_password(student_key=key, password=f"{number:06d}")
+        for number, key in enumerate(keys, 1):
+            account = members.register(key, student_password(number))
+            members.request_course(account, COURSE)
+            issued = members.issue_token(COURSE, key, "activate", actor="synthetic teacher",
+                                         reason="synthetic identity check")
+            account = members.activate_token(account, issued["token"])
+            student = self.state.get_student_by_key(key)
+            require(account["student_id"] == student.id, "student enrollment missing")
             self.students.append((number, student))
         self.release(0, environment_package=environment_package)
         self.release(0, course=OTHER_COURSE)
@@ -202,7 +214,7 @@ class PilotFixture:
 
         entry = visit(web, f"/courses/{COURSE}", operation="login_page")
         logged = visit(web, f"/courses/{COURSE}/login", operation="password_login", method="POST", cookie=cookie(entry),
-                       fields=dict(csrf=csrf(entry), student_key=f"2026{number:04d}", password=f"{number:06d}"))
+                       fields=dict(csrf=csrf(entry), student_key=f"2026{number:04d}", password=student_password(number)))
         claimed = visit(web, f"/courses/{COURSE}/claims", operation="claim", method="POST", cookie=cookie(logged),
                         fields=dict(csrf=csrf(logged), assignment_id=self.assignment(0)))
         match = re.search(rb"<code>(AK1-[A-Z0-9-]+)</code>", claimed["body"])
@@ -278,7 +290,9 @@ class PilotFixture:
         """
         for index in range(1, assignment_count):
             self.release(index)
-        now = self.now + timedelta(minutes=1)
+        # History must already be published at the first read. Match the
+        # canonical UTC precision and publication/receipt checks used by students.
+        now = datetime.now(timezone.utc) - timedelta(microseconds=assignment_count * attempts)
         with self.state._write() as db:
             seeds = [dict(row) for row in db.execute("SELECT * FROM bundle_submission_requests ORDER BY student_id")]
             require(len(seeds) == STUDENTS, "history must follow exactly 25 real admissions")
@@ -293,12 +307,13 @@ class PilotFixture:
                 for index in range(assignment_count):
                     for attempt in range(attempts):
                         sid = f"bsub_pilot_{seed['student_id']:04d}_{index:02d}_{attempt:02d}"
-                        stamp = (now + timedelta(seconds=index * attempts + attempt)).isoformat()
+                        stamp = utc_iso(now + timedelta(microseconds=index * attempts + attempt))
                         if index == 0 and attempt == 0:
                             sid = seed["submission_id"]
                             # The receipt remains byte-for-byte immutable.
-                            db.execute("UPDATE bundle_submission_requests SET state='published' WHERE submission_id=?", (sid,))
-                            stamp = seed["received_at"]
+                            require(receipt["accepted_at"] <= stamp, "synthetic grade predates its receipt")
+                            db.execute("UPDATE bundle_submission_requests SET state='published', updated_at=? WHERE submission_id=?",
+                                       (stamp, sid))
                         else:
                             item = dict(seed, submission_id=sid, assignment_id=self.assignment(index),
                                         idempotency_key=sid, state="published", received_at=stamp, updated_at=stamp)
@@ -343,6 +358,7 @@ class PilotFixture:
 
 
 def main():
+    global WEB_ORIGIN
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--output", type=Path, help="save the sanitized measurement report as JSON")
@@ -350,6 +366,10 @@ def main():
     parser.add_argument("--port", type=int, default=18081)
     options = parser.parse_args()
     require(options.samples >= 1, "samples must be positive")
+    if options.serve:
+        require(1024 <= options.port <= 65535, "use an unprivileged loopback port")
+        # CSRF and the browser must use the same origin on non-default ports.
+        WEB_ORIGIN = f"http://127.0.0.1:{options.port}"
     with tempfile.TemporaryDirectory(prefix="autograde-next-pilot-") as directory, ExitStack() as stack:
         fixture = PilotFixture(Path(directory))
         web = stack.enter_context(serving(fixture.portal, WEB_ORIGIN, options.port if options.serve else 0))

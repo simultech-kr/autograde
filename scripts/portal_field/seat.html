@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 실습 PC 점검 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong lang="en">Autograde</strong>
+  <span>실습실 점검</span>
+  <span class="right">오프라인</span>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Python 실습 PC 점검</h1>
+    <p>이 PC에서 Python 예제를 실행합니다. 프로그램 설치나 로그인이 필요 없습니다.</p>
+  </div>
+  <section aria-label="좌석 선택">
+    <div class="line">
+      <label for="seat">좌석 번호</label>
+      <span id="batch"></span>
+    </div>
+    <form id="check" novalidate autocomplete="off">
+      <input id="seat" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+             aria-describedby="hint seat-error" disabled required>
+      <button class="primary" id="run" disabled>점검 시작</button>
+      <button id="stop" type="button" hidden>중지</button>
+    </form>
+    <p id="hint">강의실에 표시된 좌석 번호만 입력하세요. 학번이나 이름을 입력하지 마세요.</p>
+    <p id="seat-error" role="alert"></p>
+  </section>
+  <section aria-label="점검 결과">
+    <ol>
+      <li>
+        <div><h2>Python 예제 실행</h2><p>자전거 이용 시간 30분, 31분, 41분의 요금 계산</p></div>
+        <span class="state" id="examples">대기</span>
+      </li>
+      <li>
+        <div><h2>새 실행 환경 확인</h2><p>이전 실행의 흔적이 없는지, 한글과 줄바꿈이 맞는지 확인</p></div>
+        <span class="state" id="isolation">대기</span>
+      </li>
+    </ol>
+    <div id="outcome" role="status" aria-live="polite" aria-atomic="true">점검 도구를 여는 중입니다. 이 화면이 계속 보이면 받은 원본 HTML 파일을 Chrome에서 다시 열어 주세요.</div>
+    <div class="actions" id="actions" hidden>
+      <button id="save" class="primary" disabled>결과 파일 저장</button>
+      <button id="reset">다른 좌석 점검</button>
+    </div>
+    <p id="saved" role="status"></p>
+  </section>
+  <aside>
+    <p>결과 파일에는 점검 회차와 좌석 번호, 점검 시각과 소요 시간, 항목별 결과만 담습니다. 자동으로 전송되지 않습니다.</p>
+    <p>학교망 접속, 공식 제출·채점, 로그아웃과 공용 PC 파일 정리는 별도로 확인하세요.</p>
+    <details id="notices"><summary>Python 실행 환경과 오픈소스 고지</summary></details>
+  </aside>
+</main>
+<script type="application/json" id="room">@@ROOM@@</script>
+<script type="application/json" id="runtime">@@RUNTIME@@</script>
+<script>@@CODE@@</script>
+</body>
+</html>

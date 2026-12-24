@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Python 입문 수업 · Autograde 교수자 시연</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#10233e;--muted:#50617a;--line:#d7dfea;--blue:#134fcc;--soft:#eaf2ff;--paper:#fff;--green:#006753;--warn:#944109}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div,main{width:min(1110px,92%);margin:auto}
+header>div,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{justify-content:space-between;padding:15px 0}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.6px}
+svg{width:29px;color:var(--blue)}
+main{padding:28px 0 35px}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.28;letter-spacing:-.04em}
+h2{font-size:1.25rem;margin-bottom:10px}
+h3{font-size:1.04rem}
+p{margin-top:7px;color:var(--muted)}
+.private{font-weight:650;color:var(--warn);font-size:.9rem}
+ul{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;list-style:none;padding:0}
+a,section,details{border:1px solid var(--line);background:var(--paper);border-radius:12px}
+a{padding:17px;display:flex;flex-direction:column;align-items:start;gap:6px;text-decoration:none;color:inherit;height:100%}
+li:first-child a{border-color:var(--blue);background:var(--soft)}
+.topic{font-size:.93rem;color:var(--blue);font-weight:700}
+a strong{margin-bottom:10px;font-size:1.08rem}
+a code{margin-top:auto;font-size:.85rem;color:var(--muted)}
+a:hover{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.path{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+section{padding:22px 24px}
+ol{padding-left:1.3em}ol li{margin-bottom:9px;padding-left:4px}li::marker{color:var(--blue);font-weight:650}
+b,code{font-weight:650}
+code{font:500 .94em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.label{color:var(--blue);font-size:.9rem;font-weight:680}
+.info{padding-top:11px;border-top:1px solid var(--line);font-size:.92rem}
+.pass{color:var(--green);font-weight:700}
+details{margin-top:16px;padding:15px 20px}summary{cursor:pointer;font-weight:650}
+footer{margin-top:16px;color:var(--muted);font-size:.93rem}
+@media(max-width:1030px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.path{grid-template-columns:1fr}section{padding:18px}ul{gap:8px}a{padding:12px}}
+@media(max-width:510px){ul{grid-template-columns:1fr}a{display:grid;grid-template-columns:auto 1fr;column-gap:10px}a code{grid-column:2}a strong{margin:0;font-size:1rem}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1625;--ink:#f2f6ff;--muted:#b6c7de;--line:#40516b;--blue:#93bcff;--soft:#253d65;--paper:#19263b;--green:#74eac1;--warn:#ffd3a0}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--paper)" stroke-width="3"/></svg>Autograde</div>
+<span class="private">교수자 전용 · 정답과 비공개 채점 자료 포함</span>
+</div></header>
+<main>
+<h1>Python 입문 수업 시연</h1>
+<p>처음이라면 반복문으로 시작하세요. <strong>새로 열린 학생 연습 탭만 공유하세요.</strong> 교수자 로그인과 성적 확인은 공유를 중지한 뒤 진행합니다.</p>
+<ul aria-label="실습 주제와 교수자 채점 실행 파일">
+@@CARDS@@
+</ul>
+<div class="path">
+<section>
+<span class="label">학생 화면 · 설치 없이 실행</span>
+<h2>신호가 끊긴 순간 찾기</h2>
+<ol>
+<li><b>반복문</b>을 열고 75, 80, 20, 99 중 세기가 70 이상으로 이어진 가장 긴 시간을 물어보세요.</li>
+<li><b>예제 실행</b>을 누릅니다. 3개 중 2개가 통과합니다. <b>변수 흐름 보기</b>에서 세 번째 신호 이후에도 <code>current</code>가 2인지 확인하세요.</li>
+<li><b>저장</b>을 눌러 첫 답안을 <code>main.py</code>로 받습니다. 수정 전에 오른쪽 순서로 이 파일을 먼저 제출하세요.</li>
+</ol>
+<p class="info">연습은 이 탭에만 남습니다. 학생에게는 <b>student 폴더의 HTML 한 개만</b> 전달하세요.</p>
+</section>
+<section>
+<span class="label">교수자 화면 · Apple Silicon Mac</span>
+<h2>같은 답안으로 채점과 재제출</h2>
+<ol>
+<li>Finder에서 <b>teacher → 02-signal.command</b>를 두 번 클릭합니다. 다른 주제는 위에 표시된 파일을 여세요.</li>
+<li><b>학생 실습 → 브라우저에서 수령하기 → Python 파일 가져오기</b>를 선택합니다. 파일을 확인하고 <b>편집기에 적용 → 답안 제출</b>을 누르세요.</li>
+<li>60점과 힌트를 확인하고 신호가 약할 때만 <code>current</code>를 0으로 돌린 뒤 재제출합니다. <span class="pass">이번 100점 · 이전 최고 60점</span>을 확인하세요.</li>
+</ol>
+<p class="info"><b>결과 분석</b>에서 제출 이력과 학기 정산을 열 수 있습니다. 임시 수업을 닫기 전에 <b>시연 끝내기</b>에서 보관할 파일을 선택하세요.</p>
+</section>
+</div>
+<details>
+<summary>직접 출제한 과제 하나만 학생에게 보내기</summary>
+<p>위의 교수자 실행 파일 중 하나를 열고 <b>과제 소개 → 비밀번호 복사 → 새 과제 작성</b>을 선택하세요. Python의 <code>main.py</code> 한 파일로 풀 수 있는 문제를 만들고, 공개 테스트 중 연습에 쓸 예제를 1개 이상 선택하세요.</p>
+<p>검증 후 공개하고 과제 상세에서 <b>학생용 연습 ZIP 받기</b>를 누릅니다. 압축을 풀어 HTML에 시작 코드와 공개 연습 예제만 있는지 확인하세요. 파일을 직접 전달할 때는 이 ZIP만 보내세요.</p>
+<p><b>학생 포털에 배포</b>를 켜면 수강생은 같은 과제 링크에서 최신 설명이 담긴 ZIP을 받을 수 있습니다. 이 Mac에서 확인하려면 <b>학생 실습 → 학생 웹에서 직접 수령하기</b>에서 모의 학생 990003으로 로그인하고 <b>연습 ZIP 받기</b>를 선택하세요. 시연용 링크는 다른 PC에서 열리지 않습니다.</p>
+<p><b>연습 ZIP 배포 중단</b>을 누르면 새 다운로드가 중단됩니다. 학생이 이미 내려받은 파일은 그대로 남습니다. 문제 설명을 바꾼 뒤에는 학생에게 다시 받도록 안내하세요.</p>
+<p>저장한 답안을 채점하려면 시연 탭에서 새 과제를 선택한 뒤 <b>학생 실습 → 브라우저에서 수령하기 → Python 파일 가져오기</b>로 진행하세요. 직접 만든 과제를 보관하려면 종료 전에 과제 상세의 <b>등록 파일·제출물 다운로드 → 등록 자료 전체</b>에서 교수자용 원본을 받으세요. 이 원본에는 정답이 포함됩니다.</p>
+</details>
+<details>
+<summary>실행 전 준비와 수업을 마치는 방법</summary>
+<p>교수자용 채점에는 Python 3.12 arm64, Git, Docker Desktop과 로컬 Linux 엔진이 필요합니다. ZIP 전체를 쓰기 가능한 새 폴더에 풀고 Docker를 시작하세요. 첫 실행은 동봉한 패키지와 이미지를 확인합니다. 터미널은 수업이 끝날 때까지 열어 둡니다.</p>
+<p><b>시연 끝내기</b>를 누르면 삭제를 확인하기 전에 필요한 파일을 받을 수 있습니다.</p>
+<p><b>작성 중인 코드</b>는 과제별로 <code>main.py</code>를 저장합니다. 여러 과제의 파일 이름이 같으니 과제별 폴더에 보관하세요. 저장해도 제출이나 채점은 진행되지 않습니다.</p>
+<p><b>공식 제출물과 점수</b>는 <b>학기 과제 정산</b>에서 최신 제출 또는 공개 최고점을 선택한 뒤 <b>전체 학생 제출물 ZIP</b>으로 받습니다. 직접 만든 문제와 정답은 교수자용 <b>등록 자료 전체</b>에서 따로 받습니다.</p>
+<p>저장한 파일을 확인한 뒤 임시 수업을 삭제하고 학생 연습 탭에서 <b>실습 종료 → 전체 초기화</b>를 누르세요. 공용 PC에서는 다운로드 폴더와 클립보드도 확인하세요. 채점 이미지와 전용 실행 환경은 다음 시연을 위해 남습니다.</p>
+</details>
+<details>
+<summary>반복문 수정 시연 팁</summary>
+<p>6행 <code>current += 1</code> 끝에서 Enter를 누르고 Backspace로 한 단계 내어 씁니다. <code>else:</code>를 추가한 뒤 그 안에 <code>current = 0</code>을 넣습니다. 최고 기록을 갱신하는 줄은 그대로 둡니다.</p>
+<p>연습 창에서 다시 실행하면 3개가 모두 통과합니다. 두 번째 파일은 <code>main (1).py</code>로 저장될 수 있습니다. 채점 창에서 새 파일을 가져와 적용하고 <b>수정 답안 재제출</b>을 누르세요. 연습 예제 수와 채점 점수는 별도로 계산합니다.</p>
+</details>
+<footer>공유할 때는 학생 연습 탭만 선택하세요. 교수자 계정이나 실제 학생 자료를 입력할 필요가 없습니다.</footer>
+</main>
+</body>
+</html>

@@ -8,3 +8,6 @@ web_public_base_url,https://grade.example.edu:20010
 web_port,18081
 grading_runtime,pilot-local
 bundle_worker_count,4
+instructor_assignment_web_enabled,true
+roster_bootstrap_mode,web
+seed_pilot_courses,false

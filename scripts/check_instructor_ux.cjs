@@ -21,7 +21,9 @@ function find(dir) {
       await page.setViewportSize({width,height:900}); await page.emulateMedia({colorScheme});
       await page.setContent(fs.readFileSync(file,'utf8'));
       await page.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
-      assert.equal(await page.locator('script:not([data-instructor-enhancement])').count(),0);
+      assert.equal(await page.locator('script:not([data-instructor-enhancement],[data-instructor-case-table])').count(),0);
+      assert.equal(await page.locator('script[data-instructor-case-table]').count(),
+        await page.locator('details[data-case-batch]').count());
       const metrics=await page.evaluate(()=>({
         width:innerWidth,document:document.documentElement.scrollWidth,
         cells:[...document.querySelectorAll('.cell-value')].filter(n=>n.scrollWidth>n.clientWidth+1).length,
@@ -37,8 +39,13 @@ function find(dir) {
     await page.setViewportSize({width:320,height:900});
     await page.setContent(fs.readFileSync(files.find(f=>f.endsWith('ux-catalog.html')),'utf8'));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    await page.keyboard.press('Tab');
-    assert.equal(await page.locator(':focus').getAttribute('id'),'course_key');
+    for (const selector of ['a.skip-link[href="#main-content"]', 'a.instructor-brand[href="/instructor"]', '#course_key']) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator(selector + ':focus').count(), 1, 'Tab reaches ' + selector);
+    }
+    await page.locator('a.skip-link').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('main#main-content:focus').count(), 1);
     console.log(`${checks} server-rendered viewport/theme checks and forced-colors/keyboard check passed`);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

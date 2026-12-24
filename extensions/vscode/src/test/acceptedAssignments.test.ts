@@ -10,8 +10,9 @@ let pick = 0;
 let choice: string | undefined;
 let afterPick: (() => void) | undefined;
 let messages: string[] = [];
+let detail = "";
 const stub = { window: {
-  showQuickPick: async (items: unknown[]) => { afterPick?.(); return items[pick]; },
+  showQuickPick: async (items: {detail: string}[]) => { afterPick?.(); detail = items[pick]?.detail ?? ""; return items[pick]; },
   showInformationMessage: async (message: string) => { messages.push(message); return choice; },
 } };
 loader._load = function(name, parent, main) { return name === "vscode" ? stub : original.call(this, name, parent, main); };
@@ -35,11 +36,14 @@ test("catalog is metadata only and does not normalize history entries into autho
 test("current selection opens existing files; other available assignment requests fresh claim only after confirmation", async () => {
   const events: string[] = [];
   const client = { getBaseUrl: () => "https://grade.example.edu", tokens: { getSessionGeneration: () => 1 },
-    getAcceptedAssignmentCatalog: async () => parseAcceptedAssignments({ assignments: [current, other] }) } as unknown as AutogradeClient;
+    getAcceptedAssignmentCatalog: async () => parseAcceptedAssignments({ assignments: [{...current,course_name:"Python 입문 · 1분반"}, other] }) } as unknown as AutogradeClient;
   pick = 0; choice = undefined; afterPick = undefined; messages = [];
   const show = () => showAcceptedAssignments(client, async id => { events.push(`open:${id}`); }, async () => { events.push("claim"); });
   await show(); assert.deepEqual(events, ["open:a"]);
+  assert.match(detail, /^Python 입문 · 1분반 · 수락 .*한국 시간\)$/);
+  assert.ok(!detail.includes("course"));
   pick = 1; await show(); assert.deepEqual(events, ["open:a"]);
+  assert.match(detail, /^course · 수락 /);
   choice = "새 수령 코드 입력"; await show(); assert.deepEqual(events, ["open:a", "claim"]);
 });
 

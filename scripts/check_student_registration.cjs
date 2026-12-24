@@ -2,8 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require('../.cache/code-oss/node_modules/playwright');
-const origin = new URL(process.argv[2] || 'http://127.0.0.1:18183');
+const {chromium} = require(process.argv[3] || '../.cache/code-oss/node_modules/playwright');
+const origin = new URL(process.argv[2] || 'http://127.0.0.1:18081');
 assert.equal(origin.protocol, 'http:');
 assert.equal(origin.hostname, '127.0.0.1');
 assert.ok(!origin.username && !origin.password && origin.pathname === '/' && !origin.search);
@@ -26,11 +26,15 @@ async function layout(page, name) {
         const r = e.getBoundingClientRect();
         return r.width && r.height && (r.left < -1 || r.right > innerWidth + 1);
       }).length,
-      small: [...document.querySelectorAll('input:not([type=hidden]),select,button')].filter(e => e.getBoundingClientRect().height < 44).length,
+      small: [...document.querySelectorAll('input:not([type=hidden]),select,button')]
+        // The enclosing label is part of a checkbox's clickable target.
+        .map(e => ({name:e.name, type:e.type,
+          height:(e.type === 'checkbox' && e.closest('label') || e).getBoundingClientRect().height}))
+        .filter(control => control.height < 44),
     }));
     assert.equal(measured.overflow, false, name + ': overflow');
     assert.equal(measured.clipped, 0, name + ': clipped');
-    assert.equal(measured.small, 0, name + ': small controls');
+    assert.deepEqual(measured.small, [], name + ': small controls');
     await page.screenshot({path: path.join(output, `${name}-${colorScheme}-${width}.png`), fullPage: true});
     layouts.push({name, colorScheme, width, passed: true});
   }
@@ -69,7 +73,7 @@ async function layout(page, name) {
   assert.match(await instructor.locator('body').innerText(), /아직 명단을 변경하지 않았습니다/);
   await instructor.locator('[name=confirm]').check();
   await instructor.getByRole('button', {name: '검토한 명단 반영', exact: true}).click();
-  await instructor.getByRole('link', {name: '가입·수강 명단 확인', exact: true}).click();
+  await instructor.getByRole('link', {name: '명단 관리로 돌아가기', exact: true}).click();
   assert.match(await instructor.locator('body').innerText(), /본인 확인 코드 입력 필요/);
   await instructor.locator('form[action$="/registrations/code"] [name=student_key]').fill(studentKey);
   await instructor.locator('form[action$="/registrations/code"] [name=reason]').fill('Synthetic browser student identity confirmed');
@@ -80,21 +84,22 @@ async function layout(page, name) {
   await page.locator('form[action="/student/activate"] [name=token]').fill(activation);
   await page.getByRole('button', {name: '계정 활성화', exact: true}).click();
   await instructor.goto(origin.origin + course + '/instructor/registrations');
-  assert.match(await instructor.locator('body').innerText(), /명단 일치 · 연결 완료/);
+  assert.match(await instructor.locator('body').innerText(), /명단 일치로 연결 처리됨/);
   checks.push('instructor reviews roster impact, confirms upload and issues an identity-bound single-use activation code');
   await layout(instructor, 'roster-matched');
   await page.getByRole('link', {name: '명단 연결 상태 새로고침'}).click();
   assert.match(await page.locator('body').innerText(), /수강 중/);
   await layout(page, 'account-matched');
   await page.getByRole('link', {name: '내 수업 열기', exact: true}).click();
-  await page.getByRole('link', {name: '과제 받기', exact: true}).click();
+  await page.locator('[data-privacy-later]').click();
+  await page.locator('nav a[href="/courses/come2201/assignments"]').click();
   await page.locator('input[name=assignment_id]').first().check();
   await page.getByRole('button', {name: '선택한 실습 수령 코드 발급'}).click();
   assert.match(await page.locator('body').innerText(), /AK1-/);
   checks.push('same common session opens matched course and issues assignment claim code');
   await page.goto(origin.origin + '/student/account');
   await page.getByRole('button', {name: '로그아웃', exact: true}).click();
-  await page.getByRole('link', {name: '로그인', exact: true}).click();
+  await page.waitForURL('**/student');
   await layout(page, 'member-login');
   await page.locator('[name=student_key]').fill(studentKey);
   await page.locator('[name=password]').fill(password);
@@ -102,21 +107,17 @@ async function layout(page, name) {
   await page.waitForURL('**/student/account');
   assert.match(await page.locator('body').innerText(), /수강 중/);
   checks.push('logout clears member access and account password logs back into SQLite enrollment');
-  const legacy = await browser.newContext();
-  await legacy.route('**/*', route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
-  const old = await legacy.newPage();
-  await old.goto(origin.origin + course);
-  await old.locator('[name=student_key]').fill('20260001');
-  await old.locator('[name=password]').fill('000001');
-  await old.getByRole('button', {name: '과제 확인', exact: true}).click();
-  await old.getByRole('link', {name: '기존 학생 · 회원 계정 만들기'}).click();
-  assert.equal(await old.locator('[name=student_key]').count(), 0);
-  await layout(old, 'legacy-activation');
-  await old.locator('[name=password]').fill(password);
-  await old.getByRole('button', {name: '회원 계정 만들기', exact: true}).click();
-  await old.waitForURL('**/student/account');
-  assert.match(await old.locator('body').innerText(), /20260001/);
-  checks.push('legacy course password proves existing identity before common-account activation');
+  const direct = await browser.newContext();
+  await direct.route('**/*', route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  const entry = await direct.newPage();
+  await entry.goto(origin.origin + course);
+  await entry.locator('[name=student_key]').fill(studentKey);
+  await entry.locator('[name=password]').fill(password);
+  await entry.getByRole('button', {name: '과제 확인', exact: true}).click();
+  await entry.locator('input[name=assignment_id]').first().waitFor({state: 'attached'});
+  await entry.goto(origin.origin + '/student/account');
+  assert.match(await entry.locator('body').innerText(), new RegExp(studentKey));
+  checks.push('a course link uses the same activated membership and opens the common account');
   assert.deepEqual(failures, []);
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({status: 'passed', synthetic_data_only: true,
     checks, layouts, page_errors: failures}, null, 2) + '\n');

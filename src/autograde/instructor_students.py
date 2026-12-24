@@ -10,7 +10,7 @@ from .student_registration import StudentRegistration
 
 FILTERS = (
     ('all', '전체'), ('needs_action', '확인 필요'), ('ready', '회원 수령 준비됨'),
-    ('legacy', '기존 수업 로그인'), ('no_account', '회원 미가입'),
+    ('no_account', '회원 미가입'),
     ('unverified', '본인 확인 대기'), ('roster_missing', '허용 명단 없음'),
     ('inactive', '계정·수강 중지'), ('pending', '수강 신청 대기'),
 )
@@ -19,7 +19,6 @@ FILTERS = (
 def access_status(row, course_status='active'):
     """Explain readiness without changing grants or inferring unverified identity.
 
-    A common account and a six-digit course password are independent credentials.
     Roster removal alone never revokes an existing enrollment. Readiness does not
     promise that an assignment is published or that its claim window is open.
     """
@@ -28,7 +27,6 @@ def access_status(row, course_status='active'):
     credential_ready = course_status == 'active' and active_enrollment and row['has_password'] and not locked
     member_ready = bool(credential_ready and row['account_active'] == 1 and row['verified']
                         and row['account_student_id'] == row['student_id'])
-    legacy_ready = bool(credential_ready and row['has_course_pin'])
     if course_status == 'preparation':
         label, reason, action = '수업 준비 중', '수업 운영을 시작하면 학생이 과제를 수령할 수 있습니다.', 'course'
     elif course_status != 'active':
@@ -41,14 +39,6 @@ def access_status(row, course_status='active'):
         label, reason, action = '인증 잠금', '반복된 인증 실패로 잠겼습니다. 잠금 해제 시각을 확인한 뒤 재시도하세요.', 'credential'
     elif member_ready:
         label, reason, action = '회원 수령 준비됨', '회원 로그인 후 이 수업에서 과제를 선택할 수 있습니다.', 'enrollment'
-    elif legacy_ready:
-        label, reason, action = '기존 수업 로그인 가능', '학번·수업 전용 비밀번호로 수령할 수 있습니다. 회원 계정 상태와 별도입니다.', 'enrollment'
-        if row['account_active'] == 0:
-            reason += ' 공통 회원 로그인은 중지되어 있으므로 운영자 확인이 필요합니다.'
-        elif row['account_active'] == 1 and not row['verified']:
-            reason += ' 회원 방식으로 이용하려면 본인 확인을 완료해야 합니다.'
-        elif row['account_active'] == 1 and row['account_student_id'] != row['student_id']:
-            reason += ' 기존 수업 로그인 후 회원 계정을 연결해야 합니다.'
     elif row['account_active'] == 0:
         label, reason, action = '회원 계정 중지', '회원 로그인이 중지되었습니다. 운영자에게 공통 계정 상태 확인을 요청하세요.', 'operator'
     elif row['account_active'] is None:
@@ -58,9 +48,9 @@ def access_status(row, course_status='active'):
         if not (row['eligible'] or active_enrollment):
             reason, action = '먼저 수강 허용 명단에 학번을 등록한 뒤, 본인 확인 코드를 발급하세요.', 'roster'
     elif row['enrollment_id'] is not None and not row['has_password']:
-        label, reason, action = '수업 인증 미설정', '수강 기록은 있으나 수업 인증 정보가 없습니다. 수강 상세에서 비밀번호를 설정하세요.', 'credential'
+        label, reason, action = '수업 인증 미설정', '수강 기록과 회원 인증 연결을 운영자에게 확인 요청하세요.', 'operator'
     elif row['student_id'] is not None and row['account_student_id'] != row['student_id']:
-        label, reason, action = '회원·학생 연결 확인', '가입 계정과 기존 학생 기록이 연결되지 않았습니다. 학생이 기존 수업 로그인 후 회원 계정을 연결해야 합니다.', 'enrollment' if row['enrollment_id'] else 'operator'
+        label, reason, action = '회원·학생 연결 확인', '회원 계정과 수강 기록이 일치하지 않습니다. 운영자에게 학생 정보 확인을 요청하세요.', 'operator'
     elif not row['eligible']:
         label, reason, action = '허용 명단 확인 필요', '가입·신청은 되었으나 교수자가 등록한 허용 명단에 없습니다.', 'roster'
     elif not row['request_status']:
@@ -68,14 +58,14 @@ def access_status(row, course_status='active'):
     else:
         label, reason, action = '수강 연결 확인 필요', '명단과 본인 확인 상태를 확인하고 학생에게 수업을 다시 선택하도록 안내하세요.', 'roster'
     return {'label': label, 'reason': reason, 'action': action,
-            'member_ready': member_ready, 'legacy_ready': legacy_ready,
-            'needs_action': not (member_ready or legacy_ready), 'locked': locked}
+            'member_ready': member_ready,
+            'needs_action': not member_ready, 'locked': locked}
 
 
 def _matches(row, status, selected):
     return {
         'all': True, 'needs_action': status['needs_action'], 'ready': status['member_ready'],
-        'legacy': status['legacy_ready'], 'no_account': row['account_active'] is None,
+        'no_account': row['account_active'] is None,
         'unverified': row['account_active'] == 1 and not row['verified'],
         'roster_missing': not row['eligible'],
         'inactive': row['account_active'] == 0 or row['student_active'] == 0 or row['enrollment_active'] == 0,
@@ -87,7 +77,7 @@ def _action(base, row, status, *, read_only=False):
     entry = base + '/students/entry/' + str(row['enrollment_id']) if row['enrollment_id'] else None
     code = base + '/registrations?' + urlencode({'student_key': row['student_key']}) + '#identity-code'
     action = status['action']
-    if action in {'enrollment', 'credential'} and entry:
+    if entry and action in {'enrollment', 'credential', 'signup', 'operator'}:
         return f'<a class="ui-action secondary roster-row-action" href="{entry}">학생 관리<span aria-hidden="true"> →</span></a>'
     if action == 'verify' and not read_only:
         return f'<a class="ui-action secondary roster-row-action" href="{escape(code, quote=True)}">본인 확인 코드 발급</a>'
@@ -128,9 +118,7 @@ def overview(web, course, values):
     read_only = bool(web.principal and web.principal.read_only)
     editable = course['status'] != 'archived' and not read_only
     show_results = can_view_student_results(web, course)
-    ready = sum(not status['needs_action'] for _, status in statuses)
-    member_ready = sum(status['member_ready'] for _, status in statuses)
-    legacy_only = sum(status['legacy_ready'] and not status['member_ready'] for _, status in statuses)
+    ready = sum(status['member_ready'] for _, status in statuses)
     needs_action = sum(status['needs_action'] for _, status in statuses)
     body = '<div class="roster-intro"><div><p class="ui-muted">가입부터 수강 연결까지, 학생별 준비 상태를 확인하세요.</p></div>'
     body += '<div class="ui-toolbar roster-primary-actions" aria-label="수강생 관리 작업">'
@@ -143,7 +131,7 @@ def overview(web, course, values):
     body += '</div></div>'
     body += '<dl class="ui-metrics roster-metrics" aria-label="수강생 현황">'
     body += (f'<div><dt>전체 학생</dt><dd>{len(rows)}<span>명</span><small>명단·신청·수강 기록 기준</small></dd></div>'
-             f'<div><dt>수령 준비 완료</dt><dd>{ready}<span>명</span><small>회원 {member_ready}명 · 기존 수업 로그인 {legacy_only}명</small></dd></div>'
+             f'<div><dt>수령 준비 완료</dt><dd>{ready}<span>명</span><small>본인 확인과 수강 연결 완료</small></dd></div>'
              f'<div data-tone="warning"><dt>확인 필요</dt><dd>{needs_action}<span>명</span><small>가입·본인 확인·수강 상태 점검</small></dd></div></dl>')
     body += '<div class="ui-panel roster-list-panel"><div class="roster-list-heading"><h3>수강생 목록</h3>'
     body += f'<p role="status">검색 결과 {len(filtered)}명 · {page}페이지</p></div>'
@@ -168,14 +156,13 @@ def overview(web, course, values):
         enrollment = ('미수강' if row['enrollment_id'] is None else '수강 중지' if not row['enrollment_active']
                       else '학생 이용 중지' if row['student_active'] == 0 else '수강 중')
         application = {'pending': '신청 대기', 'matched': '연결 처리됨', None: '신청 없음'}[row['request_status']]
-        credential = '전용 비밀번호 설정됨' if row['has_course_pin'] else '수업 인증 설정됨' if row['has_password'] else '수업 인증 없음'
         membership = '<span class="roster-enrollment">' + enrollment + '</span><span class="ui-muted roster-member">' + member + '</span>'
-        tone = ('success' if status['member_ready'] else 'info' if status['legacy_ready'] else
+        tone = ('success' if status['member_ready'] else
                 'error' if status['locked'] or row['student_active'] == 0 or row['enrollment_active'] == 0 or row['account_active'] == 0 else 'warning')
         info = '<span class="ui-badge" data-tone="' + tone + '">' + status['label'] + '</span>'
         info += '<details class="roster-state-details"><summary>상태 상세</summary><p>' + status['reason'] + '</p><dl>'
         info += '<div><dt>허용 명단</dt><dd>' + ('포함' if row['eligible'] else '없음') + '</dd></div>'
-        info += '<div><dt>수강 신청</dt><dd>' + application + '</dd></div><div><dt>수업 인증</dt><dd>' + credential + '</dd></div></dl>'
+        info += '<div><dt>수강 신청</dt><dd>' + application + '</dd></div></dl>'
         if row['account_active'] == 1 and row['student_id'] is not None and row['account_student_id'] != row['student_id']:
             info += '<p>학생 기록 연결 필요</p>'
         if row['enrollment_active'] == 1 and not row['eligible']:

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{{script}}'; base-uri 'none'; form-action 'none'">
+<title>마감 직전의 재제출 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172b46;--sub:#48627d;--line:#cad8e6;--paper:white;--blue:#164fae;--bg:#f4f7fb;--pale:#e5efff}
+body{margin:0;font:16px/1.6 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header div,main{margin:auto;width:min(1156px,93vw)}
+header div,.bar,footer{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+header div{min-height:60px;padding-block:8px}
+header strong{font-size:19px;letter-spacing:-.04em}header i{font:700 17px monospace;color:var(--blue);padding-right:9px}
+header span,footer span,figcaption,small{font-size:14px;color:var(--sub)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin:22px 0 20px}
+button{font:inherit;color:var(--ink);background:var(--paper);font-weight:600;border:1px solid var(--line);border-radius:7px;padding:9px 16px;min-height:44px;cursor:pointer}
+button:hover{background:var(--pale)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+nav button{border:0;border-radius:0;border-bottom:3px solid var(--line);padding:10px 2px;background:transparent;color:var(--sub)}
+nav button[aria-current]{color:var(--blue);border-bottom-color:var(--blue);background:var(--pale)}
+nav b{font-size:13px;margin-right:9px;font-variant-numeric:tabular-nums}
+.bar strong{font-size:14px;font-weight:700;letter-spacing:.03em;color:var(--blue)}
+#size{padding:6px 15px;font-size:14px}
+h1{font-size:clamp(1.6rem,3.3vw,2.35rem);line-height:1.28;letter-spacing:-.045em;margin:8px 0}
+p{color:var(--sub);margin:0 0 20px;font-size:1.05rem}
+figure{margin:0}
+.screen{display:grid;background:var(--paper);border:1px solid var(--line);padding:clamp(8px,1.5vw,17px);border-radius:10px;min-height:clamp(220px,30vw,350px);align-items:center;justify-items:center}
+img{display:block;max-width:100%;height:auto}
+.compact{min-height:0}
+.transcript{margin:0 0 12px;color:var(--blue);font-weight:650}
+.mobile .wide,main:not(.mobile) .narrow{display:none}
+figcaption{margin-top:9px}
+.cohort{display:grid;gap:15px;grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+.cohort div{padding:8px 16px;border-left:3px solid var(--line);font-size:14px;color:var(--sub)}
+.cohort div:first-child{border-color:var(--blue)}.cohort b{display:block;font-size:22px;color:var(--ink)}
+footer{margin:19px auto 12px;border-top:1px solid var(--line);padding-block:15px}
+footer div{display:flex;gap:8px}#next{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+small{display:block;padding-bottom:18px}
+@media(prefers-color-scheme:dark){:root{--paper:#15263c;--sub:#b2c7de;--ink:#eff5ff;--line:#47617e;--bg:#0e1b2e;--pale:#18375c;--blue:#95c4ff}}
+@media(max-width:700px){
+nav{margin:12px 0}nav button{font-size:13px}nav b{display:block;margin:0}header span{font-size:12px}
+header div{gap:6px}header strong{font-size:16px}p{font-size:15px;margin-bottom:12px}
+.bar strong{font-size:13px}#size{padding:4px 8px;font-size:13px}
+footer div{width:100%}footer div button{flex:1}
+.cohort{gap:5px}.cohort div{padding:5px 6px;font-size:12px}.cohort b{font-size:18px}
+}
+@media print{header,nav,.bar,footer,.narrow{display:none!important}article[hidden],article,.wide{display:block!important}article{break-after:page}body{background:white;color:black}}
+</style></head>
+<body>
+<header><div><strong><i aria-hidden="true">&gt;_</i>Autograde</strong><span>Python 입문 수업 · 합성 수업 기록</span></div></header>
+<main>
+<nav aria-label="시연 장면">
+<button aria-current="step"><b>01</b>접수</button>
+<button><b>02</b>교수자</button>
+<button><b>03</b>마감</button>
+<button><b>04</b>점수</button>
+<button><b>05</b>분반</button>
+</nav>
+<div class="bar"><strong id="role">학생 화면</strong><button id="size" type="button">모바일 화면 보기</button></div>
+<article>
+<h1>수정한 답안이 접수됐나요?</h1>
+<p>자전거 대여료 계산 문제에서 60점을 받은 학생이 코드를 고쳐 다시 제출했습니다. 접수번호와 시각이 생기고, 이번 점수는 채점이 끝날 때까지 미확정으로 표시됩니다.</p>
+<figure><div class="screen"><img class="wide" src="{{student-queued-1280}}" alt="버전 2 공식 제출 접수 완료, 채점 대기, 이전 최고점 60점"><img class="narrow" src="{{student-queued-360}}" alt="모바일에서 확인한 버전 2 접수 시각과 이전 최고점 60점"></div>
+<figcaption>학생은 답안을 다시 보내지 않고 이 화면에서 결과를 기다립니다.</figcaption></figure>
+</article>
+<article hidden>
+<h1>교수자는 어느 학생이 기다리는지 알 수 있나요?</h1>
+<p>과제를 선택하면 대기 중인 답안과 채점 중인 답안이 구분됩니다. 진행 건수가 바뀌어도 읽고 있는 학생 목록은 그대로 유지됩니다.</p>
+<figure><div class="screen compact"><img class="wide" src="{{faculty-queued-1280}}" alt="교수자 채점 진행 현황에서 1건 대기, 0건 채점 중"><img class="narrow" src="{{faculty-queued-360}}" alt="모바일에서 대기 중인 1건의 목록 열기"></div>
+<figcaption>포털의 ‘대기·채점 중’ 버튼을 누르면 해당 과제에서 기다리는 학생들만 모아 볼 수 있습니다.</figcaption></figure>
+</article>
+<article hidden>
+<h1>기다리는 사이에 마감 시각이 지났습니다.</h1>
+<p>마감 전에 접수된 답안은 계속 채점합니다. 학생에게는 마감 전 접수 사실과 이번 제출의 처리 단계가 함께 보입니다.</p>
+<figure><div class="screen"><img class="wide" src="{{student-after-deadline-1280}}" alt="마감 전 공식 제출 접수 완료, 채점 중, 점수 미확정"><img class="narrow" src="{{student-after-deadline-360}}" alt="모바일에서 마감 전 접수 완료와 채점 진행 확인"></div>
+<figcaption>이 장면을 확인하기 위해 시험 환경에서 채점 시작과 실행을 잠시 지연했습니다. 화면의 경과 시간은 예상 대기 시간이 아닙니다.</figcaption></figure>
+</article>
+<article hidden>
+<h1>이번 제출은 100점, 이전 최고점은 60점입니다.</h1>
+<p>이번 답안의 채점 결과가 공개됐습니다. 학생은 이전 시도와 비교하고 평가 항목을 열어 어떤 부분을 고쳤는지 확인할 수 있습니다.</p>
+<figure><div class="screen"><img class="wide" src="{{student-published-1280}}" alt="최신 100점과 이전 최고 60점을 나란히 표시"><img class="narrow" src="{{student-published-360}}" alt="모바일로 확인한 최신 100점과 이전 최고 60점"></div>
+<figcaption>교수자는 ‘최신 결과 반영’으로 명단을 갱신하고 테스트별로 실패에서 통과로 바뀐 학생을 확인합니다.</figcaption></figure>
+</article>
+<article hidden>
+<h1>40명이 한꺼번에 제출하면 어떻게 보일까요?</h1>
+<p>별도의 합성 수업에서 40명이 첫 답안을 낸 직후의 기록입니다. 건수는 학생마다 가장 최근에 제출한 답안으로 계산합니다.</p>
+{{class-counts}}
+<figure><div class="screen compact"><img src="{{faculty-class}}" alt="교수자 화면에서 채점 대기와 진행 건수, 가장 오래된 답안의 접수 후 경과 시간을 볼 수 있습니다."></div>
+<figcaption>교수자는 진행 중인 학생의 명단을 열어 확인할 수 있습니다. 이 수업에서는 40명 모두 수정 답안까지 제출했습니다.</figcaption></figure>
+<h2>두 차례 제출 후 학기 정산</h2>
+<div class="cohort"><div>제출 학생<b>40명</b></div><div>접수와 채점<b>각 80건</b></div><div>미제출 학생<b>3명</b></div></div>
+<p>처음부터 제출하지 않은 학생 3명도 성적표와 제출물 ZIP의 명단에서 확인했습니다.</p>
+</article>
+<footer><span id="counter" role="status">1 / 5</span><div><button id="prev" disabled>이전</button><button id="next">다음 장면 →</button></div></footer>
+<small>2026년 12월 16일 · R9.2 시험판에서 캡처한 화면입니다. 이미지 안의 버튼은 시연용입니다. 키보드의 왼쪽·오른쪽 방향키로도 이동할 수 있습니다.</small>
+</main>
+<script>
+const steps = Array.from(document.querySelectorAll("nav button"));
+const cards = Array.from(document.querySelectorAll("article"));
+const get = id => document.getElementById(id);
+let index = 0;
+let narrow = matchMedia("(max-width: 700px)").matches;
+function show(i) {
+  index = Math.max(0, Math.min(i, cards.length - 1));
+  cards.forEach((card, n) => {
+    card.hidden = n !== index;
+    if (n === index) steps[n].setAttribute("aria-current", "step");
+    else steps[n].removeAttribute("aria-current");
+  });
+  get("role").textContent = ["학생 화면", "교수자 화면", "학생 화면", "학생 화면", "교수자 화면 · 40명 동시 제출"][index];
+  get("size").hidden = index === cards.length - 1;
+  document.querySelector("main").classList.toggle("mobile", narrow);
+  get("size").textContent = narrow ? "PC 화면 보기" : "모바일 화면 보기";
+  get("counter").textContent = (index + 1) + " / " + cards.length + " · " + steps[index].lastChild.textContent;
+  get("prev").disabled = index === 0;
+  get("next").textContent = index === cards.length - 1 ? "처음으로" : "다음 장면 →";
+}
+function go(i) {
+  show(i);
+  window.scrollTo(0, 0);
+}
+steps.forEach((button,n) => button.onclick = () => go(n));
+get("size").onclick = () => { narrow = !narrow; show(index); };
+get("prev").onclick = () => go(index - 1);
+get("next").onclick = () => go((index + 1) % cards.length);
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+  e.preventDefault();
+  go(index + (e.key === "ArrowLeft" ? -1 : 1));
+  steps[index].focus();
+});
+show(0);
+</script></body></html>

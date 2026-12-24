@@ -8,7 +8,7 @@ import re
 import sqlite3
 import tarfile
 
-from . import python_web_policy, student_course_identity
+from . import python_web_policy
 from .platform_auth import new_public_id
 from .platform_bundle import BUNDLE_MANIFEST_NAME, BUNDLE_SCHEMA, BundleError, BundleFile, BundleMetadata
 from .platform_service import PlatformAPIError
@@ -115,7 +115,7 @@ def _authorize(portal, course, cookies, form):
             raise PlatformAPIError(401, 'login_required', '로그인이 만료되었습니다. 다시 로그인하세요.') from exc
         _, session = portal._session(course, cookies)
         credential = session.credential
-        if (not session.member_session or credential.course_key != course
+        if (credential.course_key != course
                 or credential.student_id != account['student_id'] or not account['verified']):
             raise PlatformAccessDenied()
         if not hmac.compare_digest(session.csrf.encode(), form['csrf'].encode()):
@@ -125,13 +125,10 @@ def _authorize(portal, course, cookies, form):
         with portal.members.lock:
             if portal.members.sessions.get(login) is not member or member.expires <= portal.clock():
                 raise PlatformAccessDenied()
-        if '_course_credentials' in account:
-            student_course_identity.validate_in_connection(db, account)
-        else:
-            portal.members.store._current(db, account)
-            if not db.execute("SELECT 1 FROM student_accounts WHERE student_id=? AND student_key=? AND verified=1",
-                              (credential.student_id, credential.student_key)).fetchone():
-                raise PlatformAccessDenied()
+        portal.members.store._current(db, account)
+        if not db.execute("SELECT 1 FROM student_accounts WHERE student_id=? AND student_key=? AND verified=1",
+                          (credential.student_id, credential.student_key)).fetchone():
+            raise PlatformAccessDenied()
         validate_credential(db, credential)
         if not db.execute("""SELECT 1 FROM admin_courses WHERE course_key=?
                 AND auth_revision=? AND status='active'""", (course, session.course_revision)).fetchone():

@@ -6,6 +6,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 
 import { submissionLabel, submissionTime } from "./learningJourney";
+import { historyReceipt } from "./submissionHistory";
 import {
   ApiError,
   AutogradeClient,
@@ -77,6 +78,7 @@ import { startAssignment, type AssignmentStartAction } from "./assignmentStart";
 import { revealAssignmentFolder } from "./assignmentFolderView";
 import { containsPath, courseDirectory, freshAssignmentPath, preferredSubmissionRoot, requireAuthorizedActiveAssignment, validateExistingAssignment } from "./assignmentWorkspace";
 import { saveAssignmentDocuments } from "./submissionPreflight";
+import { isPythonDownloadCopy, reviewPythonDownloads } from "./pythonSubmission";
 import { SubmissionResultMonitor, type ResultScope } from "./submissionResultMonitor";
 import { DownloadDiagnostic, DownloadFailure, stageLabels } from "./downloadDiagnostic";
 import { clearDownloadDiagnostic, rememberDownloadDiagnostic, showDownloadDiagnostic } from "./downloadDiagnosticPanel";
@@ -101,6 +103,7 @@ import { learningCheckpointLabel, sameLearningScope, type LearningCheckpointStat
 import { resolveUnsavedSharedExit } from "./sharedExitDecision";
 import { ServerDownloadsView, SERVER_DOWNLOADS_COMMAND } from "./serverDownloadsView";
 import { LocalPracticeView, LOCAL_PRACTICE_COMMAND } from "./localPracticeView";
+import { PythonImportView, PYTHON_IMPORT_COMMAND } from "./pythonImportView";
 import { practiceDocumentPath } from "./localPracticeWorkspace";
 import { CLOSE_REMOTE_PRACTICE_COMMAND, REMOTE_LEARNING_COMMAND } from "./remoteLearning";
 import { RemoteLearningView } from "./remoteLearningView";
@@ -262,6 +265,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return accepted.find(item => item.id === selectedId) ?? (accepted.length === 1 ? accepted[0] : undefined);
   };
   let serverDiscovery: ServerDiscoveryController | undefined;
+  const discoveryMachineSetting = <T>(key: string): T | undefined => {
+    const setting = vscode.workspace.getConfiguration("autograde").inspect<T>(key);
+    // Downloaded workspaces cannot nominate a trusted institution or enable discovery.
+    return setting?.globalValue ?? setting?.defaultValue;
+  };
   const learningHome = new LearningHomeView(() => ({
     authenticated: authenticationUiState,
     trusted: vscode.workspace.isTrusted,
@@ -279,7 +287,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     sessionNeedsRestart: Boolean(sharedSession?.authenticationUsed && !authenticationUiState),
     sessionGeneration: tokens.getSessionGeneration(),
     serviceBaseUrl: (() => { try { return transport.getBaseUrl(); } catch { return ""; } })(),
+    serverConnection: connectionMonitor.state,
     studentPortalBaseUrl: configuredStudentPortalBase(vscode.workspace.getConfiguration("autograde").inspect<string>("studentPortalBaseUrl")),
+    discoveryEnabled: discoveryMachineSetting<boolean>("discovery.enabled"),
     discovery: serverDiscovery?.state,
     assignment: homeAssignment(),
     hasAssignmentFolder: Boolean(authenticationUiState && assignmentWorkspaces.selected
@@ -517,11 +527,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     await assignmentOperations.tryRun(action);
     await learningCheckpoints?.offerRecovery();
   };
-  const discoveryMachineSetting = <T>(key: string): T | undefined => {
-    const setting = vscode.workspace.getConfiguration("autograde").inspect<T>(key);
-    // Downloaded workspaces cannot nominate a trusted institution or enable discovery.
-    return setting?.globalValue ?? setting?.defaultValue;
-  };
   const discoveryProfilePath = sharedSession && process.platform === "darwin" ? process.env.AUTOGRADE_DISCOVERY_PROFILE_PATH : undefined;
   const assertDiscoveryAvailable = (): void => {
     if (!discoveryMachineSetting<boolean>("discovery.enabled")) throw new Error("관리자가 자동 검색을 비활성화했습니다. 서버 주소를 직접 입력하세요.");
@@ -596,18 +601,34 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const scope = learningScope();
     if (!scope || (vscode.env.remoteName && vscode.env.remoteName !== "wsl") ||
       (scope.scheme === "vscode-remote" && vscode.env.remoteName !== "wsl")) return undefined;
-    return {...scope, environmentPackage: homeAssignment()?.environmentPackage};
+    const current = treeProvider.getAssignments().find(item => item.id === scope.assignmentId);
+    if (!current) return undefined;
+    return {...scope, environmentPackage: current.environmentPackage,
+      practiceExamples: current.environmentPackage === "python-3.12" ? current.practiceExamples : undefined};
   };
   const localPractice = new LocalPracticeView({
     currentScope: localPracticeScope,
     validateRoot: root => sharedSession?.assertWorkspacePath(root) ?? Promise.resolve(),
   });
+  const pythonImport = new PythonImportView({
+    currentScope: () => {
+      const scope = localPracticeScope();
+      const assignment = homeAssignment();
+      if (!scope || scope.environmentPackage !== "python-3.12" || scope.assignmentId !== assignment?.id) return;
+      const folder = assignmentWorkspaces.attached.get(path.resolve(scope.rootPath));
+      if (folder) return {...scope, folder, title: assignment.title, course: assignment.courseLabel ?? assignment.courseKey};
+    },
+    validateRoot: root => sharedSession?.assertWorkspacePath(root) ?? Promise.resolve(),
+    runExclusive: action => runAssignmentCommand(action),
+  });
   const remoteAllowed = () => Boolean(learningScope() && homeAssignment()?.remotePracticeEnabled === true);
   const refreshPracticeContexts = () => {
     localPractice.reconcile();
+    pythonImport.reconcile();
     const scope = localPracticeScope();
     const activePath = scope && practiceDocumentPath(scope, vscode.window.activeTextEditor?.document.uri);
     void vscode.commands.executeCommand("setContext", "autograde.localPracticeAvailable", Boolean(scope));
+    void vscode.commands.executeCommand("setContext", "autograde.pythonImportAvailable", scope?.environmentPackage === "python-3.12");
     void vscode.commands.executeCommand("setContext", "autograde.activePracticeFile", Boolean(activePath && /\.(py|c|cpp|cc|cxx)$/.test(activePath)));
     void vscode.commands.executeCommand("setContext", "autograde.remotePracticeEnabled", remoteAllowed());
     void vscode.commands.executeCommand("setContext", "autograde.hasPracticeWorkspace", Boolean(learningScope()));
@@ -796,11 +817,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   context.subscriptions.push(
     serverDiscovery,
-    vscode.commands.registerCommand(DISCOVER_SERVERS_COMMAND, () => runAssignmentCommand(async () => { learningHome.show(); await serverDiscovery?.search(); })),
+    vscode.commands.registerCommand(DISCOVER_SERVERS_COMMAND, () => runAssignmentCommand(async () => {
+      learningHome.show(undefined, {discoveryOpen: true});
+      await serverDiscovery?.search();
+    })),
     classroom,
     learningCheckpoints,
     remoteLearning,
     localPractice,
+    pythonImport,
+    vscode.commands.registerCommand(PYTHON_IMPORT_COMMAND, () => runAssignmentCommand(() => pythonImport.show())),
     vscode.window.onDidChangeActiveTextEditor(refreshPracticeContexts),
     vscode.commands.registerCommand(LOCAL_PRACTICE_COMMAND, (uri?: vscode.Uri) => runCommand(() => localPractice.show(uri))),
     vscode.commands.registerCommand(CLOSE_REMOTE_PRACTICE_COMMAND, () => runCommand(() => remoteLearning!.closeExisting())),
@@ -943,6 +969,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand(
       "autograde.submitCurrentCommit",
       (item?: AssignmentTreeItem) => runAssignmentCommand(async () => {
+        if (pythonImport.focusPendingReview()) {
+          void vscode.window.showInformationMessage("연습 파일을 검토하고 있습니다. 적용하거나 취소한 뒤 다시 제출하세요.");
+          return;
+        }
         if (submitting) {
           void vscode.window.showInformationMessage("앞선 제출의 접수를 확인하고 있습니다. 접수번호가 표시된 뒤 다시 제출하세요.");
           return;
@@ -981,7 +1011,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       classroom.reconcile(); learningCheckpoints?.reconcile(); remoteLearning?.reconcile();
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("autograde.discovery")) serverDiscovery?.invalidate();
+      if (event.affectsConfiguration("autograde.discovery")) {
+        serverDiscovery?.invalidate();
+        learningHome.refresh();
+      }
       if (event.affectsConfiguration("autograde.studentPortalBaseUrl")) learningHome.refresh();
       if (event.affectsConfiguration("autograde.examControlBaseUrl")) examMode.clear();
       if (
@@ -1009,6 +1042,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
   );
 
+  connectionMonitor.onStatusChange = () => learningHome.refreshConnection();
   connectionMonitor.start();
   await vscode.commands.executeCommand("setContext", "autograde.sharedSession", Boolean(sharedSession));
   if (sharedSession) {
@@ -1280,36 +1314,52 @@ async function submitCurrentBundle(
   }).sort((left, right) => right.uri.fsPath.length - left.uri.fsPath.length)[0];
   const submissionUri = submissionWorkspace?.uri ?? workspaces.attached.get(path.resolve(assignmentRoot));
   if (!submissionUri) throw new Error("기존 과제 열기에서 제출할 과제 폴더를 먼저 연결하세요.");
-  const diagnosticTarget = createResultDiagnosticTarget(
-    vscode.Uri.joinPath(submissionUri, path.relative(submissionUri.fsPath, assignmentRoot)),
-  );
+  const assignmentUri = vscode.Uri.joinPath(submissionUri, path.relative(submissionUri.fsPath, assignmentRoot));
+  const diagnosticTarget = createResultDiagnosticTarget(assignmentUri);
+  const python = assignment.environmentPackage === "python-3.12";
   if (!await saveAssignmentDocuments(assignmentRoot, () => vscode.workspace.textDocuments, async (files) => {
     const save = "저장 후 제출";
     return await vscode.window.showInformationMessage("이 과제에 저장하지 않은 코드가 있습니다.",
       { modal: true, detail: `${files.join("\n")}\n\n이 파일들을 저장한 뒤 제출합니다. 다른 과제의 파일은 저장하지 않습니다.` }, save) === save;
-  }, stillCurrent, submissionUri)) return;
+  }, stillCurrent, submissionUri, python ? isPythonDownloadCopy : undefined)) return;
   assertRequestCurrent();
 
   const bundle = await vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
-      title: `${assignment.title} 제출 bundle 생성 중`,
+      title: `${assignment.title} 제출 파일 준비 중`,
     },
-    () => createSubmissionBundle(assignmentRoot),
+    () => python ? createSubmissionBundle(assignmentRoot, { excludePythonDownloads: true }) :
+      createSubmissionBundle(assignmentRoot),
   );
+  if (python && !await reviewPythonDownloads(bundle,
+    (message, detail, review, proceed) => vscode.window.showWarningMessage(
+      message, { modal: true, detail }, review, proceed,
+    ),
+    async () => {
+      if (!await findSafeStarterPreview(assignmentRoot, "main.py")) {
+        throw new Error("main.py를 안전하게 열 수 없어 제출을 중단했습니다. 과제 폴더의 파일을 확인하세요.");
+      }
+      if (!stillCurrent()) return;
+      const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(assignmentUri, "main.py"));
+      if (stillCurrent()) await vscode.window.showTextDocument(document, { preview: false });
+    }, stillCurrent)) return;
   const submitAction = "본인 작업물 확인 후 제출";
   const confirm = await vscode.window.showInformationMessage(
     `${assignment.title} 과제 폴더의 파일을 제출하시겠습니까?`,
     {
       modal: true,
       detail: [
-        `파일: ${bundle.fileCount.toLocaleString()}개`,
-        `원본 크기: ${formatBytes(bundle.sourceBytes)}`,
-        `Bundle SHA-256: ${bundle.sha256.slice(0, 16)}…`,
-        `과제 폴더: ${assignmentRoot}`,
-        "저장된 디스크 파일을 제출합니다. 이후 변경은 다음 제출에 반영됩니다.",
-        ".git, .autograde 및 일반적인 build/cache 디렉터리는 포함하지 않습니다.",
-        "공용 PC에서는 표시된 과제 폴더가 본인의 작업물인지 확인하세요. 로그아웃해도 이 파일은 삭제되지 않습니다.",
+        `파일 ${bundle.fileCount.toLocaleString()}개 · ${formatBytes(bundle.sourceBytes)}`,
+        ...(python ?
+          ["교수자 웹에서 만든 Python 표준입출력 과제는 최상위 main.py만 채점합니다."] : []),
+        ...(bundle.excludedPythonDownloads ? [`번호가 붙은 main.py 사본 ${bundle.excludedPythonDownloads}개는 제출에서 제외됩니다.`] : []),
+        "아래 폴더가 본인의 작업물인지 확인하세요.",
+        assignmentRoot,
+        "저장된 파일을 제출합니다. 이후 수정한 내용은 재제출해야 반영됩니다.",
+        ".git, .autograde와 일반적인 빌드·캐시 폴더는 제외합니다.",
+        ...(workspaces.sharedSession ? [] : ["공용 PC에서는 로그아웃 후에도 과제 파일이 남습니다."]),
+        `파일 확인용 SHA-256 · ${bundle.sha256.slice(0, 16)}…`,
       ].join("\n"),
     },
     submitAction,
@@ -1390,7 +1440,7 @@ async function viewSubmissionHistory(
   }
   const selection = await vscode.window.showQuickPick(history.submissions.map(version => ({
     label: submissionTime(version.receivedAt),
-    description: `${submissionLabel(version.state)} · ${version.sourceDigest.slice(0, 12)}`,
+    description: `${submissionLabel(version.state, version.gradingInterrupted)} · ${version.sourceDigest.slice(0, 12)}`,
     detail: version.id, version,
   })), { title: history.hasMore ? "제출 기록 (최근 100건만 표시)" : "제출 기록 (최신순)", ignoreFocusOut: true });
   if (!selection) return;
@@ -1402,20 +1452,9 @@ async function viewSubmissionHistory(
     const scope = resultUi.monitor.begin();
     resultUi.assignmentId = assignment.id;
     clearResultPanel();
-    try {
-      const result = await client.getResult(selection.version.id);
-      checkSession();
-      if (!scope.isCurrent()) return;
-      if (result.sourceDigest !== selection.version.sourceDigest) throw new Error("채점 결과의 제출 파일 정보가 일치하지 않습니다.");
-      diagnostics.clear(); renderResult(output, assignment, result, selection.version.id, "과거 제출 기록 · " + submissionTime(selection.version.receivedAt));
-    } catch (error) {
-      if (!scope.isCurrent()) return;
-      checkSession();
-      if (error instanceof ApiError && error.status === 404 && error.code === "result_not_available") {
-        void vscode.window.showInformationMessage("아직 공개된 채점 결과가 없습니다."); return;
-      }
-      throw error;
-    }
+    diagnostics.clear();
+    watchSubmissionResult(resultUi, scope, studentState, client, assignment, historyReceipt(selection.version),
+      "과거 제출 기록 · " + submissionTime(selection.version.receivedAt), {output, current});
     return;
   }
   if (!vscode.workspace.isTrusted) throw new Error("코드 복원은 신뢰하는 workspace에서 실행하세요.");
@@ -2015,15 +2054,17 @@ async function viewLatestResult(
 function watchSubmissionResult(
   ui: ResultUi, scope: ResultScope, studentState: EphemeralStudentState, client: AutogradeClient,
   assignment: Assignment, submission: SubmissionSummary, context: string,
+  history?: {output: vscode.OutputChannel; current: () => boolean},
 ): void {
   const origin = client.transport.getBaseUrl();
   const diagnosticTarget = ui.diagnosticTargets.get(submission.id);
-  const isCurrent = () => scope.isCurrent() && studentState.isActive() && client.transport.getBaseUrl() === origin;
+  const isCurrent = () => scope.isCurrent() && studentState.isActive() && client.transport.getBaseUrl() === origin &&
+    (!history || history.current());
   let first = true;
   ui.assignmentId = assignment.id;
   ui.monitor.start(scope, {
     submission,
-    isSessionCurrent: () => studentState.isActive() && client.transport.getBaseUrl() === origin,
+    isSessionCurrent: isCurrent,
     onAuthenticationRequired: () => ui.onAuthenticationRequired(studentState),
     onUpdate: ({ result, notice, watching }) => {
       if (!isCurrent()) return;
@@ -2034,12 +2075,19 @@ function watchSubmissionResult(
         notice, reveal: first,
       });
       first = false;
+      // History has its own refreshable receipt. Never mark an older submission
+      // as latest or annotate today's source with diagnostics from that version.
+      if (history) {
+        renderResult(history.output, assignment, result, submission.id);
+        return;
+      }
       publishResultDiagnostics(ui.diagnostics, result, diagnosticTarget, isCurrent);
       const current = ui.tree.getAssignments();
       const displayed = current.find(item => item.id === assignment.id);
       if (displayed && (!displayed.latestSubmission || displayed.latestSubmission.id === submission.id)) {
         ui.tree.setAssignments(current.map(item => item.id === assignment.id ? { ...item, latestSubmission: {
           id: submission.id, state: result.state, receivedAt: result.receivedAt ?? submission.receivedAt, sourceDigest: result.sourceDigest, headSha: result.headSha,
+          gradingInterrupted: result.gradingInterrupted,
           score: result.state === "published" ? result.score : undefined,
           maxScore: result.state === "published" ? result.maxScore : undefined, previousBest: result.previousBest,
         } } : item));
@@ -2048,13 +2096,13 @@ function watchSubmissionResult(
   });
 }
 
-function renderResult(output: vscode.OutputChannel, assignment: Assignment, result: GradeResult, receipt: string, context: string): void {
-  showResultPanel(assignment, result, receipt, context);
+function renderResult(output: vscode.OutputChannel, assignment: Assignment, result: GradeResult, receipt: string): void {
   output.hide();
   output.clear();
   output.appendLine(assignment.title);
   output.appendLine("=".repeat(Math.max(assignment.title.length, 12)));
-  output.appendLine(`상태: ${result.state}`);
+  output.appendLine(`접수번호: ${receipt}`);
+  output.appendLine(`상태: ${submissionLabel(result.state, result.gradingInterrupted)}`);
   if (result.state === "published" && result.score !== undefined) {
     output.appendLine(`점수: ${result.score}${result.maxScore === undefined ? "" : ` / ${result.maxScore}`}`);
   }
@@ -2065,6 +2113,7 @@ function renderResult(output: vscode.OutputChannel, assignment: Assignment, resu
     output.appendLine(`채점 Bundle SHA-256: ${result.sourceDigest}`);
   }
   const view = summarizeResult(result);
+  if (result.gradingInterrupted) output.appendLine(view.next);
   if (view.items.length > 0) {
     output.appendLine("");
     output.appendLine("Rubric");

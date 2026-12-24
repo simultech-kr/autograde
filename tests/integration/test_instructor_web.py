@@ -92,7 +92,7 @@ def test_authentication_before_controller_reads(setup, authorization):
 def test_exact_origin_and_cookie_required_before_upload(setup, origin):
     browser, *_ = setup
     with pytest.raises(PlatformAPIError) as error:
-        browser.web.authorize_upload(BASE + '/students/import/preview', browser.cookies, origin, AUTH)
+        browser.web.authorize_upload(BASE + '/registrations/roster', browser.cookies, origin, AUTH)
     assert error.value.status == 403
 
 
@@ -120,38 +120,46 @@ def test_create_dynamic_course_add_student_update_and_status(setup):
     course = courses.get_course(course_key)
     assert browser.post(base + '/update', name='Changed', code='cse100', year='2026', semester='2', section='01', description='', revision=str(course['revision'])).status == 303
     assert browser.post(base + '/status', status='active', confirm='yes').status == 303
-    added = browser.post(base + '/students', student_key='00123', name='Kim', active='true', password='123456')
-    assert added.status == 200 and '<code>123456</code>' in added.body
-    assert students.get_student(course_key, '00123')['active']
+    assert f'/app/student?course_key={course_key}' in browser.get(base).body
+    added = browser.post(base + '/students', student_key='00123')
+    assert added.status == 200 and '추가 대상 학번 <strong>00123</strong>' in added.body
+    form = next(f for f in Forms(added.body).forms if f['action'].endswith('/confirm'))
+    result = browser.post(form['action'], change_id=form['fields']['change_id'], confirm='yes')
+    assert result.status == 200 and '추가 1명' in result.body
+    assert not students.list_students(course_key)
     listing = browser.get(base + '/students')
-    assert '123456' not in listing.body and '00123' in listing.body
+    assert '회원 가입 필요' in listing.body and '00123' in listing.body
 
 
 def test_csv_preview_and_apply_are_separate_and_one_time(setup):
     browser, _, _, students, _ = setup
-    response = browser.post(BASE + '/students/import/preview', file=b'student_key,active,password,name\n0001,true,,Synthetic\n', auto_generate='yes')
+    response = browser.post(BASE + '/registrations/roster', file=b'student_key\n0001\n')
     assert response.status == 200 and not students.list_students('come2201')
-    form = next(f for f in Forms(response.body).forms if f['action'].endswith('/apply'))
-    result = browser.post(form['action'], preview_id=form['fields']['preview_id'], confirm='yes')
-    assert result.status == 200 and '일회 발급 비밀번호' in result.body
-    assert len(students.list_students('come2201')) == 1
-    replay = browser.post(form['action'], preview_id=form['fields']['preview_id'], confirm='yes')
-    assert '일회 발급 비밀번호' not in replay.body
+    form = next(f for f in Forms(response.body).forms if f['action'].endswith('/confirm'))
+    result = browser.post(form['action'], change_id=form['fields']['change_id'], confirm='yes')
+    assert result.status == 200 and '추가 1명' in result.body
+    assert '0001' in browser.get(BASE + '/students').body
+    assert not students.list_students('come2201')
+    replay = browser.post(form['action'], change_id=form['fields']['change_id'], confirm='yes')
+    assert replay.status in {400, 409} and '명단 반영 완료' not in replay.body
 
 
 def test_invalid_csv_no_apply_button_and_secret_not_reflected(setup):
     browser, *_ = setup
-    response = browser.post(BASE + '/students/import/preview', file=b'student_key,active,password\n0001,true,123456\n0002,true,123456\n')
-    assert response.status == 200 and '전체 미적용' in response.body
-    assert '/students/import/apply' not in response.body and '123456' not in response.body
+    data = b'student_key,active,password\n0001,true,123456\n0002,true,123456\n'
+    response = browser.post(BASE + '/registrations/roster', file=data)
+    assert response.status == 400 and '123456' not in response.body
+    assert '/registrations/roster/confirm' not in response.body
+    for path in ('/students/import/preview', '/students/import/apply'):
+        assert browser.post(BASE + path, file=data).status == 404
 
 
-def test_student_explicit_reset_and_deactivation_confirmation(setup):
+def test_student_no_course_password_reset_and_deactivation_confirmation(setup):
     browser, _, _, students, _ = setup
     students.add_student('come2201', student_key='001', password='123456')
-    assert browser.post(BASE + '/students/001/reset', password='654321', reason='test').status == 400
-    assert browser.post(BASE + '/students/001/reset', password='654321', reason='test', confirm='yes').status == 200
-    assert browser.post(BASE + '/students/001/status', active='false', reason='test', confirm='yes').status == 200
+    assert browser.post(BASE + '/students/001/reset', password='654321', reason='test', confirm='yes').status == 404
+    assert browser.post(BASE + '/students/001/status', active='false', reason='test').status == 400
+    assert browser.post(BASE + '/students/001/status', active='false', reason='test', confirm='yes').status == 303
     assert not students.get_student('come2201', '001')['active']
 
 
@@ -276,7 +284,7 @@ def test_arbitrary_legacy_student_key_uses_safe_enrollment_route(setup):
     path = BASE + '/students/entry/' + str(student['enrollment_id'])
     assert path in browser.get(BASE + '/students').body
     assert '학번/001' in browser.get(path).body
-    assert browser.post(path + '/reset', password='654321', reason='test', confirm='yes').status == 200
+    assert browser.post(path + '/reset', password='654321', reason='test', confirm='yes').status == 404
     assert browser.get('/courses/come3105/instructor/students/entry/' + str(student['enrollment_id'])).status == 404
 
 

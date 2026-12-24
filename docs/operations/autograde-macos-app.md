@@ -1,8 +1,10 @@
 # Mac 실습실용 Autograde IDE 앱
 
+**Python 수업을 시연하는 교수자**는 [Autograde Class](instructor-mac.md)에서 수업을 시작하고 교수자 화면의 **학생 실습 → 학생 IDE 열기**로 들어간다. 아래 실습실용 앱을 직접 실행하면 해당 임시 수업에 연결되지 않는다.
+
 학생은 `Autograde IDE.app` 아이콘을 클릭하여 실습을 시작한다. 앱에는 실행에 필요한 Node.js,
 Code-OSS와 Autograde 확장이 포함되므로 학생 PC에 Node.js·npm·Autograde 저장소를 따로
-설치하거나 터미널 명령을 입력할 필요가 없다. 로컬에서 빌드·실행할 때는 C/C++ 컴파일러 등
+설치하거나 터미널 명령을 입력할 필요가 없다. [Python 입문 수업](python-class-demo.md)은 앱에 포함된 Python 3.12로 연습하며 공식 답안은 서버에 제출한다. 0.5.27부터는 교수자가 공개한 `.py` 강의자료도 동기화할 수 있다. 로컬에서 빌드·실행할 때는 C/C++ 컴파일러 등
 과제별 개발 도구를 별도로 준비한다. **선택형 원격 C/C++/Python 실습**을 사용하면 학생 Mac에
 컴파일러·Python·Docker를 설치하지 않아도 Linux C17/C++17 프로그램과 Python 3 코드를 실행할 수 있다.
 담당자가 서버에 실행 관리자·승인 이미지를 준비해야 하며 앱 설치만으로 활성화되지 않는다.
@@ -21,7 +23,7 @@ IDE 프로필을 정리한다. 개인 PC에서 기존 폴더를 계속 사용하
 1. 담당자가 제공한 ZIP을 풀고 `Autograde IDE.app`을 **응용 프로그램** 또는 본인의
    **Applications** 폴더에 복사한다. 해당 Mac의 CPU에 맞는 앱을 사용한다.
 2. 앱 아이콘을 더블클릭한다. 터미널 없이 새 학습 공간이 열린다.
-   제한 모드가 표시되면 **Manage → Workspace Trust**에서 이번 실습 폴더만 신뢰한다.
+   제한 모드가 표시되면 **학습 홈 → 작업 영역 신뢰 설정 열기**에서 경로를 확인한다. 담당자가 안내한 본인의 이번 실습 폴더라면 해당 폴더만 신뢰한다.
    홈 디렉터리나 다른 학생의 폴더까지 신뢰 범위를 넓히지 않는다.
 3. **서버 연결 확인**으로 기본 주소 `https://ai.cbchoi.info:20000`의 연결을 확인하고
    학생 웹에서 발급한 수령 코드를 입력한다. 다른 서버는 **서버 주소 설정**에서 지정한다.
@@ -47,6 +49,45 @@ Mac의 빨간 창 닫기 버튼은 앱 프로세스를 남길 수 있으므로 �
 
 30초 주기 작업 저장, 새 폴더 복원과 다음 실행의 정리 절차는
 [고정 작업 폴더·서버 작업 저장](shared-workspace-checkpoints.md)을 참고한다.
+
+## Python 수업 전 Mac 점검
+
+실습실 관리자는 수업 전에 일반 사용자로 확인한다. 점검 도구는 앱에 포함된 Node와 실제 편집기의 Electron을 사용한다. 새 실습 좌석이나 편집기 창을 열지 않는다. 학생 코드, 작업 폴더, 로그인, 시스템 설정을 변경하지 않는다. 별도 Node, Python, 개발 도구가 필요하지 않다.
+
+**0.5.34 시연 키트**에서는 `Autograde IDE.app`과 `mac-check` 폴더를 나란히 두고 `mac-check/check-macos-classroom.command`를 실행한다. 문제가 있을 때는 터미널에서 실행해 안내를 확인한다. 동봉된 `ad-hoc-demo.cdhash`는 로컬 임시 서명판의 복사 오류나 버전 혼동을 발견하기 위한 값이다. 키트는 담당자가 확인한 원본을 전달받아 사용한다. 실제 기관 배포에서는 승인값을 별도 경로로 받고 아래 절차를 따른다.
+
+**기관 배포**에서는 관리자가 아래 세 파일을 같은 버전으로 준비해 한 폴더에 배포한다. 세 번째 파일의 HTTPS 점검을 공통으로 사용한다. 각 좌석에 저장소를 복제할 필요가 없다. R8.1에 동봉한 점검 도구는 채점 API의 `/readyz`만 확인하므로 수업 준비 점검에는 아래 파일 세 개를 함께 갱신한다.
+
+- [Mac 실행 스크립트](../../scripts/ide/check-macos-classroom.command)
+- [Mac 앱과 Python 점검](../../scripts/ide/check-macos-classroom.mjs)
+- [HTTPS 상태 검사](../../scripts/ide/check-ubuntu-classroom.mjs)
+
+배포 담당자가 확인을 마친 **원본 앱**에서만 아래 명령으로 승인값을 추출한다. 이 값을 배포물과 독립적으로 실습실 관리자에게 전달한다. 앱을 새로 만들거나 서명한 뒤에는 승인값을 갱신한다. ZIP의 SHA-256과 앱 서명의 `CandidateCDHashFull sha256`은 서로 다르다. 학생 좌석에서 검사할 앱 자체를 읽어 승인값으로 사용하지 않는다.
+
+```sh
+/usr/bin/codesign --display --verbose=4 '/배포원본/Autograde IDE.app' 2>&1 | grep '^CandidateCDHashFull sha256='
+```
+
+실습실 관리자는 진단 폴더에서 아래 첫 줄의 예시 문자열을 별도로 받은 소문자 64자리 값으로 바꾼다. 앱이 응용 프로그램 폴더에 없다면 `--app '/설치경로/Autograde IDE.app'`을 추가한다. 첫 명령은 외부에 접속하지 않는다. 두 번째 명령의 도메인은 기관 실습 환경에 맞게 바꾼다.
+
+```sh
+approved='승인된_64자리_값'
+bash ./check-macos-classroom.command --expected-cdhash "$approved"
+bash ./check-macos-classroom.command --expected-cdhash "$approved" \
+  --portal-url https://class.example.edu:20010 --api-url https://class.example.edu:20000
+```
+
+| 표시 | 확인한 내용 | 문제가 있을 때 |
+| --- | --- | --- |
+| 로컬 3/3 | 앱 서명과 내부 파일 무결성, 내장 실행기·확장 0.5.29 이상, Python 3.12 입력 21 → 결과 42 및 한글·모듈 사용 | 승인값과 설치 경로, macOS 버전, CPU를 확인한다. 손상 시 승인된 앱 전체를 다시 복사한다. |
+| 기관 5/5 | 로컬 3개와 포털 `/app/healthz`, 채점 API `/readyz` 및 `/v1/healthz`의 인증서·응답 내용 | DNS, 포트, 기관 인증서와 Mac 시각, 프록시의 연결 대상 및 리다이렉트를 확인한다. |
+
+기관 주소는 일회성 점검에만 사용한다. 경로·학번·비밀번호·토큰 없이 HTTPS 주소 두 개를 지정한다. 한쪽이라도 형식이 틀리면 두 서비스 모두 접속하지 않는다.
+
+- **기본 주소 불일치**가 나오면 앱에 포함된 `Contents/Resources/autograde/runtime-settings.json`의 `autograde.studentPortalBaseUrl`과 `autograde.serviceBaseUrl`을 입력한 포털·채점 API와 각각 대조한다. 불일치한 서비스에는 접속하지 않는다. 서명된 앱을 직접 편집하면 무결성 점검이 실패한다. 담당자에게 기관 기본 주소를 반영한 앱을 요청한다. 자동 검색이나 학생이 선택한 서버가 기본 주소와 다를 수 있으므로 앱을 연 뒤 실제 수업 서버도 확인한다.
+- **`/v1/healthz` 오류**가 나오면 채점 API의 HTTPS 포트와 Nginx의 `/v1/` 전달 대상, 배포한 서버의 버전을 확인한다. 포털과 채점 서버 모두 `/readyz`에 응답할 수 있다. 채점 API 점검을 통과하려면 `/v1/healthz`에서 IDE 서비스 식별자도 일치해야 한다.
+
+종료 코드 0은 지정한 범위 통과, 1은 인자 또는 실행 환경 문제, 2는 점검 실패다. 임시 서명판의 무결성 확인으로 Apple 공증 여부를 판정할 수 없다. macOS가 실행을 차단하면 서명과 배포 경로를 점검한다. 로그인, 과제 수령·제출, 성적 확인, 좌석 교대는 합성 계정으로 별도 실습한다.
 
 ## 담당자의 앱 제작
 

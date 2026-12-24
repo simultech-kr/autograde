@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-@HASH@'">
+<title>Python 수업 서버 준비 · Autograde @RELEASE@</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light dark;--paper:#fff;--ink:#162635;--muted:#425466;--line:#cfdadf;--accent:#00665a;--soft:#e7f7f1}
+@media(prefers-color-scheme:dark){html{--paper:#101c24;--ink:#f1f8fa;--muted:#c0cdd9;--line:#374954;--accent:#81e3ca;--soft:#183935}}
+body{margin:auto;max-width:880px;padding:0 clamp(16px,5vw,42px) 48px;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}header,.row{justify-content:space-between}header,section{border-bottom:1px solid var(--line);padding:22px 0}header span,small{font-size:.9rem;color:var(--muted)}
+a,header strong,.number{color:var(--accent)}a{text-underline-offset:4px}h1,h2{letter-spacing:-.03em;line-height:1.35}h1{font-size:clamp(1.8rem,5vw,2.4rem);margin:30px 0 0}h2{font-size:1.24rem;margin:0}
+.number{margin-right:12px;font-variant-numeric:tabular-nums}.hint{background:var(--soft);padding:14px 18px;border-radius:6px}nav{padding:10px 0}p{margin:.7em 0}
+pre{color:#e2f8ed;background:#102630;border-radius:6px;padding:16px;margin:12px 0;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,monospace}
+button{font:600 .9rem system-ui;min-height:42px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:var(--paper);padding:7px 14px;cursor:pointer}
+button:hover{background:var(--soft)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}footer{margin-top:22px;color:var(--muted)}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header><strong>Autograde Python　@RELEASE@</strong><span>전산 담당자용 · 내부 평가판</span></header>
+<main>
+<h1>Ubuntu 수업 서버 준비</h1>
+<p>Ubuntu 24.04 LTS · x86-64 전용입니다. 실제 학생 정보가 없는 별도 시험 서버에서 모의 학생 20명의 제출과 재제출을 확인합니다.</p>
+<p class="hint"><strong>실행 전 확인</strong>　전달받은 ZIP의 출처와 SHA-256을 별도 경로로 확인하세요. 설치 전용 일반 사용자로 압축을 푼 다음, <strong>START.html이 있는 폴더</strong>에서 아래 명령을 Bash로 한 단계씩 실행하세요. 오류가 나오면 다음 단계로 넘어가지 마세요.</p>
+<nav aria-label="시험 순서"><a href="#host">1 준비 점검</a><a href="#docker">2 채점기 준비</a><a href="#class">3 모의 수업</a><a href="#install">4 설치 안내</a>@BUDGET@<a href="#inspect">4-1 설치본 대조</a>@CLOSE@@FIELD@<a href="#field">5 실습실 점검</a>@PRIOR@@DONE@@BUDGET@<a href="#recovery">채점 중단 시</a>@CLOSE@</nav>
+<section id="host">
+<div class="row"><h2><span class="number">01</span>장비와 파일 점검</h2><button type="button" aria-label="준비 점검 명령 복사" hidden>명령 복사</button></div>
+<p>설치 파일과 실행 환경을 먼저 확인합니다. 이 단계에서는 Docker 이미지를 설치하지 않습니다.</p>
+<pre><code>(
+  set -eu
+  sha256sum --quiet -c SHA256SUMS
+  python3 -ISB check-ubuntu.py
+  python3.12 -ISB @GRADER@ --verify-only
+)</code></pre>
+<small>파일 검증에 실패하면 원본을 다시 받으세요. 장비 점검에 ‘확인 필요’가 있으면 해당 조치를 마친 뒤 다시 실행하세요.</small>
+</section>
+<section id="docker">
+<div class="row"><h2><span class="number">02</span>채점기 준비</h2><button type="button" aria-label="채점기 준비 명령 복사" hidden>명령 복사</button></div>
+<p>이 단계에서 로컬 Docker에 채점 이미지를 저장하고 격리 실행을 점검합니다. 설치 계정에만 Docker 사용 권한이 필요합니다. 이미 준비했다면 <code>--install</code> 줄을 생략하세요.</p>
+<pre><code>(
+  set -eu
+  sha256sum --quiet -c SHA256SUMS
+  python3 -ISB check-ubuntu.py
+  python3.12 -ISB @GRADER@ --install
+  python3.12 -ISB @GRADER@ --check
+)</code></pre>
+<small>이미지를 찾지 못하면 로컬 Docker의 CPU와 저장소 설정을 확인하세요. <a href="GRADER.md">채점기 안내서</a></small>
+</section>
+<section id="class">
+<div class="row"><h2><span class="number">03</span>모의 수업 실행</h2><button type="button" aria-label="모의 수업 명령 복사" hidden>명령 복사</button></div>
+<p>로컬 포트 18080~18082를 비워 두세요. 임시 서버 빌드에는 pip와 npm 패키지 저장소 또는 미러가 필요합니다. 실행할 때마다 새 결과 폴더를 만듭니다.</p>
+<pre><code>(
+  set -eu
+  umask 077
+  sha256sum --quiet -c SHA256SUMS
+  python3 -ISB check-ubuntu.py
+  result=$(mktemp -d ./rehearsal.XXXXXXXX)
+@REPORT@  status=0
+  echo "$result/result.html"
+@LEGACY@  echo "$result/result.json"
+@END@  python3.12 -IB @RUNNER@ \
+    --kit @KIT@ \
+    --sha256 @KIT_SHA@ \
+    --image @IMAGE@ \
+    --web-class-size 20 --phases @REPORT@--workers 4 @LEGACY@@END@--report "$result/result.json"@REPORT@ || status=$?
+  python3.12 -ISB class-report.pyz "$result" "$status"@LEGACY@@END@
+)</code></pre>
+@REPORT@<p class="hint"><strong>교수자에게 전달할 파일</strong>　명령이 끝나면 표시된 폴더의 <strong>result.html</strong>을 열어 보세요. 모의 학생 20명의 첫 제출과 재제출, 점수 확인에 걸린 시간, 학기 정산 대조 결과가 한 장에 나옵니다. 이 파일만 전달하면 됩니다.</p>
+<p>‘확인 필요’가 표시되면 안내에 따라 조치한 뒤 3단계를 다시 실행하세요. 결과가 생기기 전에 중단됐다면 1단계부터 확인하세요. 전산 담당자는 같은 폴더에 있는 <code>result.json</code>을 보관하세요.</p>
+@LEGACY@<p><strong>통과 기준</strong>　출력된 경로의 JSON에서 <code>passed</code>가 <code>true</code>인지 확인하세요. 웹으로 모의 학생 20명이 각 2회 제출하고 점수와 정산을 확인합니다. 실패하면 <code>failed_stage</code>와 <code>guidance</code>부터 확인하세요.</p>
+@END@<p>교수자의 학기 ZIP 가져오기 검사는 <code>runs[0].checks.@IMPORT_CHECK@</code>가 <code>true</code>여야 통과입니다. 정답이 포함된 교수자 ZIP은 학생에게 보내지 마세요.</p>
+<small>이 시험은 학교 네트워크, 실제 좌석의 브라우저와 교수자 수업 인수를 대체하지 않습니다.</small>
+</section>
+<section id="install">
+<div class="row"><h2><span class="number">04</span>설치 안내서 열기</h2><button type="button" aria-label="설치 안내서 준비 명령 복사" hidden>명령 복사</button></div>
+<p>모의 수업이 끝나면 임시 서버가 종료됩니다. 아래 명령은 새 폴더에 기관용 설치 파일을 풀고 안내서 위치를 표시합니다. 서버 설정은 바꾸지 않습니다.</p>
+<pre><code>(
+  set -eu
+  umask 077
+  sha256sum --quiet -c SHA256SUMS
+  dest=$(mktemp -d ./install.XXXXXXXX)
+  tar -xzf @KIT@ -C "$dest"
+  cd "$dest/Autograde-Institution-Python"
+  sha256sum --quiet -c SHA256SUMS
+@REPORT@  test -f START-HERE.md
+  echo "안내서  $(cd ../.. &amp;&amp; pwd)/INSTALL-@RELEASE@.md"
+  echo "실행할 폴더  $PWD"
+@LEGACY@  echo "$PWD/START-HERE.md"
+@END@)</code></pre>
+@REPORT@<p>이 묶음의 <a href="INSTALL-@RELEASE@.md">INSTALL-@RELEASE@.md</a>에 최신 설치와 복귀 절차가 있습니다. @FIELD@@UPGRADE_FROM@에서 갱신할 때는 먼저 수업을 종료하고 백업하세요. @PRIOR@압축 안의 START-HERE.md는 R10.44 기준입니다. @DONE@4단계가 끝나면 표시된 실행 폴더로 이동하세요. 신규 설치는 1단계부터, 갱신은 9단계부터 시작합니다.@FIELD@@PRIOR@ R10.44는 R10.45를 거쳐 갱신하세요.@DONE@</p>
+@BUDGET@<p class="hint">설치 안내서의 상대 경로 링크는 압축을 푼 폴더의 <strong>START-HERE.md</strong>에서 여세요. R10.47에서 갱신한 경우 새 과제를 검증하기 전에 이전 버전 복귀 시험을 끝내세요. 새 채점 기준이 저장되면 R10.47로의 복귀가 제한될 수 있습니다. 복귀가 거부되면 기록을 삭제하지 말고 R10.48을 유지하세요.</p>
+@CLOSE@@LEGACY@<p>표시된 폴더에서 <strong>START-HERE.md</strong>를 여세요. 신규 설치는 1단계부터, 기존 기관 서버 갱신은 9단계에서 지원 경로와 백업부터 확인하세요. 기관의 두 HTTPS 주소와 인증서를 준비하세요.</p>
+@END@<details><summary>설정 파일에 넣을 채점 이미지 주소</summary><p>채점기 점검 결과와 일치할 때만 <code>runner_image</code>에 아래 전체 값을 사용하세요.</p><pre>@IMAGE@</pre></details>
+<p>Mac에서 만든 수업을 가져오려면 Nginx 담당자와 <code>assignments/import-term</code> 업로드 한도 65m 적용 여부를 검토하세요. 교수자 전용 학기 ZIP은 별도입니다. 과제 관리에서 필요한 문제만 비공개 초안으로 가져와 검증한 뒤 공개하세요.</p>
+</section>
+@BUDGET@<section id="inspect">
+<div class="row"><h2><span class="number">04-1</span>설치본을 원본과 대조하기</h2><button type="button" aria-label="설치본 대조 명령 복사" hidden>명령 복사</button></div>
+<p>안내서에 따라 R10.48을 설치하거나 갱신한 뒤 <strong>START.html이 있는 폴더</strong>에서 실행하세요. 입력할 값은 <code>source</code>와 <code>.venv</code>가 있는 설치 폴더의 절대 경로입니다. 4단계에서 압축을 푼 폴더와 다릅니다.</p>
+<pre><code>(
+  set -eu
+  umask 077
+  sha256sum --quiet -c SHA256SUMS
+  read -r -p '설치 폴더 절대 경로 입력 &gt; ' root
+  [[ "$root" = /* &amp;&amp; -d "$root/.venv" &amp;&amp; -d "$root/source" ]] || exit 2
+  review=$(mktemp -d ./inspection.XXXXXXXX)
+  echo "대조 결과 위치  $review/report/index.html"
+  python3.12 -ISB @INSPECTOR@ --kit @KIT@ \
+    --root "$root" --output "$review/report"
+)</code></pre>
+<p>원본 364개와 설치된 구성 항목 모두 차이가 없어야 합니다. 차이가 있으면 <strong>index.html</strong>에서 변경·누락 파일을 확인하고 수업을 열기 전에 운영자와 원인을 점검하세요. 대조가 시작되지 않았다면 경로와 버전을 먼저 확인하세요. 통과하면 같은 폴더에 <code>components.cdx.json</code>이 생성됩니다.</p>
+</section>
+@CLOSE@@FIELD@<section id="field">
+<h2><span class="number">05</span>교수자와 실습실 점검하기</h2>
+<p>학교망에서 사용할 서버를 열고 <a href="Autograde-Field-R10.46.zip" download>실습실 점검 ZIP</a>만 교수자에게 전달하세요. 수업 포털 @RELEASE@과 같은 학생용 Python 실행 환경이 들어 있습니다.</p>
+<ol>
+<li>교수자가 점검 ZIP을 풀고 <strong>START.html → 점검 시작</strong>에서 회차를 만듭니다. 학생 PC에는 회차에서 만든 좌석용 HTML만 전달하세요.</li>
+<li>교수자가 <strong>학교망 연결 → 점검 요청서 받기</strong>로 저장한 TXT를 받으세요. 실습실 PC에서 ZIP을 풀고 요청서의 예시 주소를 기관 주소로 바꿔 실행합니다.</li>
+<li>결과 JSON을 교수자에게 전달하세요. 같은 회차에서 결과를 확인한 뒤 모의 학생의 수령, 재제출과 좌석 교대를 시험합니다.</li>
+</ol>
+</section>
+@PRIOR@@DONE@@BUDGET@<section id="recovery">
+<h2>수업 중 채점이 중단됐을 때</h2>
+<p class="hint"><strong>전체 채점 시간 부족</strong>은 서버가 테스트에 필요한 시간을 확보하지 못한 상태입니다. 이때 새 점수는 기록하지 않습니다. 원래 접수 시각과 제출 횟수를 유지하므로 학생에게 다시 제출하라고 안내할 필요가 없습니다. 학생 프로그램이 개별 테스트 시간을 초과했다면 과제의 채점 기준을 따릅니다.</p>
+<ol>
+<li><strong>운영자</strong>는 이전 실행 종료와 채점 엔진·대기열·서버 부하를 확인합니다. 전체 시간 부족은 로그의 <code>bundle_fixed_stdio_budget_exhausted</code>로 구분합니다.</li>
+<li><strong>교수자</strong>는 원인이 해소된 뒤 <strong>수업 개요 → 중단된 채점 확인</strong>에서 학번·과제·접수 시각을 대조하고 한 건을 먼저 복구합니다.</li>
+<li>정상 채점되면 학생별·과제별 최신 접수를 한 페이지에서 최대 50건까지 고르고 이전 작업 종료 확인란을 선택한 뒤 <strong>선택한 접수로 채점 복구</strong>를 누릅니다. 더 최근 제출이 있는 답안은 <strong>답안·복구 확인</strong>에서 개별 검토합니다.</li>
+<li>요청 전에 하나라도 상태가 바뀌면 선택한 전체 요청이 취소되므로 목록을 다시 확인하세요. 복구 요청 후 <strong>제출·채점 현황</strong>에서 개별 결과와 점수 공개 상태를 확인하세요.</li>
+</ol>
+</section>
+@CLOSE@</main>
+<footer>
+<strong>검증 범위</strong>
+<p>기관 장비에서 시험할 자료입니다. 시험 결과, 발행자 서명, 재배포 조건 검토와 운영 승인은 별도로 확인해야 합니다. 설치할 외부 의존성은 동봉된 고지의 범위에 포함되지 않습니다.</p>
+<nav aria-label="구성 확인"><a href="rehearsal.json">구성 및 고지 목록</a><a href="notices/">고지 원문</a><a href="SHA256SUMS">파일별 SHA-256</a></nav>
+</footer>
+<script>
+document.querySelectorAll("section button").forEach(button => {
+  const block = button.closest("section").querySelector("pre code");
+  const initial = button.getAttribute("aria-label");
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    let status = "복사 완료";
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status = "선택됨 · Ctrl+C로 복사";
+    }
+    button.textContent = status;
+    button.setAttribute("aria-label", initial + " · " + status);
+    setTimeout(() => {
+      button.textContent = "명령 복사";
+      button.setAttribute("aria-label", initial);
+    }, 3500);
+  });
+});
+</script>
+</body>
+</html>

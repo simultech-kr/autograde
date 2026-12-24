@@ -1,4 +1,4 @@
-// Start check_student_portal_fixture.py --scenario roles --auth-method course and a local Next server.
+// Start check_student_portal_fixture.py --scenario roles and a local Next server.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -38,7 +38,7 @@ async function check(browser, width) {
     const student = await learner.newPage();
     await student.goto(new URL('/app/student?course_key=' + course, origin).href);
     await student.getByLabel('학번', {exact:true}).fill('20260001');
-    await student.locator('input[name=password]').fill('000001');
+    await student.locator('input[name=password]').fill('synthetic portal password 1');
     await student.locator('form').getByRole('button', {name:'로그인', exact:true}).click();
     await student.addLocatorHandler(student.getByRole('dialog'), () =>
       student.getByRole('button', {name:'나중에 선택', exact:true}).click());

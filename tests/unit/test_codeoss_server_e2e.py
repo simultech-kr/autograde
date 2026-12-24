@@ -35,7 +35,7 @@ def test_gui_claim_written_privately_and_not_in_result(tmp_path, monkeypatch):
     metadata = {"course_key": "come2201", "assignment_id": "basn_codeoss_cpp_e2e",
                 "observer": {"assignment_id": "basn_codeoss_observer_e2e"}}
     monkeypatch.setattr(check, "load_fixture", lambda *_: (tmp_path, metadata,
-        {"student_key": "codeoss-gui-001"}, None, None))
+        {"student_key": "99000001"}, None, None))
     calls = []
 
     def issue(*args):

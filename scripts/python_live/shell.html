@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<title>자전거 대여료 계산하기 · Python 수업 · Autograde</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><b>Autograde</b> <span>Python 실습</span></div>
+  <div class="row tools">
+    <button id="guide" class="text">사용 안내</button>
+    <button id="public" disabled>학생용 실습 받기 <span aria-hidden="true">↓</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <p class="kicker">교수자 전용　/　오프라인 모의 채점</p>
+  <h1>캠퍼스 자전거 대여료 계산하기</h1>
+  <p class="description">처음 30분은 무료입니다. 이후 10분마다 500원씩, 1분이 남아도 한 구간으로 세세요. 최대 요금은 3,000원입니다.</p>
+  <details id="problem"><summary>입출력 규칙과 공개 예제 3개</summary>
+    <p>입력은 1부터 1,440까지의 정수 한 개입니다. 대여료를 숫자로만 출력하고 마지막에 줄을 바꾸세요.</p>
+    <div id="samples" class="row"></div>
+  </details>
+  <p id="notice" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="editor" aria-labelledby="file">
+      <div class="row bar"><h2 id="file"><span class="py" aria-hidden="true">Py</span> main.py</h2>
+        <div class="row filetools">
+          <button class="text" id="open" disabled>풀이 열기</button>
+          <input type="file" id="fileInput" accept=".py" hidden>
+          <button class="text" id="save" disabled>코드 저장</button>
+        </div></div>
+      <textarea aria-label="Python 코드" id="source" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="24000" wrap="off" readonly></textarea>
+      <div class="row changes">
+        <span id="draft">Python 준비 중…</span>
+        <button id="undo" class="text" hidden>교체 취소</button>
+        <button id="choose" class="text" disabled>예시 코드 선택</button>
+      </div>
+      <details class="probe">
+        <summary>이용 시간 직접 입력 · 점수에 반영되지 않음</summary>
+        <div class="row">
+          <label for="minutes">이용 시간</label>
+          <span><input id="minutes" inputmode="numeric" type="text" value="41" autocomplete="off" aria-describedby="response"> 분</span>
+          <button id="try" disabled>한 번 실행</button>
+        </div>
+        <p id="response" role="status"></p>
+      </details>
+      <div class="row runbar"><span id="runHelp">이 탭에서만 실행합니다.</span>
+        <button class="primary" id="run" disabled>실행하고 채점하기</button>
+        <button id="stop" hidden>실행 중단</button>
+      </div>
+    </section>
+    <section aria-labelledby="title" class="feedback">
+      <div class="row bar"><h2 id="title">채점 결과</h2><span id="badge">5개 항목 · 각 20점</span></div>
+      <div id="pending" class="content" role="status">
+        <h3>31분 이용하면 얼마일까요?</h3>
+        <p>예시 코드는 10으로 나눈 몫만 계산합니다. 먼저 실행한 뒤, 어떤 조건에서 예상 요금과 달라지는지 확인하세요.</p>
+        <ol><li>예시 코드를 그대로 실행합니다.</li><li>틀린 항목의 힌트를 읽고 코드를 수정합니다.</li><li>다시 채점해 이전 점수와 비교합니다.</li></ol>
+      </div>
+      <div id="results" class="content" hidden>
+        <div id="stats" aria-live="polite" aria-atomic="true"></div>
+        <div id="checks"></div>
+      </div>
+    </section>
+  </div>
+  <section id="past" hidden aria-labelledby="historyTitle">
+    <div class="row bar"><h2 id="historyTitle">제출 이력 <span id="total"></span></h2><small>최근 20회 · 탭을 닫으면 삭제</small></div>
+    <div id="history"></div>
+  </section>
+  <footer>
+    <div>시연 점수는 공식 성적에 반영되지 않습니다. 학생에게는 <strong>학생용 실습</strong>만 전달하세요.</div>
+    <div class="row"><button class="text" id="licenses">실행 환경과 오픈소스 고지</button><button class="text" id="reset">시연 초기화</button></div>
+  </footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+  <div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">닫기</button></div>
+  <div id="body"></div><div class="row actions" id="actions"></div>
+</dialog>
+<script type="application/json" id="exercise">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

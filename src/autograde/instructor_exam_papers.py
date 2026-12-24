@@ -71,7 +71,7 @@ def _availability(paper):
 def listing(ui, course, session):
     path = _path(ui, course)
     body = ('<p>시험지 PDF를 실습 과제·채점 자료와 별도로 배포합니다. '
-            '학생은 수업 웹페이지에서 학번·비밀번호로 로그인한 뒤 기간 안에 다운로드합니다. '
+            '학생은 학생 포털에 학번과 개인 비밀번호로 로그인한 뒤 배포 기간 안에 다운로드합니다. '
             '시험지 자체는 과제 수락이나 자동 채점을 만들지 않습니다.</p>'
             '<p>1. 제목·배포 기간 저장 → 2. PDF 업로드·확인 → 3. 공개</p>')
     student_url = ui.web_url + '/courses/' + quote(course['course_key'], safe='') + '/exam-papers'

@@ -1,6 +1,58 @@
 # Autograde
 
-Autograde는 교수자가 과제·자료를 배포하고 학생이 IDE에서 연습한 뒤 공식 제출하면 서버가 채점하는 기관 설치형 수업 도구입니다. 현재 파일럿은 SQLite를 사용합니다. 학생은 수업 포털에서 과제 수령 코드를 발급받아 IDE를 연결합니다.
+Autograde는 교수자가 과제와 자료를 배포하고 학생이 공식 제출하면 서버가 채점하는 기관 설치형 수업 도구입니다. 현재 파일럿은 SQLite를 사용합니다. 학생은 수령 코드로 IDE를 연결하거나, 교수자가 허용한 Python 과제에서 학생 포털을 사용합니다.
+
+## Python 수업 시연
+
+처음 만나는 교수자에게는 **[카페 주문 수량 검증](docs/operations/python-first-class.md)**을 권합니다. 공개 예제를 모두 통과해도 9잔을 거절하면 60점입니다. 모의 학생이 조건식 한 줄을 고쳐 100점을 받은 뒤 교수자 화면에서 두 답안을 비교하면 됩니다.
+
+| 준비 단계 | 바로 시작하기 |
+| --- | --- |
+| 미팅에서 먼저 보기 | [설치 없는 포털 미리보기](docs/operations/python-live-portal-mac.md#설치-없이-흐름-먼저-보기)로 자전거 대여료 과제와 재제출 과정을 소개합니다. |
+| 교수자가 직접 제출·채점해 보기 | [Mac 앱 10.47.0](docs/operations/python-mac-trial-install.md)을 준비하고 [카페 02번](docs/operations/python-first-class.md#파일-없이-바로-출제하기)을 등록합니다. [정산](docs/architecture/semester-assignment-results.md)에서 전체 분반의 CSV와 답안을 받습니다. |
+| 기관에서 시험 설치하기 | [Ubuntu 24.04 설치 시험](docs/operations/python-ubuntu-amd64.md)과 [기관 서버 갱신](scripts/deploy/INSTITUTION-PYTHON.md#9-같은-서버에서-프로그램-갱신하기)을 확인합니다. |
+| 수업 전 좌석 점검하기 | [실습실 점검 ZIP](docs/operations/python-field.md#실습실에서-한-회차-진행하기)을 열고 좌석별 Python 실행과 학교망 연결 결과를 모읍니다. |
+| 학생이 여러 과제를 번갈아 풀 때 | [로그인 연장과 초안 복구](docs/operations/isolated-instructor-authoring.md#여러-과제를-풀다가-로그인을-연장할-때)에서 버전별로 보관되는 코드를 확인합니다. |
+
+시험 설치와 시연에는 모의 계정을 사용하세요. 교수자용 자료에는 정답과 비공개 테스트가 있습니다. 학생에게는 해당 수업의 학생용 실습 파일만 전달하세요. [실제 시험 범위와 판매 전 확인 사항](docs/operations/commercial-readiness.md)
+
+<details>
+<summary>추가 시연 방법과 이전 버전 자료</summary>
+
+| 하고 싶은 일 | 시작하는 곳 |
+| --- | --- |
+| 이 Mac에서 학생·교수자 포털로 직접 시연하기 | [Mac 수업 시연 앱](docs/operations/python-live-portal-mac.md)에서 직접 문제를 출제하고 모의 학생으로 제출한 뒤 최신 답안과 최고점을 대조합니다. 준비된 Mac과 로컬 Docker가 필요합니다. |
+| 시연 직전 포털이 열리지 않을 때 | [실행 문제 복구와 오프라인 실습](docs/operations/python-live-portal-mac.md#포털이-시작되지-않을-때)에서 네 가지 예제로 수업을 진행하고 준비가 끝나면 포털을 다시 시작합니다. |
+| 미공개 초안을 다음 시연에 이어서 사용하기 | [미공개 초안 보관](docs/operations/python-live-portal-mac.md#아직-공개하지-않은-초안-보관하기)에서 교수자용 ZIP을 저장하고 다음 실행에서 비공개 초안으로 가져옵니다. |
+| 학기 과제와 주별 일정을 한 번에 옮기기 | [학기 수업 보관](docs/operations/python-live-portal-mac.md#학기-수업-보관)에서 교수자용 ZIP 하나를 만들고 다음 모의 수업에 비공개 초안으로 복원합니다. 성적과 학생 답안은 따로 정산합니다. |
+| 교수자가 직접 수업을 운영해 보기 | [직접 해 보기](docs/operations/python-live-portal-mac.md#진행자가-확인할-순서)에서 초안 복원, 학생 공개, 재제출과 학기 정산을 점검합니다. 진행자는 도움이 필요했던 단계를 따로 기록할 수 있습니다. |
+| 설치 없이 Python 실행해 보기 | [한 파일로 바로 실습하기](docs/operations/python-faculty-portal.md#한-파일로-바로-실습하기)에서 자전거 요금 계산 코드를 수정하고 저장한 파일을 다시 엽니다. |
+| 교수자와 5분 동안 수업 체험하기 | [교수자 통합본](docs/operations/python-faculty-portal.md) `Autograde-Python-Classroom-R10.39.zip`을 풀고 Chrome에서 `START-HERE.html`을 엽니다. 계정 없이 모의 채점, 재제출, 학기 정산을 차례로 체험할 수 있습니다. |
+| 내 문제를 만들어 5분 동안 실습하기 | [과제 편집과 모의 채점](docs/operations/python-faculty-portal.md#내-과제로-모의-채점하기)에서 정답·오답·시작 코드를 실행합니다. [학생에게는 공개 연습 ZIP만 전달합니다.](docs/operations/python-portal-delivery.md) |
+| 작성 중간에 멈췄다가 이어서 출제하기 | [작업본 저장과 복원](docs/operations/python-faculty-portal.md#작업본-저장과-복원)에서 암호를 설정하고 저장된 파일을 확인합니다. |
+| 제출부터 학기 정산까지 확인하기 | [설치한 포털에서](docs/testing/python-browser-practice.md) 모의 학생이 60점 답안을 고쳐 100점을 받은 뒤 교수자가 세 학생의 제출물을 한 번에 확인합니다. |
+| 성적표와 제출 코드가 맞는지 확인하기 | [학기 정산 파일 대조](docs/operations/python-semester-check.md)에서 최신 제출과 공개 최고점을 바꿔 보고 두 기준을 섞었을 때의 경고를 확인합니다. |
+| 기관 서버에서 시험 설치하기 | 설치할 서버에 맞춰 [Apple Silicon Mac R10.41](docs/operations/python-mac-draft-install.md), [Ubuntu x86-64 R10.35](docs/operations/python-ubuntu-amd64.md), [Ubuntu ARM64 R10.35](docs/operations/python-ubuntu-evaluation.md)를 선택합니다. [실제 시험 결과와 남은 인수 항목](docs/operations/commercial-readiness.md)을 확인합니다. |
+| 설치 없이 학생 PC 점검하기 | [실습실 점검](docs/operations/python-field.md)에서 내 PC로 먼저 실행하고 좌석별 결과, 학교망 연결과 모의 수업 기록을 확인합니다. |
+| 전산 담당자가 설치 파일 확인하기 | [Mac R10.41·Ubuntu R10.35 설치본 대조](docs/operations/python-package-review.md)와 [Python 실행 자료 및 고지 검토](docs/operations/python-runtime-inventory.md)를 진행합니다. |
+
+교수자용 ZIP에는 정답과 비공개 테스트가 있습니다. 화면을 공유할 때는 학생용 파일을 열고 모의 학생만 사용합니다. 브라우저 연습은 성적에 반영되지 않습니다.
+
+이전 버전의 자료는 [R10.26 버스 실습](docs/operations/python-course-room.md), [교수자용 과제 작성](docs/operations/python-classroom.md#과제-작성과-등록), [Mac IDE 제출·학기 정산 검증](docs/testing/python-course-room.md)에서 확인할 수 있습니다.
+
+**[Python 기초 실습 10회와 5분 시연](docs/operations/python-semester.md)** · 학생용 연습 파일, 교수자용 채점 자료, 분반별 비공개 초안 등록과 반복문 재제출을 안내합니다. Mac 시연 앱에서는 브라우저와 학생 IDE 중 하나를 선택합니다.
+
+**[Mac에서 Python 수업 시연하기](docs/operations/instructor-mac.md)** · 교수자 앱에서 반복문 예제를 실행하고, 모의 학생의 60점 → 100점 재제출과 [전체 학생 점수·제출물 정산](docs/architecture/semester-assignment-results.md)을 확인합니다. 학생에게는 **학생용 ZIP 저장**으로 만든 실습 파일만 전달합니다.
+
+전산 담당자와 함께 검토할 때는 [교수자·학생용 파일 구분과 기관 검토 절차](docs/operations/python-delivery-review.md#r1016-교수자-앱과-학생-실습-파일)를 따릅니다. 교수자 앱에는 정답이 들어 있으므로 학생에게는 `student/`에서 해당 주제의 ZIP만 전달합니다.
+
+**[설치 없이 Python 수업 시연하기](docs/testing/python-release-rehearsal.md#오프라인-python-실습실)** · [학생 정보 없이 문법 설명하기](docs/testing/python-release-rehearsal.md#프로젝터로-문법-점검하기) · [Mac에서 채점과 학기 정산까지 시연하기](docs/testing/python-release-rehearsal.md#저장한-답안으로-채점하기) · [자전거 대여료 실습판](docs/operations/python-class-demo.md) · [Python 수업용 기관 구성 예시](config/products/institution.python.example.json)
+
+교수자 웹의 **새 과제 작성 → 덧셈 초안 만들기**에서 [첫 Python 과제](docs/operations/python-class-demo.md#덧셈-초안으로-시작하기)를 준비할 수 있습니다. 공개 연습 60점과 비공개 테스트 40점, 시작 코드, 정답과 오답이 하나의 비공개 초안에 들어갑니다. [직접 작성](docs/operations/isolated-instructor-authoring.md#python-한-파일-과제-직접-작성)도 가능합니다. 교수자가 검증한 뒤 공개합니다. Python 웹 채점에는 승인된 격리 채점 이미지가 필요합니다.
+
+</details>
+
+학생은 IDE에서 연습하고 공식 제출 후 [오류 위치와 수정 힌트](docs/testing/python-feedback.md)를 확인합니다. 교수자는 과제 상세에서 학생들이 많이 틀린 테스트를 확인하고 **학기 과제 정산**에서 학생별 또는 분반 전체의 점수와 제출물을 내려받습니다.
 
 Autograde IDE는 Python 3.12를 내장하고, C17·C++17은 좌석의 컴파일러로 실행합니다. 교수자는 수업별로 원격 Linux 실습을 추가로 허용할 수 있습니다. Windows 네이티브와 WSL2는 각각 별도의 실습 환경입니다. [학생 PC 실습과 공식 제출](docs/operations/local-practice.md)
 
@@ -54,7 +106,7 @@ Java·디버거는 후속입니다. 운영 서버에 자동 적용되지 않으�
 [원격 실습 설치·사용·검증 안내](docs/operations/remote-learning-runtime.md)를 확인하세요.
 
 교수자 웹의 **학생별 자료 배포**에서 `학번.pdf` 또는 `학번.zip`을 개별·일괄 등록할 수 있습니다.
-학생은 학번·회원 비밀번호 또는 기존 수업 전용 비밀번호로 로그인하여 자신에게 배정된 파일만 받습니다.
+학생은 학번과 개인 비밀번호로 로그인하여 자신에게 배정된 파일만 받습니다.
 성적과 무관한 학생별 자료는 공개 후에도 안내·기간·파일·배정 대상을 바로 수정할 수 있으며, 교체 전 파일과 요청 이력은 보존합니다. 여러 변경을 검토한 뒤 한 번에 공개하려면 **수정본 만들기**도 사용할 수 있습니다.
 [자료 준비·배포·수령·서버 반영 절차](docs/operations/student-material-distribution.md)를 확인하세요.
 
@@ -94,13 +146,14 @@ VS Code/Autograde IDE **0.5.12**의 **내 학습내용 내보내기**에서 작�
 같은 과제 ID와 기존 점수를 유지하고, 학생에게는 별도 최신 설명을 제공합니다.
 [설명 버전·서버/확장 업데이트 안내](docs/operations/assignment-document-revisions.md).
 
-**학생 웹 20010 → 회원가입·로그인 → 교과목 명단 자동 연결 → 수령 코드 발급 →
-VS Code API 20000 → 다운로드·제출·결과 확인**입니다. 교과목은 `come3105`, `come2201`입니다.
+**학생 웹 20010 → 회원가입 → 분반 신청 → 본인 확인과 명단 대조 → 수령 코드 발급 →
+VS Code API 20000 → 다운로드·제출·결과 확인** 순서로 진행합니다.
 [독립 웹 파일럿 실행 안내](docs/operations/independent-web-pilot.md)에 설치, 명단·과제 등록,
 두 포트 동시 실행과 외부 HTTPS 설정을 정리했습니다. VS Code 확장은 0.3.0 이상을 사용합니다.
 아래 기존 단일 교과목 실행 절차와 활성화 로그인은 호환 모드 참고용입니다.
 
-첫 서버 실행은 설정 CSV 옆의 `student_roster.csv`에서 명단을 한 번 초기화합니다.
+교수자 웹을 사용하는 신규 설치는 빈 수업 목록에서 시작합니다. 교수자가 수업과 분반을 만들고
+학번 열만 있는 수강 허용 명단을 등록합니다. [학생 가입 및 본인 확인](docs/operations/student-membership.md) 절차를 참고하세요.
 [Hello World 과제](examples/hello-world/README.md)로 Linux/WSL2 제출·채점과
 Windows/VS2022·VS2026의 로컬 빌드를 시험할 수 있습니다. Windows 원격 채점은 후속 구현입니다.
 
@@ -110,14 +163,10 @@ Windows/VS2022·VS2026의 로컬 빌드를 시험할 수 있습니다. Windows �
 - pilot config CSV: course, data directory, service URL/listen/port, network 접근 mode,
   채점 방식과 worker 수
 - 새 회원 흐름의 수강 명단 CSV: 교수자 웹에서 `student_key`를 등록하며 비밀번호는 불필요
-- 기존 roster CSV 가져오기: `student_key`, 수강 활성 상태와 학생별 숫자 6자리 전용 비밀번호를 사용하는 호환 경로
 
-새 학생은 본인이 정한 8~128자 회원 비밀번호로 인증하고 교수자가 등록한 수강 명단과 연결된
-교과목만 이용합니다. 기존 6자리 수업 비밀번호도 유지하며 기존 학생의 회원 계정 연결은 수업 인증 후 진행합니다.
-학생은 10분 동안 한 번만 쓸 수 있는 과제 수령 코드를 VS Code에 입력합니다. 공유 링크에는 공개 URL만 사용합니다.
-기존 파일럿 roster의 `password` 열만 초기 비밀번호 원문을 담는 의도된 예외이며, URL·log·명령
-출력에는 비밀번호나 수령 코드를 남기지 않습니다. 학교 포털 비밀번호를 이 서비스에 입력해서는
-안 됩니다.
+학생은 8~128자 개인 비밀번호를 설정합니다. 수강 신청 후 교수자가 발급한 일회용 활성화 코드로
+본인 확인을 마치고 수강 허용 명단에 학번이 있어야 수업에 접근할 수 있습니다.
+과제 수령 코드는 10분 동안 한 번만 사용할 수 있습니다. URL이나 로그에 비밀번호와 코드를 남기지 마세요.
 
 VS Code에는 서비스 주소만 유지하고 access/refresh token은 Extension Host 메모리에만 둡니다.
 따라서 창 종료, `Developer: Reload Window`, WSL 재연결 뒤에는 새 수령 코드로 다시 연결해야
@@ -136,8 +185,8 @@ VS Code에는 서비스 주소만 유지하고 access/refresh token은 Extension
 - local pilot config CSV 한 파일로 모든 운영 명령의 설정을 고정
 - SQLite 교과목·회원 계정, 비밀번호 없는 수강 명단 CSV와 자동 수강 연결
 - 교과목 삭제 범위 확인·키 입력 후 영구 삭제, 재시작 시 삭제 교과목 재생성 방지
-- 보호된 UTF-8 roster CSV 사전 검증 및 학생별 6자리 비밀번호와 `student_key` 수강 등록
-- 교과목별/학생별 집계 조회와 학생별 전용 비밀번호 설정·재설정
+- 학번 단건 추가 또는 UTF-8 CSV 명단 미리보기와 적용, 수강 중지·재활성화
+- 교과목별·학생별 집계 조회와 회원 비밀번호 복구 코드 발급
 - GitHub 없는 starter bundle 다운로드와 direct submission
 - 비밀 없는 과제 접속 링크, 비밀번호 확인과 10분·1회용 과제 수령 코드
 - 공용 좌석을 위한 메모리 전용 Extension token과 최신 로그인 1-session 정책
@@ -188,7 +237,7 @@ python3 -m venv .venv
 같은 신뢰 LAN의 다른 컴퓨터에서 HTTP로 짧게 기능을 시험할 때만
 [신뢰 LAN 외부 접속 파일럿](docs/operations/trusted-lan-pilot.md)의 별도 config와 위험 수락
 절차를 따릅니다.
-웹 접속 링크와 전용 비밀번호를 사용하는 권장 외부 HTTPS 흐름은
+개인 계정으로 과제를 수령하는 외부 HTTPS 흐름은
 [웹 과제 수령 파일럿 가이드](docs/operations/web-assignment-claim-pilot.md)를 따릅니다.
 
 ```csv
@@ -245,7 +294,7 @@ chmod 700 pilot/activation-codes
 외부 HTTPS 파일럿의 각 학생은 다음 사용자 흐름만 수행합니다.
 
 1. 브라우저에서 과제 접속 링크를 열고 HTTPS domain·교과목·과제를 확인
-2. 회원가입·로그인 후 수강 명단과 연결된 수업에서 10분·1회용 수령 코드 발급. 기존 6자리 수업 비밀번호도 사용 가능
+2. 개인 계정으로 로그인한 뒤 수강 중인 분반에서 과제를 선택하고 10분·1회용 수령 코드 발급
 3. 전용 수업 폴더를 VS Code workspace로 열고 신뢰
 4. 설정의 서비스 origin이 교수자가 안내한 값과 같은지 확인
 5. 하단의 **Autograde 서버: 연결됨** 표시를 확인

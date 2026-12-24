@@ -1,0 +1,28 @@
+[hidden]{display:none!important}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:9px;padding:4px;margin:16px 0 8px}
+.methods button{font-size:15px;color:var(--muted);padding:8px;border-color:transparent;background:transparent}
+.methods button[aria-pressed=true]{color:var(--on);background:var(--blue)}
+.methods button:hover,.methods button:focus-visible{border-color:var(--blue)}
+.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#reset{font-size:14px;min-height:44px;padding:6px 12px}
+#expected{margin-bottom:8px}
+#mode-note{margin-bottom:20px}
+#receipt{border-left:4px solid var(--line);padding-left:16px;margin-bottom:0}
+#receipt h3{font-size:17px}
+#receipt details{margin:2px 0 0;font-size:14px}
+#receipt code{margin-top:6px}
+#result[data-state=compared],li[data-state=unchecked] strong{color:#804b00}
+#result[data-state=compared]{background:#fff5d8}
+@media(prefers-color-scheme:dark){
+  #result[data-state=compared],li[data-state=unchecked] strong{color:#ffda8a}
+  #result[data-state=compared]{background:#46351c}
+}
+@media(min-width:761px) and (min-height:680px){aside{position:sticky;top:14px}}
+@media(max-width:470px){
+  header>div{gap:6px}
+  header b{font-size:18px}
+  .tag{font-size:12px;padding:4px 6px}
+  .methods button{padding:6px 2px;font-size:14px}
+  #result{margin-top:10px}
+  h2{font-size:19px}
+}

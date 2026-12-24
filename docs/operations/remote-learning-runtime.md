@@ -112,7 +112,7 @@ printf '%s\n' 'print(int(input()) * 2)' > "$solution_dir/main.py"
 .venv/bin/autograde-platform --pilot-config pilot/course.csv assignment bundle-ready python-double-v1
 ```
 
-`environment_package`는 실습 환경을 지정한다. 실제 수업의 공식 채점은 승인한 전용 채점기를 준비해 `bundle-add`에 `--grading-runtime docker --runner-image <저장소@sha256:다이제스트>`를 지정하고, 동일한 backend로 정답·오답을 검증해 공개한다. 위 합성 예제의 호스트 채점기는 신뢰된 파일럿 시험용이다. 교수자 웹 작성 마법사의 Python 등록·정오답 검증은 후속 범위다.
+`environment_package`는 실습 환경을 지정한다. 위 합성 예제의 호스트 채점기는 신뢰된 파일럿 시험용이다. CLI로 운영 수업에 등록할 때는 승인한 전용 채점기를 준비해 `bundle-add`에 `--grading-runtime docker --runner-image <저장소@sha256:다이제스트>`를 지정하고, 동일한 backend로 정답·오답을 검증해 공개한다. [교수자 웹](python-class-demo.md)에서 Python 3.12를 선택하면 환경 패키지를 자동으로 지정한다. 웹에서 등록한 표준입출력 과제는 원격 연습을 켜지 않아도 [격리 채점](isolated-instructor-authoring.md)으로 검증·공개할 수 있다.
 
 ## 학생과 교수자의 절차
 

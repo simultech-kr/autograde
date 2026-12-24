@@ -3,7 +3,7 @@ import * as path from "node:path";
 
 import { readWorkspaceMarker } from "./bundle";
 
-const SAFE_STARTER_FILE_NAMES = ["main.cpp", "main.c", "README.md", "README.txt", "README"] as const;
+const SAFE_STARTER_FILE_NAMES = ["main.cpp", "main.c", "main.py", "README.md", "README.txt", "README"] as const;
 const MAX_PREVIEW_FILE_BYTES = 2 * 1024 * 1024;
 
 export interface AuthenticatedBundleRoot {
@@ -95,7 +95,7 @@ export async function discoverAuthenticatedBundleRoots(
 }
 
 /** Return a small, regular top-level source/README without loading project tasks. */
-export async function findSafeStarterPreview(assignmentRoot: string): Promise<string | undefined> {
+export async function findSafeStarterPreview(assignmentRoot: string, only?: "main.py"): Promise<string | undefined> {
   const root = path.resolve(assignmentRoot);
   const rootStat = await lstat(root).catch(() => undefined);
   if (!rootStat?.isDirectory() || rootStat.isSymbolicLink()) {
@@ -105,7 +105,7 @@ export async function findSafeStarterPreview(assignmentRoot: string): Promise<st
   if (!realRoot) {
     return undefined;
   }
-  for (const fileName of SAFE_STARTER_FILE_NAMES) {
+  for (const fileName of only ? [only] : SAFE_STARTER_FILE_NAMES) {
     const candidate = path.join(root, fileName);
     const stat = await lstat(candidate).catch(() => undefined);
     if (!stat?.isFile() || stat.isSymbolicLink() || stat.size > MAX_PREVIEW_FILE_BYTES) {

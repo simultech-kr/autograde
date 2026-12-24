@@ -18,7 +18,7 @@ from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
 from autograde.student_materials import StudentMaterialService
-from test_course_portal import request, serving
+from test_course_portal import register_member, request, serving
 from test_exam_paper_http import HTTPBrowser
 from test_instructor_upload_http import send
 from test_instructor_web import AUTH, WEB
@@ -79,11 +79,10 @@ def material_http(tmp_path):
     students = EnrollmentAdminService(state, SECRET)
     assignments = AssignmentAdminService(state, paths, course_status=courses.get_course)
     services = {}
-    for course, key, password in ((COURSE, "20260001", "123456"),
-                                  (COURSE, "20260002", "234567"),
-                                  (COURSE, "20260003", "345678"),
-                                  ("come3105", "20260004", "456789")):
-        students.add_student(course, student_key=key, name="Synthetic " + key, password=password)
+    for course, key in ((COURSE, "20260001"), (COURSE, "20260002"),
+                        (COURSE, "20260003"), ("come3105", "20260004")):
+        register_member(state, key, [course])
+        students.update_name(course, key, name="Synthetic " + key, expected_name="", reason="Synthetic student")
         services[course] = StudentPlatformService(
             state=state, server_secret=SECRET, course_key=course,
             public_base_url="https://grade.example.edu:20000",
@@ -143,7 +142,7 @@ def apply_batch_review(env, response):
     return result
 
 
-def student_login(env, *, course=COURSE, key="20260001", password="123456"):
+def student_login(env, *, course=COURSE, key="20260001", password="student-pass-2026"):
     browser = MaterialBrowser(env.server)
     base = f"/courses/{course}/materials"
     status, _, body = browser.get(base)
@@ -224,8 +223,8 @@ def test_batch_assigns_pdf_and_zip_to_only_the_matching_students(material_http):
     batch = zip_bytes([("20260001.pdf", PDF), ("20260002.zip", ZIP)])
     path = publish_material(env, filename="class-materials.zip", content=batch, batch=True)
     first = student_login(env)
-    second = student_login(env, key="20260002", password="234567")
-    unassigned = student_login(env, key="20260003", password="345678")
+    second = student_login(env, key="20260002")
+    unassigned = student_login(env, key="20260003")
     assert_file(first.post(download_path(path)))
     assert_file(second.post(download_path(path)), content=ZIP, content_type="application/zip", extension=".zip")
     assert "개별 학습 자료".encode() not in unassigned.get(STUDENT_BASE)[2]
@@ -278,17 +277,17 @@ def test_material_login_is_entry_bound_and_checks_credentials(material_http):
     env = material_http
     browser = MaterialBrowser(env.server)
     assert browser.get(f"/courses/{COURSE}")[0] == 200
-    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="123456")[0] == 403
+    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="student-pass-2026")[0] == 403
     assert browser.get(STUDENT_BASE)[0] == 200
     assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="234567")[0] == 403
     assert browser.get(STUDENT_BASE)[0] == 200
-    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="123456", csrf="bad")[0] == 403
+    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="student-pass-2026", csrf="bad")[0] == 403
 
 
 def test_course_boundary_cannot_be_bypassed_with_guessed_material_id(material_http):
     env = material_http
     path = publish_material(env)
-    other = student_login(env, course="come3105", key="20260004", password="456789")
+    other = student_login(env, course="come3105", key="20260004")
     assert other.post(download_path(path, course="come3105"))[0] == 404
     assert "개별 학습 자료".encode() not in other.get("/courses/come3105/materials")[2]
     assert env.admin.get(path.replace(COURSE, "come3105"))[0] == 404
@@ -324,7 +323,8 @@ def test_stale_session_cannot_download_after_access_revocation(material_http, ch
         with env.state._write() as db:
             db.execute("UPDATE admin_courses SET status='archived' WHERE course_key=?", (COURSE,))
     elif change == "password":
-        env.services[COURSE].set_student_password(student_key="20260001", password="234567")
+        members = env.portal.members.store
+        members.change_password(members.account("20260001"), "student-pass-2026", "rotated-student-password")
     else:
         now = env.portal.clock()
         env.portal.clock = lambda: now + 601
@@ -411,7 +411,7 @@ def test_publication_allows_direct_file_recipient_and_schedule_updates(material_
                           opens_at="2026-10-21T08:00", closes_at="2026-10-21T11:00")[0] == 303
     assert env.materials.get(COURSE, path.rsplit("/", 1)[1])["status"] == "published"
     assert_file(student_login(env).post(download_path(path)), content=OTHER_PDF)
-    assert_file(student_login(env, key="20260002", password="234567").post(download_path(path)), content=OTHER_PDF)
+    assert_file(student_login(env, key="20260002").post(download_path(path)), content=OTHER_PDF)
 
 
 def test_publish_requires_upload_and_confirmation_and_archive_preserves_history(material_http):
@@ -494,7 +494,7 @@ def test_draft_wrong_recipient_can_be_removed_before_publication(material_http):
     assert_file(env.admin.get(preview_path(env, path)))
     assert env.admin.post(path + "/publish", revision=str(revision(env, path)), confirm="yes")[0] == 303
     assert_file(student_login(env).post(download_path(path)))
-    removed = student_login(env, key="20260002", password="234567")
+    removed = student_login(env, key="20260002")
     assert "개별 학습 자료".encode() not in removed.get(STUDENT_BASE)[2]
     assert removed.post(download_path(path))[0] in (403, 404)
     assert request_count(env, path) == 1

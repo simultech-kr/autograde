@@ -30,6 +30,10 @@ Next.js 장애 시 새 결과 화면의 `화면 이용에 문제가 있나요?`�
 
 ## 0 Git 업데이트와 적용 전 확인
 
+**R8.5 기관 설치본**은 [설치 안내서 9단계](../../scripts/deploy/INSTITUTION-PYTHON.md#9-같은-서버에서-프로그램-갱신하기)와 [공용 IP 실습실 설정](#r85-공용-ip-실습실의-요청-제한)을 따릅니다. 아래 Git·수동 빌드 절차는 저장소에서 직접 운영하는 파일럿의 절차입니다.
+
+갱신 전에 Nginx가 저장소나 교체되는 `source` 폴더의 예제를 직접 include하는지 확인하세요. 직접 참조한다면 현재 파일을 보관하고, 담당자가 검토한 사본을 별도의 고정 경로에서 참조하도록 먼저 분리합니다. 다음에 다른 서비스 때문에 Nginx 설정을 다시 읽을 때 검토 전 변경까지 적용되는 일을 방지합니다.
+
 서버 적용은 운영자가 직접 수행합니다. **`git pull`만으로 새 화면이 공개되지는 않습니다.** Python 갱신·재시작, Node 빌드·실행, 20010 Nginx 경로 추가, CSV 활성화가 필요합니다. 학생 API 20000과 기존 `/instructor`의 경로는 변경하지 않습니다.
 
 현재 운영 중인 저장소 루트에서 브랜치와 로컬 변경을 확인하고, 복귀에 사용할 현재 커밋을 기록합니다.
@@ -102,28 +106,70 @@ Python 코드 갱신 후 기존 프로세스를 정상 종료하고 같은 CSV�
 .venv/bin/autograde-pilot --config pilot/portal.https.local.csv
 ```
 
-기존 학생 명단의 최초 초기화 정책은 그대로입니다. Next.js 기능을 켜기 위해 명단을 다시 가져오거나 학생 비밀번호를 교체하지 않습니다.
+새 수업은 교수자 포털에서 [수강 명단 등록](student-membership.md)을 진행합니다. Next.js를 켜기 위해 명단을 다시 등록하거나 학생 비밀번호를 바꿀 필요는 없습니다.
 
 ## 3 Nginx에 새 화면만 연결
 
-[기존 포털 예제](../../config/nginx-autograde-portal.conf.example)의 **20010 server 블록 안**에서 아래 주석 처리된 include를 활성화합니다. 설치 위치가 다르면 경로를 바꿉니다. 20000 API 블록에는 추가하지 않습니다.
+[포털 예제](../../config/nginx-autograde-portal.conf.example)의 **20010 웹 server 블록 안**에만 Next.js 경로 설정을 포함합니다. 아래는 담당자가 검토한 사본을 보관한 경우의 예시입니다. 실제 운영 경로로 바꾸세요. 20000 API 블록에는 추가하지 않습니다.
 
-기존 예제의 `grade.example.edu`와 인증서 경로는 자리표시자입니다. **실제 `ai.cbchoi.info`의 Nginx 파일 전체를 이 예제로 덮어쓰지 않습니다.** 도메인·인증서를 유지하고 새 include만 추가합니다. include는 기존 예제의 `portal_web` 요청 제한 영역을 사용하므로 실제 설정에 같은 영역이 있는지도 확인합니다.
+기존 예제의 `grade.example.edu`와 인증서 경로는 자리표시자입니다. **실제 `ai.cbchoi.info`의 Nginx 파일 전체를 이 예제로 덮어쓰지 않습니다.** 도메인과 인증서를 유지합니다. include를 바꾸기 전에 [실행기 안내의 Nginx 영역 설정](pilot-full-stack-launcher.md)을 따라 `http`에 `portal_web`, `portal_pages`, `portal_assets`, `portal_asset_connections`가 한 번씩 정의되어 있는지 확인합니다. 기존 설치의 `portal_web` 하나만 있으면 새 include의 구문 검사가 실패합니다.
 
 ```nginx
-include /opt/autograde/config/nginx-autograde-next.locations.conf.example;
+include /etc/nginx/autograde/nginx-next.locations.conf;
 ```
 
-[새 경로 설정](../../config/nginx-autograde-next.locations.conf.example)은 `/app`과 하위 경로를 Next.js로, `/instructor/api/v1/`을 Python 웹 서버로 전달합니다. Node에는 인증 헤더·쿠키를 전달하지 않습니다. 기존 `/courses/`, `/instructor` 및 ZIP 업로드 경로는 그대로 둡니다.
+[Next.js 경로 설정](../../config/nginx-autograde-next.locations.conf.example)은 `/app`과 하위 경로를 Next.js로, `/instructor/api/v1/`과 `/student/api/`를 Python 웹 서버로 전달합니다. Node에는 인증 헤더·쿠키를 전달하지 않습니다. 기존 `/courses/`, `/instructor` 및 교수자 ZIP 업로드 경로는 그대로 둡니다.
 
 새 경로는 학생 검색어가 요청 주소에 포함되므로 access log뿐 아니라 요청 주소를 포함할 수 있는 Nginx 원문 error log도 기록하지 않습니다. 장애 관측에는 상태 확인과 Python의 안전한 요청 ID·오류 분류를 사용합니다. 원문 프록시 오류가 필요하면 검색어·쿠키·인증 정보가 제거되는 별도 수집 구성을 검토한 뒤 적용합니다.
 
-```sh
-sudo nginx -t
-sudo nginx -s reload
+### R8.5 공용 IP 실습실의 요청 제한
+
+같은 학교망의 여러 학생이 한 IP로 접속하면 로그인 직후 과제 수령, 자료 조회와 IDE 요청이 집중됩니다. R8.5는 이 요청들을 분리하고 로그인은 IP별 제한과 서버 이름별 제한을 함께 적용합니다. **Next.js include는 R8.4와 같습니다.** 웹을 다시 빌드하거나 include만 교체해도 다음 설정은 적용되지 않습니다.
+
+기관 설치의 `upgrade-plan`에서 `reviewed_transition`이 `classroom-proxy-r8.4-r8.5`이면 `proxy_policy`는 `manual-review-required`입니다. **갱신과 복귀 모두 기존 설정 파일을 덮어쓰거나 Nginx를 다시 시작하지 않습니다.** 담당자가 운영 중인 설정과 include를 먼저 보관하고 다음 순서로 검토하세요.
+
+1. **기관 설치본**은 검증한 R8.5 평가 ZIP과 그 안의 설치 tar.gz를 기존 설치 폴더 밖에 각각 풉니다. 설치 장비에서 ZIP을 푼 폴더로 이동해 아래 Bash 명령을 실행합니다. **Git 파일럿**은 [포털 예제](../../config/nginx-autograde-portal.conf.example)와 현재 설정을 직접 비교하고 2번부터 진행하세요.
+
+```bash
+read -r -p '새 배포본의 Autograde-Institution-Python 폴더 절대 경로 > ' kit
+read -r -p '기존 설치 폴더 절대 경로 > ' root
+python3.12 -IB export_classroom_proxy.py \
+  --source "$kit/source" --profile "$root/deployment.json" \
+  --output "$HOME/Autograde-proxy-review-R8.5"
 ```
 
-설정 검사에 성공했을 때만 재적용합니다. 새 경로를 사용하지 않으려면 include는 주석 상태로 두어도 됩니다. 0~2단계 API는 GET만 허용하므로 파일 업로드 한도를 늘리지 않습니다. 후속 업로드 별칭은 경로별 크기 제한뿐 아니라 `proxy_request_buffering off`와 location 우선순위도 확인해야 합니다.
+검토 도구는 설치·원본 경로 밖의 **새 폴더**에 `nginx.conf`와 `nginx-next.locations.conf`만 생성합니다. 심볼릭 링크를 피하고 기존 출력 폴더를 재사용하지 마세요. 생성된 include는 실제 설치 경로의 `config/nginx-next.locations.conf`를 가리킵니다. 검토 폴더에서 곧바로 실행하면 두 검토 파일의 조합을 검사할 수 없습니다.
+
+2. 운영 중인 `http` 블록에 다음 네 영역을 한 번씩 정의합니다. 해당 영역의 `limit_req`와 이를 사용하는 `location`을 한 묶음으로 비교합니다. 표의 값은 R8.5 예제의 요청 제한이며 학생 정원과 무관합니다.
+
+| 요청 영역 | 키와 초당 요청 수 | 적용 범위와 순간 요청 처리 |
+| --- | --- | --- |
+| `portal_signin` | `$server_name`, 8회 | 웹 `location = /student/api/login`에서 `burst=64 delay=4`. 기존 `portal_web burst=100 nodelay`도 함께 둡니다. |
+| `portal_course` | `$binary_remote_addr`, 10회 | 웹 `location ^~ /student/api/course/` 아래 수업 요청에 `burst=160 nodelay`를 적용합니다. 최신 예제에서는 [분반 링크의 수령 코드 발급](asgi-portal.md#분반-링크의-수령-코드-발급)에도 이 영역을 사용합니다. |
+| `portal_api_reads` | `$binary_remote_addr`, 30회 | IDE의 수락 과제 목록·카탈로그, 시작 파일, 제출 상태·결과 조회에 `burst=200 nodelay`를 적용합니다. |
+| `portal_api_uploads` | `$binary_remote_addr`, 20회 | IDE의 과제별 `submissions`와 `learning-checkpoints` 업로드에 `burst=100 nodelay`와 `proxy_request_buffering off`를 적용합니다. |
+
+웹의 로그인과 수업 경로는 각각 정확 일치와 더 긴 접두어로 일반 `/student/api/`보다 먼저 선택되며 모두 `127.0.0.1:18081`로 전달됩니다. IDE의 조회·업로드 정규식이 별도의 `^~ /v1/`에 가려지지 않는지 확인하세요. IDE 요청은 `127.0.0.1:18080`에서 처리합니다. 기기 인증과 수령 코드 교환은 기존 `portal_api` 제한을 유지합니다. 학교의 도메인·인증서·허용 대역, 원본 Origin과 쿠키, 접근 로그 제한, 업로드 크기와 기존 연결 제한을 보존하세요.
+
+3. **담당자가 검토한 최종 설정**을 검사하고 성공한 경우에만 다시 불러옵니다. 학교 공용 Nginx는 기관의 승인 절차와 서비스 관리 방식을 따릅니다. 아래 두 가지 중 사용 중인 프록시에 해당하는 명령만 선택하세요.
+
+**시스템 기본 설정을 사용하는 경우**
+
+```sh
+sudo nginx -t && sudo nginx -s reload
+```
+
+**기관 설치에서 시작한 전용 프록시인 경우**에는 위에서 입력한 `root`가 실제 설치 경로인지 확인합니다.
+
+```sh
+: "${root:?기존 설치 폴더 절대 경로를 먼저 지정하세요}"
+sudo nginx -t -p "$root/" -c "$root/config/nginx.conf" &&
+  sudo nginx -p "$root/" -c "$root/config/nginx.conf" -s reload
+```
+
+4. [동시 수업 시험 절차](../testing/python-institution-install.md#r85-동시-수업-시험과-프록시-검토)는 전용 장비 안에서 동작합니다. 적용 확인은 실제 실습실에서 모의 계정으로 로그인 → 과제 수령 → IDE 다운로드 → 제출·재제출 → 최신 점수·이전 최고점 조회까지 진행하세요. HTTP 429가 반복되면 로그인과 수업 경로, IDE 조회와 업로드 중 어느 단계인지 구분하고 해당 영역과 실제 적용 경로부터 확인합니다. 인증 제한을 일괄 해제하지 마세요.
+
+문제가 생기면 보관한 프록시 설정과 include를 함께 복구하고 같은 방식으로 검사한 뒤 다시 불러옵니다. 프로그램만 이전 버전으로 복귀하면 프록시 설정은 그대로 남습니다.
 
 ## 4 한 수업을 활성화하고 교수자가 확인
 
@@ -133,7 +179,10 @@ sudo nginx -s reload
 curl --fail https://ai.cbchoi.info:20010/app/healthz
 curl --fail https://ai.cbchoi.info:20010/readyz
 curl --fail https://ai.cbchoi.info:20000/readyz
+curl --fail https://ai.cbchoi.info:20000/v1/healthz
 ```
+
+실제 학교 도메인과 포트를 사용하세요. 웹과 IDE API 모두 `/readyz`에 응답할 수 있습니다. IDE 쪽 `/v1/healthz` 응답에서 `service`가 `autograde-ide-api`인지 확인하면 웹으로 잘못 전달되는 상황을 구분할 수 있습니다.
 
 정상 연결 후 CSV에서 다음 항목만 변경합니다. 다음 신규 API 요청부터 반영되므로 다시 시작할 필요는 없습니다.
 

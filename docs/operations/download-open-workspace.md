@@ -9,7 +9,7 @@
   그 위치를 Visual Studio의 폴더 작업 영역으로 자동 열기.
   자동으로 임의의 `.sln` 파일을 골라 로드하지는 않습니다.
 - VS Code: 현재 수업 workspace 안에 다운로드 → 탐색기로 이동 → 과제 폴더 표시 →
-  최상위 `main.cpp`, `main.c`, `README.md`, `README.txt`, `README` 중 첫 안전한 파일 열기.
+  최상위 `main.cpp`, `main.c`, `main.py`, `README.md`, `README.txt`, `README` 중 첫 안전한 파일 열기.
   파일을 선택하면 해당 과제 폴더도 펼쳐집니다. 지정된 파일이 없으면 폴더만 표시합니다.
 - VS Code는 새 창·단일 폴더에서 다중 루트 workspace로 전환하지 않습니다.
   Extension Host 재시작으로 메모리 전용 로그인 정보가 사라지는 일을 피합니다.

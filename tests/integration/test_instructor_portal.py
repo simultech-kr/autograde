@@ -132,7 +132,7 @@ def test_course_home_has_correct_capability_gated_workflows_and_active_navigatio
     assert '학습자료' not in home.body
     assert '<dt>활성 공개 과제</dt><dd>1</dd>' in home.body
     assert f'href="{BASE}/assignments/cli_one"' in home.body
-    assert f'href="/courses/come2201"' in home.body
+    assert 'href="/app/student?course_key=come2201"' in home.body
     (tmp_path / 'portal-instructor-course-core.html').write_text(home.body, encoding='utf-8')
     for key in ('content_service', 'student_materials', 'exam_papers', 'extension_distribution', 'rubrics'):
         setattr(browser.web, key, object())
@@ -265,7 +265,7 @@ def test_teacher_switches_only_granted_course_over_http(portal, tmp_path):
     auth = 'Basic ' + base64.b64encode(f'teacher:{password}'.encode()).decode()
     facade.instructor = InstructorWeb(courses, EnrollmentAdminService(service.state, SECRET), None,
         authorize=service._authorize_instructor, secret=SECRET, web_url=WEB, identities=identities)
-    _, tokens = connect(api, claim(web, course, password='000002'))
+    _, tokens = connect(api, claim(web, course))
     def metadata(endpoint):
         status, _, data = request(api, endpoint, token=tokens['access_token'])
         assert status == 200

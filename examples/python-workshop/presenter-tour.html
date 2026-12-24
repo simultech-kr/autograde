@@ -1,0 +1,46 @@
+<style>
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.path{display:flex;flex-direction:column;align-items:start;gap:10px;min-width:0;
+  margin:0;padding:22px;background:#fff;border:1px solid #cddbea;border-radius:12px}
+.path h2{font-size:22px;margin:0}
+.path p{margin:0 0 10px;font-size:16px}
+.path a.start{margin:auto 0 0;font-size:16px;padding:10px 14px}
+.path a.start:hover{background:#244e82}
+.path .secondary{background:#006953}
+.path .secondary:hover{background:#025346}
+.practice{margin:20px 0 0}
+.practice summary{padding:12px 0;color:#154c84}
+@media(max-width:720px){
+ .paths{grid-template-columns:1fr;gap:12px}
+ .path{padding:18px}
+ .path a.start{font-size:15px}
+}
+@media(prefers-color-scheme:dark){
+ body{color:#ecf3ff;background:#101c2a}
+ section,.path{border-color:#3c536c}.path{background:#19293d}
+ .note{color:#e8fff6;background:#123b36;border-color:#60cabb}
+ small{color:#71dec9}a,.practice summary{color:#abcfff}
+ a.start,code{color:#f3f8ff;background:#254871}
+ a.start:hover,.path a.start:hover{background:#315d91}
+ a:focus-visible,summary:focus-visible{outline-color:#ffc582}
+}
+</style>
+<div class="paths">
+<section class="path">
+<small>교수자 시연 · 5분</small>
+<h2>학생의 오답이 수업이 되기까지</h2>
+<p>첫 탭의 4단계에서 40분과 41분을 비교하세요. 오답 피드백과 수업 설명을 거쳐 서버 갱신, 동시 제출까지 5개 탭에서 살펴봅니다. 로그인 없이 보는 합성 수업과 R8.6 시험 기록입니다.</p>
+<a class="start" href="Autograde-Python-Classroom.html" target="_blank" rel="noopener noreferrer">교수자 시연 열기 (새 탭)</a>
+</section>
+<section class="path">
+<small>학생과 함께 · 3분</small>
+<h2>31분을 타면 얼마일까요?</h2>
+<p>평가 요소 3에서 먼저 예상 요금을 물어보세요. 힌트와 예상 출력을 열어 본 뒤 4번으로 넘어갑니다. 학생들에게는 <strong>수업 설명 탭만 공유하세요.</strong></p>
+<a class="start secondary" href="Python-Lesson.html" target="_blank" rel="noopener noreferrer">공개 예제로 수업 설명 열기 (새 탭)</a>
+</section>
+</div>
+<details class="practice">
+<summary>학생 IDE의 9단계 실습만 따로 보기</summary>
+<p><a href="Python-Demo.html" target="_blank" rel="noopener noreferrer">학생의 실습 흐름 열기 (새 탭)</a> · 좌우 방향키로 단계를 바꾸고 이미지를 클릭해 확대할 수 있습니다.</p>
+</details>
+<div class="note"><strong>이 폴더는 교수자만 보관하세요.</strong> 정답과 비공개 테스트가 들어 있습니다. 학생에게 파일을 줄 때는 아래 키트를 풀고 <code>student/starter.zip</code>만 전달하세요.</div>

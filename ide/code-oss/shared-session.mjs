@@ -277,11 +277,22 @@ export function superviseSharedChild(child, layout, { shutdownTimeoutMs = 3000, 
     }
     for (const signal of ['SIGTERM', 'SIGKILL']) {
       if (stopped()) return;
+      let denied;
       try { process.kill(-child.pid, signal); }
-      catch (error) { if (error.code !== 'ESRCH') throw error; }
+      catch (error) {
+        // macOS can deny a group signal while the remaining Electron helpers
+        // are exiting after a crash. Never signal that group again. Wait only
+        // for independently confirmed absence of both the leader and group.
+        if (error.code === 'EPERM' && closeResult && !processAlive(child.pid)) denied = error;
+        else if (error.code !== 'ESRCH') throw error;
+      }
       const deadline = Date.now() + shutdownTimeoutMs;
       while (!stopped() && Date.now() < deadline) {
         await new Promise(done => setTimeout(done, Math.min(25, Math.max(1, deadline - Date.now()))));
+      }
+      if (denied) {
+        if (!stopped()) throw denied;
+        return;
       }
     }
     if (!stopped()) throw new Error('IDE processes did not stop after SIGKILL; session and lease were retained');

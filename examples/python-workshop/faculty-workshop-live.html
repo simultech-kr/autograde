@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 시연 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fb;--panel:#fff;--ink:#14283e;--sub:#485e76;--line:#d3dfec;--blue:#164eb0;--green:#066550;--tint:#e1f4ed;--focus:#c35104}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main{width:min(1080px,92%);margin:auto}
+header,.row,.brand{display:flex;align-items:center;gap:8px 18px;justify-content:space-between;flex-wrap:wrap}
+header{padding:19px 0;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--sub)}
+.brand{font-size:1.3rem;letter-spacing:-.045em;color:var(--ink);gap:7px}
+.brand svg{width:29px;color:var(--blue)}
+main{padding:clamp(24px,4vw,42px) 0}
+h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.3;letter-spacing:-.036em;text-wrap:balance}
+h1{font-size:clamp(1.75rem,4vw,2.45rem);margin-bottom:8px}
+h2{font-size:clamp(1.25rem,3vw,1.5rem)}h3{font-size:1.09rem}
+p,small{color:var(--sub)}strong{color:var(--ink)}
+.cards,.steps{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.cards{margin-top:24px}
+article,section,aside{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:clamp(18px,3vw,27px)}
+article{display:flex;flex-direction:column;gap:12px}
+article p{flex:1}
+.tag{font-size:.9rem;font-weight:700;color:var(--blue)}.public{color:var(--green)}
+a{color:var(--blue);font-weight:670;display:inline-flex;justify-content:center;align-items:center;min-height:45px;text-align:center;text-underline-offset:4px}
+.action{border:1px solid var(--line);border-radius:8px;padding:8px 14px;text-decoration:none}
+.primary{background:#164eb0;color:#fff;border-color:transparent}
+a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+section,aside{margin-top:18px}
+section{border-top:4px solid var(--blue)}
+section>p,aside p{margin-top:5px}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0;padding:0;list-style:none}
+.steps li{border-left:3px solid var(--line);padding-left:13px;font-size:1rem}
+.steps p{margin-top:6px}
+code{font: .93em/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.hint{background:var(--tint);color:var(--green);padding:12px 15px;border-radius:8px;font-weight:600;font-size:1rem}
+aside{font-size:1rem}aside .row{gap:4px 16px}
+details{margin-top:13px;font-size:.96rem}
+summary{cursor:pointer;color:var(--ink);font-weight:680;padding:10px 0}
+.links{display:flex;flex-wrap:wrap;gap:0 28px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+@media(max-width:680px){.cards{grid-template-columns:1fr;gap:12px}body{font-size:16px}.brand{font-size:1.15rem}header{font-size:.86rem;padding-block:14px}.action{width:100%}}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--panel:#182536;--ink:#edf4ff;--sub:#becce0;--line:#435569;--blue:#9dc5ff;--green:#83e8d4;--tint:#163f3c;--focus:#ffbd54}}
+</style>
+</head>
+<body>
+<header><strong class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--panel)" stroke-width="3"/></svg>Autograde</strong><span>교수자용 · R9.7 평가판</span></header>
+<main>
+<h1>Python 수업에서 오답을 고쳐 보는 과정</h1>
+<p>먼저 설치 없이 신호 기록 문제를 살펴보세요. Mac에서는 자전거 대여료 코드를 직접 수정하고 채점할 수 있습니다.</p>
+<div class="cards">
+<article>
+<div class="tag public">학생과 함께 · 2분</div>
+<h2>신호가 몇 초 동안 이어졌나요?</h2>
+<p>그래프에서 답을 예측하고 실제 연속 기록을 확인하세요. 학생에게는 <strong>public/Signal-Practice.html</strong> 한 파일만 전달하세요.</p>
+<a class="action primary" href="public/Signal-Practice.html" target="_blank" rel="noopener noreferrer">학생용 연습 열기 ↗</a>
+</article>
+<article>
+<div class="tag">교수자 전용 · 3분 · 정답 포함</div>
+<h2>0점 → 60점 → 100점, 무엇을 고쳤나요?</h2>
+<p><strong>학생과의 화면 공유를 중지하세요.</strong> 같은 문제를 푼 모의 학생의 제출 세 건에서 문법 오류가 난 줄과 수정 전후의 피드백을 비교하세요.</p>
+<a class="action" href="private/Autograde-Python-Feedback-R9.5.html" target="_blank" rel="noopener noreferrer">제출별 코드와 피드백 보기 ↗</a>
+</article>
+</div>
+<section aria-labelledby="live">
+<div class="row"><h2 id="live">자전거 대여료 코드를 직접 채점하기</h2><span class="tag">Apple Silicon Mac · 브라우저 실습</span></div>
+<p>Git, Python 3.12 arm64와 Docker Desktop이 필요합니다. Docker의 로컬 Linux 엔진과 containerd 이미지 저장소를 준비하세요.</p>
+<ol class="steps">
+<li><h3>1. 임시 수업 시작</h3><p><code>private</code> 폴더의 <code>Autograde-Python-Offline-macOS-arm64.zip</code>을 새 폴더에 따로 풀고 <strong>Start.command</strong>를 더블클릭하세요. 터미널을 열어 두세요.</p></li>
+<li><h3>2. 첫 점수 확인</h3><p>브라우저에서 <strong>학생 실습 → 첫 답안 제출</strong>을 누르세요. 60점이 나오면 31분에 요금이 0원으로 계산된 이유를 확인하세요.</p></li>
+<li><h3>3. 코드 수정과 재제출</h3><p><strong>직접 수정해 채점하기</strong>를 누르고 <code>main.py</code>를 고치세요. 편집기의 <strong>수정 답안 재제출</strong>을 누르고 새 점수와 이전 최고점을 비교하세요.</p></li>
+</ol>
+<p class="hint">30분까지 무료입니다. 31분과 40분은 500원, 41분은 1,000원이 되도록 고쳐 보세요.</p>
+<div class="row"><a href="private/START-HERE.html" target="_blank" rel="noopener noreferrer">Mac 실습 준비와 수업 종료 안내 ↗</a><small>이 실습은 이 Mac에만 열리는 임시 수업입니다.</small></div>
+<p>실습을 마치면 <strong>시연 끝내기</strong>로 임시 수업을 삭제하세요. 내려받은 파일과 클립보드의 내용은 남을 수 있습니다.</p>
+</section>
+<aside aria-labelledby="evidence">
+<div class="row"><h2 id="evidence">수업 운영 자료</h2><a href="reports/Autograde-Python-Performance-R9.6.html" target="_blank" rel="noopener noreferrer">Mac 60명 동시 제출 비교 · R9.6 ↗</a></div>
+<p>서버 평가판 R9.5와 R9.6을 Mac 한 대에 각각 설치해 합성 학생 60명의 제출을 측정했습니다. 이 수치는 별도 시험 결과이며 실제 학교망의 속도와 다를 수 있습니다.</p>
+<details><summary>이전 기관 평가판 R9.5 시험 기록</summary>
+<div class="links">
+<a href="reports/Python-Readiness.html" target="_blank" rel="noopener noreferrer">기관 설치 시험 ↗</a>
+<a href="reports/ubuntu-class.html" target="_blank" rel="noopener noreferrer">Ubuntu 40명 ↗</a>
+<a href="reports/mac-class.html" target="_blank" rel="noopener noreferrer">Mac 60명 ↗</a>
+</div></details>
+</aside>
+</main></body></html>

@@ -667,7 +667,7 @@ test("React: a late home response cannot cross logout and a different student's 
     assert.equal(app.document.querySelector("main h1")?.textContent,"학생 로그인");
     const form=app.document.querySelector("form")!;
     form.querySelector<HTMLInputElement>('input[name="student_key"]')!.value="20260002";
-    form.querySelector<HTMLInputElement>('input[name="password"]')!.value="654321";
+    form.querySelector<HTMLInputElement>('input[name="password"]')!.value="second-password";
     await act(async()=>form.requestSubmit());
     assert.match(app.document.body.textContent!,/둘째 학생 전용 실습/);
     await act(async()=>complete(Response.json(homeResult())));
@@ -1024,6 +1024,36 @@ test("React: teacher gradebook shows own values, escapes text, and removes withd
   } finally {await app.dispose();}
 });
 
+test("React: a new student signs up once and picks a course before activation", async () => {
+  const app = await mount(async (url, options) => {
+    const {result} = bootstrap();
+    if (url === "/student/api/bootstrap") {
+      return Response.json({ok:true, result:{...result, authenticated:false, expires_at:null, student:null, courses:[]}});
+    }
+    assert.equal(url, "/student/api/register");
+    const fields = new URLSearchParams(String(options?.body));
+    assert.deepEqual([...fields.keys()].sort(), ["csrf", "password", "student_key"]);
+    assert.equal(fields.get("student_key"), studentKey);
+    return Response.json({ok:true, result:{...result, student:{student_key:studentKey, verified:false},
+      courses:[{...course, enrolled:false, status:"available", request_status:null}]}});
+  }, "");
+  try {
+    await app.click("회원가입");
+    const form = app.document.querySelector("form")!;
+    form.querySelector<HTMLInputElement>('[name="student_key"]')!.value = studentKey;
+    const password = form.querySelector<HTMLInputElement>('[name="password"]')!;
+    assert.equal(password.minLength, 8);
+    password.value = "new-password";
+    assert.doesNotMatch(form.textContent!, /로그인하세요/);
+    await act(async () => form.requestSubmit());
+    assert.equal(password.value, "");
+    assert.equal(app.document.querySelector("main h1")?.textContent, "수강할 수업 선택");
+    assert.match(app.document.body.textContent!, /계정 활성화가 필요합니다/);
+    assert.equal(app.document.defaultView!.location.search, "?view=catalog");
+    assert.equal(app.requests.some(request => request.url.endsWith("/enroll") || request.url.endsWith("/activate")), false);
+  } finally {await app.dispose();}
+});
+
 test("React: account registration, enrollment and activation complete on the original assignment link", async () => {
   const query = `?course_key=${courseKey}&assignment=assignment_01`;
   let registered = false, requested = false, verified = false;
@@ -1210,7 +1240,7 @@ test("React: a selected .py enters practice only after preparation, protects a d
   } finally {await app.dispose();}
 });
 
-for (const change of ["none", "revision", "withdrawn", "receipt", "other tab", "other login",
+for (const change of ["none", "revision", "withdrawn", "receipt", "other tab", "other student",
     "offline", "offline revision", "offline CSRF", "offline delayed course", "offline account",
     "offline denied", "offline logout", "offline expiry"] as const) {
   test("React: explicit renewal preserves only authorized Python drafts and lookup keys · " + change, async t => {
@@ -1241,8 +1271,8 @@ for (const change of ["none", "revision", "withdrawn", "receipt", "other tab", "
         if (interrupted) {disconnected = true; throw new Error("renewal offline");}
         csrf = "renewed_csrf";
         if (change === "withdrawn") enrolled = false;
-        if (change === "other login") return Response.json({...bootstrap(),result:{...bootstrap().result,
-          csrf, auth_method:"course"}});
+        if (change === "other student") return Response.json({...bootstrap(),result:{...bootstrap().result,
+          csrf, student:{student_key:"20260002", verified:true}}});
         return session();
       }
       if (url.endsWith("/practice.zip")) return new Response(practiceBytes,{headers:practiceHeaders});
@@ -1359,7 +1389,7 @@ for (const change of ["none", "revision", "withdrawn", "receipt", "other tab", "
         }
         return;
       }
-      if (change === "other tab" || change === "other login") {
+      if (change === "other tab" || change === "other student") {
         assert.equal(app.surface().hidden,true);
         assert.equal(source(),null);
         assert.equal(doc.querySelector('[data-testid="practice-recovery"]'), null);

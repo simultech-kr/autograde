@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import { isIP } from "node:net";
 import { parseDocumentMetadata } from "./assignmentDocument";
+import { parsePracticeExamples } from "./practiceExamples";
 
 import type {
   Assignment,
@@ -372,6 +373,14 @@ export function isAssignmentDownloadable(assignment: Assignment): boolean {
 }
 
 export function safeAssignmentDirectoryName(assignment: Assignment): string | undefined {
+  // Web-created assignment keys are opaque. Only the fresh folder's label
+  // changes; the marker and server id remain the authority when reopening it.
+  if (/^draft_[A-Za-z0-9_-]{12,}$/.test(assignment.key ?? "")) {
+    const label = assignment.title.normalize("NFKC").replace(/[^A-Za-z0-9가-힣]+/g, "-")
+      .slice(0, 32).replace(/^-+|-+$/g, "");
+    if (!label) return "lab";
+    return /^(?:con|prn|aux|nul|com\d|lpt\d)$/i.test(label) ? `lab-${label}` : label;
+  }
   for (const candidate of [assignment.key, assignment.id]) {
     if (!candidate) {
       continue;
@@ -549,6 +558,8 @@ export function normalizeAssignments(payload: unknown): Assignment[] {
       repository = { ...repository, ready: assignmentReady };
     }
     const latestSubmission = latestRaw ? normalizeSubmission(latestRaw) : undefined;
+    const environmentPackage = firstString(raw, ["environment_package"]);
+    const practiceExamples = parsePracticeExamples(environmentPackage, raw.practice_examples);
 
     assignments.push({
       id,
@@ -575,7 +586,8 @@ export function normalizeAssignments(payload: unknown): Assignment[] {
       dueAt: firstString(raw, ["due_at", "deadline", "deadline_at"]),
       submissionMode: firstString(raw, ["submission_mode"]),
       assignmentPath: firstString(raw, ["assignment_path"]),
-      environmentPackage: firstString(raw, ["environment_package"]),
+      environmentPackage,
+      ...(practiceExamples ? { practiceExamples } : {}),
       remotePracticeEnabled: raw.remote_practice_enabled === true,
       repository,
       latestSubmission,
@@ -632,6 +644,9 @@ export function normalizeSubmission(payload: unknown): SubmissionSummary | undef
     receivedAt: receivedAt && Number.isFinite(Date.parse(receivedAt)) ? receivedAt : undefined,
     previousBest: previousBest(raw.previous_best),
     state: firstString(raw, ["state", "status"]) ?? "received",
+    ...(raw.state === "infra_failed" && raw.delivery_mode === "bundle" &&
+      isRecord(raw.failure) && (raw.failure.code === "worker_interrupted" || raw.failure.code === "sandbox_execution_failed")
+      ? {gradingInterrupted: true} : {}),
     headSha:
       firstString(raw, ["head_sha", "commit_sha", "requested_sha"]) ??
       (sourceSha && /^[0-9a-f]{40}$/i.test(sourceSha) ? sourceSha : undefined),

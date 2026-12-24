@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { studentWorkspaceKey } from "./studentWorkspaceKey";
 import {
   isInsecureHttpPilotUrl,
+  isRecord,
   normalizeAssignments,
   normalizeClaimCode,
   normalizeGradeResult,
@@ -93,6 +94,17 @@ export class RequestCancelledError extends Error {
   }
 }
 
+function isAcceptedAssignmentRead(endpoint: string, init: RequestInit): boolean {
+  return init.method === "GET" && init.body == null &&
+    (endpoint === "/v1/accepted-assignments" || endpoint === "/v1/accepted-assignments/catalog");
+}
+
+function isInterruptedBody(error: unknown): boolean {
+  if (!isRecord(error)) return false;
+  const code = isRecord(error.cause) ? error.cause.code : error.code;
+  return code === "ECONNRESET" || code === "UND_ERR_SOCKET" || code === "ETIMEDOUT";
+}
+
 export class HttpTransport implements ApiTransport {
   public constructor(
     private readonly configuredBaseUrl: () => string,
@@ -160,7 +172,8 @@ export class HttpTransport implements ApiTransport {
           payload = await response.json();
           hasJsonPayload = true;
         } catch (error) {
-          if (controller.signal.aborted) {
+          if (controller.signal.aborted ||
+              (response.ok && isAcceptedAssignmentRead(endpoint, init) && isInterruptedBody(error))) {
             throw error;
           }
           payload = undefined;
@@ -1046,6 +1059,9 @@ export class AutogradeClient {
     if (!submission) {
       throw new ApiError("서비스가 제출 상태를 반환하지 않았습니다.", 0);
     }
+    if (submission.id !== submissionId) {
+      throw new ApiError("조회한 상태의 접수번호가 다릅니다.", 409, "submission_mismatch");
+    }
     return submission;
   }
 
@@ -1058,6 +1074,10 @@ export class AutogradeClient {
     const result = normalizeGradeResult(payload);
     if (!result) {
       throw new ApiError("서비스가 채점 결과를 반환하지 않았습니다.", 0);
+    }
+    const raw = isRecord(payload) && isRecord(payload.result) ? payload.result : payload;
+    if (!isRecord(raw) || raw.submission_id !== submissionId) {
+      throw new ApiError("조회한 채점 결과의 접수번호가 다릅니다.", 409, "submission_mismatch");
     }
     return result;
   }
@@ -1088,29 +1108,37 @@ export class AutogradeClient {
     const checkSession = this.sessionGuard();
     let accessToken = await this.tokens.getAccessToken();
     checkSession();
-    try {
-      const response = await this.transport.request<T>(endpoint, init, accessToken, {
-        ...options,
-        expectedBaseUrl,
-      });
-      checkSession();
-      return response;
-    } catch (error) {
-      checkSession();
-      if (!(error instanceof ApiError) || error.status !== 401) {
+    // Only the two read-only assignment lists share a single transport retry.
+    // Keep token acquisition and renewal outside the transport catch so a lost
+    // refresh response can never replay a rotating credential.
+    let retryRead = isAcceptedAssignmentRead(endpoint, init);
+    let refreshed = false;
+    for (;;) {
+      try {
+        const response = await this.transport.request<T>(endpoint, init, accessToken, {
+          ...options,
+          expectedBaseUrl,
+        });
+        checkSession();
+        return response;
+      } catch (error) {
+        checkSession();
+        if (retryRead && error instanceof ApiError && error.status === 0 &&
+            (error.code === "network_error" || error.code === "request_timeout")) {
+          retryRead = false;
+          // Spread a simultaneous classroom reconnect across a short interval.
+          await this.retrySleep(300 + Math.floor(Math.random() * 451));
+          checkSession();
+          continue;
+        }
+        if (!refreshed && error instanceof ApiError && error.status === 401) {
+          refreshed = true;
+          accessToken = await this.tokens.getAccessToken(true);
+          checkSession();
+          continue;
+        }
         throw error;
       }
-      if (this.transport.getBaseUrl() !== expectedBaseUrl) {
-        throw new ApiError("Autograde 서비스 주소가 변경되었습니다. 다시 로그인하세요.", 401, "login_required");
-      }
-      accessToken = await this.tokens.getAccessToken(true);
-      checkSession();
-      const response = await this.transport.request<T>(endpoint, init, accessToken, {
-        ...options,
-        expectedBaseUrl,
-      });
-      checkSession();
-      return response;
     }
   }
 

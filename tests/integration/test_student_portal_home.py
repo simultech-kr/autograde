@@ -4,10 +4,10 @@ import re
 import pytest
 
 from autograde.student_portal_data import submission_overview
-from test_course_portal import portal, request, login, cookie, csrf, claim, connect, WEB
+from test_course_portal import portal, request, cookie, csrf, claim, connect, WEB
 
 
-def portal_login(web, section='portal', *, course='come3105', student='20260001', password='000001'):
+def portal_login(web, section='portal', *, course='come3105', student='20260001', password='student-pass-2026'):
     status, headers, body = request(web, f'/courses/{course}/{section}')
     assert status == 200
     status, headers, body = request(web, f'/courses/{course}/{section}/login', method='POST', origin=WEB,
@@ -40,16 +40,17 @@ def submit(portal, tmp_path, *, number, token, course='come3105', assignment_id=
 def test_public_entry_has_role_destinations_without_private_details(portal):
     web, _, _, portal_web, _ = portal
     status, _, body = request(web, '/')
-    assert status == 200 and b'href="/student"' in body
+    assert status == 200 and b'href="/app/student"' in body
     assert b'href="/instructor"' not in body  # This fixture does not enable instructor web.
     assert b'20260001' not in body and b'asn_come3105' not in body
-    for path in ['/student', '/courses']:
+    for path in ['/student', '/courses', '/app/student']:
         status, _, body = request(web, path)
-        assert status == 200 and b'/courses/come3105/portal' in body
+        assert status == 200 and b'/student/login' in body and b'/student/register' in body
+        assert b'/courses/come3105/portal' not in body and '기존 수업' not in body.decode()
         assert b'20260001' not in body and b'asn_come3105' not in body
 
 
-def test_portal_login_shared_navigation_empty_state_and_claim_logout(portal):
+def test_portal_login_shared_navigation_empty_state_and_claim_retains_login(portal):
     web, _, _, _, _ = portal
     token, (status, headers, body) = portal_login(web)
     assert status == 200 and '내 수업' in body.decode() and '다가오는 마감' in body.decode()
@@ -64,16 +65,16 @@ def test_portal_login_shared_navigation_empty_state_and_claim_logout(portal):
     status, _, _ = request(web, '/courses/come3105/claims', method='POST', origin=WEB, cookie=token,
         data={'csrf': csrf(body), 'assignment_id': 'asn_come3105'})
     assert status == 200
-    assert b'name="password"' in request(web, '/courses/come3105/results', cookie=token)[2]
+    assert b'name="password"' not in request(web, '/courses/come3105/results', cookie=token)[2]
 
 
-def test_cross_course_cookie_invalid_origin_and_destination_csrf_are_rejected(portal):
+def test_enrolled_courses_share_login_but_origin_and_destination_are_checked(portal):
     web, _, _, _, _ = portal
     token, _ = portal_login(web)
-    assert b'name="password"' in request(web, '/courses/come2201/results', cookie=token)[2]
+    assert b'name="password"' not in request(web, '/courses/come2201/results', cookie=token)[2]
     assert request(web, '/courses/come3105/results?student_id=999', cookie=token)[0] == 400
     _, headers, body = request(web, '/courses/come3105/portal')
-    payload = {'csrf': csrf(body), 'student_key': '20260001', 'password': '000001'}
+    payload = {'csrf': csrf(body), 'student_key': '20260001', 'password': 'student-pass-2026'}
     assert request(web, '/courses/come3105/portal/login', method='POST', origin='https://other.invalid', cookie=cookie(headers), data=payload)[0] == 403
     assert request(web, '/courses/come3105/results/login', method='POST', origin=WEB, cookie=cookie(headers), data=payload)[0] == 403
     assert request(web, '/courses/come3105/portal', method='DELETE', cookie=token)[0] == 405
@@ -223,13 +224,14 @@ def test_credentials_rechecked_after_read_and_expired_sessions_show_login(portal
     original = adapter.submission_overview
     def revoke_after_read(state, credential):
         result = original(state, credential)
-        services['come3105'].set_student_password(student_key='20260001', password='654321')
+        members = portal_web.members.store
+        members.change_password(members.account('20260001'), 'student-pass-2026', 'changed-password')
         return result
     monkeypatch.setattr(adapter, 'submission_overview', revoke_after_read)
     status, _, body = request(web, '/courses/come3105/results', cookie=token)
     assert status == 403 and b'name="password"' in body
     monkeypatch.setattr(adapter, 'submission_overview', original)
-    token, _ = portal_login(web, password='654321')
+    token, _ = portal_login(web, password='changed-password')
     now = portal_web.clock()
     portal_web.clock = lambda: now + 601
     assert b'name="password"' in request(web, '/courses/come3105/portal', cookie=token)[2]
@@ -302,10 +304,11 @@ def test_student_runtime_outage_keeps_portal_access_and_does_not_claim_deletion(
 
 
 def test_student_runtime_read_rechecks_password_revocation_before_render(portal):
-    web, _, services, _, _ = portal
+    web, _, services, portal_web, _ = portal
     token, _ = portal_login(web)
     def revoke(credential):
-        services['come3105'].set_student_password(student_key='20260001', password='654321')
+        members = portal_web.members.store
+        members.change_password(members.account('20260001'), 'student-pass-2026', 'changed-password')
         return {'enabled': True, 'status': 'ready', 'sessions': []}
     services['come3105'].learning_runtime_student_overview = revoke
     status, _, body = request(web, '/courses/come3105/portal', cookie=token)

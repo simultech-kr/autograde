@@ -7,7 +7,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { checkService } from './check-ubuntu-classroom.mjs';
+import { checkClassroomEndpoints, checkService } from './check-ubuntu-classroom.mjs';
 
 function classroomCertificates(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-seat-tls-'));
@@ -67,6 +67,43 @@ test('classroom HTTPS probes on loopback', async t => {
     assert.equal((await checkService('api', url, opts)).ok, true);
     assert.deepEqual(requests, [['GET', '/app/healthz', undefined, undefined], ['GET', '/readyz', undefined, undefined]]);
   });
+  await t.test('classroom probes reject a ready portal on the IDE port and incompatible API versions', async t => {
+    const contract = {status: 'ok', service: 'autograde-ide-api', contract_version: '1'};
+    const requests = [];
+    let status, body;
+    const url = await serve(t, keys.key, keys.valid, (request, response) => {
+      requests.push([request.method, request.url, request.headers.authorization, request.headers.cookie]);
+      const portal = { ok: true, service: 'autograde-instructor-web', contract_version: '1' };
+      const route = request.url === '/v1/healthz';
+      response.writeHead(route ? status : 200, {'Content-Type':'application/json'})
+        .end(JSON.stringify(route ? body : request.url === '/app/healthz' ? portal : {status:'ready'}));
+    });
+    for (const [http, payload, expected] of [
+      [404, {error:'private response'}, 'not_found'],
+      [200, {status:'ready'}, 'invalid_response'],
+      [200, {...contract, service:'autograde-instructor-web'}, 'invalid_response'],
+      [200, {...contract, status:'not_ready'}, 'invalid_response'],
+      [200, {...contract, contract_version:1}, 'invalid_response'],
+      [200, {...contract, unexpected:'private response'}, 'invalid_response'],
+      [200, contract, 'ok'],
+    ]) {
+      status = http;
+      body = payload;
+      const result = await checkClassroomEndpoints({ portal: url, api: url }, { options: opts });
+      assert.equal(result.portal.ok, true);
+      assert.equal(result.api.ok, expected === 'ok');
+      assert.equal(result.api.code, expected);
+      if (!result.api.ok) {
+        assert.match(result.api.detail, /\/v1\/healthz/);
+        assert.match(result.api.action, /Nginx/);
+      }
+      assert.doesNotMatch(JSON.stringify(result), /private response|127\.0\.0\.1|https:|target/);
+      assert.deepEqual(requests.splice(0).sort(), [
+        ['GET', '/app/healthz', undefined, undefined], ['GET', '/readyz', undefined, undefined],
+        ['GET', '/v1/healthz', undefined, undefined],
+      ]);
+    }
+  });
   await t.test('classifies wrong ports, login redirects, authorization gates and unavailable services', async t => {
     let hits = 0, status = 302;
     const url = await serve(t, keys.key, keys.valid, (_request, res) => {
@@ -114,13 +151,51 @@ test('classroom HTTPS probes on loopback', async t => {
 });
 
 test('invalid origins fail without printing supplied data or connecting', async () => {
+  const service = () => { assert.fail('must validate both origins before connecting'); };
+  const valid = 'https://private.example.invalid';
   for (const url of [null, 'http://localhost', 'https://me:do-not-echo@example.com', 'https://localhost/path',
-    'https://localhost/?ticket=do-not-echo', 'https://localhost#fragment', 'https://localhost\\@example.com']) {
+    'https://localhost/?ticket=do-not-echo', 'https://localhost#fragment', 'https://localhost\\@example.com',
+    'https://localhost:0', 'https://localhost:/', 'https://localhost\x00']) {
     const result = await checkService('api', url);
     assert.equal(result.code, 'invalid_url');
     assert.equal(result.target, undefined);
     assert.doesNotMatch(JSON.stringify(result), /do-not-echo|\/path|fragment/);
+    for (const [bad, other] of [['api', 'portal'], ['portal', 'api']]) {
+      const pair = await checkClassroomEndpoints({ [bad]: url, [other]: valid }, { service });
+      assert.equal(pair[bad].code, url == null ? 'missing_url' : 'invalid_url');
+      assert.equal(pair[other].code, 'not_run');
+      assert.doesNotMatch(JSON.stringify(pair), /https?:|private|localhost|do-not-echo|\/path|fragment/);
+    }
   }
+});
+
+test('normalized saved addresses, isolated failures and no endpoint URLs in classroom results', async () => {
+  const portal = 'https://web.private.test', api = 'https://api.private.test:20000';
+  const defaults = { 'autograde.studentPortalBaseUrl': portal.toUpperCase() + ':443/',
+    'autograde.serviceBaseUrl': api + '/' };
+  const calls = [];
+  let fail;
+  const service = async (kind, target) => {
+    calls.push([kind, target]);
+    if (kind === fail) throw new Error(target);
+    return { ok: true, code: 'ok', detail: 'normal', action: '', target, body: 'private' };
+  };
+  const inspect = () => checkClassroomEndpoints({ portal, api, defaults }, { service });
+  const correct = await inspect();
+  assert.ok(correct.portal.ok && correct.api.ok);
+  assert.doesNotMatch(JSON.stringify(correct), /private|target|https:/);
+  assert.deepEqual(calls.splice(0), [['portal', portal], ['api', api], ['ideApi', api]]);
+  defaults['autograde.studentPortalBaseUrl'] = 'https://other.private.test/';
+  const mismatch = await inspect();
+  assert.equal(mismatch.portal.code, 'settings_mismatch');
+  assert.ok(mismatch.api.ok);
+  assert.deepEqual(calls.splice(0), [['api', api], ['ideApi', api]]);
+  defaults['autograde.studentPortalBaseUrl'] = portal;
+  fail = 'ideApi';
+  const failed = await inspect();
+  assert.ok(failed.portal.ok);
+  assert.equal(failed.api.code, 'service_error');
+  assert.doesNotMatch(JSON.stringify([failed, mismatch]), /private|target|https:/);
 });
 
 test('a stopped local service reports connection refusal', async () => {

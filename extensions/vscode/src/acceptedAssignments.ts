@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 
 import type { AutogradeClient } from "./api";
+import { submissionTime } from "./learningJourney";
 
 export async function showAcceptedAssignments(
   client: AutogradeClient,
@@ -17,7 +18,7 @@ export async function showAcceptedAssignments(
     label: entry.title,
     description: entry.currentSessionAuthorized ? "현재 연결된 과제"
       : entry.canReconnect ? "새 수령 코드로 재연결 필요" : entry.status === "closed" ? "마감 · 재연결 불가" : "현재 이용 불가",
-    detail: `${entry.courseKey} · 수락 ${entry.acceptedAt} · ${entry.assignmentId}`,
+    detail: `${entry.courseLabel ?? entry.courseKey} · 수락 ${submissionTime(entry.acceptedAt)}`,
     entry,
   })), { title: "수락 이력 / 과제 전환", placeHolder: "현재 학생·수업의 수락 이력입니다. 파일 접근 권한은 현재 연결된 과제에만 있습니다." });
   if (!picked || !current()) return;

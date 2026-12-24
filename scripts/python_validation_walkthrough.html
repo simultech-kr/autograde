@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>오답 예제의 점수 검증</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--panel:white;--ink:#162c4a;--sub:#4a5e7b;--line:#d2ddeb;--blue:#154fae;--on:white;--good:#006548;--mint:#e3f6ef;--warn:#8b4700;--wheat:#fff2d9}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+main{max-width:1020px;width:92%;margin:clamp(24px,6vh,64px) auto}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.3;letter-spacing:-.035em}h1{font-size:clamp(27px,3.4vw,36px);margin:10px 0}
+h2{font-size:20px;margin-bottom:12px}h3{font-size:16px}
+.kicker{color:var(--blue);font-size:14px;font-weight:650}
+.intro,small,.hint{color:var(--sub)}small,.hint{font-size:14px}
+.columns{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;margin:26px 0 18px}
+section{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:clamp(16px,2.3vw,26px);min-width:0}
+.row,.sum,.actions,.field{display:flex;gap:10px;align-items:center}
+.row,.sum{justify-content:space-between;padding-block:16px;border-bottom:1px solid var(--line)}
+.row span{display:inline-block;border-radius:4px;background:var(--mint);color:var(--good);font-weight:650;font-size:13px;padding:2px 7px;margin:0 5px 0 0}
+.row .miss{color:var(--warn);background:var(--wheat)}
+.row strong,.sum strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{border:0;padding-bottom:0}.sum strong{font-size:24px;color:var(--blue)}
+label{display:block;font-weight:600;font-size:15px;margin:18px 0 5px}
+.field{font-weight:600}
+input,button{font:inherit;border-radius:6px;min-height:46px;border:1px solid var(--line);color:inherit}
+input{font-size:20px;width:7rem;padding:6px 12px;font-weight:650;background:var(--panel);border-color:var(--sub)}
+input[aria-invalid=true]{border-color:var(--warn)}
+button{cursor:pointer;font-weight:650;font-size:15px;background:var(--panel);padding:8px 15px}
+button:hover{background:var(--bg)}
+#validate{background:var(--blue);color:var(--on);border-color:var(--blue)}
+#validate:hover{filter:brightness(.92)}
+.actions{flex-wrap:wrap;margin-top:14px;gap:8px}
+:is(input,button):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#message{font-size:15px;padding:13px 15px;color:var(--warn);background:var(--wheat);border-left:3px solid;border-radius:4px;margin-top:18px}
+#message.pass{background:var(--mint);color:var(--good)}
+#message.ready{background:var(--bg);color:var(--sub)}
+footer{color:var(--sub);font-size:14px;max-width:70ch}
+@media(max-width:720px){.columns{grid-template-columns:1fr;margin-top:18px;gap:14px}.row{padding-block:11px}.row strong{font-size:15px}.row small{display:block}.sum strong{font-size:21px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#edf4ff;--sub:#c4d2e5;--panel:#1b273a;--bg:#101a2b;--line:#415570;--blue:#afd0ff;--on:#0e2341;--good:#98eed7;--mint:#153d39;--warn:#ffdc99;--wheat:#493417}}
+</style></head>
+<body><main>
+<p class="kicker">교수자 · 부호가 있는 두 정수의 합</p>
+<h1>오답도 부분 점수를 받습니다</h1>
+<p class="intro">오답 예제는 합이 음수일 때만 부호를 잘못 출력합니다. 교수자는 0점을 예상했습니다.<br>테스트별 배점을 보고 오답 기대 점수를 고쳐 보세요. 학생의 성적은 바뀌지 않습니다.</p>
+<div class="columns">
+<section aria-labelledby="case-title"><h2 id="case-title">오답 예제 채점 내역</h2>
+<p class="hint">출력이 일치한 테스트의 배점을 합산합니다.</p>
+<div class="row"><div><h3>1. 기본 덧셈</h3><span>출력 일치</span><small>두 양수의 합</small></div><strong>60 / 60점</strong></div>
+<div class="row"><div><h3>2. 부호 확인</h3><span class="miss">출력 불일치</span><small>음수인 합의 부호</small></div><strong>0 / 40점</strong></div>
+<div class="sum"><b>실제 점수</b><strong>60 / 100점</strong></div>
+</section>
+<section aria-labelledby="edit-title"><h2 id="edit-title">기대 점수 수정</h2>
+<p class="hint" id="range">이 예제에서는 0부터 99까지 정수를 입력합니다.</p>
+<label for="expected">오답 기대 점수</label>
+<div class="field"><input type="number" min="0" max="99" step="1" id="expected" required value="0" autocomplete="off" aria-describedby="range message"><span>점</span></div>
+<div class="actions"><button id="validate" type="button">다시 검증</button><button id="reset" type="button">초기화</button></div>
+<p id="message" role="status" aria-atomic="true">기대 점수는 0점이고 실제 점수는 60점입니다.</p>
+</section></div>
+<footer>이 화면은 모의 실습입니다. 실제 서버에서는 정답과 오답 코드를 검토한 후 검증합니다. 학생에게 공개하려면 미리보기를 확인하고 공개를 승인해야 합니다.</footer>
+</main><script>
+const score=document.getElementById("expected"),statusText=document.getElementById("message");
+function message(text,mode=""){
+ statusText.className=mode;
+ statusText.textContent=text;
+}
+function verify(){
+ if(!score.checkValidity()){
+  score.setAttribute("aria-invalid","true");
+  message("오답 기대 점수에 0점부터 99점까지 정수를 입력하세요. 만점이면 오답 코드와 테스트를 다시 확인하세요.");
+  score.focus();
+  return;
+ }
+ score.removeAttribute("aria-invalid");
+ const n=score.valueAsNumber;
+ if(n===60)message("검증 통과 · 정답 100점, 오답 60점입니다. 다음을 눌러 학생 화면에서 캠퍼스 자전거 대여료 문제를 연습해 보세요.","pass");
+ else message("기대 점수는 "+n+"점이고 실제 점수는 60점입니다. 일치한 첫 번째 테스트의 배점만 반영하세요.");
+}
+score.addEventListener("input",()=>{score.removeAttribute("aria-invalid");message("수정한 점수로 다시 검증하세요.","ready")});
+score.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();verify()}});
+document.getElementById("validate").addEventListener("click",verify);
+document.getElementById("reset").addEventListener("click",()=>{score.value="0";verify();score.focus()});
+</script></body></html>

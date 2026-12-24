@@ -1,4 +1,4 @@
-"""Real web listener: membership, roster matching, legacy activation and privacy."""
+"""Real web listener: membership, roster matching, one-time activation and privacy."""
 import base64
 import http.client
 import re
@@ -8,11 +8,11 @@ import pytest
 
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
 from autograde.instructor_web import InstructorWeb
-from autograde.platform_auth import hash_member_password, hash_student_password, verify_student_password
+from autograde.platform_auth import hash_member_password, verify_student_password
 from autograde.platform_portal import CoursePortal
 from autograde.platform_state import PlatformNotFound
-from autograde.student_registration import RegistrationError, StudentRegistration
-from test_course_portal import portal, request, cookie, csrf, login, connect, WEB, API, SECRET
+from autograde.student_registration import RegistrationError
+from test_course_portal import portal, request, cookie, csrf, connect, WEB, API, SECRET
 
 PASSWORD = 'synthetic student password'
 
@@ -122,69 +122,44 @@ def test_signup_csrf_origin_and_unknown_course_are_rejected(portal):
     assert signup(web, password='123456')[0] == 400
     assert b'name="password"' in request(web, '/student/login')[2]
     with facade.members.store.state._connection() as db:
-        assert db.execute('SELECT COUNT(*) FROM student_accounts').fetchone()[0] == 0
+        assert not db.execute('SELECT 1 FROM student_accounts WHERE student_key=?', ('20269999',)).fetchone()
 
 
-def test_existing_password_requires_verified_activation_without_rotation(portal):
-    web, _, services, facade, _ = portal
-    state = services['come3105'].state
-    old = state.get_student_password_credential(student_key='20260001', course_key='come3105').password_hash
-    facade.members.store.upload_eligibility('come3105', b'student_key\n20260001\n')
-    assert signup(web, key='20260001')[0] == 409
-    assert request(web, '/courses/come3105/activate-account')[0] == 403
-    status, headers, _ = login(web, 'come3105')
-    assert status == 200
-    legacy = cookie(headers)
-    status, _, body = request(web, '/courses/come3105/activate-account', cookie=legacy)
-    assert status == 200 and b'20260001' in body and b'name="student_key"' not in body
-    status, headers, _ = request(web, '/courses/come3105/activate-account', method='POST', cookie=legacy, origin=WEB,
-        data={'csrf': csrf(body), 'password': PASSWORD})
+@pytest.mark.parametrize('path', ['/courses/come3105/activate-account', '/courses/come3105/password'])
+def test_course_password_conversion_routes_are_removed_even_for_a_member(portal, path):
+    web, _, _, facade, _ = portal
+    account = facade.members.store.account('20260001')
+    status, headers, _ = member_login(web, key='20260001', password='student-pass-2026')
     assert status == 303
-    member = cookie(headers)
-    for course in ('come3105', 'come2201'):
-        assert b'name="assignment_id"' in request(web, f'/courses/{course}', cookie=member)[2]
-    assert old == state.get_student_password_credential(student_key='20260001', course_key='come3105').password_hash
-    assert login(web, 'come3105')[0] == 200
-    assert login(web, 'come3105', password=PASSWORD)[0] == 200
-    assert member_login(web, key='20260001')[0] == 303
-
-
-def test_stale_legacy_password_cannot_activate_account(portal):
-    web, _, services, facade, _ = portal
-    _, headers, body = login(web, 'come3105')
     token = cookie(headers)
-    credential = services['come3105'].state.get_student_password_credential(student_key='20260001', course_key='come3105')
-    services['come3105'].set_student_password(student_key='20260001', password='555555')
-    assert request(web, '/courses/come3105/activate-account', cookie=token)[0] == 403
-    with pytest.raises(RegistrationError):
-        facade.members.store.register('20260001', PASSWORD, credential=credential)
+    _, _, body = request(web, '/student/account', cookie=token)
+    assert request(web, path, cookie=token)[0] == 404
+    assert request(web, path, method='POST', cookie=token, origin=WEB,
+                   data={'csrf': csrf(body), 'password': PASSWORD})[0] == 404
+    assert facade.members.store.account('20260001')['password_hash'] == account['password_hash']
 
 
-def test_late_imported_identity_requires_legacy_proof_to_recover_unbound_signup(portal):
+def test_late_import_cannot_bind_a_signup_or_reset_its_password_with_an_unrelated_pin(portal):
     web, _, services, facade, _ = portal
     _, headers, _ = signup(web)
-    old_member = cookie(headers)
+    member = cookie(headers)
     state = services['come3105'].state
     student = state.upsert_local_student(student_key='20269999', auth_subject='imported:20269999')
     state.upsert_enrollment(student_id=student.id, course_key='come3105')
     services['come3105'].set_student_password(student_key='20269999', password='888888')
     assert facade.members.store.upload_eligibility('come3105', b'student_key\n20269999\n')['matched'] == 0
-    assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=old_member)[2]
-    _, headers, _ = login(web, 'come3105', password='888888', student='20269999')
-    legacy = cookie(headers)
-    _, _, body = request(web, '/courses/come3105/activate-account', cookie=legacy)
-    status, _, _ = request(web, '/courses/come3105/activate-account', method='POST', cookie=legacy, origin=WEB,
-        data={'csrf': csrf(body), 'password': 'verified account recovery'})
-    assert status == 303
-    assert request(web, '/student/account', cookie=old_member)[0] == 403
-    assert member_login(web, password='verified account recovery')[0] == 303
-    assert services['come3105'].authenticate_student_password('20269999', '888888')
+    assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=member)[2]
+    assert member_login(web, password='888888')[0] == 403
+    assert facade.members.store.account('20269999')['student_id'] is None
+    assert signup(web, password='account takeover')[0] == 409
+    assert member_login(web)[0] == 303
 
 
 def test_roster_upload_rechecks_permission_after_waiting_for_write_lock(portal):
     from autograde.platform_state import PlatformAccessDenied
     _, _, _, facade, _ = portal
     store = facade.members.store
+    before = store.eligibility('come3105')
     allowed = True
     entered = threading.Event()
     errors = []
@@ -204,7 +179,7 @@ def test_roster_upload_rechecks_permission_after_waiting_for_write_lock(portal):
         allowed = False
     thread.join(5)
     assert errors == ['revoked']
-    assert store.eligibility('come3105') == []
+    assert store.eligibility('come3105') == before
 
 
 def test_global_logout_expiry_revocation_and_sqlite_restart(portal):
@@ -221,7 +196,7 @@ def test_global_logout_expiry_revocation_and_sqlite_restart(portal):
     # Persistent account/roster state survives a new controller; sessions do not.
     rebuilt = CoursePortal(services, SECRET, WEB, API)
     assert rebuilt.members.store.authenticate('20269999', PASSWORD)['student_id'] is not None
-    assert rebuilt.members.store.eligibility('come3105') == ['20269999']
+    assert rebuilt.members.store.eligibility('come3105') == ['20260001', '20269999']
     assert rebuilt.members.request('GET', '/student/account', {}, {'autograde_member': token.split('=', 1)[1]}, None).status == 403
     for key, session in list(facade.members.sessions.items()):
         from dataclasses import replace
@@ -280,16 +255,16 @@ def test_instructor_csv_upload_matches_waiting_student_and_is_scoped(portal):
 @pytest.mark.parametrize('content', [b'password\n123456\n', b'student_key\n', b'student_key\n<script>\n', b'student_key\n20269999,extra\n'])
 def test_invalid_roster_is_atomic(portal, content):
     _, _, _, facade, _ = portal
+    before = facade.members.store.eligibility('come3105')
     with pytest.raises(ValueError):
         facade.members.store.upload_eligibility('come3105', content)
-    assert facade.members.store.eligibility('come3105') == []
+    assert facade.members.store.eligibility('come3105') == before
 
 
-def test_member_password_policy_preserves_legacy_pin_contract():
+def test_member_password_policy_allows_unicode_and_rejects_short_pins():
     hashed = hash_member_password('한글이 포함된 비밀번호')
     assert hashed.startswith('scrypt$v3$') and verify_student_password('한글이 포함된 비밀번호', hashed)
     assert not verify_student_password('다른 한글 비밀번호', hashed)
-    assert verify_student_password('123456', hash_student_password('123456'))
     assert verify_student_password('한' * 128, hash_member_password('한' * 128))
     for value in ('123456', 'a' * 129, 'contains\nnewline'):
         with pytest.raises(ValueError): hash_member_password(value)

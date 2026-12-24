@@ -8,7 +8,7 @@ export const SERVER_HEALTH_JITTER_MS = 3_000;
 export const MAX_SERVER_HEALTH_RESPONSE_BYTES = 1_024;
 export const CHECK_SERVER_CONNECTION_COMMAND = "autograde.checkServerConnection";
 
-type ConnectionState = "checking" | "connected" | "disconnected";
+export type ConnectionState = "checking" | "connected" | "disconnected";
 type CancelTimer = () => void;
 type TimerFactory = (callback: () => void, milliseconds: number) => CancelTimer;
 
@@ -30,6 +30,8 @@ export class ServerConnectionMonitor implements vscode.Disposable {
   private addressGeneration = 0;
   private disposed = false;
   private started = false;
+  private indicator?: {origin: string; state: ConnectionState};
+  public onStatusChange?: () => void;
   private lastChecked: { readonly origin: string; readonly at: Date } | undefined;
 
   public constructor(
@@ -41,6 +43,11 @@ export class ServerConnectionMonitor implements vscode.Disposable {
   ) {
     this.statusBar.name = "Autograde 서버 연결 상태";
     this.statusBar.command = CHECK_SERVER_CONNECTION_COMMAND;
+  }
+
+  /** Never reuse the previous server's result when settings have just changed. */
+  public get state(): ConnectionState | undefined {
+    return this.indicator?.origin === this.currentOrigin() ? this.indicator.state : undefined;
   }
 
   /** Show the indicator, check immediately, then repeat every 30 seconds. */
@@ -111,6 +118,8 @@ export class ServerConnectionMonitor implements vscode.Disposable {
       return;
     }
     this.disposed = true;
+    this.indicator = undefined;
+    this.onStatusChange = undefined;
     this.addressGeneration += 1;
     this.cancelNextCheck();
     this.activeAbort?.abort();
@@ -203,6 +212,11 @@ export class ServerConnectionMonitor implements vscode.Disposable {
       "약 30초 간격의 도달 가능성 확인이며 지속 연결 상태가 아닙니다.",
       "클릭하면 지금 다시 확인합니다.",
     ].join("\n");
+    if (this.indicator?.state !== state || this.indicator.origin !== origin) {
+      this.indicator = {origin, state};
+      // A closing editor must not turn a successful health check into an outage.
+      try { this.onStatusChange?.(); } catch { /* the status bar remains authoritative */ }
+    }
   }
 
   private scheduleNextCheck(): void {

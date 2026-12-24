@@ -1,3 +1,9 @@
+export interface PracticeExample {
+  readonly title: string;
+  readonly input: string;
+  readonly output: string;
+}
+
 export interface Assignment {
   readonly id: string;
   readonly key?: string;
@@ -14,6 +20,7 @@ export interface Assignment {
   readonly submissionMode?: string;
   readonly assignmentPath?: string;
   readonly environmentPackage?: string;
+  readonly practiceExamples?: readonly PracticeExample[];
   readonly remotePracticeEnabled?: boolean;
   readonly repository?: AssignedRepository;
   readonly latestSubmission?: SubmissionSummary;
@@ -49,6 +56,7 @@ export interface SubmissionSummary {
   readonly id: string;
   readonly receivedAt?: string;
   readonly state: string;
+  readonly gradingInterrupted?: boolean;
   readonly headSha?: string;
   readonly sourceDigest?: string;
   readonly score?: number;
@@ -65,6 +73,7 @@ export interface PreviousBestScore {
 
 export interface GradeResult {
   readonly state: string;
+  readonly gradingInterrupted?: boolean;
   readonly receivedAt?: string;
   readonly headSha?: string;
   readonly sourceDigest?: string;

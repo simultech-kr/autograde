@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>학기 정산 실습 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#11293a;--sub:#435e72;--accent:#00695b;--soft:#e7f5f1;--line:#ccdce3}
+@media(prefers-color-scheme:dark){:root{--paper:#11232c;--ink:#f0f6fb;--sub:#bfd1db;--accent:#8ae3ca;--soft:#1d383e;--line:#435e72}}
+body{max-width:896px;margin:auto;padding:24px clamp(16px,4vw,52px);font:16px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+header,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header{justify-content:space-between;color:var(--sub);border-bottom:1px solid var(--line);padding-bottom:14px}
+strong,h1,h2{letter-spacing:-.04em}header strong{font-size:1.3rem;color:var(--ink)}
+h1{font-size:clamp(1.7rem,4vw,2.25rem);line-height:1.3;margin:30px 0 12px}
+h2{font-size:1.17rem;margin:0 0 6px}
+p{margin:4px 0 14px;color:var(--sub)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin:26px 0}
+article{padding:20px;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px}
+b{color:var(--accent)}.score{font-size:1.9rem;font-variant-numeric:tabular-nums;display:block}
+a{color:var(--accent);text-underline-offset:4px;font-weight:600;padding:10px 0}
+a:first-child{background:var(--accent);color:var(--paper);padding:10px 15px;border-radius:5px;text-decoration:none}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media(max-width:440px){
+ .actions{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:6px}
+ .actions a:first-child{grid-column:1/-1}
+}
+aside{margin-top:20px;background:var(--soft);padding:16px 20px;border-radius:6px}
+ol{padding-left:1.45em;margin-top:8px}li{margin:5px 0}
+footer{font-size:.9rem;color:var(--sub);margin-top:24px}
+</style>
+<header><strong>Autograde</strong><span>Python 모의 분반　/　교수자 전용</span></header>
+<main>
+<h1>정산 기준을 바꾸면 어떤 코드가 남을까요?</h1>
+<p>자전거 대여료 과제에서 모의 학생 990002는 60점, 100점, 60점을 받았습니다. 아래에서 점수와 함께 달라지는 제출 파일을 확인하세요.</p>
+<section aria-label="모의 학생 990002의 반영 결과">
+<article><h2>최신 제출</h2><b class="score">60점 · 3차</b>
+<p>마지막 답안에는 ‘세 번째 제출’ 주석이 있습니다.</p>
+<div class="actions"><a href="latest/check.html">최신 제출 대조</a><a href="latest/grades.csv" download>점수 CSV</a><a href="latest/submissions.zip" download>제출물 ZIP</a></div></article>
+<article><h2>공개 최고점</h2><b class="score">100점 · 2차</b>
+<p>10분 미만의 나머지 시간도 한 구간으로 셉니다.</p>
+<div class="actions"><a href="best/check.html">최고점 대조</a><a href="best/grades.csv" download>점수 CSV</a><a href="best/submissions.zip" download>제출물 ZIP</a></div></article>
+</section>
+<h2>원본 파일로 직접 확인하기</h2>
+<ol><li>위에서 대조할 기준을 선택하세요. <b>최신 제출</b>은 latest 폴더, <b>공개 최고점</b>은 best 폴더입니다.</li>
+<li>같은 폴더의 grades.csv와 submissions.zip을 선택해 <b>대조 시작</b>을 누르세요. CSV를 다시 저장하거나 제출물 ZIP을 풀 필요가 없습니다.</li>
+<li>대조를 마치면 ZIP 안의 students 폴더에서 학번별 main.py를 확인하세요. CSV에는 미제출자 990003의 점수가 비어 있고 ZIP에는 제출자 두 명의 코드만 있습니다.</li></ol>
+<aside><b>파일이 섞였을 때</b>　최신 제출 대조 도구에서 최고점 CSV와 최신 제출 ZIP을 선택해 보세요. 기준이 맞지 않으면 대조 도구가 알려 줍니다. 원본 파일은 그대로 유지됩니다.</aside>
+</main>
+<footer>Autograde 10.48.0 · 테스트 계정 3개 · 공식 제출 5건 · 오프라인 실습<br>정답 코드가 포함되어 있습니다. 학생에게 이 폴더나 ZIP을 전달하지 마세요.</footer>
+</html>

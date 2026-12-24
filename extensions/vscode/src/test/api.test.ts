@@ -16,6 +16,8 @@ import {
 import type { TokenResponse } from "../types";
 import { sha256Hex } from "../bundle";
 import type { ClassroomEvent } from "../classroomActivity";
+import { historyReceipt } from "../submissionHistory";
+import { SubmissionResultMonitor, type ResultUpdate } from "../submissionResultMonitor";
 
 test("classroom activity is authenticated, bounded, origin-bound and projects only approved metadata", async () => {
   const transport = new FakeTransport([{ accepted: true }]);
@@ -156,6 +158,104 @@ test("optional accepted history uses its own endpoint and old servers do not bre
   assert.ok(transport.calls.every(call => call.init.method === "GET" && call.bearerToken === "access-token" && call.options?.expectedBaseUrl === transport.baseUrl));
 });
 
+for (const [method, endpoint] of [["getAssignments", "/v1/accepted-assignments"],
+  ["getAcceptedAssignmentCatalog", "/v1/accepted-assignments/catalog"]] as const) {
+  test(`${method} retries only a lost read once with the original token and origin`, async () => {
+    for (const code of ["request_timeout", "network_error"]) {
+      const error = new ApiError("lost read", 0, code);
+      for (const recover of [true, false]) {
+        const transport = new FakeTransport([error, recover ? {assignments:[]} : error]);
+        const waits: number[] = [];
+        const client = new AutogradeClient(transport, new FakeTokens(), async ms => { waits.push(ms); });
+        if (recover) assert.deepEqual(await client[method](), []);
+        else await assert.rejects(client[method](), cause => cause === error);
+        assert.equal(waits.length, 1);
+        assert.ok(waits[0]! >= 300 && waits[0]! <= 750);
+        assert.equal(transport.calls.length, 2);
+        for (const call of transport.calls) {
+          assert.equal(call.endpoint, endpoint);
+          assert.equal(call.init.method, "GET");
+          assert.equal(call.init.body, undefined);
+          assert.equal(call.options?.expectedBaseUrl, transport.baseUrl);
+          assert.equal(call.bearerToken, "access-token");
+        }
+      }
+    }
+  });
+
+  test(`${method} never retries malformed responses, server errors or a cancelled request`, async () => {
+    for (const error of [new ApiError("bad JSON", 0, "invalid_response"), new ApiError("busy", 429),
+      new ApiError("unavailable", 503, "network_error"), new ApiError("denied", 403), new Error("cancelled")]) {
+      const transport = new FakeTransport([error]);
+      const client = new AutogradeClient(transport, new FakeTokens(), async () => assert.fail("unexpected retry"));
+      await assert.rejects(client[method](), cause => cause === error);
+      assert.equal(transport.calls.length, 1);
+    }
+  });
+
+  test(`${method} discards the pending retry on logout, login switch or service change`, async () => {
+    for (const change of ["logout", "login", "service"]) {
+      const transport = new FakeTransport([new ApiError("lost read", 0, "request_timeout")]);
+      const tokens = new TokenManager(transport);
+      await tokens.storeSession({access_token:"a",refresh_token:"r",expires_in:3600}, transport.baseUrl);
+      const client = new AutogradeClient(transport, tokens, async () => {
+        if (change === "logout") await tokens.clear();
+        if (change === "login") await tokens.storeSession({access_token:"new",refresh_token:"new-r",expires_in:3600}, transport.baseUrl);
+        if (change === "service") transport.baseUrl = "https://new-school.example";
+      });
+      await assert.rejects(client[method](), error => error instanceof ApiError && error.code === "login_required");
+      assert.equal(transport.calls.length, 1);
+    }
+  });
+
+  test(`${method} never retries a failed refresh before a read or after a 401`, async () => {
+    for (const expired of [true, false]) {
+      const lost = new ApiError("lost refresh", 0, "network_error");
+      const transport = new FakeTransport(expired ? [lost] : [new ApiError("expired", 401), lost]);
+      const tokens = new TokenManager(transport);
+      await tokens.storeSession({access_token:"a",refresh_token:"r",expires_in:expired ? 5 : 3600}, transport.baseUrl);
+      const client = new AutogradeClient(transport, tokens, async () => assert.fail("unexpected retry"));
+      await assert.rejects(client[method](), error => error === lost);
+      assert.deepEqual(transport.calls.map(call => call.endpoint),
+        expired ? ["/v1/tokens/refresh"] : [endpoint, "/v1/tokens/refresh"]);
+    }
+  });
+}
+
+test("one read retry budget spans a normal 401 token rotation, and unrelated GET requests never spend it", async () => {
+  const lost = new ApiError("lost read", 0, "request_timeout");
+  const transport = new FakeTransport([lost, new ApiError("expired", 401),
+    {access_token:"b",refresh_token:"rr",expires_in:3600}, lost, lost]);
+  const tokens = new TokenManager(transport);
+  await tokens.storeSession({access_token:"a",refresh_token:"r",expires_in:3600}, transport.baseUrl);
+  let waits = 0;
+  const client = new AutogradeClient(transport, tokens, async () => {waits++;});
+  await assert.rejects(client.getAssignments(), error => error === lost);
+  await assert.rejects(client.getAuthenticatedStudentKey(), error => error === lost);
+  assert.equal(waits, 1);
+  assert.deepEqual(transport.calls.map(call => call.endpoint), ["/v1/accepted-assignments",
+    "/v1/accepted-assignments", "/v1/tokens/refresh", "/v1/accepted-assignments", "/v1/me"]);
+  assert.deepEqual(transport.calls.map(call => call.bearerToken), ["a", "a", undefined, "b", "b"]);
+});
+
+test("assignment reads distinguish a reset after response headers from invalid JSON", async () => {
+  for (const reset of [true, false]) {
+    let calls = 0;
+    const transport = new HttpTransport(() => "https://grade.example.edu", async () => {
+      if (++calls > 1) return Response.json({assignments:[]});
+      if (!reset) return new Response("{");
+      return new Response(new ReadableStream<Uint8Array>({start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"assignments":'));
+        controller.error(new TypeError("terminated", {cause:{code:"UND_ERR_SOCKET"}}));
+      }}));
+    });
+    const client = new AutogradeClient(transport, new FakeTokens(), async () => {});
+    if (reset) assert.deepEqual(await client.getAssignments(), []);
+    else await assert.rejects(client.getAssignments(), error => error instanceof ApiError && error.code === "invalid_response");
+    assert.equal(calls, reset ? 2 : 1);
+  }
+});
+
 test("routine refresh keeps the UI session identity, while new login and logout invalidate it", async () => {
   const transport = new FakeTransport([{ access_token: "rotated-access", refresh_token: "rotated-refresh", expires_in: 3600 }]);
   const tokens = new TokenManager(transport);
@@ -187,6 +287,56 @@ test("history and source use authenticated same-origin endpoints and verify sour
   }
   assert.equal(transport.calls[1]?.options?.maxResponseBytes, 25 * 1024 * 1024);
   await assert.rejects(client.getSubmissionSource(version), /SHA-256/);
+});
+
+test("history monitors the same interrupted receipt after recovery with the server's prefixed digest", async t => {
+  const submission = {submission_id:"bsub_current", assignment_id:"asn_1", delivery_mode:"bundle",
+    state:"infra_failed", failure:{code:"worker_interrupted",message:"PRIVATE_DIAGNOSTIC"},
+    received_at:"2026-09-10T00:00:00Z", source_sha256:"sha256:" + "a".repeat(64), source_size_bytes:123,
+    previous_best:{submission_id:"bsub_old", received_at:"2026-09-09T00:00:00Z",score:60,max_score:100}};
+  const transport = new FakeTransport([{submissions:[submission],has_more:false}, {submission},
+    {submission:{...submission,state:"published"}}, {result:{...submission,state:"published",score:100,max_score:100}}]);
+  const client = new AutogradeClient(transport, new FakeTokens());
+  const selected = historyReceipt((await client.getSubmissionHistory("asn_1")).submissions[0]!);
+  assert.equal(selected.sourceDigest, submission.source_sha256);
+  assert.equal(selected.gradingInterrupted, true);
+  const updates:ResultUpdate[] = [];
+  const monitor = new SubmissionResultMonitor(client);
+  t.after(()=>monitor.cancel());
+  monitor.start(monitor.begin(), {submission:selected,isSessionCurrent:()=>true,
+    onUpdate:value=>updates.push(value),onAuthenticationRequired:()=>assert.fail("unexpected auth")});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(updates.at(-1)?.result.gradingInterrupted, true);
+  assert.equal(updates.at(-1)?.result.previousBest?.score, 60);
+  assert.equal(updates.at(-1)?.result.score, undefined);
+  assert.equal(updates.at(-1)?.watching, false);
+  assert.equal(transport.calls.length, 2);
+  await monitor.refresh();
+  assert.equal(updates.at(-1)?.result.gradingInterrupted, undefined);
+  assert.equal(updates.at(-1)?.result.score, 100);
+  assert.equal(updates.at(-1)?.result.previousBest?.score, 60);
+  assert.doesNotMatch(JSON.stringify(updates), /PRIVATE_DIAGNOSTIC/);
+  assert.deepEqual(transport.calls.map(call=>call.endpoint),["/v1/assignments/asn_1/history",
+    "/v1/submissions/bsub_current", "/v1/submissions/bsub_current", "/v1/submissions/bsub_current/result"]);
+  assert.ok(transport.calls.every(call=>call.init.method === "GET"));
+});
+
+test("a result for another receipt or without the expected source is never displayed as a recovered score", async t => {
+  const submission = {submission_id:"bsub_current",state:"published",source_sha256:"sha256:"+"a".repeat(64)};
+  for (const patch of [{submission_id:"bsub_old"}, {submission_id:undefined}, {source_sha256:undefined},
+    {source_sha256:"sha256:"+"b".repeat(64)}]) {
+    const transport = new FakeTransport([{submission},{result:{...submission,...patch,score:55,max_score:100}}]);
+    const client = new AutogradeClient(transport, new FakeTokens());
+    const updates:ResultUpdate[] = [];
+    const monitor = new SubmissionResultMonitor(client);
+    t.after(()=>monitor.cancel());
+    monitor.start(monitor.begin(),{submission:{id:"bsub_current",state:"published",sourceDigest:submission.source_sha256},
+      isSessionCurrent:()=>true, onUpdate:value=>updates.push(value), onAuthenticationRequired:()=>assert.fail("unexpected auth")});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(updates.at(-1)?.watching, false);
+    assert.match(updates.at(-1)!.notice, /다릅니다/);
+    assert.ok(updates.every(update=>update.result.score === undefined));
+  }
 });
 
 test("assignment descriptions use authenticated same-origin GET and gracefully handle old servers", async () => {

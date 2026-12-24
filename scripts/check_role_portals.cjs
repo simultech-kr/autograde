@@ -20,8 +20,10 @@ async function responsive(page, name) {
     await page.setViewportSize({width, height: 900});
     await page.emulateMedia({colorScheme: theme === 'dark' ? 'dark' : 'light', forcedColors: theme === 'contrast' ? 'active' : 'none'});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${name}: ${theme} ${width} overflow`);
-    const current = await page.locator('nav [aria-current="page"]').count();
-    assert.ok(current <= 1, `${name} has ambiguous active navigation`);
+    // Breadcrumbs and the course menu each have their own current page.
+    const valid = await page.locator('nav').evaluateAll(menus =>
+      menus.every(menu => menu.querySelectorAll('[aria-current="page"]').length <= 1));
+    assert.ok(valid, `${name} has ambiguous active navigation`);
     const badLinks = await page.locator('a[href]').evaluateAll(links => links.filter(a => {
       const r = a.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
     }).map(a => a.getAttribute('href')));
@@ -44,18 +46,19 @@ async function main() {
     assert.equal(await page.locator('a[href="/instructor"]').count(), 1);
     assert.ok(!(await page.locator('body').innerText()).includes('20260001'));
     await responsive(page, 'role-entry');
-    await page.locator('a[href="/student"]').first().click();
-    await page.locator('a[href="/courses/come2201/portal"]').click();
+    await page.locator('a[href="/app/student"]').first().click();
     await page.getByLabel('학번', {exact: true}).fill('20260001');
-    await page.getByLabel('학생 전용 비밀번호', {exact: true}).fill('000001');
-    await page.getByRole('button', {name: '내 수업으로 이동', exact: true}).click();
+    await page.locator('input[name=password]').fill('synthetic portal password 1');
+    await page.getByRole('button', {name: '로그인', exact: true}).click();
+    await page.locator('a[href="/courses/come2201/portal"]').click();
+    await page.locator('[data-privacy-later]').click();
     await page.getByRole('heading', {name: '내 수업', exact: true}).waitFor();
     assert.equal(await page.locator('input[type="password"]').count(), 0);
     assert.ok(!(await page.locator('body').innerText()).includes('20260002'));
     await responsive(page, 'student-home');
-    checks.push('Role entry and student chooser reach course-bound login and authenticated home');
+    checks.push('Member login and enrollment selection reach the authenticated course home');
     await page.locator('nav a[href="/courses/come2201/results"]').click();
-    await page.getByRole('heading', {name: '내 제출 현황', exact: true}).waitFor();
+    await page.getByRole('heading', {name: '내 점수 · 제출 현황', exact: true}).waitFor();
     const first = page.locator('[data-submission-id]').first();
     assert.match(await first.innerText(), /이번 제출 점수\s*0\s*\/\s*100점/);
     assert.match(await first.innerText(), /이전 제출 중 최고점\s*100\s*\/\s*100점/);
@@ -67,11 +70,15 @@ async function main() {
     await page.locator('input[name="assignment_id"]').first().check();
     await page.getByRole('button', {name: '선택한 실습 수령 코드 발급', exact: true}).click();
     await page.getByRole('heading', {name: '과제 수령 코드', exact: true}).waitFor();
-    // Do not capture/log the synthetic claim itself. It must close the web session.
+    // The shared login survives claim issuance. Explicit logout must clear it.
     await page.goto(origin.origin + '/courses/come2201/results');
-    await page.getByRole('heading', {name: '제출 현황 로그인', exact: true}).waitFor();
+    await page.locator('[data-submission-id]').first().waitFor();
+    await page.getByRole('button', {name: '로그아웃', exact: true}).click();
+    await page.waitForURL('**/student');
+    await page.goto(origin.origin + '/courses/come2201/results');
+    await page.getByRole('heading', {name: '내 점수 로그인', exact: true}).waitFor();
     assert.equal(await page.locator('[data-submission-id]').count(), 0);
-    checks.push('Claim issuance ends the student web session and hides private history until reauthentication');
+    checks.push('Explicit logout after a claim hides private history until reauthentication');
     await student.close();
 
     const teacher = await browser.newContext({httpCredentials: {username: 'teacher', password: 'synthetic-next-pilot-password'}});

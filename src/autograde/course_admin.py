@@ -520,15 +520,26 @@ class EnrollmentAdminService:
             raise PlatformNotFound('course enrollment was not found')
         if bool(row['active']) == active:
             return self._public(row)
-        plain, verifier = self._new_password(None, rows, student_key) if active else (None, None)
+        if active:
+            from .student_registration import initialize
+            initialize(self.state)
         with self.state._write() as db:
             self._cas(db, course_key, snapshot)
-            self.state._import_course_roster(course_key=course_key, entries=[self._entry(
-                student_key, identities[student_key], active, verifier,
-                row['password_hash'] if active else None)], _connection=db)
+            if active:
+                account = db.execute(
+                    'SELECT password_hash FROM student_accounts WHERE student_id=? AND student_key=? '
+                    'AND active=1 AND verified=1', (row['student_id'], student_key)).fetchone()
+                if not account or not row['student_active']:
+                    raise PlatformConflict('본인 확인이 완료된 활성 회원만 수강을 재활성화할 수 있습니다.')
+            self.state._import_course_roster(course_key=course_key, entries=[
+                self._entry(student_key, identities[student_key], active)], _connection=db)
+            if active:
+                self.state._set_student_password_hash_in_connection(
+                    db, student_id=row['student_id'], course_key=course_key,
+                    password_hash=account['password_hash'], now=utc_iso())
             self._audit(db, course_key, student_key, 'reactivated' if active else 'deactivated', reason)
             updated = next(r for r in self._rows(db, course_key) if r['student_key'] == student_key)
-        return self._public(updated) | ({'password': plain} if plain else {})
+        return self._public(updated)
 
     def _session_hash(self, session_id):
         if not isinstance(session_id, str) or not session_id:

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · Python 수업 시연 준비</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:#122641;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:970px;margin:auto;padding:clamp(16px,4vw,44px)}
+h1,h2,h3{line-height:1.35;letter-spacing:-.02em}
+h1{font-size:clamp(28px,4vw,42px);margin:12px 0}
+h2{font-size:24px;margin:0 0 10px}
+h3{font-size:19px;margin:1.4em 0 .4em}
+section{margin-top:26px;padding:24px 0 0;border-top:1px solid #cbd8e7}
+small{color:#006953;font-weight:700}
+p{margin:8px 0}ol{margin:8px 0;padding-left:1.45em}li{padding:4px 0}
+a{color:#154c84}a:focus-visible{outline:3px solid #ce6300;outline-offset:4px}
+.start{background:#102c51;color:white;display:inline-block;border-radius:8px;padding:10px 18px;font-weight:700;text-decoration:none;margin:8px 0}
+code{font: .91em/1.6 ui-monospace,monospace;overflow-wrap:anywhere;background:#e2ebf5;padding:2px 4px}
+.note{background:#e2f4ef;padding:12px 16px;border-left:4px solid #05725e;margin-top:16px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin:1em 0}
+.shots img{width:100%;display:block;border-radius:8px;margin-bottom:6px}
+details{margin:20px 0}summary{cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body><main>
+<small>Autograde · Python 입문 · {{VERSION}} · 교수자 전용</small>
+<h1>캠퍼스 자전거 대여료 계산하기</h1>
+<p>처음 30분은 무료입니다. 1분을 더 타면 얼마일까요? 학생이 틀린 이유를 찾고 답안을 고친 뒤 교수자가 분반 결과를 정리하는 과정을 살펴봅니다.</p>
+<a class="start" href="Python-Demo.html">설치 없이 9단계 시연 열기 →</a>
+<p>인터넷 연결 없이 브라우저에서 열립니다. 좌우 방향키로 이동하고 이미지를 눌러 확대하세요. 4단계에서는 40분과 41분의 차이를 비교해 보세요.</p>
+<div class="note"><strong>이 폴더는 교수자만 보관하세요.</strong> 정답과 비공개 테스트가 들어 있습니다. 학생에게 기본 과제를 파일로 줄 때는 아래 키트를 풀고 <code>student/starter.zip</code>만 전달하세요.</div>
+<!-- classroom -->
+<section aria-labelledby="classroom-title">
+<h2 id="classroom-title">설치 없이 수업 설명 연습하기</h2>
+<p>두 화면 모두 로그인 없이 열립니다. 학생들에게는 <strong>수업 설명 탭만 공유하세요.</strong> 교수자 안내서와 보고서는 공유하기 전에 닫아 두세요.</p>
+<h3>R8.6 · 학생과 함께 보는 공개 예제</h3>
+<p>평가 요소 3에서 31분을 이용했을 때의 요금을 먼저 물어보세요. <b>힌트 보기</b>와 <b>예상 출력 보기</b>를 차례로 열고, 번호를 눌러 다른 항목으로 이동합니다. 학생의 제출 기록이나 점수는 표시되지 않습니다.</p>
+<a class="start" href="Python-Lesson.html" target="_blank" rel="noopener noreferrer">공개 예제로 수업 설명 열기 (새 탭)</a>
+<h3>R8.5 · 교수자가 검토하는 합성 수업 보고서</h3>
+<p>수업 진행, 오답 피드백, 서버 갱신, 동시 제출의 4개 탭에서 미리 기록한 시연과 시험 결과를 확인하세요.</p>
+<a class="start" href="Autograde-Python-Classroom.html" target="_blank" rel="noopener noreferrer">합성 수업 보고서 열기 (새 탭)</a>
+</section>
+<!-- /classroom -->
+<section>
+<h2>실제 채점 준비</h2>
+<p>Apple Silicon Mac 한 대에서 합성 수강생 3명으로 진행합니다. Python 3.12 arm64, Git, Docker Desktop의 로컬 Linux 엔진과 containerd 이미지 저장소가 필요합니다. 브라우저에서 두 답안을 제출할 때는 학생 IDE가 없어도 됩니다.</p>
+<ol>
+<li>전달받은 ZIP의 검사값을 확인하세요. 이 시연판은 임시 서명 상태입니다. macOS가 실행을 차단하면 중단하고 담당자에게 문의하세요.</li>
+<li>이 폴더의 <code>Autograde-Python-Offline-macOS-arm64.zip</code>을 쓰기 가능한 새 폴더에 풉니다. <code>Start.command</code>와 <code>Start-IDE.command</code>가 있는 폴더를 찾으세요. 다른 Mac에서 쓰던 가상환경을 옮길 필요가 없습니다.</li>
+<li>학생용 IDE와 로컬 실행도 보여 주려면 이 폴더의 <code>Autograde-Mac-Check-{{VERSION}}.zip</code>과 <strong>별도로 받은</strong> <code>Autograde IDE.app.zip</code>을 풉니다. <code>mac-check</code> 폴더와 <code>Autograde IDE.app</code>을 나란히 놓고 <code>mac-check/check-macos-classroom.command</code>를 더블클릭하세요. 3/3 정상은 앱·IDE·내장 Python의 로컬 점검 결과입니다.</li>
+<li>Docker Desktop을 실행하고 엔진이 준비되면 아래 두 방법 중 하나를 선택하세요. 첫 실행에는 전용 Python 환경과 채점 이미지를 준비합니다. 터미널과 시연 탭은 수업이 끝날 때까지 열어 두세요.</li>
+</ol>
+<h3>시연 중 탭을 닫았다면</h3>
+<p>열어 둔 Mac 터미널에서 <b>R을 입력하고 Enter</b>를 누르세요. 같은 수업의 과제와 마지막 단계로 돌아갑니다. 시작 파일을 다시 열면 별도의 수업이 시작됩니다.</p>
+<p>연결이 끊기면 <b>지금 다시 연결</b>을 누르거나 자동 확인을 기다리세요. 제출 횟수와 점수를 먼저 확인하세요. 연결이 복구되어도 제출이나 코드 발급을 자동으로 반복하지 않습니다.</p>
+<h3>브라우저에서 진행</h3>
+<p><code>Start.command</code>를 더블클릭합니다. 시연 탭에서 비밀번호를 복사하고 <b>과제 화면 열기</b>에서 <code>instructor</code>로 로그인합니다. 시연 탭으로 돌아와 <b>990003 학생으로 실습하기 → 첫 답안 제출 → 수정 답안 재제출</b>을 진행하세요.</p>
+<h3>직접 출제한 문제를 학생 입장에서 풀기</h3>
+<p>브라우저 시연 중 <b>과제 소개 → 새 과제 작성</b>에서 검증한 문제를 공개하세요. 같은 시연 탭의 <b>시연할 과제 → 학생 실습 → 브라우저에서 수령하기</b>를 선택합니다. 학생용 설명과 <code>main.py</code>를 확인하고 코드를 고쳐 제출하세요. 공개된 평가 항목과 힌트를 읽고 재제출하면 이번 점수와 이전 최고점을 비교할 수 있습니다.</p>
+<p>브라우저 편집기는 이 컴퓨터의 모의 수업 전용입니다. 미제출 코드는 탭을 닫거나 다시 로드하면 사라집니다. 실제 수강생은 과제를 IDE에서 받습니다.</p>
+<h3>학생용 IDE에서 연습 실행하기</h3>
+<p><code>Start-IDE.command</code>를 더블클릭해 별도로 받은 앱을 선택합니다. 교수자 로그인은 위와 같습니다. 화면을 공유할 때 임시 비밀번호와 수령 코드가 보이지 않게 하세요.</p>
+<ol>
+<li><b>990003 학생으로 실습하기 → 학생 IDE 열기</b>를 누릅니다. 제한 모드에서는 이번 시연용 빈 workspace 폴더만 신뢰합니다. 시연 탭에서 수령 코드를 발급해 IDE 학습 홈에 입력하세요.</li>
+<li><b>첫 답안 전체 복사</b>로 <code>main.py</code>의 내용을 바꾸고 저장합니다. 학습 홈에서 <b>이 컴퓨터에서 연습 실행 → 공개 예제 3</b>을 고릅니다. 31분의 예상 출력은 500, 실제 출력은 0입니다. 학습 홈에서 공식 제출 후 60점과 수정 안내를 확인합니다.</li>
+<li><b>수정 답안 전체 복사</b>로 코드를 바꾸고 저장합니다. 같은 예제에서 500이 나와도 연습만으로는 점수가 바뀌지 않습니다. 다시 공식 제출하면 이번 점수 100점과 이전 최고점 60점이 표시됩니다.</li>
+</ol>
+<div class="shots">
+<a href="example-mismatch.png"><img alt="공개 예제 불일치" src="example-mismatch.png">첫 답안 · 실제 출력 0</a>
+<a href="example-match.png"><img alt="예제 일치 및 첫 제출 60점" src="example-match.png">수정 후 연습 · 출력 500</a>
+<a href="example-grades.png"><img alt="이번 제출 100점 및 이전 최고 60점" src="example-grades.png">재제출 · 100점</a>
+</div>
+</section>
+<section>
+<h2>결과 분석과 학기 정산</h2>
+<!-- classroom -->
+<h3>지금 진행 중인 수업의 평가 요소 설명하기</h3>
+<p><code>Start.command</code>로 시작한 시연에서 <b>과제 화면 열기</b>를 누르고 교수자 계정으로 로그인하세요. 채점 결과가 공개되면 시연 탭에서 <b>결과 분석 → 수업 설명 화면 열기</b>를 선택하세요.</p>
+<p>새 탭에서 과제와 평가 요소를 확인한 뒤 <strong>수업 설명 탭만 공유하세요.</strong> 학생별 결과를 보거나 다시 로그인하기 전에는 화면 공유를 중지하세요.</p>
+<h3>교수자 화면에서 제출 이력 확인하기</h3>
+<!-- /classroom -->
+<p><b>결과 분석 → 테스트별 학습 현황</b>에서 테스트 3의 실패 인원을 엽니다. 990002의 코드와 이력을 보고 나머지 처리에서 놓친 부분을 확인하세요. <b>학기 과제 정산</b>에서 분반 CSV와 전체 제출물 ZIP을 받을 수 있습니다.</p>
+<p>시작 전에는 한 명이 미제출입니다. 990003이 두 번 제출한 뒤에는 만점 두 명, 부분 점수 한 명이 됩니다.</p>
+<h3>추가 문제 · 부호가 있는 두 정수의 합</h3>
+<p><b>과제 소개 → 이전 과제 가져오기</b>를 열고 이 폴더의 <code>signed-sum-all.zip</code>을 풀지 않은 채 올립니다. 마감을 정하고 비공개 초안을 검증하세요. 정답 100점, 오답 60점이 나오면 공개 단계로 이동합니다.</p>
+<h3>학생에게 보이는 내용을 먼저 확인하기</h3>
+<p><b>학생 화면 미리보기</b>를 엽니다. 왼쪽에서 <code>README.md</code>와 <code>main.py</code>에 정답이 없는지, 오른쪽에서 60점 답안을 고칠 힌트가 충분한지 확인하세요. 이때 수령·제출 기록은 생기지 않습니다.</p>
+<p>설명을 바꾸면 저장하고 다시 검증하세요. 작성 탭에서 <b>학생에게 과제 공개</b>를 선택합니다. 공개한 파일을 따로 전달할 때는 다운로드 화면의 <b>학생 배포본 ZIP 받기</b>를 사용하세요. 교사용 전체 ZIP에는 정답과 비공개 테스트도 있습니다.</p>
+<p>시연 탭에서 새 과제를 선택해 브라우저로 수령합니다. 마지막 줄에 <code>print(abs(x + y))</code>를 추가해 제출하세요. 공개 예제 <code>2 3</code>은 통과하지만 음수의 부호가 사라집니다. 피드백을 확인한 뒤 <code>print(x + y)</code>로 바꾸고 재제출하세요.</p>
+<!-- lessons -->
+<h3>다음 실습 4개 · 조건문부터 딕셔너리까지</h3>
+<p>이 폴더의 <b>Python-Lessons-Teacher.zip</b>을 한 번 풀고 안쪽의 과제 ZIP을 하나씩 가져옵니다. 시작은 <b>02-signal-all.zip</b>을 권합니다. 두 공개 예제를 모두 맞힌 코드가 연속 수신 시간을 잘못 계산하는 이유를 학생과 함께 찾아보세요. 교사용 README.md에 60점 답안과 수정할 줄이 있습니다.</p>
+<!-- /lessons -->
+</section>
+<section>
+<h2>다음 주 실습으로 이어가기</h2>
+<p><b>결과 분석 → 독립 과제로 복사</b>를 열고 새 마감을 지정합니다. 초안에서 이름과 문제를 바꾸고 검증 후 공개합니다. 원본에는 제출 기록이 남고 새 과제는 제출 0명부터 시작합니다.</p>
+<h3>보충 실습을 뺀 성적표 받기</h3>
+<p><b>결과 분석 → 학기 과제 정산 → 정산 범위</b>에서 보충 실습의 <b>제외</b>를 선택합니다. 한 문제만 정산할 때는 <b>이 과제만</b>을 누릅니다. <b>추가</b>나 <b>전체 과제 다시 반영</b>으로 선택을 되돌릴 수 있습니다.</p>
+<p>최신 제출이 채점 중이면 점수는 빈칸입니다. <b>공개 최고점</b>을 선택하면 최고점과 그 점수를 받은 코드가 함께 나옵니다. 반영한 과제 수를 확인하고 전체 학생 점수 CSV와 제출물 ZIP을 받으세요. 학생이 보는 성적은 바뀌지 않습니다.</p>
+<h2>끝내기 전에 확인하세요</h2>
+<p>시연 종료 시 임시 수업과 새로 만든 과제·답안이 삭제됩니다. 다시 쓸 문제는 <b>결과 분석 → 이 과제 다운로드 화면 → 등록 자료 전체</b>에서 먼저 받으세요. 별도로 저장한 파일과 클립보드는 직접 정리합니다.</p>
+<p>IDE에서 <b>공용 실습 종료 · 저장 확인 → 실습 종료 → Quit</b>을 선택합니다. IDE가 닫히면 시연 탭에서 <b>시연 끝내기</b>를 누릅니다.</p>
+<details><summary>파일 확인과 시작 문제 해결</summary>
+<p>두 ZIP을 풀기 전에 터미널에서 <code>shasum -a 256</code> 뒤에 공백을 넣고 파일을 끌어 놓은 뒤 Enter를 누릅니다. 담당자가 별도로 보낸 값과 각각 대조하세요. 아래 값은 함께 사용할 IDE 버전을 확인하기 위한 참고값입니다.</p>
+<p>Autograde IDE.app.zip<br><code>{{IDE_SHA256}}</code></p>
+<p>압축 해제 후 이 안내서가 있는 폴더에서 <code>shasum -a 256 -c SHA256SUMS</code>로 나머지 파일을 확인합니다. 불일치하면 실행하지 마세요.</p>
+<p>설치가 멈추면 키트 안의 <code>START-HERE.txt</code>에서 준비 조건을 확인하세요. 서버를 시작할 수 없는 경우 이 안내서 맨 위의 9단계 시연으로 진행할 수 있습니다.</p>
+</details>
+</section>
+</main></body>
+</html>

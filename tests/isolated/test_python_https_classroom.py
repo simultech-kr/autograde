@@ -268,7 +268,7 @@ def test_https_python_mac_ide(classroom_tls, request):
     token = student.request("/student/api/bootstrap")["result"]["csrf"]
     logged = student.request("/student/api/login", form=dict(
         student_key="990003", password=pins["990003"], csrf=token))["result"]
-    assert logged["auth_method"] == "course"
+    assert logged["student"] == {"student_key": "990003", "verified": True}
     course = "/student/api/course/" + key
     selected = student.request(course)["result"]
     assert selected["api_base_url"] == api.public_base_url

@@ -49,7 +49,7 @@ def test_csp_allows_only_fixed_instructor_script(http_setup):
     assert base64.b64encode(hashlib.sha256(embedded).digest()).decode() == SCRIPT_HASH
     script_directive = headers['Content-Security-Policy'].split('script-src ')[1].split(';')[0]
     assert script_directive == f"'sha256-{SCRIPT_HASH}'"
-    _, student_headers, _ = request(server, '/courses/come2201/login')
+    _, student_headers, _ = request(server, '/student/login')
     assert 'script-src' not in student_headers['Content-Security-Policy']
 
 

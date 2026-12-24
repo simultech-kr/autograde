@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1584" height="1828" viewBox="0 0 1584 1828" role="img" aria-labelledby="title desc" xml:lang="ko">
+<title id="title">Autograde · 교수자 메뉴 통합표</title><desc id="desc">분반을 선택한 뒤 보이는 메뉴를 집계했습니다. 분반과 권한에 따라 달라집니다.</desc>
+<rect x="0" y="0" width="1584" height="1828" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<path transform="translate(54 36.0) scale(1.1666666666666667)" fill="none" stroke="#244FC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 3h16v13H4zM2 16h20m-10 0v4m-4 1 4-2 4 2M8 12V9m4 3V6m4 6V8"/>
+<text x="94" y="57.61" font-size="22" font-weight="800" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#244FC1" text-anchor="start" data-limit="0">AUTOGRADE</text>
+<path d="M240 38L240 62" fill="none" stroke="#CCD9E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="262" y="57.27" font-size="21" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="0">포털 정보 구조 개편안</text>
+<text x="1530" y="56.37" font-size="19" font-weight="700" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#244FC1" text-anchor="end" data-limit="0">02  /  03</text>
+<text x="52" y="123.22" font-size="44" font-weight="800" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">교수자 메뉴 통합표</text>
+<text x="1530" y="117.61" font-size="22" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="end" data-limit="994">분반을 선택한 뒤 보이는 메뉴를 집계했습니다. 분반과 권한에 따라 달라집니다.</text>
+<path d="M54 151L1530 151" fill="none" stroke="#CCD9E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="54" y="209.30" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="0">현재 분반 메뉴  16개</text>
+<text x="559" y="209.30" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="0">제안 메뉴  8개</text>
+<text x="897" y="209.30" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="0">탭과 주요 작업</text>
+<path d="M54 236L1530 236" fill="none" stroke="#CCD9E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="259.5" width="259" height="78" rx="12" fill="#F2F6FF" stroke="none" stroke-width="1.6"/>
+<text x="578" y="305.54" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#244FC1" text-anchor="start" data-limit="0">T1</text>
+<text x="634" y="307.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="164">수업 홈</text>
+<text x="54" y="304.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I04</text>
+<text x="122" y="306.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">수업 개요</text>
+<circle cx="411" cy="298.5" r="3.7" fill="#7C9EE6"/>
+<path d="M411 298.5L537 298.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 292.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M830 298.5L875 298.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 292.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="285.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">이번 주 일정 · 미처리 요청 · 작업 바로가기</text>
+<text x="897" y="329.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">사이드바와 같은 이름으로 필요한 작업만 연결합니다.</text>
+<path d="M54 361L1530 361" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="384.5" width="259" height="78" rx="12" fill="#F2F6FF" stroke="none" stroke-width="1.6"/>
+<text x="578" y="430.54" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#244FC1" text-anchor="start" data-limit="0">T2</text>
+<text x="634" y="432.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="164">실습 교실</text>
+<text x="54" y="429.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I05</text>
+<text x="122" y="431.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">실습 교실</text>
+<circle cx="411" cy="423.5" r="3.7" fill="#7C9EE6"/>
+<path d="M411 423.5L537 423.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 417.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M830 423.5L875 423.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 417.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="410.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">학생 카드 · 활동 · IDE 요청과 응답</text>
+<text x="897" y="454.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">학생별 상태, 코드, 요청 결과를 같은 카드에서 봅니다.</text>
+<path d="M54 486L1530 486" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="539.5" width="259" height="78" rx="12" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="578" y="585.53" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#DCE8FF" text-anchor="start" data-limit="0">T3</text>
+<text x="634" y="587.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="start" data-limit="164">과제</text>
+<text x="54" y="534.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I06</text>
+<text x="122" y="536.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">과제 관리</text>
+<path d="M411 528.5H455Q469 528.5 469 542.5V578.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="528.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="584.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I07</text>
+<text x="122" y="586.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">실습 보고서</text>
+<path d="M411 578.5L469 578.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="578.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="634.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I11</text>
+<text x="122" y="636.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">평가 기준·루브릭</text>
+<path d="M411 628.5H455Q469 628.5 469 614.5V578.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="628.5" r="3.7" fill="#7C9EE6"/>
+<path d="M469 578.5L537 578.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 572.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="469" cy="578.5" r="5" fill="#244FC1"/>
+<path d="M830 578.5L875 578.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 572.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="565.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">과제 목록 / 실습 보고서 / 평가 기준</text>
+<text x="897" y="609.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">보고서 양식과 루브릭은 과제에서도 바로 엽니다.</text>
+<path d="M54 671L1530 671" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="707.0" width="259" height="78" rx="12" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="578" y="753.03" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#DCE8FF" text-anchor="start" data-limit="0">T4</text>
+<text x="634" y="755.34" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="start" data-limit="164">제출·채점</text>
+<text x="54" y="727.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I08</text>
+<text x="122" y="728.96" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">제출·채점 현황</text>
+<path d="M411 721.0H455Q469 721.0 469 735.0V746.0" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="721.0" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="777.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I09</text>
+<text x="122" y="778.96" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">학생별 결과·학기 정산</text>
+<path d="M411 771.0H455Q469 771.0 469 757.0V746.0" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="771.0" r="3.7" fill="#7C9EE6"/>
+<path d="M469 746.0L537 746.0" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 740.0l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="469" cy="746.0" r="5" fill="#244FC1"/>
+<path d="M830 746.0L875 746.0" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 740.0l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="733.30" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">과제별 / 학생별 / 학기 정산</text>
+<text x="897" y="777.27" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">과제별 탭에서 실시간 제출을, 정산에서 반영 점수를 봅니다.</text>
+<path d="M54 821L1530 821" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="844.5" width="259" height="78" rx="12" fill="#F2F6FF" stroke="none" stroke-width="1.6"/>
+<text x="578" y="890.53" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#244FC1" text-anchor="start" data-limit="0">T5</text>
+<text x="634" y="892.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="164">성적표</text>
+<text x="54" y="889.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I10</text>
+<text x="122" y="891.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">성적표 관리</text>
+<circle cx="411" cy="883.5" r="3.7" fill="#7C9EE6"/>
+<path d="M411 883.5L537 883.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 877.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M830 883.5L875 883.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 877.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="870.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">성적표 가져오기 · 공개할 항목 검토</text>
+<text x="897" y="914.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">학기 정산 파일을 받아도 성적표가 공개되지 않습니다.</text>
+<path d="M54 946L1530 946" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="999.5" width="259" height="78" rx="12" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="578" y="1045.54" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#DCE8FF" text-anchor="start" data-limit="0">T6</text>
+<text x="634" y="1047.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="start" data-limit="164">자료 배포</text>
+<text x="54" y="994.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I12</text>
+<text x="122" y="996.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">강의자료</text>
+<path d="M411 988.5H455Q469 988.5 469 1002.5V1038.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="988.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="1044.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I13</text>
+<text x="122" y="1046.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">학생별 자료 배포</text>
+<path d="M411 1038.5L469 1038.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1038.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="1094.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I14</text>
+<text x="122" y="1096.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">시험지 배포</text>
+<path d="M411 1088.5H455Q469 1088.5 469 1074.5V1038.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1088.5" r="3.7" fill="#7C9EE6"/>
+<path d="M469 1038.5L537 1038.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 1032.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="469" cy="1038.5" r="5" fill="#244FC1"/>
+<path d="M830 1038.5L875 1038.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 1032.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="1025.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">강의자료 / 개인 자료 / 시험지</text>
+<text x="897" y="1069.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">배포 대상, 수령 방법, 공개 기간을 유형별로 확인합니다.</text>
+<path d="M54 1131L1530 1131" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="1167.0" width="259" height="78" rx="12" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="578" y="1213.04" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#DCE8FF" text-anchor="start" data-limit="0">T7</text>
+<text x="634" y="1215.34" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="start" data-limit="164">수강생</text>
+<text x="54" y="1187.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I15</text>
+<text x="122" y="1188.96" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">수강생 관리</text>
+<path d="M411 1181.0H455Q469 1181.0 469 1195.0V1206.0" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1181.0" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="1237.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I16</text>
+<text x="122" y="1238.96" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">명단·본인 확인</text>
+<path d="M411 1231.0H455Q469 1231.0 469 1217.0V1206.0" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1231.0" r="3.7" fill="#7C9EE6"/>
+<path d="M469 1206.0L537 1206.0" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 1200.0l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="469" cy="1206.0" r="5" fill="#244FC1"/>
+<path d="M830 1206.0L875 1206.0" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 1200.0l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="1193.30" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">수강 명단 / 신청·본인 확인</text>
+<text x="897" y="1237.27" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">한 학생의 등록, 명단 일치, 본인 확인 상태를 함께 봅니다.</text>
+<path d="M54 1281L1530 1281" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="554" y="1334.5" width="259" height="78" rx="12" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="578" y="1380.54" font-size="21" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#DCE8FF" text-anchor="start" data-limit="0">T8</text>
+<text x="634" y="1382.84" font-size="27" font-weight="730" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="start" data-limit="164">수업 설정</text>
+<text x="54" y="1329.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I17</text>
+<text x="122" y="1331.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">실습 환경</text>
+<path d="M411 1323.5H455Q469 1323.5 469 1337.5V1373.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1323.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="1379.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I18</text>
+<text x="122" y="1381.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">IDE 확장 배포</text>
+<path d="M411 1373.5L469 1373.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1373.5" r="3.7" fill="#7C9EE6"/>
+<text x="54" y="1429.87" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I19</text>
+<text x="122" y="1431.46" font-size="23" font-weight="600" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="285">수업 설정</text>
+<path d="M411 1423.5H455Q469 1423.5 469 1409.5V1373.5" fill="none" stroke="#7C9EE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="411" cy="1423.5" r="3.7" fill="#7C9EE6"/>
+<path d="M469 1373.5L537 1373.5" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M530 1367.5l7 6-7 6" fill="none" stroke="#7C9EE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="469" cy="1373.5" r="5" fill="#244FC1"/>
+<path d="M830 1373.5L875 1373.5" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M868 1367.5l7 6-7 6" fill="none" stroke="#839CB4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="897" y="1360.80" font-size="24" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="630">기본 정보 / 실습 환경 / IDE 확장 / 수업 종료</text>
+<text x="897" y="1404.77" font-size="21" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="630">보관·파기와 영구 삭제에는 별도 확인이 필요합니다.</text>
+<path d="M54 1466L1530 1466" fill="none" stroke="#CCD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="54" y="1523.00" font-size="26" font-weight="740" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">상단 메뉴와 기관 관리로 분리할 기능</text>
+<rect x="1123" y="1495.5" width="93" height="35" rx="6" fill="#244FC1" stroke="none" stroke-width="1.6"/>
+<text x="1169.5" y="1519.57" font-size="19" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#FFFFFF" text-anchor="middle" data-limit="87">통합</text>
+<rect x="1230" y="1495.5" width="165" height="35" rx="6" fill="#F2F6FF" stroke="none" stroke-width="1.6"/>
+<text x="1312.5" y="1519.57" font-size="19" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#244FC1" text-anchor="middle" data-limit="159">유지·명칭 정리</text>
+<rect x="54" y="1562" width="1476" height="76" rx="10" fill="#F1F5F9" stroke="none" stroke-width="1.6"/>
+<text x="79" y="1607.96" font-size="23" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">상단 메뉴</text>
+<text x="287" y="1606.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I01</text>
+<text x="341" y="1607.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">내 수업</text>
+<text x="596" y="1606.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I20</text>
+<text x="650" y="1607.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">내 계정 · 로그아웃</text>
+<text x="986" y="1606.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="start" data-limit="0">I22  I23</text>
+<text x="1100" y="1607.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">포털 전환  (포털 안내 · 학생 포털)</text>
+<rect x="54" y="1651" width="1476" height="76" rx="10" fill="#F3EDFC" stroke="none" stroke-width="1.6"/>
+<text x="79" y="1696.96" font-size="23" font-weight="700" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#783CAC" text-anchor="start" data-limit="0">기관 관리자</text>
+<text x="287" y="1695.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#783CAC" text-anchor="start" data-limit="0">I02</text>
+<text x="341" y="1696.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">교과목·분반 관리</text>
+<text x="596" y="1695.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#783CAC" text-anchor="start" data-limit="0">I21</text>
+<text x="650" y="1696.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">교수자 계정 관리</text>
+<text x="986" y="1695.37" font-size="19" font-weight="650" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#783CAC" text-anchor="start" data-limit="0">I03</text>
+<text x="1040" y="1696.61" font-size="22" font-weight="650" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#12253E" text-anchor="start" data-limit="0">서버·실습실 운영</text>
+<path d="M54 1750L1530 1750" fill="none" stroke="#CCD9E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="54" y="1793.57" font-size="19" font-weight="500" font-family="'Apple SD Gothic Neo','Pretendard','Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif" fill="#465D76" text-anchor="start" data-limit="1142">분반 → 업무 메뉴 → 작업 화면의 세 수준을 유지합니다. 화면 안에서 탭을 바꿔도 같은 분반을 유지합니다.</text>
+<text x="1530" y="1792.69" font-size="17" font-weight="500" font-family="'SFMono-Regular',Menlo,Consolas,monospace" fill="#465D76" text-anchor="end" data-limit="0">IA v2   /   PROPOSAL</text>
+</svg>

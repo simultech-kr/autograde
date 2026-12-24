@@ -73,9 +73,20 @@ test('missing, untrusted, mismatched and external app paths fail before sessions
 test('launcher clears inherited runtime switches and uses a private shared session', t => {
   const f = fixture(t), layout = sharedSessionLayout(f.base, 'seat'), bundle = f.load();
   const inherited = { PATH: '/usr/bin:/bin', HOME: f.root, NODE_OPTIONS: '--require evil', NODE_PATH: '/evil',
+    NODE_ENV: 'development', VSCODE_DEV: '1', VSCODE_APPDATA: '/old', VSCODE_DEV_SERVER_URL: 'http://localhost',
     ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old', AUTOGRADE_SESSION_ROOT: '/old', DYLD_INSERT_LIBRARIES: '/evil' };
   assert.deepEqual(cleanLaunchEnvironment(inherited), { PATH: '/usr/bin:/bin', HOME: f.root });
   const spec = macLaunchSpec(bundle, layout, inherited);
+  assert.equal(spec.options.env.NODE_ENV, 'production');
+  assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
+  assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+    assert.ok(spec.args.includes(flag), flag);
+  }
+  for (const folder of ['user-data', 'extensions', 'shared-data']) {
+    const flag = '--' + folder + '-dir';
+    assert.equal(spec.args[spec.args.indexOf(flag) + 1], path.join(layout.runtime, folder), flag);
+  }
   assert.equal(spec.options.env.PATH, '/usr/bin:/bin');
   assert.equal(spec.options.env.NODE_OPTIONS, undefined);
   assert.equal(spec.options.env.ELECTRON_RUN_AS_NODE, undefined);
@@ -116,6 +127,34 @@ test('icon runtime removes code, materials, profiles and temp files after real c
     assert.deepEqual(fs.readdirSync(path.join(newRoot, 'workspace')), []);
   } });
   assert.deepEqual(sessionRoots(f.base), []);
+});
+
+test('local rehearsal suppresses discovery, then a fresh lab seat can discover its institution', async t => {
+  const f = fixture(t), bundle = f.load();
+  const servers = [{institutionId: 'school', apiUrl: 'https://school.example'}];
+  Object.assign(bundle.defaults, {'autograde.serviceBaseUrl': 'http://127.0.0.1:20000',
+    'autograde.studentPortalBaseUrl': 'http://127.0.0.1:20010',
+    'autograde.discovery.enabled': true, 'autograde.discovery.trustedServers': servers});
+  for (const discoveryProfilePath of [null, path.join(f.root, 'missing-profile.json')]) {
+    let inspected = false;
+    await runMacSession(bundle, {runtimeBase: f.base, discoveryProfilePath,
+      inherited: {...process.env, AUTOGRADE_DISCOVERY_PROFILE_PATH: '/untrusted/ignored.json'},
+      start: (executable, args, options) => {
+        assert.equal(options.env.AUTOGRADE_DISCOVERY_PROFILE_PATH, undefined);
+        return fixtureStart(executable, args, options);
+      }, report: event => {
+        if (event.event !== 'ide-started') return;
+        const [root] = sessionRoots(f.base);
+        const settings = JSON.parse(fs.readFileSync(path.join(root, 'r/user-data/User/settings.json'), 'utf8'));
+        assert.equal(settings['autograde.discovery.enabled'], discoveryProfilePath !== null);
+        assert.deepEqual(settings['autograde.discovery.trustedServers'], discoveryProfilePath === null ? [] : servers);
+        assert.equal(settings['autograde.serviceBaseUrl'], 'http://127.0.0.1:20000');
+        assert.equal(settings['autograde.studentPortalBaseUrl'], 'http://127.0.0.1:20010');
+        inspected = true;
+      }});
+    assert.equal(inspected, true);
+    assert.deepEqual(sessionRoots(f.base), []);
+  }
 });
 
 test('discovered institution survives two fresh seats while student code and credentials are removed', async t => {

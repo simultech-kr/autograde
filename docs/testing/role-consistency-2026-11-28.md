@@ -48,7 +48,7 @@
 2. 두 번째 터미널에서 합성 수업 서버를 실행한다. 이 프로세스를 종료하면 임시 DB와 학생 제출물이 정리된다.
 
    ```sh
-   python scripts/check_student_portal_fixture.py --scenario roles --auth-method course --port 18186 --next-port 18185
+   python scripts/check_student_portal_fixture.py --scenario roles --port 18186 --next-port 18185
    ```
 
 3. 세 번째 터미널에서 두 역할의 브라우저 시험을 실행한다. 로컬 Node에서 Playwright와 해당 Chromium을 찾을 수 있는 경우 첫 번째 명령으로 충분하다. 별도 설치한 Playwright와 Chrome을 사용하면 모듈 디렉터리와 실행 파일의 실제 경로를 인수로 전달한다.

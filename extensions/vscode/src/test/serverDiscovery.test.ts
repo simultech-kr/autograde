@@ -150,6 +150,17 @@ function controller(overrides: Partial<ConstructorParameters<typeof ServerDiscov
   return {value, applied, changes: () => changes};
 }
 
+test("empty local discovery reports its own scope and does not diagnose the configured API", async () => {
+  const {value, applied} = controller({scan: async () => []});
+  await value.search();
+  assert.equal(value.state.status, "complete");
+  assert.match(value.state.message!, /주변 검색으로 찾은 서버가 없습니다/);
+  assert.match(value.state.message!, /기존 서버 주소는 그대로/);
+  assert.doesNotMatch(value.state.message!, /연결 실패|접속할 수 없/);
+  assert.deepEqual(applied, []);
+  value.dispose();
+});
+
 test("controller exposes discovery results but applies only an explicitly selected server after verification", async () => {
   const verified: TrustedDiscoveryServer[] = [];
   const {value, applied, changes} = controller({verify: async server => {verified.push(server);}});

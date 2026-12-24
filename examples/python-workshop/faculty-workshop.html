@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 시연 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:white;--ink:#15263e;--muted:#53647b;--line:#d6dfeb;--blue:#1652c3;--green:#08705e;--tint:#e6f5ef;--call:#154eba;--focus:#ba5300}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink)}
+main,header{width:min(1100px,92%);margin:auto}
+header,.brand,.row,.score{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between;flex-wrap:wrap}
+header{padding-block:20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.brand{font:750 1.22rem system-ui;letter-spacing:-.04em;color:var(--ink);gap:8px}.brand svg{width:30px;color:var(--blue)}
+main{padding:clamp(22px,5vh,52px) 0}
+h1,h2,p{margin:0}h1{margin:8px 0 12px;font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.28;letter-spacing:-.048em}
+h2{font-size:clamp(1.2rem,2.4vw,1.62rem);letter-spacing:-.035em;line-height:1.35}
+p{color:var(--muted)}.tag{font-size:.92rem;color:var(--blue);font-weight:700}
+.cards{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article,aside{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
+article{display:flex;flex-direction:column;gap:14px}
+article p{flex:1}article span{font-size:.96rem;font-weight:700}
+.chip{padding:4px 10px;display:inline-block;font-size:.84rem;background:var(--tint);color:var(--green);border-radius:6px}
+.chip.private{color:var(--muted);background:var(--bg)}
+code{font-size:.9em;font-family:ui-monospace,monospace;display:inline-block;max-width:100%}
+.score{font-variant-numeric:tabular-nums;font-weight:700;min-height:92px;font-size:clamp(1.1rem,2.4vw,1.65rem);justify-content:center}
+.score b{font-weight:500;color:var(--muted)}.score span{font-size:inherit;color:var(--green)}
+.score svg{width:215px;max-width:90%;color:var(--green)}
+a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:46px;display:inline-flex;align-items:center}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.action{justify-content:center;border-radius:9px;text-decoration:none;padding:11px;border:1px solid var(--line)}
+.action:hover{background:var(--bg)}.primary{background:var(--call);color:#fff;border-color:transparent}
+.primary:hover{background:#093688}
+aside{margin-top:20px;padding-block:19px}aside h2{font-size:1.18rem}aside p{font-size:.98rem;margin-top:4px}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}aside a{font-size:.98rem;border-radius:8px;background:var(--bg);text-decoration:none;padding:8px;justify-content:center;text-align:center}
+aside a:hover{text-decoration:underline}@media(max-width:830px){.links{grid-template-columns:repeat(2,1fr)}}@media(max-width:380px){.links{grid-template-columns:1fr}}
+details{margin-top:18px;color:var(--muted);font-size:.95rem}summary{cursor:pointer;padding:9px 0;font-weight:650;color:var(--ink)}
+details p{max-width:850px;padding-block:6px}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--paper:#182536;--ink:#f1f5ff;--muted:#becce0;--line:#435569;--blue:#91bcff;--tint:#183e39;--green:#73e7d2;--focus:#ffbd54}}
+@media(max-width:740px){.cards{grid-template-columns:1fr;margin-top:20px;gap:14px}header{font-size:.84rem;gap:8px}.brand{font-size:1.05rem;gap:4px}.brand svg{width:24px}article{gap:10px}.score{min-height:58px}.score svg{width:160px}aside{margin-top:14px}.links{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--paper)" stroke-width="3"/></svg>Autograde</div><span>교수자용 · R9.5</span></header>
+<main>
+<div class="tag">Python 입문　/　실습 02　·　5분 시연</div>
+<h1>신호가 끊기면 어떤 값이 바뀔까요?</h1>
+<p>학생과 함께 연속 수신 시간을 예측한 뒤, 같은 문제를 세 번 제출한 학생의 풀이가 어떻게 달라졌는지 살펴보세요.</p>
+<div class="cards">
+<article>
+<div class="row"><span class="tag">01　·　2분</span><span class="chip">학생과 공유 가능</span></div>
+<h2>그래프로 먼저 풀어 보기</h2>
+<div class="score" aria-hidden="true"><svg viewBox="0 0 210 82" fill="currentColor">
+<path d="M0 26H210" stroke="var(--muted)" stroke-dasharray="4 4"/>
+<rect x="13" y="22" width="32" height="52" rx="4"/><rect x="64" y="18" width="32" height="56" rx="4"/>
+<rect x="115" y="60" width="32" height="14" rx="4" fill="var(--muted)"/><rect x="166" y="5" width="32" height="69" rx="4"/></svg></div>
+<p>아래에서 학생용 연습을 열고 새 탭만 공유하세요. 학생에게는 <code>public</code> 폴더의 <code>Signal-Practice.html</code>만 전달하세요.</p>
+<a class="action primary" href="public/Signal-Practice.html" target="_blank" rel="noopener noreferrer">학생용 연습 열기 ↗</a>
+</article>
+<article>
+<div class="row"><span class="tag">02　·　3분</span><span class="chip private">교수자 전용 · 정답 포함</span></div>
+<h2>제출 코드와 피드백 비교하기</h2>
+<div class="score">0점 <b>→</b> 60점 <b>→</b> <span>100점</span></div>
+<p>학생과의 화면 공유를 중지하세요. 합성 학생의 실제 채점 기록에서 문법 오류가 난 줄과 수정 전후의 테스트 결과를 확인합니다.</p>
+<a class="action" href="private/Autograde-Python-Feedback-R9.5.html" target="_blank" rel="noopener noreferrer">교수자 시연 열기 ↗</a>
+</article>
+</div>
+<aside>
+<div class="row"><h2>직접 출제하고 채점하려면</h2><span class="tag">Apple Silicon Mac</span></div>
+<p>위 두 화면은 설치 없이 열립니다. 실제 채점에는 Git, Python 3.12와 Docker Desktop을 준비하세요.</p>
+<div class="links">
+<a href="private/START-HERE.html" target="_blank" rel="noopener noreferrer">Mac 실습 시작 안내 ↗</a>
+<a href="reports/Python-Readiness.html" target="_blank" rel="noopener noreferrer">기관 설치 시험 ↗</a>
+<a href="reports/ubuntu-class.html" target="_blank" rel="noopener noreferrer">Ubuntu 40명 ↗</a>
+<a href="reports/mac-class.html" target="_blank" rel="noopener noreferrer">Mac 60명 ↗</a>
+</div></aside>
+<details><summary>시연 전 확인할 사항</summary>
+<p>폴더 전체를 새 위치에 풀고 <code>START.html</code>을 여세요. 학생용 연습에서 받은 시작 파일은 공식 제출로 처리되지 않습니다. 실제 수업은 학생 포털에서 수령 코드를 발급해 IDE에서 진행합니다.</p>
+<p>직접 시연할 때는 <code>private</code> 폴더의 Mac 실습 ZIP을 따로 풀고 <code>Start.command</code>를 실행하세요. 과제 관리에서 <b>새 과제 등록 → Python 실습 선택 → 02 가장 긴 연속 수신 기록</b>을 선택합니다. 맨 처음 보이는 수업 예제는 자전거 대여료입니다.</p>
+<p>주어진 예제의 수신 성공 기준은 70 이상입니다. 강의 중에는 학생용 탭만 공유하세요. 교수자용 ZIP은 정답과 비공개 테스트를 포함합니다. 기관 설치와 동시 제출 보고서는 전용 시험 장비에서 합성 수업으로 측정한 결과입니다.</p>
+</details>
+</main></body></html>

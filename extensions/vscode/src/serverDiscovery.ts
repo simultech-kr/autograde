@@ -212,9 +212,9 @@ export class ServerDiscoveryController {
       this.options.assertAvailable();
       this.state = {status: "complete", servers, message: servers.length
         ? "등록된 기관 주소와 일치하는 서버입니다. 선택하면 HTTPS 연결을 확인합니다."
-        : "등록된 수업 서버를 찾지 못했습니다. 같은 네트워크의 안내 프로그램을 확인하거나 서버 주소를 직접 입력하세요."};
+        : "주변 검색으로 찾은 서버가 없습니다. 기존 서버 주소는 그대로 유지됩니다."};
     } catch {
-      if (!this.disposed && generation === this.generation) this.state = {status: "unavailable", servers: [], message: "자동 검색을 완료하지 못했습니다. 기관 설정·로컬 네트워크 접근 권한을 확인하거나 서버 주소를 직접 입력하세요."};
+      if (!this.disposed && generation === this.generation) this.state = {status: "unavailable", servers: [], message: "주변 검색을 완료하지 못했습니다. 검색이 필요하면 기관 설정과 로컬 네트워크 접근 권한을 확인하세요."};
     } finally { if (this.abort === abort) this.abort = undefined; this.options.changed(); }
   }
   public async select(id: string): Promise<void> {
@@ -233,7 +233,7 @@ export class ServerDiscoveryController {
       if (this.disposed || generation !== this.generation) return;
       if (!profiles.some(p => p.institutionId === id && p.apiUrl === server.apiUrl && p.portalUrl === server.portalUrl)) throw new Error("기관 설정이 변경되었습니다. 다시 검색하세요.");
       await this.options.apply(server);
-      if (!this.disposed && generation === this.generation) this.state = {...this.state, message: `${server.displayName}에 연결했습니다. 학생 포털에서 수령 코드를 받아 연결하세요.`};
+      if (!this.disposed && generation === this.generation) this.state = {...this.state, message: `${server.displayName}의 주소를 적용했습니다. 상단에서 채점 서버 연결 상태를 확인하세요.`};
     } catch {
       if (!this.disposed && generation === this.generation) this.state = {...this.state, message: "서버를 적용하지 못했습니다. HTTPS 인증서·연결 상태와 기관 설정을 확인한 뒤 다시 선택하세요."};
     } finally { this.selecting = false; this.options.changed(); }

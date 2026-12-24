@@ -142,13 +142,14 @@ export function wslLaunchSpec(bundle, layout, environment, sandbox, inherited = 
     LESSHISTFILE: path.join(home, '.lesshst'),
     XDG_CONFIG_HOME: path.join(layout.root, 'config'), XDG_CACHE_HOME: path.join(layout.root, 'cache'),
     XDG_DATA_HOME: path.join(layout.root, 'data'), XDG_STATE_HOME: path.join(layout.root, 'state'),
-    VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development',
+    VSCODE_CLI: '1', NODE_ENV: 'production',
   };
   if (sandbox.sandbox === 'setuid-helper') env.CHROME_DEVEL_SANDBOX = sandbox.helper;
   return { executable: bundle.executable,
     args: [bundle.source, '--user-data-dir', path.join(layout.runtime, 'user-data'),
       '--extensions-dir', path.join(layout.runtime, 'extensions'), '--new-window',
       '--shared-data-dir', path.join(layout.runtime, 'shared-data'), `--ozone-platform=${environment.gui}`,
+      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
       '--disable-extension=vscode.vscode-api-tests', layout.workspace],
     options: { cwd: bundle.source, env, stdio: 'ignore', detached: true, shell: false },

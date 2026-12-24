@@ -1,0 +1,39 @@
+#open-debrief,#return-tour,#clear-session,#print-session{font-size:15px}
+#debrief{margin:22px auto;max-width:990px}
+#debrief h1{font-size:clamp(24px,3vw,32px)}
+#debrief h2{font-size:19px}
+#debrief .sub{margin:8px 0 18px}
+#debrief .load,#debrief .summary-panel{padding:18px 22px;border-radius:12px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+#debrief .load{border:1px solid var(--edge);background:var(--paper)}
+#read-session{color:var(--on);background:var(--blue);flex-shrink:0}
+#debrief .summary-panel{margin-top:16px;background:var(--tint)}
+#record-overview{display:flex;flex-wrap:wrap;gap:2px 14px;font-variant-numeric:tabular-nums}
+#record-overview span{white-space:nowrap}
+#settlement-rule:not(:empty){font-size:14px;flex:0 0 175px}
+#observations{list-style:none;margin:10px 0 18px;padding:0}
+#observations li{display:grid;grid-template-columns:auto minmax(0,1fr) 140px;align-items:start;gap:14px;border-bottom:1px solid var(--edge);margin:0;padding:16px 6px}
+#observations .number{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+#observations p{font-size:15px;color:var(--soft)}
+#observations .state{text-align:right}
+#observations small{display:block}
+#observations [data-result="alone"]{color:var(--blue)}
+#observations [data-result="incomplete"],#read-error{color:#ac321c}
+#read-error:not(:empty){margin-top:14px}
+#report-actions{justify-content:flex-end}
+@media(prefers-color-scheme:dark){
+  #observations [data-result="incomplete"],#read-error{color:#ffad97}
+}
+@media(max-width:700px){
+  #record-overview{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px}
+  #debrief .load,#debrief .summary-panel{display:grid;gap:10px;padding:14px}
+  #observations li{grid-template-columns:auto 1fr;gap:6px 10px}
+  #observations .state{grid-column:2;display:flex;gap:10px;align-items:baseline;text-align:left;flex-wrap:wrap}
+  #debrief h2{font-size:17px}
+}
+@media print{
+  #debrief{margin-top:8px}
+  #debrief .load,#report-actions,#return-tour,#open-debrief,#read-error{display:none}
+  #observations li,.summary-panel{break-inside:avoid}
+  #debrief .summary-panel{border:1px solid var(--edge)}
+  :root{--soft:#333;--ink:#111;--bg:white;--paper:white;--blue:#144942;--tint:white}
+}

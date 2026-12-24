@@ -18,14 +18,30 @@ bash scripts/ide/install-ubuntu-ide.sh
 
 ### 수업 준비 상태 확인
 
+**Python 수업**에서는 설치할 때와 재점검할 때 모두 `--practice python`을 지정한다. 이 모드에서는 학생 PC에 Python이나 C/C++ 개발 도구를 설치할 필요가 없다. 첫 명령은 설치부터, 두 번째 명령은 이미 설치한 좌석의 상태 확인부터 시작한다.
+
+```sh
+bash scripts/ide/install-ubuntu-ide.sh --practice python
+bash scripts/ide/install-ubuntu-ide.sh --check-classroom --practice python
+```
+
+| 실습 환경 | 확인 항목 | 준비 완료 표시 |
+| --- | --- | --- |
+| `--practice python` | 학생 포털, 채점 API, 내장 Python 3.12 | 3/3 |
+| `--practice native` 또는 생략 | 학생 포털, 채점 API, C17, C++17 | 4/4 |
+| `--practice all` | 학생 포털, 채점 API, Python 3.12, C17, C++17 | 5/5 |
+
+이 설치기의 0.5.26 배포본은 Python 과제 수령, 내장 실행과 제출을 지원한다. **3/3**은 포털·API 상태와 내장 Python 실행을 확인한 결과다. [자전거 대여료 수업](python-class-demo.md)에서 별도 `division.py` 강의자료 동기화와 새 표준입력 화면까지 시연하려면 0.5.28 이상의 확장이 필요하다. 아래 0.5.34 시연판은 제한 모드 안내도 제공한다. 점검 화면에서 확장 버전을 확인한다.
+
 | 점검 항목 | 정상 판정 | 실패하면 확인할 것 |
 | --- | --- | --- |
 | 학생 포털 | 기관 포털의 `/app/healthz`에서 Next.js 서비스명·계약 버전·정상 응답을 확인 | 포털 주소, 인증서, Nginx의 `/app/` 경로와 Next.js 기동 상태 |
-| 채점 API | 기관 API의 `/readyz`에서 HTTP 200과 `status=ready` 확인 | API 주소와 포트, TLS 인증서, 방화벽, API 서비스 상태 |
+| 채점 API | 같은 API 주소에서 `/readyz`가 `status=ready`, `/v1/healthz`가 `status=ok`·`service=autograde-ide-api`·`contract_version="1"`을 반환해야 한다. 두 경로 모두 HTTP 200과 JSON 응답을 확인한다. | 웹 서버도 `/readyz`에 정상 응답할 수 있다. `/v1/healthz`에서 `not_found`나 `invalid_response`가 나오면 API 포트, Nginx의 `/v1/` 전달 대상, 해당 경로를 지원하는 서버 버전인지 확인한다. |
+| Python 3.12 | 확장 버전 일치와 실행기·표준 라이브러리 해시를 대조한 뒤 내장 실행기로 모듈을 불러와 입력 `21`, 출력 `결과 42` 확인 | `python_missing`, `python_bundle_invalid`, `python_bundle_mismatch`는 승인된 IDE와 해당 버전의 점검 도구를 함께 확인한다. `python_timeout`은 CPU·메모리 부하를 확인한다. |
 | C17 | 이 계정으로 표준 헤더를 사용하는 C 예제를 컴파일·링크하고 실행해 출력 `42` 확인 | C 컴파일러, 개발 헤더·링커, 임시 파일 쓰기·실행 권한 |
 | C++17 | C++17 표준 라이브러리를 사용하는 예제를 컴파일·링크하고 실행해 출력 `42` 확인 | C++ 컴파일러와 표준 라이브러리 개발 패키지, 임시 파일 쓰기·실행 권한 |
 
-네 줄 모두 정상이면 **수업 준비 상태 · 준비 완료 (4/4 정상)**이 표시된다. 한 항목이 실패하면 해당 줄에 오류 코드와 조치 방법이 표시되고 나머지 결과도 볼 수 있다. 예를 들어 `tls_expired`이면 좌석 시각과 서버에 적용된 인증서의 만료일을 확인한다. `compiler_missing`이면 좌석 관리자가 표시된 언어의 컴파일러를 설치한다. 공식 제출과 점수 공개는 [합성 과제 실습 절차](../certification/gs/ubuntu-24.04-실습실-검증.md)로 따로 검증한다.
+선택한 항목이 모두 정상이면 **수업 준비 상태 · 준비 완료**가 표시된다. 한 항목이 실패하면 해당 줄에 오류 코드와 조치 방법이 표시되고 나머지 결과도 볼 수 있다. 예를 들어 `tls_expired`이면 좌석 시각과 서버에 적용된 인증서의 만료일을 확인한다. `compiler_missing`이면 좌석 관리자가 표시된 언어의 컴파일러를 설치한다. 내장 Node가 시작되지 않으면 Ubuntu의 `libatomic1` 설치와 파일 실행 권한도 확인한다. 공식 제출과 점수 공개는 [합성 과제 실습 절차](../certification/gs/ubuntu-24.04-실습실-검증.md)로 따로 검증한다.
 
 문제를 해결한 후 같은 Ubuntu 계정에서 **수업 준비만 재점검**한다. IDE 창을 열거나 패키지를 다시 받지 않는다.
 
@@ -33,17 +49,67 @@ bash scripts/ide/install-ubuntu-ide.sh
 bash scripts/ide/install-ubuntu-ide.sh --check-classroom
 ```
 
-기본 점검 주소는 설치본의 `autograde/runtime-settings.json`에서 읽는다. 다른 기관 서버를 시험하려면 포털과 API의 **HTTPS 도메인·포트**를 지정한다. 아래 옵션은 이번 점검에만 적용한다. IDE에서 사용할 주소는 학습 홈에서 별도로 설정한다.
+### 기관의 접속 주소와 설치본 대조
+
+주소를 생략하면 설치본의 `autograde/runtime-settings.json`에서 학생 포털(`autograde.studentPortalBaseUrl`)과 채점 API(`autograde.serviceBaseUrl`)의 기본값을 읽는다. **좌석 인수 시** 아래 예시의 두 주소를 기관이 안내한 HTTPS 주소로 바꾸고 `--verify-settings`로 대조한다. 설치할 때도 이 옵션을 사용할 수 있다. 이미 설치했다면 아래처럼 `--check-classroom`을 함께 지정한다.
 
 ```sh
-bash scripts/ide/install-ubuntu-ide.sh --check-classroom \
+bash scripts/ide/install-ubuntu-ide.sh --check-classroom --practice python --verify-settings \
   --portal-url https://classroom.example.edu:20010 \
   --api-url https://classroom.example.edu:20000
 ```
 
-종료 코드 `0`은 수업 준비 완료, `2`는 수업 준비 확인 필요를 뜻한다. 설치나 편집기 기동 단계가 실패하면 수업 준비 단계에 진입하기 전에 오류로 종료한다. 준비 점검 실패 시 설치본과 등록된 아이콘은 유지된다. 이전 설치기를 사용한 좌석에서는 새 설치기가 작은 수업 점검 파일을 한 번 추가한다. 단독 설치기로 기관 미러에서 설치한 좌석은 처음 재점검할 때도 같은 `--base-url`을 지정한다.
+| 표시 | 의미와 조치 |
+| --- | --- |
+| **수업 준비 상태 · 준비 완료** | 설치본 기본 주소와 선택한 실습 도구의 점검을 통과했다. 기관 지정 주소와의 일치까지 확인하려면 위와 같이 두 주소와 `--verify-settings`를 함께 사용한다. |
+| `settings_mismatch` | 지정한 주소와 기본 주소가 달라 해당 서비스에는 접속하지 않았다. 일치하는 다른 서비스는 계속 점검한다. 입력한 도메인과 포트를 확인하고 필요하면 기관 설정을 반영한 배포본을 준비한다. |
+| **임시 주소 점검 · 점검 통과** | `--verify-settings`를 빼고 기본값과 다른 주소를 지정하면 그 주소에 한해 연결을 시험한다. 이 경우 3/3이어도 설치본 기본 주소의 연결은 입증되지 않는다. |
+| `missing_url`·`invalid_url`·`not_run` | 주소가 빠졌거나 형식이 잘못돼 두 서비스 연결을 모두 보류했다. 계정 정보·경로·쿼리 없이 HTTPS 도메인과 포트를 지정한다. |
+
+주소 옵션은 점검에만 쓰이며 설치본 설정을 변경하지 않는다. 실습을 시작할 때 **Autograde IDE → 학습 홈**에서 학생이 실제로 선택한 주소를 확인한다.
+
+종료 코드 `0`은 표시된 범위의 점검 통과, `2`는 확인 필요를 뜻한다. 설치나 편집기 기동 단계가 실패하면 수업 준비 단계에 진입하기 전에 오류로 종료한다. 준비 점검 실패 시 설치본과 등록된 아이콘은 유지된다. 이전 설치기를 사용한 좌석에서는 새 설치기가 작은 수업 점검 파일을 한 번 추가한다. 단독 설치기로 기관 미러에서 설치한 좌석은 처음 재점검할 때도 같은 `--base-url`을 지정한다.
 
 Ubuntu 24.04.5 x86-64 가상 좌석에서 GCC/G++ 13.3과 임시 기관 CA를 신뢰하는 HTTPS 시험 서버로 검증했다. 신규 설치 중 API만 HTTP 503을 반환하자 IDE와 아이콘은 유지되고 3/4, 종료 코드 2가 표시됐다. 정상 주소로 재점검하자 GUI 재기동이나 IDE 재다운로드 없이 4/4, 종료 코드 0이 됐다.
+
+2026년 12월 15일 별도 Ubuntu 24.04.5 x86-64 컨테이너에서 0.5.26 배포본의 Node와 확장, Python 실행기를 사용해 `--practice python` 3/3을 확인했다. 운영체제 Python과 C 컴파일러는 설치하지 않았으며 기본 이미지에 빠진 `libatomic.so.1`은 시험용 읽기 전용 경로로 제공했다. 포털·API는 컨테이너 내부의 임시 HTTPS 응답으로 점검했다. 실제 수업망, 그래픽 화면과 로그인·제출은 대상 좌석에서 별도로 검증한다.
+
+### Python 수업 전용 0.5.34 시연판
+
+**기존 GS 상담 후보와 분리한 미서명 실습용 빌드**다. 관리자는 별도 시험 계정으로 시연판 폴더 전체를 옮기고 [시작 안내](../../scripts/ide/linux-python-demo.md)를 따른다. `install-python-demo.sh`는 같은 폴더의 압축 파일과 점검 도구만 사용하며 내려받기 주소로 자동 전환하지 않는다. 0.5.26 설치 폴더와 다른 버전의 메뉴 항목은 덮어쓰지 않는다.
+
+[R8.3 점검 도구를 포함한 0.5.34 시연판](../testing/python-release-rehearsal.md#r83-ubuntu-좌석-점검-도구)은 Python 점검을 자동 선택한다. 해당 폴더에서 새로 설치할 때는 다음 명령의 `--check-classroom`만 빼고 실행한다.
+
+```sh
+bash ./install-python-demo.sh --check-classroom --verify-settings \
+  --portal-url https://classroom.example.edu:20010 \
+  --api-url https://classroom.example.edu:20000
+```
+
+학생이 **제한 모드**로 들어오면 **학습 홈 → 작업 영역 신뢰 설정 열기**에서 경로를 확인한다. IDE가 이번 실습을 위해 연 본인의 작업 폴더라면 그 폴더만 신뢰한다. 상위 폴더에는 신뢰를 부여하지 않는다. 학습 홈으로 돌아와 수령 코드를 입력한다. 새로 내려받는 웹 과제의 기본 폴더명은 과제 제목을 따른다.
+
+빌드 담당자가 지정한 0.5.26 배포본과 검토를 마친 0.5.34 VSIX로 시연판을 다시 만들 때는 아래 명령을 사용한다. 패키지 제작 PC에는 Python 3.12와 Node.js 26.13.0이 필요하다. 승인받은 VSIX의 SHA-256을 별도로 대조하고 **새 출력 경로**를 지정한다. Mac과 같은 수업용 편집기 수정 절차를 적용하고 이 기준본에서 에이전트만 사용하는 모듈을 경로별로 제외한 뒤 구성 목록을 다시 만든다. 원본·기존 설치본과 언어 확장 내부의 공용 모듈은 유지한다. 기준본 변경, 추가 편집기 변경 또는 네이티브 변경 시 정식 Linux 빌드 절차를 따른다.
+
+```sh
+python3.12 scripts/ide/package-linux-python-demo.py \
+  --vsix build/python-class-demo/0.5.34/autograde-vscode-0.5.34.vsix \
+  --vsix-sha256 "$APPROVED_VSIX_SHA256" \
+  --output build/python-class-demo/0.5.34/linux-0.5.34
+```
+
+새 시연판은 확장 버전이 이전과 같아도 압축 파일 해시가 다르다. [시연판 대조 절차](python-license-review.md#새-수업용-설치본-두-개를-비교할-때)를 따른다. 기존 설치본을 그대로 둔 채 시험하려면 새 시험 계정을 사용한다.
+
+프로그램과 격리 채점기를 모두 갖춘 **시험 전용 Ubuntu 장비**에서만 저장소 최상위의 아래 시험을 실행한다. [채점 이미지 준비](isolated-instructor-authoring.md)를 마친 `IMAGE`는 승인된 전체 이미지 이름과 SHA-256 다이제스트다. 학생 실습용 계정에 Docker 권한을 줄 필요는 없다.
+
+```sh
+python -m pytest -q -s tests/isolated/test_linux_python_classroom.py \
+  --isolated-grading-image "$IMAGE" \
+  --linux-ide-package "${XDG_DATA_HOME:-$HOME/.local/share}/autograde-ide/0.5.34"
+```
+
+2026년 12월 15일 합성 시험은 네트워크를 분리한 Ubuntu 24.04.5 컨테이너의 실제 시연판 Node와 내장 확장으로 진행했다. 컨테이너 내부 루프백 요청을 표준 입출력으로 시험 Mac의 일회용 서버에 연결했다. 라이브러리 `libatomic.so.1`은 읽기 전용으로 제공했다. 과제 수령, 보충 자료 다운로드 1회와 재사용 1회, 연습 중 요청 0건, 공식 제출 오류 위치 2개와 60점에서 100점으로의 재제출 및 이전 최고점을 확인했다. 제한 모드에서 신뢰한 상태로 전환하는 화면을 각각 렌더링해 수령 코드 입력 가능 여부와 과제 폴더명을 검사했다. 설치 후 점검은 임시 인증서와 가상의 설치 경로를 사용해 포털·API·Python 3/3을 확인했다. 이전 0.5.29 시연판에서는 Ubuntu 22.04.5 컨테이너에서 Electron의 Node 모드로 내장 Python 예제를 실행했다.
+
+앞선 0.5.28 내부 시연판의 Xvfb 설치 시험은 체크섬 대조와 압축 해제 후 Chromium이 사용할 사용자 네임스페이스가 없어 `sandbox_unavailable`로 중단됐다. 이 시연판의 그래픽 실행·좌석 교대는 실습실 PC에서 추가 확인해야 한다.
 
 ### 기관 HTTPS 다운로드 주소 사용
 

@@ -109,7 +109,7 @@ def initialize_student_roster(state, path: Path):
 
 
 def initialize_web_roster(state):
-    """Opt-in only: never silently ignore an invalid CSV or change an old mark."""
+    """Start an empty web roster without replacing an earlier initialization."""
     with state._write() as connection:
         if connection.execute("SELECT 1 FROM platform_roster_bootstrap").fetchone():
             return {"status": "already_initialized"}

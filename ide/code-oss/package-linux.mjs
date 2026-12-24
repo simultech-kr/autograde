@@ -2,7 +2,8 @@
 // Build on native Linux. The installed payload needs neither npm nor a Node install.
 import * as fs from 'node:fs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
-import { prepareDistribution } from './distribution-inventory.mjs';
+import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
+import { prepareClassroomDistribution } from './distribution-inventory.mjs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -109,37 +110,7 @@ export function assembleLinuxPackage({ source, node, nodeLicense, electronRoot, 
 
 export const archiveLinuxPackage = archiveWslPackage;
 
-// The individual development modules issue thousands of parallel Electron file
-// requests. On Linux this can exhaust shared memory before the window renders.
-// Use the pinned editor's optimized workbench, keeping the existing launcher,
-// extension host and CSP. Copy only the shipped assets, without source maps.
-export function installLinuxWorkbench(renderer, appOut) {
-  const workbench = 'vs/workbench/workbench.desktop.main';
-  const js = path.join(renderer, workbench + '.js');
-  regular(js);
-  const bundle = fs.readFileSync(js, 'utf8');
-  for (const marker of ['_autograde.installCourseExtension', '_autograde.controlOwnWindowShare', 'AUTOGRADE_LINUX_DESKTOP']) {
-    if (!bundle.includes(marker)) throw new Error(`Compiled Linux workbench lacks the Autograde policy: ${marker}`);
-  }
-  regular(path.join(appOut, workbench + '.js'));
-  fs.copyFileSync(js, path.join(appOut, workbench + '.js'));
-  copyFile(path.join(renderer, workbench + '.css'), path.join(appOut, workbench + '.css'));
-  const media = path.join(renderer, 'media');
-  regular(path.join(media, 'codicon.ttf'));
-  for (const entry of fs.readdirSync(media)) {
-    copyFile(path.join(media, entry), path.join(appOut, 'media', entry));
-  }
-  const stylesheet = '<link rel="stylesheet" href="../../../workbench/workbench.desktop.main.css">';
-  for (const filename of ['workbench-dev.html', 'workbench.html']) {
-    const htmlFile = path.join(appOut, 'vs/code/electron-browser/workbench', filename);
-    regular(htmlFile);
-    const html = fs.readFileSync(htmlFile, 'utf8');
-    if (html.split('</head>').length !== 2) throw new Error(`Unexpected Linux workbench template: ${filename}`);
-    if (!html.includes('href="../../../workbench/workbench.desktop.main.css"')) {
-      fs.writeFileSync(htmlFile, html.replace('</head>', `${stylesheet}\n\t</head>`));
-    }
-  }
-}
+export { installDesktopWorkbench as installLinuxWorkbench } from './desktop-workbench.mjs';
 
 function cleanBuildEnvironment() {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NODE_|ELECTRON_|VSCODE_|AUTOGRADE_|LD_)/.test(key)));
@@ -199,12 +170,8 @@ export function packageLinux({ source, node, output, institutionProfile, archive
   const payload = path.join(staging, path.basename(output));
   try {
     assembleLinuxPackage({ source, node, nodeLicense, electronRoot, electronFiles, editorPlan, destination: payload, manifest });
-    const renderer = path.join(staging, 'renderer');
-    execFileSync(node, ['build/next/index.ts', 'bundle', '--target', 'desktop', '--minify', '--out', path.relative(source, renderer)],
-      {cwd: source, stdio: 'inherit'});
-    installLinuxWorkbench(renderer, path.join(payload, 'editor/app/out'));
-    fs.rmSync(renderer, {recursive: true});
-    prepareDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    bundleDesktopWorkbench(source, node, path.join(payload, 'editor/app/out'));
+    prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
     // Reserve a new empty destination before moving the owned build into place.
     fs.mkdirSync(output, { mode: 0o755 }); fs.renameSync(payload, output); fs.rmdirSync(staging);
     const result = archive ? archiveLinuxPackage(output, `${output}.tar.gz`) : {};

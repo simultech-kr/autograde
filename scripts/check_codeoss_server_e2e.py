@@ -82,7 +82,7 @@ def load_fixture(fixture_path, student_key):
     require(Path(fixture["fixture_root"]).resolve() == root, "fixture root mismatch")
     require(Path(fixture["credentials_file"]).resolve() == root / "synthetic-credentials.json", "credentials outside fixture")
     credentials = json.loads((root / "synthetic-credentials.json").read_text())
-    require(student_key in {"codeoss-http-002", "codeoss-gui-001"}, "only isolated synthetic students are allowed")
+    require(student_key in {"99000002", "99000001"}, "only isolated synthetic students are allowed")
     student = next(entry for entry in credentials["students"] if entry["student_key"] == student_key)
     web, api = Client(fixture["web_url"]), Client(fixture["api_url"])
     course, assignment = fixture["course_key"], fixture["assignment_id"]
@@ -109,7 +109,7 @@ def issue_claim(web, course, assignment, student):
 
 
 def issue_gui_claim(fixture_path, assignment_id=None):
-    root, fixture, student, web, _api = load_fixture(fixture_path, "codeoss-gui-001")
+    root, fixture, student, web, _api = load_fixture(fixture_path, "99000001")
     assignment_id = assignment_id or fixture["assignment_id"]
     allowed = {fixture["assignment_id"]}
     if fixture.get("observer", {}).get("assignment_id") == "basn_codeoss_observer_e2e":
@@ -124,7 +124,7 @@ def issue_gui_claim(fixture_path, assignment_id=None):
 
 
 def run(fixture_path):
-    root, fixture, student, web, api = load_fixture(fixture_path, "codeoss-http-002")
+    root, fixture, student, web, api = load_fixture(fixture_path, "99000002")
     course, assignment = fixture["course_key"], fixture["assignment_id"]
     claim = issue_claim(web, course, assignment, student)
     device = api.json("POST", "/v1/device-authorizations", expected=201,

@@ -28,18 +28,14 @@ def _score(score, maximum):
 
 
 
-def _logout(course, session):
-    action = '/student/logout' if getattr(session, 'member_session', False) else f'/courses/{escape(course, quote=True)}/logout'
-    return (f'<form method="post" action="{action}">'
+def _logout(session):
+    return ('<form method="post" action="/student/logout">'
             f'<input type="hidden" name="csrf" value="{escape(session.csrf, quote=True)}">'
             '<button class="secondary">로그아웃</button></form>')
 
 
-def _password_link(course, session):
-    member = getattr(session, 'member_session', False)
-    href = '/student/password' if member else f'/courses/{escape(course, quote=True)}/password'
-    guidance = ('' if member else '<p class="portal-help">초기 비밀번호를 사용하는 경우 본인만 아는 개인 비밀번호를 설정하세요. 공용 PC에 비밀번호를 저장하지 마세요.</p>')
-    return guidance + f'<p><a class="portal-action" href="{href}">비밀번호 설정·변경</a></p>'
+def _password_link():
+    return '<p><a class="portal-action" href="/student/password">비밀번호 변경</a></p>'
 
 
 def _result_card(course, row, *, current, versions=None):
@@ -77,7 +73,7 @@ def _results(portal, course, session, overview, gradebook=None):
             '공개된 버전의 채점 상세 보기에서 평가 항목과 수정 힌트를 확인하세요. 코드 복원은 IDE에서 할 수 있습니다.</p>'
             '<p class="portal-help">이번 제출 점수와 이전 최고점은 서로 다른 값입니다. 새 제출의 채점이 끝나지 않았으면 이전 점수를 이번 점수로 표시하지 않습니다.</p>'
             f'<p><a class="portal-action" href="/courses/{escape(course, quote=True)}/results">내 점수 새로고침</a></p>')
-    body += _password_link(course, session)
+    body += _password_link()
     from .student_gradebook_view import render as render_gradebook
     body += render_gradebook(gradebook)
     body += score_summary(overview, _score, _STATES)
@@ -94,7 +90,7 @@ def _results(portal, course, session, overview, gradebook=None):
         body += ''.join(_result_card(course, row, current=False, versions=versions) for row in overview['history']) + '</section>'
         if overview['history_truncated']:
             body += '<p class="progress-hint">이전 이력이 더 있습니다. 과제별 상세 이력은 IDE에서 확인하세요.</p>'
-    return body + _logout(course, session)
+    return body + _logout(session)
 
 
 def _home(portal, course, session, overview):
@@ -118,7 +114,7 @@ def _home(portal, course, session, overview):
         body += f'<section class="portal-card"><h2>시험지</h2><p>수업에 공개된 시험지를 배포 기간에 받습니다.</p><a href="{course_path}/exam-papers">시험지 받기</a></section>'
     body += ('<section class="portal-card"><h2>실습 공간</h2><p>수업의 실습 방식을 확인하고 IDE에서 과제를 실행합니다.</p>'
              '<a href="#learning-space">내 실습 공간 확인</a></section></div>')
-    body += _password_link(course, session)
+    body += _password_link()
     body += _accepted_assignments(course_path, overview, now)
     body += _learning_space(portal.services[course], session, overview)
     if overview['latest']:
@@ -134,15 +130,13 @@ def _home(portal, course, session, overview):
     session_guidance = (
         '공통 회원 로그인은 수령 코드 발급 후에도 유지됩니다. 로그인한 시점부터 최대 10분 동안 이용할 수 있으며, '
         '공용 PC를 떠나기 전에 학생 웹에서도 로그아웃하세요.'
-        if getattr(session, 'member_session', False) else
-        '수령 코드를 발급하면 공용 PC 보호를 위해 수업별 웹 로그인이 종료됩니다. '
-        '결과나 자료를 다시 확인하려면 학번과 전용 비밀번호로 인증하세요. 로그인은 최대 10분 동안 유지됩니다.')
+    )
     body += ('</section><section class="portal-section" id="ide-guide"><h2>IDE 연결 안내</h2><ol>'
              f'<li>Autograde IDE의 서버 주소를 <code>{escape(portal.api_url)}</code>로 설정합니다.</li>'
              '<li>과제 받기에서 실습을 선택하여 수령 코드를 발급합니다.</li>'
              '<li>IDE에서 코드를 입력하고 과제를 다운로드합니다. 제출 후 최신 결과를 확인합니다.</li></ol>'
              f'<p class="portal-help">{session_guidance}</p></section>')
-    return body + _logout(course, session)
+    return body + _logout(session)
 
 
 def _accepted_assignments(course_path, overview, now):
@@ -227,7 +221,7 @@ def _attempt_page(portal, course, cookies, key, session, sid):
         body = ('<p>잠시 후 다시 시도하세요. 같은 문제가 반복되면 접수번호를 교수자에게 알려 주세요.</p>'
                 f'<p>접수번호: <code>{escape(sid)}</code></p>' + back)
     portal._confirm_student_session(course, cookies, key, session)
-    return portal._page(title, body + _logout(course, session), wide=True, status=status,
+    return portal._page(title, body + _logout(session), wide=True, status=status,
                         navigation=portal._student_nav(course, 'attempt'))
 
 
@@ -261,10 +255,8 @@ def request(portal, method, path, form, cookies, origin):
         overview = submission_overview(portal.services[course].state, session.credential)
         gradebook = None
         if section == 'results' and portal.gradebook:
-            member_verifier = None
-            if session.member_session:
-                _, member, _account = portal.members.session(cookies)
-                member_verifier = member.member_verifier
+            _, member, _account = portal.members.session(cookies)
+            member_verifier = member.member_verifier
             gradebook = portal.gradebook.student_view(course, session.credential, member_verifier=member_verifier)
         body = (_home(portal, course, session, overview) if section == 'portal'
                 else _results(portal, course, session, overview, gradebook))
@@ -276,5 +268,5 @@ def request(portal, method, path, form, cookies, origin):
     except (ValueError, InvalidSignedValue, PlatformAPIError, PlatformAccessDenied) as exc:
         status = exc.status if isinstance(exc, PlatformAPIError) else 403
         message = ('서버가 잠시 바쁩니다. 잠시 후 다시 시도하세요.' if status == 503 else
-                   '학번·전용 비밀번호와 인증 상태를 확인하고 다시 로그인하세요.')
+                   '학번·개인 비밀번호와 인증 상태를 확인하고 다시 로그인하세요.')
         return portal._entry(course, message, status, destination=section)

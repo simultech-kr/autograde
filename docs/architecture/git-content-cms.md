@@ -9,6 +9,8 @@ Autograde를 채점 시스템과 함께 사용할 수 있는 수업 콘텐츠 �
 
 ## 0. 이번 구현 범위
 
+2026년 12월 15일 · 교수자 **강의자료**에 UTF-8 `.py` 소스를 올릴 수 있다. Autograde IDE 확장 0.5.27부터 이 자료를 받아 변경이 없는 파일은 다음 동기화에서 재사용한다. 강의자료를 수신할 때는 코드를 실행하지 않는다. 이전 클라이언트는 `.py`가 포함된 자료 모음을 거부하므로 먼저 좌석을 업데이트한다. [Python 수업 시연](../operations/python-class-demo.md)
+
 | 영역 | 구현 상태 |
 | --- | --- |
 | 서버 | `content_store.py`의 내부 bare Git·SHA-256 파일 객체·불변 release·SQLite migration 20 |

@@ -38,7 +38,7 @@ function mark(step) {
 }
 if (opts['--sync-viewer'] && ['student-previewed','viewer-before-approval','viewer-ready','student-edited','viewer-seen'].some(step => fs.existsSync(barrier(step)))) throw new Error('Use a fresh fixture file and barrier names.');
 // Windows files inherit the private ACL checked above. POSIX mkdtemp is 0700.
-const tmp = fs.mkdtempSync(path.join(windows ? path.dirname(opts['--fixture-info']) : os.tmpdir(),'ag-screen-'));
+const tmp = fs.mkdtempSync(path.join(windows ? path.dirname(opts['--fixture-info']) : mac ? '/private/tmp' : os.tmpdir(),'ag-screen-'));
 const require = createRequire(import.meta.url);
 let proc, browser;
 function stopWorkbench() {
@@ -77,7 +77,9 @@ try {
     manifest = JSON.parse(fs.readFileSync(path.join(resources,'autograde/bundle.json')));
     app = path.join(resources,manifest.editorRoot);
     launch = path.join(resources,manifest.executable);
-    launchEnv = {...process.env,VSCODE_DEV:'1',VSCODE_CLI:'1',NODE_ENV:'development'};
+    const launcher = await import(pathToFileURL(path.join(resources, 'autograde/mac-launcher.mjs')));
+    fs.mkdirSync(path.join(tmp,'tmp'), {mode:0o700});
+    launchEnv = launcher.macLaunchSpec(launcher.loadMacBundle(resources),layout).options.env;
   } else {
     const packagedModule = name => import(pathToFileURL(path.join(candidate,'autograde',name)).href);
     let bundle, spec, sourceApp;

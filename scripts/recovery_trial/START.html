@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 모의 수업 복원 시험 · Autograde R10.11</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--ink:#152339;--muted:#4c6079;--line:#d6dfeb;
+--accent:#174eb6;--soft:#eaf1ff;--warning:#804000;--warm:#fff2de;--code:#162437;--shell:#f1f6ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div,main{max-width:988px;padding-inline:28px;margin:auto}
+header>div,.line{display:flex;justify-content:space-between;align-items:center;gap:5px 14px;flex-wrap:wrap}
+header>div{padding-block:15px;font-size:14px;color:var(--muted)}
+header b{font-size:19px;letter-spacing:-.5px;color:var(--ink)}
+header b span{display:inline-block;background:#174eb6;color:#fff;border-radius:7px;padding:4px 5px;
+font:bold 17px monospace;vertical-align:2px;margin-right:9px}
+main{padding-block:28px}
+p,h1,h2,h3,ol,pre{margin:0}h1,h2,h3{letter-spacing:-.04em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,35px);margin-block:7px 9px}
+h2{font-size:22px;margin-block:24px 9px}h3{font-size:18px;margin-bottom:7px}
+p{color:var(--muted)}strong{color:var(--ink)}
+.tag,.place{color:var(--accent);font-weight:700;font-size:14px}
+.reports{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-block:19px 10px}
+.report{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);
+border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit}
+.report b{font-size:19px;letter-spacing:-.5px}
+.report .line{font-size:14px;color:var(--accent);font-weight:700}
+.report p{font-size:15px;flex:1}
+.report .open{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.report:hover{border-color:var(--accent);background:var(--soft)}
+.report:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.note,footer{font-size:14px}
+.setup{border-left:4px solid var(--accent);background:var(--soft);padding:13px 17px}
+.setup p{font-size:15px;color:var(--ink)}.setup p+p{margin-top:6px}
+ol{list-style:none;padding:0}
+li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:13px;padding-block:20px;border-bottom:1px solid var(--line)}
+.number{background:var(--paper);border:1px solid var(--line);border-radius:50%;color:var(--accent);
+font-weight:700;display:grid;place-items:center;width:34px;height:34px}
+.place{display:block;margin-bottom:3px}
+code{font: .92em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+pre{margin-block:10px;color:var(--shell);background:var(--code);padding:12px 16px;border-radius:8px;
+white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;user-select:all}
+pre code{font:inherit;color:inherit;word-break:normal}
+.warning{background:var(--warm);border-left:4px solid var(--warning);padding:13px 17px;margin-top:18px}
+.warning h2{color:var(--warning);font-size:18px;margin:0 0 6px}
+.warning p{color:var(--ink);font-size:15px}
+details{margin-top:16px;border:1px solid var(--line);border-radius:9px;padding:0 16px 6px}
+summary{color:var(--accent);cursor:pointer;font-weight:700;min-height:44px;padding:12px 0 6px}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+details p{font-size:15px;margin:6px 0 10px}
+footer{margin-top:18px}
+@media screen and (prefers-color-scheme:dark){
+:root{--bg:#101925;--paper:#182538;--ink:#eff4ff;--muted:#bdcde2;--line:#3a4c62;--accent:#a6c8ff;
+--soft:#1c304f;--warning:#ffd39c;--warm:#392a1c;--code:#07121f}
+}
+@media screen and (max-width:690px){
+header>div,main{padding-inline:16px}header>div{padding-block:10px}header b{font-size:17px}
+main{padding-block:18px}.reports{grid-template-columns:1fr;gap:10px}
+.report{padding:14px 16px;gap:6px}.report b{font-size:18px}h2{font-size:20px}
+li{grid-template-columns:1fr;gap:0;padding-block:16px;position:relative}
+.number{position:absolute;top:16px;left:0;width:24px;height:24px;font-size:14px}
+.place{margin-left:32px;line-height:24px;margin-bottom:6px}
+pre{font-size:14px;padding:10px 12px}
+}
+@media(forced-colors:active){.report{border-color:LinkText}.report:focus-visible{outline-color:Highlight}}
+@page{size:A4;margin:12mm}
+@media print{
+:root{color-scheme:light;--bg:white;--muted:#202d41;--ink:#111;--line:#999;--accent:#173f7b;--warning:#562804}
+header>div,main{padding-inline:0}header>div{padding-block:5px}main{padding-block:10px}
+body,.report p,.setup p,.warning p{font-size:14px}
+.tag,.note,.place,.report .line,header>div,footer{font-size:13px}
+h1{font-size:25px;margin-block:6px}h2{font-size:19px;margin-block:16px 8px}
+h3,.report b,.warning h2{font-size:16px;margin-bottom:4px}
+.reports{margin-block:12px 9px;gap:10px}.report{padding:10px 12px;gap:5px}
+.open{display:none}.report::after{content:attr(href);font:11px monospace}
+.setup,.warning{padding:9px 13px}li{padding-block:12px;grid-template-columns:25px minmax(0,1fr);gap:9px}
+.number{width:25px;height:25px}.place{margin-bottom:2px}
+li:nth-child(2){break-before:page}
+pre{font-size:12px;margin-block:6px;padding:7px 10px;color:black;border:1px solid var(--line);background:white}
+.warning,footer{margin-top:9px}header b span{color:black}li,aside,.reports,pre{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div><b><span aria-hidden="true">&gt;_</span>Autograde</b>기관 평가판 · R10.11</div></header>
+<main>
+<section aria-labelledby="title">
+<div class="tag">교수자 · 전산 담당자</div>
+<h1 id="title">Python 모의 수업 복원 시험</h1>
+<p>교체 서버에서 학생이 다시 제출해도 이전 최고점이 남을까요?
+보고서에서 <strong>60점 → 100점 → 복원 후 60점</strong>의 이력과 최신 제출·최고점 기준의 정산 결과를 확인하세요.</p>
+<div class="reports">
+<a class="report" href="recovery-latest.html">
+<span class="line">원본의 최신 사본이 있을 때</span>
+<b>최신 자료와 대조</b>
+<p>좌석 인증 정보가 바뀌거나 강의자료 공개를 철회한 뒤, 그보다 오래된 백업의 복원을 막는지 확인합니다.</p>
+<span class="open">최신 자료 대조 결과 보기 <span aria-hidden="true">→</span></span>
+</a>
+<a class="report" href="recovery-ledger.html">
+<span class="line">백업과 파기 대장만 남았을 때</span>
+<b>담당자 승인 절차 점검</b>
+<p>승인이 없거나 값이 다를 때 복원을 막는지 확인합니다. 모의 승인으로 진행하며 최신 권한과 자료 회수 여부는 자동으로 확인할 수 없습니다.</p>
+<span class="open">파기 대장 대조 결과 보기 <span aria-hidden="true">→</span></span>
+</a>
+</div>
+<p class="note">두 보고서는 같은 Mac에서 서로 독립된 Ubuntu 24.04 ARM64 가상 서버 두 대로 진행한 시험 기록입니다.
+인터넷 연결 없이 읽을 수 있습니다. 실제 학교의 운영 승인과 교내망 검증은 별도로 진행합니다.</p>
+</section>
+<section aria-labelledby="run">
+<h2 id="run">전산 담당자가 직접 재현하는 방법</h2>
+<div class="setup">
+<p><strong>시험 전용 서버 두 대</strong>를 준비하세요. Ubuntu 24.04 ARM64 또는 x86-64에서 각각 다른 기기 ID를 사용합니다.
+원본을 A, 교체 서버를 B로 부릅니다. 학교 운영 서버나 실제 계정·학생 자료를 사용하지 않습니다.</p>
+<p>양쪽 모두 Python 3.12와 venv, Node.js 24.15 이상인 24.x 또는 26.x 정식 버전, npm, Git, Nginx, OpenSSL,
+로컬 Docker의 Unix 소켓과 containerd 이미지 저장소가 필요합니다. 내부 포트 18080·18081·18082를 비워 두세요. 외부에 열 필요는 없습니다.</p>
+</div>
+<ol role="list">
+<li><span class="number" aria-hidden="true">1</span><div>
+<span class="place">A와 B에서 각각</span>
+<h3>배포 파일을 확인하고 실행 환경 준비하기</h3>
+<p>별도로 받은 배포 ZIP의 SHA-256과 출처를 확인하고 본인 전용 폴더에 압축을 푸세요.
+Docker를 사용할 수 있는 일반 사용자로 <code>START.html</code>이 있는 폴더에서 Bash를 엽니다.</p>
+<pre><code>umask 077
+sha256sum -c SHA256SUMS</code></pre>
+<p>모두 통과한 경우에만 아래 명령을 실행하세요. 준비 단계에서 패키지 저장소에 접속하고 각 서버의 로컬 Docker에 채점 이미지를 등록합니다.</p>
+<pre><code>python3.12 -IB Autograde-Recovery.pyz prepare --install-grader</code></pre>
+<p class="note">양쪽에 ‘설치 준비 완료’가 표시되면 진행하세요. 이후에도 각 서버에서 같은 사용자와 폴더를 사용합니다.</p>
+</div></li>
+<li><span class="number" aria-hidden="true">2</span><div>
+<span class="place">원본 서버 A</span>
+<h3>모의 수업과 백업 만들기</h3>
+<pre><code>python3.12 -IB Autograde-Recovery.pyz source --output ./source-latest</code></pre>
+<p>‘원본 시험 종료’를 확인하세요. <strong>인증 정보가 들어 있는 비공개 파일</strong>
+<code>source-latest/classroom-private.tar.gz</code> 하나를 암호화된 전송 경로로 B의 압축을 푼 폴더에 복사하세요.
+화면에 출력된 SHA-256은 파일과 별도의 신뢰할 수 있는 경로로 전달합니다.</p>
+</div></li>
+<li><span class="number" aria-hidden="true">3</span><div>
+<span class="place">교체 서버 B</span>
+<h3>비공개 파일을 확인하고 복원하기</h3>
+<p>본인이 소유한 일반 파일인지 확인한 뒤 읽기·쓰기 권한을 본인에게만 부여합니다. 입력 요청이 나오면 A에서 받은 64자리 SHA-256만 붙여넣으세요.</p>
+<pre><code>(
+  set -e
+  chmod 600 ./classroom-private.tar.gz
+  read -r -p '원본 서버에서 받은 SHA-256 &gt; ' pin
+  python3.12 -IB Autograde-Recovery.pyz recover --transfer ./classroom-private.tar.gz --sha256 "$pin" --output ./check-latest
+)</code></pre>
+<p class="note">검사값이 다르면 중단하고 원본과 전송 경로를 확인하세요. 재시도 시에는 사용하지 않은 새 출력 폴더를 지정합니다.</p>
+</div></li>
+<li><span class="number" aria-hidden="true">4</span><div>
+<span class="place">결과 확인 후 A와 B에서 각각</span>
+<h3>점수와 제출물을 대조하고 비공개 파일 파기하기</h3>
+<p>B에서 ‘복원 시험 완료’를 확인하고 <code>check-latest/recovery.html</code>을 여세요.
+학기 정산에서 최신 제출 60점과 최고점 100점이 각 원본 코드와 일치하는지 확인합니다. 점검 기록은 같은 폴더의 <code>recovery.json</code>입니다.</p>
+<p>확인이 끝나면 A의 <code>source-latest/classroom-private.tar.gz</code>와 B의 <code>./classroom-private.tar.gz</code>를
+모두 삭제하세요. 중간에 시험을 멈춘 경우에도 남은 비공개 사본을 삭제합니다.</p>
+</div></li>
+</ol>
+</section>
+<aside class="warning" aria-labelledby="ledger">
+<h2 id="ledger">선택 시험 · 최신 사본 없이 파기 대장으로 확인하기</h2>
+<p>기본 시험의 비공개 파일을 삭제한 뒤 A에서 아래 명령으로 다시 시작하세요.</p>
+<pre><code>python3.12 -IB Autograde-Recovery.pyz source --mode ledger --output ./source-ledger</code></pre>
+<p><code>source-ledger/classroom-private.tar.gz</code>와 새 검사값으로 2~4단계를 반복합니다.
+B의 출력 폴더는 <code>./check-ledger</code>로 바꾸고 양쪽의 새 비공개 사본을 삭제하세요.
+이 모드는 담당자 승인을 모의로 처리합니다. 실제 복원 전에는 회수된 접근 권한과 공개를 철회한 자료를 기관의 최신 기록과 직접 대조해야 합니다.</p>
+</aside>
+<details>
+<summary>전산 담당자용 · 설치 안내서와 설치본 검사</summary>
+<p>교수자 시연에는 서버 설치가 필요하지 않습니다. 기관 설치 절차는
+<code>Autograde-Institution-Python.tar.gz</code>를 새 폴더에 풀고
+<code>Autograde-Institution-Python/START-HERE.md</code>에서 확인하세요.</p>
+<p>설치 후에는 ZIP을 푼 위치에서 아래 명령을 실행하세요. R10.11 서버가 설치된 절대 경로가 필요합니다.
+앞의 모의 시험은 끝나면 서버가 정리되므로 여기서 검사할 수 없습니다.</p>
+<pre><code>(
+  set -e
+  read -r -p 'R10.11 설치 폴더 절대 경로 &gt; ' root
+  python3.12 -ISB Autograde-Inspect.pyz --kit ./Autograde-Institution-Python.tar.gz --root "$root" --output ./inspection
+)</code></pre>
+<p><code>inspection/index.html</code>에서 변경 내용을 확인하세요. 설치본이 일치하면
+<code>inspection/components.cdx.json</code>에 구성 명세도 저장됩니다. 재검사할 때는 새 결과 폴더를 지정하세요.</p>
+</details>
+<footer><p>준비 단계에서 만든 패키지 캐시와 Docker 이미지는 서버에 남습니다. 전용 가상 서버를 폐기할 때 함께 정리하세요.</p></footer>
+</main>
+</body>
+</html>

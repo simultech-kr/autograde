@@ -36,20 +36,17 @@ def encode(raw):
     return base64.urlsafe_b64encode(raw).decode().rstrip('=')
 
 
-def login(portal, *, key=KEY, personal=False):
-    service = portal.services[COURSE]
-    student = service.state.upsert_local_student(student_key=key, auth_subject='local:' + key)
-    service.state.upsert_enrollment(student_id=student.id, course_key=COURSE)
-    service.set_student_password(student_key=key, password=ROSTER_PASSWORD)
-    if personal:
-        credential = service.state.get_student_password_credential(student_key=key, course_key=COURSE)
-        portal.members.store.setup_password(credential, PERSONAL_PASSWORD, PERSONAL_PASSWORD)
-    return open_session(portal, key, personal)
+def login(portal, *, key=KEY):
+    members = portal.members.store
+    account = members.register(key, PERSONAL_PASSWORD, course=COURSE)
+    members.upload_eligibility(COURSE, f'student_key\n{key}\n'.encode())
+    code = members.issue_token(COURSE, key, 'activate', actor='teacher', reason='Synthetic verification')
+    members.activate_token(account, code['token'])
+    return open_session(portal, key)
 
 
-def open_session(portal, key, personal):
-    account = portal.members.authenticate(key, PERSONAL_PASSWORD if personal else ROSTER_PASSWORD)
-    assert bool(account.get('_course_credentials')) == (not personal)
+def open_session(portal, key):
+    account = portal.members.store.authenticate(key, PERSONAL_PASSWORD)
     response = portal.members.open(account, {})
     jar = SimpleCookie()
     for header in response.headers['Set-Cookie']:
@@ -113,10 +110,9 @@ def enabled(classroom):
     return classroom
 
 
-@pytest.mark.parametrize('personal', [False, True], ids=['roster-password', 'personal-password'])
-def test_live_grant_creates_official_receipt_without_ide_or_exposing_private_data(classroom, personal):
+def test_live_grant_creates_official_receipt_without_ide_or_exposing_private_data(classroom):
     room = classroom
-    room.cookies = login(room.portal, personal=personal)
+    room.cookies = login(room.portal)
     for path in (COURSE_PATH, DETAIL):
         assert 'web_submission_revision' not in read(room, path)['overview']['assignments'][0]
     grant(room)
@@ -229,10 +225,9 @@ def test_concurrent_retry_does_not_charge_twice_but_new_attempt_does(enabled):
         assert db.execute('SELECT attempts FROM bundle_submission_admission_counters').fetchone()[0] == 2
 
 
-@pytest.mark.parametrize('personal', [False, True], ids=['roster-password', 'personal-password'])
-def test_lookup_recovers_exact_receipt_after_deadline_without_resubmitting(classroom, personal):
+def test_lookup_recovers_exact_receipt_after_deadline_without_resubmitting(classroom):
     room = classroom
-    room.cookies = login(room.portal, personal=personal)
+    room.cookies = login(room.portal)
     grant(room)
     fields = form(room)
     lookup = lookup_fields(fields)
@@ -244,7 +239,7 @@ def test_lookup_recovers_exact_receipt_after_deadline_without_resubmitting(class
     grant(room, False)
     room.portal._revoke_browser_sessions(room.cookies)
     assert submit(room, lookup).status == 401
-    room.cookies = open_session(room.portal, KEY, personal)
+    room.cookies = open_session(room.portal, KEY)
     lookup['csrf'] = read(room)['csrf']
     room.service._now = lambda: datetime(2100, 1, 1, tzinfo=timezone.utc)
     for _ in range(2):
@@ -338,7 +333,9 @@ def test_student_switch_or_legacy_cookie_cannot_reuse_previous_login(enabled):
     assert submit(room, fields | {'csrf': '위조'}).status == 403
     assert submit(room, fields, path=SUBMIT.replace(COURSE, 'come3105')).status == 404
     assert submit(room, fields, path=SUBMIT.replace(RELEASE, 'another')).status == 409
-    raw, session = room.portal._authenticate_login(COURSE, {'student_key': KEY, 'password': ROSTER_PASSWORD}, {})
+    with pytest.raises(PlatformAPIError):
+        room.portal._authenticate_login(COURSE, {'student_key': KEY, 'password': ROSTER_PASSWORD}, {})
+    raw, session = room.portal._authenticate_login(COURSE, {'student_key': KEY, 'password': PERSONAL_PASSWORD}, {})
     old_cookie = {'autograde_portal_' + COURSE: raw}
     for cookies in (old_cookie, old_cookie | {COOKIE: 'expired'}):
         assert submit(room, fields | {'csrf': session.csrf}, cookies=cookies).status == 401
@@ -369,7 +366,8 @@ def test_authentication_or_authorization_can_end_after_loading_form(enabled, los
         expired = room.portal.clock() + 601
         room.portal.clock = lambda: expired
     elif loss == 'password':
-        room.service.set_student_password(student_key=KEY, password='987654')
+        members = room.portal.members.store
+        members.change_password(members.account(KEY), PERSONAL_PASSWORD, 'new-test-password')
     elif loss == 'enrollment':
         with room.admin.state._write() as db:
             db.execute('UPDATE platform_enrollments SET active=0 WHERE course_key=?', (COURSE,))
@@ -377,7 +375,8 @@ def test_authentication_or_authorization_can_end_after_loading_form(enabled, los
         room.admin.hide_release(COURSE, RELEASE)
     else:
         room.admin.runner_image = None
-    assert submit(room, fields).status == (409 if loss in {'hidden', 'runner'} else 401)
+    expected = {'hidden': 409, 'runner': 409, 'enrollment': 403}.get(loss, 401)
+    assert submit(room, fields).status == expected
     assert_no_receipt(room)
 
 

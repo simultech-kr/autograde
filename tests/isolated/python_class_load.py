@@ -11,6 +11,7 @@ from math import ceil
 import os
 from pathlib import Path
 import re
+import runpy
 import secrets
 import tempfile
 import threading
@@ -35,16 +36,19 @@ def _enroll(service, course, students, existing):
     pins = {}
     used = set(existing.values())
     while len(pins) < students:
-        pin = f"{secrets.randbelow(1_000_000):06d}"
+        pin = secrets.token_hex(12)
         if pin not in used:
             used.add(pin)
             pins[f"998{len(pins):03d}"] = pin
-    content = "student_key,active,password\n" + "".join(f"{k},true,{p}\n" for k, p in pins.items())
-    session = secrets.token_hex(16)
-    preview = service.preview_csv(course, content.encode(), session_id=session)
-    assert preview["valid"] and all(item["status"] == "new" for item in preview["rows"])
-    result = service.apply_csv(course, preview["preview_id"], session_id=session)
-    assert result["applied"] and result["count"] == students
+    demo = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts/demo_python_class.py"))
+    # Stay below the real registration limit of 60 accounts per minute, including
+    # the three students already signed up for this classroom.
+    batch_size = 60 - len(existing)
+    entries = list(pins.items())
+    for offset in range(0, len(entries), batch_size):
+        if offset:
+            time.sleep(61)
+        demo["seed_members"](service.state, course, dict(entries[offset:offset + batch_size]))
     return pins
 
 

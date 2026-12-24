@@ -80,6 +80,12 @@ finally:
     if server:
         server.server_close()
     if child is not None and stopping:
+        if settings.get("finish_checkpoint"):
+            # An in-flight helper must survive the portal shutdown signal.
+            time.sleep(0.15)
+            if child.poll() is None:
+                prefix.with_suffix(".saved").touch()
+                Path(str(prefix) + "-child.exit").touch()
         child.wait(timeout=3)
 sys.exit(0 if stopping else 7)
 '''
@@ -103,6 +109,7 @@ if "build" in config:
 services = [module.Service(
     name=item["name"], argv=item["argv"], cwd=Path(item["cwd"]),
     readiness=tuple((url, expected) for url, expected in item["readiness"]),
+    drain_before_children=item.get("drain_before_children", False),
 ) for item in config["services"]]
 sys.exit(module.run_services(services, **config["options"]))
 '''
@@ -264,6 +271,22 @@ def test_signal_stops_owned_services_and_descendants(processes, signum):
     for name in ("portal", "next", "portal-child"):
         assert processes.marker(name, ".signal").exists(), log.read_text()
     wait_for(lambda: not is_alive(child_pid), description="owned descendant termination")
+
+
+@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
+def test_asgi_waits_for_checkpoint_but_signals_next_group_immediately(processes, signum):
+    portal = processes.service("portal", descendant=True, finish_checkpoint=True)
+    portal["drain_before_children"] = True
+    supervisor, log = processes.start([portal, processes.service("next", descendant=True)])
+    processes.ready("portal", "next")
+    children = [processes.pid(name) for name in ("portal-child", "next-child")]
+    supervisor.send_signal(signum)
+    assert supervisor.wait(timeout=6) == 128 + signum, log.read_text()
+    assert processes.marker("portal", ".signal").exists()
+    assert processes.marker("portal", ".saved").exists()
+    assert not processes.marker("portal-child", ".signal").exists()
+    assert processes.marker("next-child", ".signal").exists()
+    wait_for(lambda: not any(is_alive(pid) for pid in children), description="owned helper cleanup")
 
 
 def test_pre_ready_failure_stops_already_started_service(processes):
@@ -526,6 +549,16 @@ def test_isolated_mode_is_validated_and_forwarded_to_python_only(launcher, check
     by_name = {service.name: service for service in plan.services}
     assert "--isolated" in by_name["portal"].argv
     assert "--isolated" not in by_name["next"].argv
+    assert not by_name["portal"].drain_before_children
+
+
+def test_preflight_reserves_application_first_shutdown_for_asgi_portal(launcher, checkout, monkeypatch):
+    from autograde import pilot_portal_cli
+    monkeypatch.setattr(pilot_portal_cli, "_asgi_factory", lambda: object())
+    with (checkout / "pilot/portal.https.local").open("a") as target:
+        target.write("grading_runtime,docker\nhttp_server,uvicorn-asgi\n")
+    plan = launcher.prepare(launcher.parse_args(["--isolated"]), root=checkout)
+    assert {s.name: s.drain_before_children for s in plan.services} == {"portal": True, "next": False}
 
 
 def test_missing_build_requires_explicit_build_and_runs_npm_before_services(

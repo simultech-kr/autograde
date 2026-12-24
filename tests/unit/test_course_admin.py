@@ -110,12 +110,13 @@ def test_student_identity_name_and_password_course_scope(services):
     students.set_active('come2201', '00123', False)
     assert state.find_student_password_credential(student_key='00123', course_key='come2201') is None
     assert verify_student_password('123456', state.get_student_password_credential(student_key='00123', course_key='come3105').password_hash)
-    activated = students.set_active('come2201', '00123', True)
-    assert len(activated['password']) == 6
-    assert students.get_student('come2201', '00123')['active']
-    reset = students.reset_password('come2201', '00123', password='234567')
+    with pytest.raises(PlatformConflict, match='본인 확인'):
+        students.set_active('come2201', '00123', True)
+    assert not students.get_student('come2201', '00123')['active']
+    assert state.find_student_password_credential(student_key='00123', course_key='come2201') is None
+    reset = students.reset_password('come3105', '00123', password='234567')
     assert reset['password'] == '234567'
-    assert verify_student_password('234567', state.get_student_password_credential(student_key='00123', course_key='come2201').password_hash)
+    assert verify_student_password('234567', state.get_student_password_credential(student_key='00123', course_key='come3105').password_hash)
     with state._connection() as db:
         assert '234567' not in repr([tuple(r) for r in db.execute('SELECT * FROM admin_enrollment_audit')])
 

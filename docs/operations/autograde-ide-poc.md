@@ -394,7 +394,7 @@ node ide/code-oss/check-home.cjs \
 .venv/bin/python scripts/check_codeoss_server_e2e.py <fixture_root>/fixture.json
 ```
 
-시험은 합성 학생 `codeoss-http-002`로 웹 로그인·수령 코드 발급·수락·다운로드 후 네 번
+시험은 합성 학생 `99000002`로 웹 로그인·수령 코드 발급·수락·다운로드 후 네 번
 제출한다. 정상 동작의 기준은 다음과 같다.
 
 | 제출 | 현재 점수 | 확인할 내용 |
@@ -409,15 +409,15 @@ node ide/code-oss/check-home.cjs \
 반복 실행하면 같은 합성 학생의 시험 제출 이력이 추가된다.
 
 실제 IDE에서도 시험하려면 서버 주소를 `http://127.0.0.1:28000`으로 설정하고 별도 수업 폴더를
-연다. 다음 명령은 별도 합성 학생 `codeoss-gui-001`의 수령 코드를 발급한다.
+연다. 다음 명령은 별도 합성 학생 `99000001`의 수령 코드를 발급한다.
 
 ```sh
 .venv/bin/python scripts/check_codeoss_server_e2e.py <fixture_root>/fixture.json --issue-gui-claim
 ```
 
 수령 코드는 터미널에 출력하지 않고 명령 결과에 표시된 소유자 전용 파일에 저장한다. 코드를
-IDE 입력창에 직접 입력하고 만료 시 다시 발급한다. `synthetic-credentials.json`, roster CSV,
-수령 코드 파일은 커밋하거나 공유하지 않는다. 이 HTTP 시험 성공은 IDE 화면 검증을 대신하지 않는다.
+IDE 입력창에 직접 입력하고 만료 시 다시 발급한다. 합성 계정의 비밀번호는 `synthetic-credentials.json`에만 저장한다.
+이 파일과 수령 코드 파일은 커밋하거나 공유하지 않는다. 이 HTTP 시험 성공은 IDE 화면 검증을 대신하지 않는다.
 
 ### 실제 서버 시험 기록
 

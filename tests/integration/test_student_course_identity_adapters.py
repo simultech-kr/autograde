@@ -1,4 +1,4 @@
-"""Course-backed common login preserves score and optional-consent boundaries."""
+"""Personal account login preserves score and optional-consent boundaries."""
 from dataclasses import replace
 import json
 
@@ -27,10 +27,14 @@ def course_browser(portal):
     status, boot = json_response(browser, '/student/api/bootstrap')
     assert status == 200
     status, logged = json_response(browser, '/student/api/login', data={
-        'csrf': boot['result']['csrf'], 'student_key': KEY, 'password': '000001'})
+        'csrf': boot['result']['csrf'], 'student_key': KEY, 'password': 'student-pass-2026'})
     assert status == 200, logged
-    assert logged['result']['auth_method'] == 'course'
+    assert logged['result']['student'] == {'student_key': KEY, 'verified': True}
     return browser
+
+
+def verifier(portal):
+    return KEY, portal[3].members.store.account(KEY)['password_hash']
 
 
 def proof(portal):
@@ -43,21 +47,22 @@ def private_counts(portal):
                      for name in ('student_accounts', 'student_privacy_consents', 'student_privacy_events'))
 
 
-def test_course_proofs_overview_never_expands_to_other_enrollments_or_creates_records(portal):
+def test_member_overview_filters_allowed_courses_without_creating_consent(portal):
     privacy = portal[3].privacy
-    result = privacy.overview_for_credentials(KEY, (proof(portal),), allowed_courses={'come2201', COURSE})
+    result = privacy.overview(verifier(portal), allowed_courses={COURSE})
     assert [row['course_key'] for row in result['consents']] == [COURSE]
     assert result['student_key'] == KEY
     assert result['consents'][0]['decision'] == 'unanswered'
     assert result['consents'][0]['course_name']
     assert 'password' not in json.dumps(result)
-    assert privacy.overview_for_credentials(KEY, (proof(portal),), allowed_courses=set())['consents'] == []
-    assert private_counts(portal) == (0, 0, 0)
+    assert privacy.overview(verifier(portal), allowed_courses=set())['consents'] == []
+    assert private_counts(portal) == (1, 0, 0)
 
 
 @pytest.mark.parametrize('change', ['password', 'enrollment', 'student', 'course', 'lock'])
 def test_course_privacy_projection_rechecks_proof_inside_its_snapshot(portal, change):
     old = proof(portal)
+    identity = verifier(portal)
     state = portal[2][COURSE].state
     with state._write() as db:
         if change == 'password':
@@ -71,19 +76,25 @@ def test_course_privacy_projection_rechecks_proof_inside_its_snapshot(portal, ch
         else:
             db.execute("UPDATE platform_student_passwords SET locked_until='2099-01-01T00:00:00Z' WHERE enrollment_id=?", (old.enrollment_id,))
     with pytest.raises(PlatformAccessDenied):
-        portal[3].privacy.overview_for_credentials(KEY, (old,), allowed_courses={COURSE})
-    assert private_counts(portal) == (0, 0, 0)
+        portal[3].privacy.snapshot(old, member_verifier=identity)
+    assert private_counts(portal) == (1, 0, 0)
 
 
-def test_course_privacy_projection_rejects_mixed_identity_duplicate_and_empty_proofs(portal):
+def test_course_privacy_snapshot_rejects_mismatched_verifier_or_student(portal):
     credential = proof(portal)
-    for credentials in ((), (credential, credential), (replace(credential, student_key='20260002'),)):
+    identity = verifier(portal)
+    privacy = portal[3].privacy
+    with pytest.raises(PlatformAccessDenied):
+        privacy.snapshot(replace(credential, student_key='20260002'), member_verifier=identity)
+    for forged in (('20260002', identity[1]), (KEY, 'stale')):
         with pytest.raises(PlatformAccessDenied):
-            portal[3].privacy.overview_for_credentials(KEY, credentials, allowed_courses={COURSE})
-    assert private_counts(portal) == (0, 0, 0)
+            privacy.snapshot(credential, member_verifier=forged)
+        with pytest.raises(PlatformAccessDenied):
+            privacy.overview(forged, allowed_courses={COURSE})
+    assert private_counts(portal) == (1, 0, 0)
 
 
-def test_course_login_reads_own_gradebook_and_privacy_without_member_signup(portal):
+def test_member_reads_only_own_gradebook_and_manages_per_course_privacy(portal):
     prepare_gradebook(portal)
     browser = course_browser(portal)
     status, data = json_response(browser, f'/student/api/course/{COURSE}')
@@ -94,20 +105,21 @@ def test_course_login_reads_own_gradebook_and_privacy_without_member_signup(port
     assert status == 200 and b'&lt;img src=x' in page and b'ONLY-OTHER-STUDENT' not in page
     status, overview = json_response(browser, '/student/api/privacy')
     assert status == 200
-    assert [row['course_key'] for row in overview['result']['consents']] == [COURSE]
-    assert json_response(browser, '/student/api/course/come2201/privacy')[0] == 403
-    assert private_counts(portal) == (0, 0, 0)
-    # Closing a reminder is not an opt-in or an account registration.
+    assert {row['course_key'] for row in overview['result']['consents']} == {COURSE, 'come2201'}
+    assert private_counts(portal) == (1, 0, 0)
+    # Dismissing a reminder does not record a choice.
     assert json_response(browser, '/student/api/privacy/dismiss', data={
         'csrf': overview['result']['csrf'], 'policy_version': POLICY_VERSION})[0] == 200
-    assert private_counts(portal) == (0, 0, 0)
+    assert private_counts(portal) == (1, 0, 0)
     status, own = json_response(browser, f'/student/api/course/{COURSE}/privacy')
     assert status == 200 and own['result']['prompt_dismissed']
     status, choice = json_response(browser, f'/student/api/course/{COURSE}/privacy', data={
         'csrf': overview['result']['csrf'], 'policy_version': POLICY_VERSION,
         'decision': 'declined', 'revision': str(own['result']['revision'])})
     assert status == 200 and choice['result']['decision'] == 'declined'
-    assert private_counts(portal) == (0, 1, 1)
+    status, other = json_response(browser, '/student/api/course/come2201/privacy')
+    assert status == 200 and other['result']['decision'] == 'unanswered'
+    assert private_counts(portal) == (1, 1, 1)
 
 
 def test_course_gradebook_revocation_during_projection_is_rechecked(portal, monkeypatch):
@@ -117,7 +129,8 @@ def test_course_gradebook_revocation_during_projection_is_rechecked(portal, monk
     original = gradebook.student_view
 
     def revoke(*args, **kwargs):
-        portal[2][COURSE].set_student_password(student_key=KEY, password='123456')
+        with portal[2][COURSE].state._write() as db:
+            db.execute('UPDATE student_accounts SET active=0 WHERE student_key=?', (KEY,))
         return original(*args, **kwargs)
 
     monkeypatch.setattr(gradebook, 'student_view', revoke)
@@ -128,13 +141,14 @@ def test_course_gradebook_revocation_during_projection_is_rechecked(portal, monk
 
 def test_course_privacy_revocation_between_session_and_overview_returns_no_choices(portal, monkeypatch):
     browser = course_browser(portal)
-    original = portal[3].privacy.overview_for_credentials
+    original = portal[3].privacy.overview
 
     def revoke(*args, **kwargs):
-        portal[2][COURSE].set_student_password(student_key=KEY, password='123456')
+        with portal[2][COURSE].state._write() as db:
+            db.execute('UPDATE student_accounts SET active=0 WHERE student_key=?', (KEY,))
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(portal[3].privacy, 'overview_for_credentials', revoke)
+    monkeypatch.setattr(portal[3].privacy, 'overview', revoke)
     status, payload = json_response(browser, '/student/api/privacy')
     assert status == 401 and 'consents' not in json.dumps(payload)
-    assert private_counts(portal) == (0, 0, 0)
+    assert private_counts(portal) == (1, 0, 0)

@@ -22,6 +22,24 @@ function writeExecutable(file, body) {
   fs.writeFileSync(file, '#!/bin/sh\nset -eu\n' + body + '\n', { mode: 0o755 });
 }
 
+test('the installer pins both local diagnostics and refuses invalid practice options before downloading', () => {
+  const installer = path.join(scripts, 'install-ubuntu-ide.sh');
+  const script = fs.readFileSync(installer, 'utf8');
+  for (const [key, file] of [['checker_sha256', 'check-linux-workbench.mjs'], ['classroom_sha256', 'check-ubuntu-classroom.mjs']]) {
+    const digest = createHash('sha256').update(fs.readFileSync(path.join(scripts, file))).digest('hex');
+    assert.ok(script.split('\n').includes(key + '=' + digest));
+  }
+  if (process.platform === 'win32') return;
+  const duplicate = spawnSync('bash', [installer, '--verify-settings', '--verify-settings'], {encoding:'utf8'});
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /--verify-settings/);
+  for (const args of [['--practice'], ['--practice', 'shell'], ['--practice', 'native', '--practice', 'python']]) {
+    const invalid = spawnSync('bash', [installer, ...args], { encoding: 'utf8' });
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /--practice/);
+  }
+});
+
 function fixture(t, { omitLauncher = false } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'autograde-ubuntu-install-'));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
@@ -46,6 +64,7 @@ function fixture(t, { omitLauncher = false } = {}) {
     echo preflight >> "$TEST_EVENTS"
     echo '{"event":"ready","gui":"x11"}'`);
   writeExecutable(path.join(source, 'runtime/bin/node'), `
+    if [ "$1" = --version ]; then exit "$TEST_NODE_STATUS"; fi
     if [ "$1" = --use-system-ca ]; then
       [ -f "$2" ] && [ "$2" = "$3/autograde/check-ubuntu-classroom.mjs" ] || exit 47
       shift 3
@@ -76,6 +95,9 @@ function fixture(t, { omitLauncher = false } = {}) {
   assert.ok(actualInstaller.includes(release.sha256), 'test and shipped release must agree on the pinned archive');
   const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
   fs.writeFileSync(installer, actualInstaller.replace(release.sha256, digest), { mode: 0o755 });
+  writeExecutable(path.join(bin, 'ldconfig'), `
+    [ "$#" = 1 ] && [ "$1" = -p ] || exit 42
+    printf 'libatomic.so.1 (%s) => %s\\n' "$TEST_ABI" "$TEST_LIB"`);
   writeExecutable(path.join(bin, 'curl'), `
     out= url=
     while [ "$#" -gt 0 ]; do
@@ -98,6 +120,7 @@ function fixture(t, { omitLauncher = false } = {}) {
     ...process.env, HOME: home, XDG_DATA_HOME: data,
     PATH: bin + path.delimiter + process.env.PATH, DISPLAY: ':99', XDG_SESSION_TYPE: 'x11',
     TEST_EVENTS: events, TEST_ARCHIVE_NAME: archiveName, TEST_ARCHIVE: archive,
+    TEST_ABI: 'libc6,x86-64', TEST_LIB: events, TEST_NODE_STATUS: '0',
     TEST_MIRROR: mirror, TEST_GUI_FAILURE: 'no', TEST_REMOTE_CHECKER: path.join(scripts, 'check-linux-workbench.mjs'),
     TEST_CLASSROOM_STATUS: '0', TEST_REMOTE_CLASSROOM: path.join(scripts, 'check-ubuntu-classroom.mjs'),
   };
@@ -112,6 +135,31 @@ function fixture(t, { omitLauncher = false } = {}) {
     run, archive, target, checker, classroomChecker, data, records: () => fs.readFileSync(events, 'utf8').trim().split('\n').filter(Boolean),
   };
 }
+
+test('missing or wrong-architecture libatomic stops before transfer or extraction', platform, t => {
+  const f = fixture(t);
+  for (const args of [['--base-url', mirror], ['--archive', f.archive]]) {
+    for (const env of [{ TEST_ABI: 'libc6' }, { TEST_LIB: '/missing/libatomic.so.1' }]) {
+      const result = f.run(args, env);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /libatomic1:amd64/);
+      assert.equal(result.stdout, '');
+      assert.deepEqual(f.records(), []);
+      assert.deepEqual(fs.readdirSync(path.dirname(f.target)), []);
+    }
+  }
+});
+
+test('a broken bundled Node cannot leave behind a completed installation', platform, t => {
+  const f = fixture(t);
+  const args = ['--archive', f.archive];
+  const result = f.run(args, { TEST_NODE_STATUS: '127' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /내장 Node/);
+  assert.deepEqual(fs.readdirSync(path.dirname(f.target)), []);
+  assert.deepEqual(f.records(), []);
+  assert.equal(f.run(args).status, 0);
+});
 
 test('verifies a mirrored archive, checks the workbench before creating the shortcut and rechecks offline', platform, t => {
   const f = fixture(t);
@@ -136,6 +184,34 @@ test('standalone installer obtains its pinned workbench checker from the same mi
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.ok(f.records().includes('download:' + mirror + '/check-linux-workbench.mjs'));
   assert.deepEqual(f.records().slice(-4), ['workbench', 'desktop', 'download:' + mirror + '/check-ubuntu-classroom.mjs', 'classroom']);
+});
+
+test('verified local Python kit installs without a mirror and never removes the original archive', platform, t => {
+  const f = fixture(t);
+  const args = ['--archive', f.archive, '--practice', 'python'];
+  const result = f.run(args);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(f.records(), ['preflight', 'workbench', 'desktop', 'classroom --practice python']);
+  assert.ok(fs.existsSync(f.archive));
+  fs.unlinkSync(f.archive);
+  assert.equal(f.run([...args, '--check-classroom', '--verify-settings']).status, 0);
+  assert.deepEqual(f.records().slice(4), ['classroom --practice python --verify-settings']);
+});
+
+test('local archive and companion diagnostics are verified before installation with no fallback download', platform, t => {
+  const f = fixture(t);
+  const original = fs.readFileSync(f.archive);
+  fs.appendFileSync(f.archive, 'unknown');
+  const invalid = f.run(['--archive', f.archive]);
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /SHA-256/);
+  fs.writeFileSync(f.archive, original);
+  fs.unlinkSync(f.classroomChecker);
+  const missing = f.run(['--archive', f.archive]);
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /check-ubuntu-classroom/);
+  assert.deepEqual(f.records(), []);
+  assert.ok(!fs.existsSync(f.target));
 });
 
 test('a corrupt download leaves no installed release or shortcut and preserves the prior directory', platform, t => {
@@ -218,6 +294,20 @@ test('classroom attention preserves the installed IDE and rechecks without GUI o
   const second = f.run(['--check-classroom', ...args], { DISPLAY: '', WAYLAND_DISPLAY: '' });
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(f.records().slice(before), ['classroom ' + args.join(' ')]);
+});
+
+test('Python class installation and a later all-language recheck forward their own practice selection', platform, t => {
+  const f = fixture(t);
+  const first = f.run(['--practice', 'python', '--base-url', mirror]);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(f.records().at(-1), 'classroom --practice python');
+  const before = f.records().length;
+  const second = f.run(['--check-classroom', '--practice', 'all'], { DISPLAY: '', WAYLAND_DISPLAY: '' });
+  assert.equal(second.status, 0, second.stderr);
+  assert.deepEqual(f.records().slice(before), ['classroom --practice all']);
+  const unavailable = f.run(['--check-classroom', '--practice', 'python'], { TEST_CLASSROOM_STATUS: '127' });
+  assert.equal(unavailable.status, 2);
+  assert.match(unavailable.stderr, /libatomic1/);
 });
 
 test('an older installation can obtain the new checker without reinstalling or using an unverified copy', platform, t => {

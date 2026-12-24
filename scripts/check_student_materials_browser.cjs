@@ -41,7 +41,7 @@ const {chromium} = require(modulePath);
           }
           if (name === 'student-login') {
             assert.equal(await page.locator('form[action$="/materials/login"]').count(), 1);
-            assert.equal(await page.getByLabel('학생 전용 비밀번호').getAttribute('type'), 'password');
+            assert.equal(await page.getByLabel('개인 비밀번호').getAttribute('type'), 'password');
           }
           if (name === 'instructor-draft') {
             assert.equal(await page.getByLabel('개별 파일 (학번.pdf 또는 학번.zip)').count(), 1);

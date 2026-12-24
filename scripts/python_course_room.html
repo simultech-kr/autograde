@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-K0Asb+AxuAmKJPUmldRXmyzt+XBklUavq9mCE3nhopk='; base-uri 'none'; form-action 'none'">
+<title>Python 수업 · Autograde Class</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--body:#f4f7f6;--card:white;--ink:#102e37;--sub:#45606a;--green:#006753;--mint:#e2f4ee;--soft:#f2f7f6;--line:#d8e4e1;--warning:#754307;--gold:#fff2d8}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--body);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.24px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:3px solid #1682c8;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.2px;line-height:1.3}
+h2{font-size:21px;letter-spacing:-.7px;line-height:1.36}
+h3{font-size:18px}
+p{color:var(--sub);max-width:66ch}
+.wrap,main,footer{width:min(92%,1120px);margin:auto}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap,nav,.row,.actions,.brand{display:flex;flex-wrap:wrap;align-items:center}
+.wrap{gap:28px;min-height:72px}
+.brand{font-weight:780;font-size:20px;letter-spacing:-.78px;gap:10px;margin-right:12px}
+.brand b{font:700 18px monospace;padding:5px 6px;background:#006354;color:white;border-radius:6px}
+nav{gap:24px}
+nav a{font-weight:650;color:var(--sub);padding:23px 0 19px;border-bottom:3px solid transparent}
+nav a:hover,.text:hover{color:var(--green);text-decoration:underline}
+body:not(:has(.sub:target)) .home,body:has(#student:target) .handouts,body:has(#register:target) .upload,body:has(#install:target) .tools{border-color:var(--green);color:var(--green)}
+.note{font-weight:680;font-size:13px;border-radius:5px;padding:4px 10px;background:var(--soft);color:var(--sub);margin-left:auto}
+.sub{display:none}
+.sub:target{display:block}
+main:has(.sub:target) #start{display:none}
+main section{padding:39px 0;scroll-margin-top:100vh}
+main section:focus{outline:none}
+.intro{margin:9px 0 25px}
+.lead,.row{justify-content:space-between;gap:16px}
+.lead{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;margin-bottom:34px}
+.stage,.panel,.lesson-list{background:var(--card);border:1px solid var(--line);border-radius:13px}
+.stage,.panel{padding:27px 30px}
+.stage{background:#0b353c;color:#fff;border:0;display:flex;flex-direction:column;align-items:start}
+.stage h2{font-size:26px;letter-spacing:-.9px}
+.stage .eyebrow{color:#8ae1c8}
+.stage p{color:#d5e8e6;margin:9px 0 17px;font-size:16px}
+.stage .actions{margin-top:auto}
+.eyebrow,.label{font-size:14px;font-weight:700;color:var(--green);display:block}
+.eyebrow{margin-bottom:11px}
+.actions{gap:10px;margin-top:16px}
+.btn,.text{font-size:15px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:680;min-height:44px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:10px 16px}
+.btn:hover,.lesson:hover{background:var(--mint);border-color:var(--green)}
+.btn.primary{background:var(--green);color:var(--card);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.12)}
+.stage .primary{background:#8ce5c9;color:#0b353c}
+.stage .text{color:#e3f9f2;margin-left:8px}
+.text{color:var(--green)}
+.stage .text:hover{color:white}
+.plan{padding:0;list-style:none;margin:14px 0 1px;counter-reset:step}
+.plan li{counter-increment:step;position:relative;padding:0 0 16px 38px}
+.plan li:last-child{padding-bottom:0}
+.plan li:before{content:counter(step);color:var(--green);background:var(--mint);position:absolute;left:0;top:1px;font:bold 14px/26px system-ui;width:26px;text-align:center;border-radius:50%}
+.plan p,.row p,footer,.small{font-size:14px}
+.panel p{margin-top:4px}
+.plan b{font-size:16px}
+.lesson-list{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:13px 0 21px}
+.lesson{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;padding:13px 21px;gap:13px;min-height:72px}
+.lesson:focus-visible{outline-offset:-4px}
+.lesson:nth-child(odd){border-right:1px solid var(--line)}
+.lesson:nth-child(n+3){border-top:1px solid var(--line)}
+.lesson>span:first-child{font:600 15px ui-monospace,monospace;color:var(--sub)}
+.lesson small{display:block;color:var(--sub);font-size:13px}
+.lesson b{font-size:16px}
+.lesson em,.tag{font-style:normal;white-space:nowrap;font-weight:650;font-size:14px;color:var(--green)}
+.tag{padding:4px 9px;background:var(--mint);border-radius:6px}
+.lesson:hover em{text-decoration:underline}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:24px}
+.notice{background:var(--gold);color:var(--warning);padding:14px 19px;border-radius:8px;margin:16px 0}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:var(--green)}
+details{border-top:1px solid var(--line);margin:16px 0 0}
+details p{margin:6px 0 14px}
+.mono{font:13px/1.5 ui-monospace,monospace;word-break:break-all;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:17px 0 30px;color:var(--sub)}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--body:#0b191e;--card:#11282e;--ink:#e9f6f3;--sub:#afc7ca;--green:#79dfc0;--mint:#173f3a;--soft:#20393e;--line:#315059;--warning:#ffda9d;--gold:#41321d}
+.stage{background:#123d43}
+}
+@media(max-width:900px){
+.wrap{gap:0;padding-top:13px}
+nav{order:3;width:100%;justify-content:start}
+nav a{padding:14px 0 10px}
+.lead{grid-template-columns:1fr 1fr}
+.panel,.stage{padding:22px}
+.lesson{gap:7px;padding:11px 13px}
+}
+@media(max-width:730px){
+.lead,.cols,.lesson-list{grid-template-columns:1fr;gap:14px}
+.lesson-list{gap:0}
+.lesson:nth-child(odd){border-right:none}
+.lesson:nth-child(n+2){border-top:1px solid var(--line)}
+nav{gap:0;justify-content:space-between;font-size:14px}
+main section{padding:25px 0}
+.stage h2{font-size:23px}
+.note{font-size:12px;padding:3px 7px}
+.lead{margin-bottom:26px}
+.stage .text{margin-left:0}
+.intro{font-size:15px;margin-bottom:19px}
+.btn{padding:9px 12px}
+}
+@media(max-width:400px){.brand{font-size:17px;margin-right:4px}.note{font-size:11px}.lesson b{font-size:15px}nav{font-size:13px}.panel,.stage{padding:17px}}
+@media print{header nav,footer,.actions,details{display:none}.panel,.stage,.lesson{break-inside:avoid}}</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="#start" class="brand"><b aria-hidden="true">&gt;_</b>Autograde Class</a>
+<nav aria-label="교수자 자료실">
+<a class="home" href="#start">수업 시작</a><a class="handouts" href="#student">학생용 파일</a><a class="upload" href="#register">과제 등록</a><a class="tools" href="#install">설치·검증</a>
+</nav>
+<span class="note">교수자 전용 · @RELEASE@</span>
+</div></header>
+<main>
+<section id="start" tabindex="-1" aria-labelledby="home-title">
+<h1 id="home-title">Python 입문 수업</h1>
+<p class="intro">Chrome에서 바로 실습해 보세요. Python 설치나 인터넷 연결 없이 모의 채점을 할 수 있습니다.</p>
+<div class="lead">
+<article class="stage">
+<span class="eyebrow">첫 시연　/　조건문 · 3분</span>
+<h2>통학 버스의 남은 좌석</h2>
+<p>빈 좌석 수를 계산하는 코드입니다. 공개 예제 두 개를 모두 통과했는데 왜 60점만 받았을까요?</p>
+<div class="actions"><a class="btn primary" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#bus">버스 실습 열기 ↗</a><a class="text" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#loop">반복문으로 시연하기 ↗</a></div>
+</article>
+<aside class="panel">
+<h2>함께 풀어보기</h2>
+<ol class="plan">
+<li><b>첫 답안을 채점합니다.</b><p>이번 점수와 통과한 항목 수를 확인하세요.</p></li>
+<li><b>학생에게 질문합니다.</b><p>자리가 모자라면 몇 석이 남았다고 해야 할까요?</p></li>
+<li><b>고치고 다시 채점합니다.</b><p>이번 점수 120점과 이전 최고 60점을 비교하세요.</p></li>
+</ol></aside></div>
+<div class="row"><h2>주제별 강의 실습</h2><a class="text" href="#student">학생용 ZIP 받기 →</a></div>
+<div class="lesson-list">
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#01-studio"><span>01</span><span><small>조건문</small><b>녹음실 예약 판정</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#02-signal"><span>02</span><span><small>반복문</small><b>가장 긴 연속 수신 기록</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#03-route"><span>03</span><span><small>리스트</small><b>셔틀 정류장 기록 정리</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#04-votes"><span>04</span><span><small>딕셔너리</small><b>사진전 관객 투표 집계</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#05-labels"><span>05</span><span><small>문자열</small><b>실험 장비 라벨 통일하기</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#06-attendance"><span>06</span><span><small>집합</small><b>실습 출석 미확인 번호 찾기</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#07-ranking"><span>07</span><span><small>정렬</small><b>프로그래밍 대회 순위표</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#08-grid"><span>08</span><span><small>이차원 리스트</small><b>태양광 패널별 발전량 집계</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#09-undo"><span>09</span><span><small>스택</small><b>오디오 편집 기록 되돌리기</b></span><em>열기 ↗</em></a>
+<a class="lesson" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#10-summary"><span>10</span><span><small>종합 실습</small><b>축제 매장별 정산</b></span><em>열기 ↗</em></a>
+</div>
+<p class="small">실습은 새 탭에서 열립니다. 같은 탭 안에서 회차를 바꾸면 모의 결과가 유지됩니다. 공식 제출과 성적 기록은 <a class="text" href="#register">과제 등록</a>에서 시작하세요.</p>
+</section>
+<section class="sub" id="student" tabindex="-1" aria-labelledby="student-title">
+<h1 id="student-title">학생용 연습 파일</h1>
+<p class="intro">수업에 쓸 ZIP 한 개만 학생에게 전달하세요. 아래 파일에는 문제, 시작 코드와 연습 예제가 들어 있습니다.</p>
+<div class="row"><h2>시연 과제</h2><span class="tag">학생용 · 2개</span></div>
+<div class="lesson-list">
+<a class="lesson" download href="student/Autograde-Student-Bus.zip"><span>실습</span><span><small>조건문 · Bus</small><b>통학 버스의 남은 좌석</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Student-Loop.zip"><span>실습</span><span><small>반복문 · Loop</small><b>반복문 보충 실습 · 연속 기록</b></span><em>ZIP ↓</em></a>
+</div>
+<h2>주제별 실습</h2>
+<div class="lesson-list">
+<a class="lesson" download href="student/Autograde-Python-01-studio.zip"><span>01</span><span><small>조건문</small><b>녹음실 예약 판정</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-02-signal.zip"><span>02</span><span><small>반복문</small><b>가장 긴 연속 수신 기록</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-03-route.zip"><span>03</span><span><small>리스트</small><b>셔틀 정류장 기록 정리</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-04-votes.zip"><span>04</span><span><small>딕셔너리</small><b>사진전 관객 투표 집계</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-05-labels.zip"><span>05</span><span><small>문자열</small><b>실험 장비 라벨 통일하기</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-06-attendance.zip"><span>06</span><span><small>집합</small><b>실습 출석 미확인 번호 찾기</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-07-ranking.zip"><span>07</span><span><small>정렬</small><b>프로그래밍 대회 순위표</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-08-grid.zip"><span>08</span><span><small>이차원 리스트</small><b>태양광 패널별 발전량 집계</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-09-undo.zip"><span>09</span><span><small>스택</small><b>오디오 편집 기록 되돌리기</b></span><em>ZIP ↓</em></a>
+<a class="lesson" download href="student/Autograde-Python-10-summary.zip"><span>10</span><span><small>종합 실습</small><b>축제 매장별 정산</b></span><em>ZIP ↓</em></a>
+</div>
+<div class="panel">
+<h2>학생에게 이렇게 안내하세요</h2>
+<ol class="plan">
+<li><b>과제마다 새 폴더를 만드세요.</b><p>그 폴더에 압축을 풀고 Autograde-Python-Lab.html을 Chrome에서 여세요.</p></li>
+<li><b>예제를 실행하고 풀이를 저장하세요.</b><p>실습마다 파일명이 main.py로 같습니다. 과제 이름이 적힌 폴더에 저장하세요.</p></li>
+<li><b>점수를 받으려면 제출하세요.</b><p>IDE에서 같은 과제를 수령하고 저장한 파일의 내용을 확인한 뒤 제출하세요. 연습 점수는 성적에 반영되지 않습니다.</p></li>
+</ol></div>
+</section>
+<section class="sub" id="register" tabindex="-1" aria-labelledby="register-title">
+<h1 id="register-title">과제 등록과 공식 채점</h1>
+<p class="intro">새 수업에서 과제를 비공개로 준비하고 검증한 뒤 직접 공개하세요.</p>
+<div class="notice"><b>화면 공유를 멈춰 주세요.</b> 교수자용 등록 ZIP에는 정답과 비공개 채점 자료가 있습니다. 학생에게는 학생용 파일만 전달하세요.</div>
+<div class="cols">
+<article class="panel">
+<span class="eyebrow">1　등록 파일 선택</span>
+<h2>시연한 문제 그대로 등록하기</h2>
+<p>아래에서 과제 한 개를 골라 압축을 풀지 않고 서버로 가져오세요.</p>
+<details><summary>교수자용 등록 ZIP 보기</summary>
+<p>연습용 파일과 구분할 수 있도록 교수자 전용 폴더에 저장하세요.</p>
+<div class="actions">
+<a class="btn" download href="instructor/Autograde-Instructor-Bus.zip">버스 · 120점 ↓</a>
+<a class="btn" download href="instructor/Autograde-Instructor-Loop.zip">반복문 · 100점 ↓</a></div>
+</details>
+<details><summary>문제나 채점 기준을 바꾸려면</summary>
+<p>실습 탭에서 <b>과제 작성</b>을 누르세요. 평가 요소와 실패 시 힌트를 보완하고 코드 3개를 검증한 뒤 <b>교수자용 등록 ZIP 저장</b>을 누르세요. 학생용 파일도 수정한 과제를 강의 화면에 적용한 뒤 새로 받으세요.</p>
+<a class="text" target="_blank" rel="noopener noreferrer" href="instructor/Autograde-Python-Classroom-@RELEASE@.html#bus">실습에서 과제 작성하기 ↗</a></details>
+</article>
+<article class="panel">
+<span class="eyebrow">2　교수자 웹에서 진행</span>
+<h2>분반에 공개하기</h2>
+<ol class="plan">
+<li><b>과제 관리 → 이전 과제 가져오기</b><p>교수자 ZIP을 선택하고 마감일을 정하세요. 시연에서는 마감 없음을 선택할 수 있습니다.</p></li>
+<li><b>저장 전 확인 → 비공개 초안으로 가져오기</b><p>정답과 채점 항목, 일정을 확인하세요. 초기 설정은 결과 즉시 공개입니다.</p></li>
+<li><b>코드 확인과 서버 검증 → 공개</b><p>검증 후에도 과제는 비공개입니다. 결과를 대조한 뒤 직접 공개하세요.</p></li></ol>
+</article></div>
+<article class="panel"><h2>학생의 수정 과정을 확인하세요</h2>
+<p>학생이 제출하면 교수자 결과 화면에서 실패가 많은 항목을 찾고 수업 설명을 엽니다. 힌트를 함께 본 뒤 다시 제출해 실패에서 통과로 바뀐 학생을 확인하세요. 학기 정산에서는 최신 제출과 최고점을 따로 비교할 수 있습니다.</p>
+<a class="text" href="#install">모의 수업 준비하기 →</a></article>
+</section>
+<section class="sub" id="install" tabindex="-1" aria-labelledby="install-title">
+<h1 id="install-title">설치와 파일 검증</h1>
+<p class="intro">평가판입니다. 합성 계정과 실습 예제로 시연하세요. 실제 학생 자료와 성적은 사용하지 마세요.</p>
+<div class="cols">
+<article class="panel"><span class="eyebrow">설치 없이 · Chrome</span>
+<h2>교수자 강의실만 옮기기</h2>
+<p>ZIP을 풀고 교수자용-수업시작.html을 엽니다. 과제를 바꾸거나 모의 채점할 수 있습니다. 정답이 들어 있어 교수자만 보관합니다.</p>
+<div class="actions"><a class="btn" download href="instructor/Autograde-Python-Classroom-@RELEASE@.zip">강의실 ZIP ↓</a></div></article>
+<article class="panel"><span class="eyebrow">Apple Silicon Mac · R10.23</span>
+<h2>서버와 학생 IDE로 시연하기</h2>
+<p>Mac 한 대에서 임시 수업을 엽니다. 시작 전에 Python 3.12, Git, Docker와 IDE 실행 조건을 확인하세요.</p>
+<div class="actions"><a class="btn primary" target="_blank" rel="noopener noreferrer" href="instructor/START.html">준비 절차 ↗</a>
+<a class="btn" download href="instructor/Autograde-Class-Mac-arm64.zip">Mac 앱 ZIP ↓</a></div></article>
+</div>
+<article class="panel"><h2>담당자 검토</h2>
+<p>전산 담당자는 서버 설치와 복구 절차를, 배포 담당자는 구성요소별 권리와 발행자 서명을 확인합니다.</p>
+<div class="actions"><a class="btn" href="verification/VERIFY.html" target="_blank" rel="noopener noreferrer">전달 파일 확인 ↗</a></div>
+<details><summary>기관용 설치·검토 자료</summary>
+<div class="actions">
+<a class="btn" download href="institution/Autograde-Installation-Review-R10.23.zip">서버 설치 점검 ↓</a>
+<a class="btn" download href="institution/Autograde-Class-Notices-R10.23.zip">Mac 고지 ↓</a>
+<a class="btn" download href="institution/Autograde-Mac-IDE-Evidence-R10.23.zip">구성요소 검토 기록 ↓</a></div>
+<p class="small">배포 목록 SHA-256</p><div class="mono">@MANIFEST@</div></details>
+</article></section>
+</main>
+<footer class="wrap"><span>Autograde Class　·　교수자 내부 평가용</span><a class="text" href="#start">수업 시작으로 ↑</a></footer>
+</body></html>

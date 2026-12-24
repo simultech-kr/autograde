@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self'; worker-src blob:; script-src 'sha256-@SCRIPT_HASH@' 'sha256-@BRIDGE_HASH@' 'wasm-unsafe-eval'; style-src 'sha256-@STYLE_HASH@'">
+<title>Python 강의실 · Autograde Class</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="row">
+<strong><span class="logo" aria-hidden="true">&gt;_</span> Autograde Class</strong>
+<span id="mode">강의 화면</span>
+<button id="open-author" disabled>과제 작성</button><button id="switch" disabled>교수자 검토</button><button id="clear-all" disabled>전체 초기화</button>
+</div></header>
+<noscript>Chrome에서 JavaScript와 WebAssembly를 사용할 수 있어야 합니다.</noscript>
+<div id="loading" role="status">오프라인 수업을 준비하고 있습니다. 이 안내가 계속 표시되면 압축을 모두 풀고 Chrome에서 원본 HTML 파일을 열어 주세요.</div>
+<main hidden>
+<p id="private-warning" hidden>교수자 전용 · 비공개 내용이 보입니다. 화면 공유 전 <b>강의로 돌아가기</b>를 누르세요. <kbd>Esc</kbd></p>
+<div id="banner" role="status"></div>
+<div class="head">
+<div><span id="chapter" class="eyebrow"></span><h1 id="title"></h1></div>
+<div class="actions"><label for="lesson">수업 실습</label><div class="row"><select id="lesson"></select>
+<button id="download" disabled></button></div></div>
+</div>
+<div id="delivery" role="status"></div>
+<p id="lead"></p>
+<details id="task"><summary>문제와 입출력 규칙 보기</summary><article></article></details>
+<div class="workspace">
+<section aria-labelledby="edit">
+<div class="row"><h2 id="edit">코드 실습</h2><span id="origin"></span></div>
+<div class="controls">
+<button id="negative">예시 오답</button><button id="starter">시작 코드</button>
+<button id="solution" hidden disabled>정답 보기</button>
+<button id="run" disabled aria-keyshortcuts="Control+Enter Meta+Enter">채점해 보기</button>
+<button id="stop" hidden>실행 중지</button>
+</div>
+<div class="editor">
+<div class="row"><strong>main.py</strong><small id="python"></small></div>
+<div class="buffer"><pre id="lines" aria-hidden="true"></pre>
+<textarea id="code" aria-label="Python 코드" rows="16" maxlength="24000" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea></div>
+</div>
+<div class="row run"><button id="undo" hidden>교체 전 코드 복원</button>
+<button id="load" hidden disabled>시연 답안 열기</button><span id="tip">⌘ 또는 Ctrl + Enter로 실행</span></div>
+</section>
+<section aria-labelledby="review">
+<div class="row"><h2 id="review" tabindex="-1">채점 결과</h2><span id="trial">모의 채점 · 성적 미반영</span></div>
+<div class="scores">
+<div><small>이번 점수</small><strong id="score" data-score="">—</strong></div>
+<div><small>이전 최고</small><strong id="best" data-best="">—</strong></div>
+<div><small>통과 항목</small><strong id="count">—</strong></div>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="results"></div>
+<button id="return-code">코드로 돌아가기 ↑</button>
+</section>
+</div>
+<footer>
+<b>교수자 전용 파일입니다.</b> 학생에게는 상단에서 받은 학생용 ZIP만 전달하세요. 회차마다 새 폴더에 압축을 풉니다.
+<p>수업에서 직접 입력한 코드가 강의 화면에 보입니다. 이 창을 닫거나 새로 고치면 편집한 코드와 모의 점수가 사라집니다. 공식 제출과 성적 관리는 수업 서버에서 진행하세요.</p>
+<details id="credits"><summary>실행 환경과 오픈소스 고지</summary></details>
+<small>Autograde Class · @CLASSROOM_RELEASE@ 내부 평가판</small>
+</footer>
+</main>
+<dialog id="confirm-review" aria-labelledby="switch-title">
+<h2 id="switch-title">화면 공유를 중지했나요?</h2>
+<p id="mode-description"></p>
+<p>검토용 코드는 강의로 복귀하면 사라집니다. 작성 중인 과제는 이 창을 닫기 전에 교수자용 파일로 저장하세요.</p>
+<div class="row"><button id="stay" autofocus>취소</button><button id="enter" class="primary">공유 중지 확인 후 검토</button></div>
+</dialog>
+<dialog id="import" aria-labelledby="import-title">
+<h2 id="import-title">시연 답안 열기</h2>
+<p id="course"></p>
+<p>준비한 모의 답안만 사용하세요. 실제 학생 코드는 수업 서버에 제출합니다. 파일에서 회차를 판별할 수 없으므로 내용을 먼저 확인하세요.</p>
+<label for="source-file">UTF-8 Python 파일 · 최대 24,000자</label>
+<input id="source-file" accept=".py" type="file">
+<p id="file-status" role="status"></p>
+<pre id="sample" hidden></pre>
+<div class="row"><button id="cancel-file" autofocus>취소</button><button id="apply" disabled class="primary">검토 편집기에 적용</button></div>
+</dialog>
+@AUTHOR@
+<script type="application/json" id="data">@DATA@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

@@ -11,8 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const targets = {
   'macos-arm64': { platform: 'darwin', architecture: 'arm64', artifacts: ['macos-native'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-macos', 'macos-policy-smoke'] },
-  'linux-x64': { platform: 'linux', architecture: 'x64', artifacts: ['linux-native', 'windows-wsl2-payload'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-linux', 'linux-packaged-cli-version', 'linux-packaged-local-python', 'package-wsl', 'wsl-packaged-cli-version'] },
-  'windows-x64': { platform: 'win32', architecture: 'x64', artifacts: ['windows-native'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-windows', 'windows-packaged-cli-version', 'windows-native-job-acl-msvc-checks'] },
+  'linux-x64': { platform: 'linux', architecture: 'x64', artifacts: ['linux-native', 'windows-wsl2-payload'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-linux', 'linux-packaged-cli-version', 'linux-packaged-local-python', 'package-wsl', 'wsl-packaged-cli-version', 'wsl-packaged-local-python'] },
+  'windows-x64': { platform: 'win32', architecture: 'x64', artifacts: ['windows-native'], checks: ['upstream-commit-and-node', 'teacher-only-policy-overlay', 'code-oss-client-compile', 'native-electron-download', 'overlay-verification', 'package-windows', 'windows-packaged-cli-version', 'windows-packaged-local-python', 'windows-native-job-acl-msvc-checks'] },
   'windows-launcher': { platform: 'win32', architecture: 'x64', artifacts: ['windows-wsl2-launcher'], checks: ['windows-launcher-compile', 'windows-launcher-self-tests', 'windows-launcher-version'] },
 };
 for (const target of ['macos-arm64', 'linux-x64', 'windows-x64']) targets[target].checks.push(
@@ -62,7 +62,12 @@ export function verifyReports(input, expected) {
     if (report.host?.platform !== definition.platform || report.host?.architecture !== definition.architecture) throw new Error('Build report platform/architecture mismatch');
     if (report.buildTarget !== 'windows-launcher' && report.host?.node !== expected.upstream.node) throw new Error('Build report host Node does not match the build pin');
     if (report.acceptance?.productionReady !== false || report.acceptance?.institution !== 'not-tested' || report.acceptance?.windowsWsl2 !== 'not-tested') throw new Error('Build automation cannot certify institutional or WSL2 acceptance');
-    for (const name of definition.checks) if (!report.checks?.some(check => check.name === name && check.result === 'passed')) throw new Error(`Missing required build check: ${name}`);
+    for (const name of definition.checks) {
+      const records = report.checks?.filter(check => check.name === name) ?? [];
+      const windowsPython = name === 'windows-packaged-local-python' || name === 'wsl-packaged-local-python';
+      if (windowsPython && records.length > 1) throw new Error(`Duplicate Python check: ${name}`);
+      if (!records.some(check => check.result === 'passed')) throw new Error(`Missing required build check: ${name}`);
+    }
     if (!Array.isArray(report.artifacts) || report.artifacts.length !== definition.artifacts.length || new Set(report.artifacts.map(item => item.target)).size !== definition.artifacts.length) throw new Error('Missing or duplicate platform artifact');
     for (const item of report.artifacts) {
       if (!definition.artifacts.includes(item.target) || typeof item.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]+$/.test(item.file) || filenames.has(item.file)) throw new Error('Unsafe or duplicate artifact name');

@@ -3,8 +3,9 @@
 학생은 Windows 바탕 화면의 **Autograde IDE (WSL2)** 아이콘으로 실습을 시작한다.
 Windows 실행기가 지정한 WSL2 배포판과 일반 Linux 사용자로 편집기를 열고, 편집기 종료 후
 임시 실습 파일 정리가 끝날 때까지 기다린다. 학생에게 Node.js 설치나 터미널 명령을 요구하지 않는다.
-Node와 편집기는 Linux 배포 묶음에 포함되며, C/C++ 컴파일러와 Linux 시스템 라이브러리는
-실습실 담당자가 미리 준비한다. 채점 서버의 Python·SQLite 구성은 바뀌지 않는다.
+Node와 편집기, Python 3.12 연습 환경은 Linux 배포 묶음에 포함된다. 실습실 담당자는
+Linux 시스템 라이브러리를 준비하고 C/C++ 수업에서만 해당 컴파일러도 준비한다.
+채점 서버의 Python·SQLite 구성은 바뀌지 않는다.
 
 이 구성은 WSLg로 Linux 편집기 창을 Windows에 표시한다. Microsoft Remote WSL 확장을
 설치하거나 기존 Windows VS Code에 원격 접속하는 방식이 아니다. WSLg는 Windows 11 또는
@@ -126,12 +127,19 @@ sha256sum -c autograde-ide-linux-x64.tar.gz.sha256
 mkdir -p "$HOME/.local/share/autograde-ide/releases/release-01"
 tar -xzf autograde-ide-linux-x64.tar.gz \
   -C "$HOME/.local/share/autograde-ide/releases/release-01" --no-same-owner
-"$HOME/.local/share/autograde-ide/releases/release-01/autograde-ide-linux-x64/bin/autograde-ide" --check
+ide="$HOME/.local/share/autograde-ide/releases/release-01/autograde-ide-linux-x64"
+"$ide/bin/autograde-ide" --check
+"$ide/runtime/bin/node" "$ide/autograde/check-python.mjs"
 ```
 
 `--check`는 WSL2·일반 사용자·WSLg 소켓·Linux 설치 위치·편집기 실행 보호 조건을 확인한다.
 `ready` 결과는 사전 조건 확인이며, 편집기 창과 과제 제출 시험을 대신하지 않는다.
 Linux 설치·실습 폴더를 Windows 공유 드라이브나 네트워크 공유 폴더에 두면 실행을 거절한다.
+
+두 번째 검사는 학생 계정이나 서버 연결 없이 설치한 편집기로 내장 Python 3.12의 입력·출력,
+모듈 가져오기, 실행마다 임시 파일이 초기화되는지 확인한다. 종료 코드 0과 `"ok":true`,
+`"package":"wsl"`을 확인한다. 두 검사 중 하나라도 실패하면 [Windows 실습실 점검](../testing/windows-classroom-acceptance.md)을
+따라 조치한다. Windows 네이티브 패키지를 통과한 좌석도 WSL2 구성을 사용하면 두 검사를 별도로 수행한다.
 
 Ubuntu의 AppArmor 또는 사용자 네임스페이스 정책 때문에 실행 보호 검사가 실패하면 담당자가
 배포판 정책과 Chromium 실행 구성을 확인한다. 필요하다면 루트가 소유하고 일반 사용자가 수정할

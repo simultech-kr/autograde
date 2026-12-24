@@ -119,7 +119,22 @@ test('a fixed path can host a fresh identity only after the old session tree was
 });
 test('spawn environment removes interpreter injection, confines caches and carries shared-session hints', t => {
   const { bundle, session, pid } = fixture(t), layout = prepareWindowsSession(bundle, session, pid, { parentPid: pid });
-  const spec = windowsLaunchSpec(bundle, layout, { PATH: 'MSVC', NODE_OPTIONS: '--require hostile', ELECTRON_RUN_AS_NODE: '1', AUTOGRADE_SESSION_ROOT: 'outside', INCLUDE: 'SDK' });
+  const inherited = { PATH: 'MSVC', NODE_OPTIONS: '--require hostile', ELECTRON_RUN_AS_NODE: '1',
+    NODE_ENV: 'development', VSCODE_DEV: '1', Vscode_Dev_Server_URL: 'http://localhost', VSCODE_APPDATA: 'outside',
+    VSCODE_PORTABLE: 'outside', AUTOGRADE_SESSION_ROOT: 'outside', INCLUDE: 'SDK' };
+  const spec = windowsLaunchSpec(bundle, layout, inherited);
+  assert.equal(spec.options.env.NODE_ENV, 'production');
+  assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
+  assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+    assert.ok(spec.args.includes(flag), flag);
+  }
+  for (const folder of ['user-data', 'extensions', 'shared-data']) {
+    const flag = '--' + folder + '-dir';
+    assert.equal(spec.args[spec.args.indexOf(flag) + 1], path.join(layout.runtime, folder), flag);
+  }
+  assert.equal(spec.args[0], bundle.editor);
+  assert.equal(spec.args.at(-1), layout.workspace);
   assert.equal(spec.options.shell, false); assert.equal(spec.options.env.NODE_OPTIONS, undefined); assert.equal(spec.options.env.ELECTRON_RUN_AS_NODE, undefined);
   assert.equal(spec.options.env.AUTOGRADE_SESSION_ROOT, session); assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
   assert.equal(spec.options.env.INCLUDE, 'SDK'); assert.equal(spec.options.env.USERPROFILE, path.join(session, 'home'));

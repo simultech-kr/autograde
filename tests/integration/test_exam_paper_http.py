@@ -13,7 +13,7 @@ from autograde.platform_portal import CoursePortal
 from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
-from test_course_portal import request, serving
+from test_course_portal import register_member, request, serving
 from test_instructor_upload_http import multipart, send
 from test_instructor_web import AUTH, WEB
 
@@ -73,8 +73,8 @@ def exam_http(tmp_path):
     students = EnrollmentAdminService(state, SECRET)
     assignments = AssignmentAdminService(state, paths, course_status=courses.get_course)
     services = {}
-    for course, key, password in ((COURSE, "20260001", "123456"), ("come3105", "20260002", "654321")):
-        students.add_student(course, student_key=key, name="Synthetic Student", password=password)
+    for course, key in ((COURSE, "20260001"), ("come3105", "20260002")):
+        register_member(state, key, [course])
         services[course] = StudentPlatformService(
             state=state, server_secret=SECRET, course_key=course,
             public_base_url="https://grade.example.edu:20000",
@@ -119,7 +119,7 @@ def publish_paper(env, **kwargs):
     return path
 
 
-def student_login(env, *, course=COURSE, key="20260001", password="123456"):
+def student_login(env, *, course=COURSE, key="20260001", password="student-pass-2026"):
     browser = HTTPBrowser(env.server)
     status, _, body = browser.get(f"/courses/{course}/exam-papers")
     assert status == 200, body
@@ -206,11 +206,11 @@ def test_login_is_bound_to_exam_entry_and_credentials(exam_http):
     browser = HTTPBrowser(env.server)
     assert browser.get(f"/courses/{COURSE}")[0] == 200
     # A signed assignment-entry form is not an exam-entry form.
-    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="123456")[0] == 403
+    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="student-pass-2026")[0] == 403
     assert browser.get(STUDENT_BASE)[0] == 200
     assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="654321")[0] == 403
     assert browser.get(STUDENT_BASE)[0] == 200
-    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="123456", csrf="bad")[0] == 403
+    assert browser.post(STUDENT_BASE + "/login", student_key="20260001", password="student-pass-2026", csrf="bad")[0] == 403
 
 
 def test_release_window_uses_start_inclusive_end_exclusive_at_download(exam_http):
@@ -230,7 +230,7 @@ def test_release_window_uses_start_inclusive_end_exclusive_at_download(exam_http
 def test_course_boundary_applies_to_students_and_instructor_routes(exam_http):
     env = exam_http
     path = publish_paper(env)
-    other = student_login(env, course="come3105", key="20260002", password="654321")
+    other = student_login(env, course="come3105", key="20260002")
     assert other.post(download_path(path, course="come3105"))[0] == 404
     assert "중간고사 시험지".encode() not in other.get("/courses/come3105/exam-papers")[2]
     assert env.admin.get(path.replace("come2201", "come3105"))[0] == 404
@@ -250,7 +250,8 @@ def test_stale_logged_in_page_cannot_download_after_revocation(exam_http, change
     elif change == "course":
         env.courses.set_status(COURSE, "archived")
     elif change == "password":
-        env.services[COURSE].set_student_password(student_key="20260001", password="234567")
+        members = env.portal.members.store
+        members.change_password(members.account("20260001"), "student-pass-2026", "updated-student-pass-2026")
     else:
         now = env.portal.clock()
         env.portal.clock = lambda: now + 601
@@ -334,7 +335,7 @@ def test_student_logout_revokes_shared_browser_session(exam_http):
     student = student_login(env)
     assert student.post(STUDENT_BASE + "/logout", csrf="wrong")[0] == 403
     assert_pdf(student.post(download_path(path)))
-    assert student.post(STUDENT_BASE + "/logout")[0] == 200
+    assert student.post(STUDENT_BASE + "/logout")[0] == 303
     assert student.post(download_path(path))[0] == 403
     assert b'name="password"' in student.get(STUDENT_BASE)[2]
     assert request_count(env, path) == 1

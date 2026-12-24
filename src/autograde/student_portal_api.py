@@ -69,7 +69,7 @@ def request(portal, method, path, form, cookies, origin):
         if origin != portal.web_url:
             return _json(403, code='invalid_origin', message='학생 포털 주소에서 다시 시도하세요.')
         try:
-            return python_lab_sharing.download(portal, *practice.groups(), cookies, form, member_only=True)
+            return python_lab_sharing.download(portal, *practice.groups(), cookies, form)
         except PlatformAPIError as exc:
             return _json(exc.status, code=exc.code, message=exc.safe_message)
         except PlatformNotFound:
@@ -89,8 +89,6 @@ def request(portal, method, path, form, cookies, origin):
     if portal.members is None:
         return _json(404, code='not_found', message='학생 포털을 사용할 수 없습니다.')
     try:
-        # Require the common account explicitly: a stale/absent member cookie
-        # must never fall back to a previous person's legacy course grant.
         _, member, _account = portal.members.session(cookies)
     except PlatformAccessDenied:
         return _json(401, code='login_required', message='로그인이 만료되었습니다. 다시 로그인하세요.')

@@ -1,0 +1,69 @@
+<style>
+h1,h2{text-wrap:balance}
+.head p{max-width:44em}
+.items article h2{margin:3px 0 6px;font-size:18px}
+.items article small{font-size:13px;font-weight:700;color:var(--accent)}
+.example{margin-top:16px;grid-template-columns:1fr 1.4fr}
+.example figure{margin:0;padding:18px 22px;background:var(--tint)}
+figcaption{font-weight:650}
+pre{margin:10px 0 0;font:17px/1.5 monospace;white-space:pre-wrap}
+.example details p{margin:0;padding:0 20px 16px}
+.example details pre{margin:0;padding:0 20px 12px;color:var(--yes)}
+.example summary,footer summary{grid-template-columns:minmax(0,1fr) 16px;gap:12px;font-weight:650}
+.example summary:after,footer summary:after{grid-column:2;grid-row:1}
+.example details[open] summary{background:transparent}
+.guide{margin:10px 0 0;font-size:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 20px}
+thead{font-size:14px;background:var(--tint)}
+tbody tr+tr{border-top:1px solid var(--line)}
+th:first-child{text-align:left}
+th small{font-weight:400;color:var(--sub);display:block}
+footer code{overflow-wrap:anywhere}
+@media(max-width:740px){.example{grid-template-columns:1fr}.example figure{padding:14px}.example details p,.example details pre{padding-inline:14px}}
+@media(max-width:430px){.tag{font-size:12px}th,td{padding:10px 7px;font-size:14px}}
+@media print{.items{grid-template-columns:repeat(3,1fr)}article{padding:10px}h1{font-size:26px}table{break-inside:avoid}}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · $release</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">Python 입문 &nbsp; / &nbsp; 설치·복귀 시험 &nbsp; · &nbsp; $date</div>
+<h1>첫 오류부터 재제출까지</h1>
+<p>학생의 코드나 성적을 화면에 띄우지 않고 문법 오류를 설명할 수 있습니다. 아래 예시를 함께 고쳐 보고, 모의 수업에서 결과가 나오기까지 걸린 시간도 확인하세요.</p></div>
+<span class="ok">설치·복귀 $count개 시나리오 통과</span>
+</div>
+<section class="example" aria-label="문법 점검 예시 미리보기">
+<figure><figcaption>조건식 뒤에 무엇이 빠졌나요?</figcaption><pre>n = 7
+if n &gt; 5
+    print(n)</pre></figure>
+<div>
+<details><summary>힌트 보기</summary><p>조건식과 그 아래에서 실행할 문장을 구분하는 기호를 찾아보세요.</p></details>
+<details><summary>수정 예시 보기</summary><pre>n = 7
+if n &gt; 5:
+    print(n)</pre><p>조건식 끝에 콜론을 붙이면 7이 출력됩니다.</p></details>
+</div>
+</section>
+<p class="guide">이 예시는 보고서 안에서 열립니다. 코드를 실행하거나 제출 기록을 남기지 않습니다.</p>
+<h2>교수자와 학생은 어떻게 사용하나요?</h2>
+<div class="items">
+<article class="panel"><small>01 &nbsp; 학생</small><h2>연습 후 공식 제출</h2><p>교수자가 허용한 과제에서 연습 ZIP을 받습니다. 공개 예제로 연습한 뒤 답안을 학생 IDE의 main.py에 저장하고 공식 제출합니다.</p></article>
+<article class="panel"><small>02 &nbsp; 교수자</small><h2>$title</h2><p>$detail 설명 탭만 공유하세요.</p></article>
+<article class="panel"><small>03 &nbsp; 학생과 교수자</small><h2>수정 결과 확인</h2><p>학생이 고친 답안을 다시 제출하면 최신 결과와 이전 최고점을 확인합니다. 교수자는 제출별 코드와 힌트를 비교하고 정산 기준을 선택합니다.</p></article>
+</div>
+<h2>접수 후 점수가 공개되기까지 얼마나 걸렸나요?</h2>
+<div class="panel">
+<table aria-label="모의 수업에서 접수부터 결과 공개까지 걸린 시간의 95번째 백분위">
+<thead><tr><th scope="col">시험 장비</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+<tbody>$timings</tbody>
+</table>
+</div>
+<p class="guide">각 장비에서 모의 학생이 제출한 기록을 빠른 순서로 정렬해 95% 지점의 시간(P95)을 표시했습니다. 학생 IDE가 결과를 읽고 표시하는 시간은 제외합니다. 상단에서 장비 이름을 선택하면 최대 대기 시간과 자동 재시도 횟수도 볼 수 있습니다.</p>
+<h2>설치하고 이전 버전으로 돌아가도 되나요?</h2>
+<p class="sub">$previous → $release → $previous 전환을 시험했습니다. 복귀 후 연습 ZIP을 다시 배포하고 제출 기록과 점수를 확인했습니다. 문법 점검 예시는 $release에서 사용할 수 있습니다.</p>
+<div class="panel" style="margin-top:10px">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04 ARM64에서 모의 계정으로 서버를 시험했습니다. 실제 교내망과 학생 IDE는 실습실에서 확인하세요. 설치 담당자는 README.md의 절차로 재시험할 수 있습니다.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>설치 시험 도구<code>$runner</code>공개 경로 연결 점검 도구<code>$public</code>배포 담당자가 별도로 전달한 검사값과 대조하세요.</details>
+</footer>
+</main>
+</html>

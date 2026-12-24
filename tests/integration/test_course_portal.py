@@ -18,6 +18,7 @@ from autograde.platform_portal import COURSES, CourseAPI, CoursePortal
 from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformStateStore
 from autograde.workspace import WorkspaceBuilder
+from autograde.student_registration import StudentRegistration
 
 SECRET = b"p" * 32
 WEB = "https://grade.example.edu:20010"
@@ -27,7 +28,7 @@ API = "https://grade.example.edu:20000"
 @contextmanager
 def serving(facade, origin):
     server = create_server(("127.0.0.1", 0), facade, public_base_url=origin)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.025}, daemon=True)
     thread.start()
     try:
         yield server
@@ -76,6 +77,16 @@ def cookie(headers):
     return headers["Set-Cookie"].split(";", 1)[0]
 
 
+def register_member(state, key, courses, password='student-pass-2026'):
+    members = StudentRegistration(state)
+    account = members.register(key, password)
+    for course in courses:
+        members.upload_eligibility(course, f'student_key\n{key}\n'.encode())
+        members.request_course(account, course)
+    code = members.issue_token(courses[0], key, 'activate', actor='teacher', reason='Synthetic identity check')
+    return members.activate_token(account, code['token'])
+
+
 @pytest.fixture
 def portal(tmp_path, request):
     runner_image = getattr(request, 'param', 'pilot-local:v1')
@@ -94,13 +105,11 @@ def portal(tmp_path, request):
     digest = WorkspaceBuilder(tmp_path / "workspaces").digest_instructor_tree(assessment).sha256
     now = datetime.now(timezone.utc)
     services = {}
-    student = state.upsert_local_student(student_key="20260001", auth_subject="local:20260001")
-    for index, course in enumerate(COURSES):
-        state.upsert_enrollment(student_id=student.id, course_key=course)
+    register_member(state, "20260001", COURSES)
+    for course in COURSES:
         services[course] = StudentPlatformService(
             state=state, server_secret=SECRET, course_key=course, public_base_url=API,
             bundle_store=store, instructor_token="instructor" * 4)
-        services[course].set_student_password(student_key="20260001", password=f"{index + 1:06d}")
         state.register_bundle_assignment_release(
             assignment_id=f"asn_{course}", course_key=course, assignment_key="lab01", release_id="v1",
             title=f"{course} 실습", starter_path=str(bundle.path), starter_digest=bundle.digest,
@@ -113,14 +122,14 @@ def portal(tmp_path, request):
                services, web, store)
 
 
-def login(web, course, password="000001", student="20260001"):
+def login(web, course, password="student-pass-2026", student="20260001"):
     status, headers, body = request(web, f"/courses/{course}")
     assert status == 200
     return request(web, f"/courses/{course}/login", method="POST", cookie=cookie(headers), origin=WEB,
                    data={"csrf": csrf(body), "student_key": student, "password": password})
 
 
-def claim(web, course, password="000001", student="20260001"):
+def claim(web, course, password="student-pass-2026", student="20260001"):
     status, headers, body = login(web, course, password, student)
     assert status == 200, body
     status, _, body = request(web, f"/courses/{course}/claims", method="POST", cookie=cookie(headers), origin=WEB,
@@ -180,7 +189,7 @@ def test_separate_listeners_auth_download_submit_refresh_and_logout(portal, tmp_
     status, _, raw = request(api, f"/v1/submissions/{submission_id}/result", token=token)
     assert status == 200, raw
     assert json.loads(raw)["result"]["score"] == 10
-    _, other = connect(api, claim(web, "come2201", "000002"))
+    _, other = connect(api, claim(web, "come2201"))
     assert request(api, f"/v1/submissions/{submission_id}/result", token=other["access_token"])[0] in (403, 404)
     status, _, raw = request(api, "/v1/tokens/refresh", method="POST", data={"refresh_token": tokens["refresh_token"]})
     assert status == 200, raw
@@ -194,7 +203,7 @@ def test_separate_listeners_auth_download_submit_refresh_and_logout(portal, tmp_
 def test_standalone_student_entry_preserves_course_and_auth_boundaries(portal):
     web, api, *_ = portal
     status, _, page = request(web, "/app/student")
-    assert status == 200 and b'/courses/come3105/portal' in page and b'href="/app/student"' not in page
+    assert status == 200 and b'/student/login' in page and b'/courses/come3105/portal' not in page
     for suffix, target in (("", "assignments"), ("&view=scores&tab=gradebook", "results")):
         status, headers, _ = request(web, "/app/student?course_key=come3105" + suffix)
         assert status == 303 and headers["Location"] == "/courses/come3105/" + target
@@ -222,7 +231,7 @@ def test_wrong_password_csrf_reset_and_course_boundary(portal):
     services["come3105"].set_student_password(student_key="20260001", password="123456")
     assert request(web, "/courses/come3105/claims", method="POST", cookie=cookie(headers), origin=WEB,
                    data={"csrf": csrf(body), "assignment_id": "asn_come3105"})[0] == 403
-    code = claim(web, "come2201", "000002")
+    code = claim(web, "come2201")
     _, tokens = connect(api, code)
     assert b"come2201" in request(api, "/v1/assignments", token=tokens["access_token"])[2]
 
@@ -248,13 +257,11 @@ def test_twenty_five_students_across_both_courses(portal):
     state = services["come3105"].state
     for i in range(25):
         course = COURSES[i % 2]
-        student = state.upsert_local_student(student_key=f"load{i}", auth_subject=f"local:load{i}")
-        state.upsert_enrollment(student_id=student.id, course_key=course)
-        services[course].set_student_password(student_key=f"load{i}", password=f"{i + 100:06d}")
+        register_member(state, f"2027{i:04d}", [course], f"load-password-{i}")
 
     def run(i):
         course = COURSES[i % 2]
-        code = claim(web, course, f"{i + 100:06d}", f"load{i}")
+        code = claim(web, course, f"load-password-{i}", f"2027{i:04d}")
         _, tokens = connect(api, code)
         return request(api, f"/v1/assignments/asn_{course}/starter", token=tokens["access_token"])[0]
     with ThreadPoolExecutor(max_workers=25) as pool:
@@ -278,12 +285,13 @@ def test_parallel_entry_and_login_rendering_keep_claim_consumption_atomic(portal
         for name in ("_entry", "_assignments"):
             patch.setattr(portal_web, name, synchronized(getattr(portal_web, name)))
         with ThreadPoolExecutor(max_workers=2) as pool:
-            tasks = [pool.submit(login, web, course, pin)
-                     for course, pin in (("come3105", "000001"), ("come2201", "000002"))]
+            tasks = [pool.submit(login, web, course) for course in COURSES]
             first, second = [f.result(timeout=10) for f in tasks]
     assert first[0] == second[0] == 200
     assert b"asn_come3105" in first[2] and b"asn_come2201" not in first[2]
     assert b"asn_come2201" in second[2] and b"asn_come3105" not in second[2]
+    # A new member login invalidates earlier sessions for this student.
+    first = login(web, "come3105")
     ready = threading.Barrier(2, timeout=5)
 
     def issue():
@@ -320,10 +328,10 @@ def test_course_lockout_inactive_enrollment_and_instructor_view(portal):
     _, headers, body = login(web, "come3105")
     for _ in range(5):
         assert login(web, "come3105", "999999")[0] == 403
-    assert login(web, "come3105")[0] == 403
-    assert request(web, "/courses/come3105/claims", method="POST", cookie=cookie(headers),
-        data={"csrf": csrf(body), "assignment_id": "asn_come3105"})[0] == 403
-    _, headers, body = login(web, "come2201", "000002")
+    assert login(web, "come3105")[0] == 429
+    assert login(web, "come2201")[0] == 429
+    # An already authenticated session must still respect enrollment removal.
+    _, _, body = request(web, "/courses/come2201", cookie=cookie(headers))
     credential = services["come2201"].state.get_student_password_credential(student_key="20260001", course_key="come2201")
     services["come2201"].state.upsert_enrollment(student_id=credential.student_id, course_key="come2201", active=False)
     assert request(web, "/courses/come2201/claims", method="POST", cookie=cookie(headers),
@@ -338,6 +346,7 @@ def test_course_lockout_inactive_enrollment_and_instructor_view(portal):
     assert b'href="/courses/come2201/instructor"' in body
     assert b'/assignment-claim/' not in body
     assert b'class="result-table"' in body
+    assert '전용 비밀번호' not in body.decode()
     assert b"/courses/come2201/instructor" in body
     assert (API + "/assignments/").encode() not in body
 

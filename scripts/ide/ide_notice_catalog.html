@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{script}}'; style-src 'sha256-{{style}}'; base-uri 'none'; form-action 'none'">
+<title>Autograde IDE · 배포 파일과 고지문</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--paper:#fff;--text:#132944;--sec:#485f7b;--blue:#144eb6;--soft:#e5efff;--line:#ced9e8;--warn:#884500;--gold:#fff1d8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--paper:#182338;--text:#eef4ff;--sec:#bfd1ea;--blue:#abcaff;--soft:#20395b;--line:#3d536e;--warn:#ffd68e;--gold:#42331c}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+main{width:min(93%,1150px);margin:20px auto 64px}
+header,nav,footer,.outcome,.tags{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{font-weight:650;color:var(--sec)}
+.badge,.tag{padding:4px 10px;background:var(--gold);color:var(--warn);border-radius:6px;font-size:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:1.3rem 0 .6rem;letter-spacing:-.04em}
+h2{font-size:20px}
+p,.meta,small{color:var(--sec)}
+nav{justify-content:flex-start;margin:.75rem 0 1rem}
+a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;color:var(--blue)}
+nav a{font-weight:650;margin-right:.9rem}
+.grid,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+article,.filters,#rows,details.info{background:var(--paper);border:1px solid var(--line);border-radius:10px}
+article{padding:1rem 1.3rem}
+article strong{font-size:1.65rem;margin-left:.5rem;font-variant-numeric:tabular-nums}
+article a{font-size:.9rem}
+details.info{margin:1rem 0}summary{cursor:pointer;padding:14px 18px}
+.info summary,label{font-weight:650}
+.info p{margin:0 18px 14px}
+label{font-size:14px;min-width:0}
+.filters{grid-template-columns:minmax(0,2fr) minmax(185px,1fr) minmax(218px,1.2fr) auto;gap:12px;align-items:end;padding:16px}
+button,input,select{background:var(--paper);font:inherit;font-size:16px;color:var(--text);padding:9px 12px;border:1px solid var(--line);border-radius:6px;min-height:45px;min-width:0}
+input,select{display:block;margin-top:5px;width:100%;font-weight:400}
+button{font-weight:650;color:var(--blue);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+summary:hover,details[open]>summary,button:enabled:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.outcome,footer{margin:.9rem 0}
+.outcome a{font-size:14px}
+#rows:empty{display:none}
+#rows details{border-bottom:1px solid var(--line)}
+#rows details:last-child{border:none}
+#rows summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.15fr) 1em;align-items:center;gap:12px}
+#rows summary::-webkit-details-marker{display:none}
+#rows summary:after{content:"+";color:var(--blue);font-weight:bold}
+#rows details[open] summary:after{content:"−"}
+small{display:block;font-weight:400;font-size:14px}
+.tags{justify-content:flex-start;gap:.4rem}
+.tag:first-child{background:var(--soft);color:var(--blue)}
+.body{padding:16px 20px}.body p{margin-bottom:.6rem}
+code{display:block;font:13px/1.6 ui-monospace,monospace;word-break:break-all;color:var(--sec)}
+.body div{padding:.6rem 0;border-top:1px solid var(--line)}
+footer span{color:var(--sec)}[hidden]{display:none!important}
+@media(max-width:890px){.filters{grid-template-columns:1fr 1fr}
+#rows summary{grid-template-columns:minmax(0,1fr) 1em;gap:6px}
+#rows summary:after{grid-column:2;grid-row:1/3}#rows summary>*{grid-column:1}}
+@media(max-width:580px){.grid,.filters{grid-template-columns:minmax(0,1fr)}
+article,summary,.body,.filters{padding:12px}.grid{gap:10px}nav{gap:2px}header{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><span id="version">Autograde IDE　/　기관 설치 검토</span><span class="badge">배포 승인 전</span></header>
+<h1>배포 파일과 고지문</h1>
+<p>설치 위치별로 해당 패키지의 선언과 원문을 확인하세요. 추가로 찾은 문서는 적용 범위를 검토해야 합니다.</p>
+<nav aria-label="검토 자료">
+<a href="origins.html" target="_blank" rel="noopener noreferrer">파일 대조 상세 ↗</a><a href="builtin.html" target="_blank" rel="noopener noreferrer">내장 확장 원본 ↗</a>
+<a href="catalog.json" download>전체 목록 JSON</a><a href="SHA256SUMS" download>검사값 목록</a>
+</nav>
+<section class="grid" id="platforms" aria-label="설치본별 집계"></section>
+<details class="info"><summary>설치 위치를 세는 방법과 검토 범위</summary>
+<p>구성요소 수는 각 설치본의 소프트웨어 구성 목록(SBOM)에 있는 항목 수입니다. 같은 패키지가 여러 경로에 있으면 경로별로 표시합니다. 하위 매니페스트와 연결되지 않은 고지 파일은 별도 필터로 조회합니다.</p>
+<p>‘설치본 고지’는 패키지와 함께 있거나 런타임의 지정 경로에 있는 원문입니다. ‘상위 프로젝트’는 Git 매니페스트를 대조한 Code-OSS 확장입니다. ‘추가 고지 후보’에는 패키지의 상위 폴더와 다른 시점의 저장소에서 찾은 문서가 포함됩니다.</p>
+<p>‘확인할 항목’에는 선언 누락 또는 유보, 배포 버전과 고지문 커밋의 관계, 상위 패키지와의 차이 등이 포함됩니다. 모든 항목의 재배포 조건은 담당자의 검토가 필요합니다. 파일 이름이 license인 그림도 미연결 파일에 포함될 수 있습니다.</p>
+<p>원문은 설치 당시 바이트를 보존한 텍스트 파일로 열립니다. HTML 고지문은 코드로 표시됩니다. 원본 경로와 SHA-256은 각 행에서 확인할 수 있습니다.</p>
+</details>
+<div id="filters" role="search" aria-label="구성요소 검색" class="filters" hidden>
+<label>구성요소 검색<input type="search" autocomplete="off" id="query" placeholder="패키지명, 버전, 경로, 선언"></label>
+<label>설치본<select id="platform"><option value="">두 설치본</option><option value="macos-native">macOS · arm64</option><option value="linux-native">Linux · x64</option></select></label>
+<label>검토 범위<select id="kind"><option value="all">전체 구성요소</option><option value="flag">확인할 항목</option>
+<option value="included">설치본 고지</option><option value="builtin">상위 프로젝트</option>
+<option value="supplemental">추가 고지 후보</option><option value="own">자체 구성요소</option>
+<option value="orphan">미연결 파일</option><option value="sub">하위 매니페스트</option></select></label>
+<button id="reset">초기화</button></div>
+<div class="outcome"><h2 id="status" role="status" tabindex="-1"></h2><a href="notices/ides/ide-notice-review.json" download>설치본 원래 검토표</a></div>
+<section id="rows" aria-labelledby="status"></section>
+<footer hidden><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></footer>
+<noscript>검색하려면 JavaScript를 사용하세요. 상단의 전체 목록 파일에서 설치 위치와 고지 경로를 확인할 수 있습니다.</noscript>
+</main>
+<script type="application/json" id="catalog">{{catalog}}</script>
+<script>
+const get = id => document.getElementById(id);
+const dataset = JSON.parse(get("catalog").textContent);
+get("version").textContent += "　·　내장 확장 " + dataset.extension;
+const labels = {"macos-native":"macOS · arm64","linux-native":"Linux · x64"};
+const types = Object.fromEntries(Array.from(get("kind").options, opt => [opt.value, opt.text]));
+const count = n => n.toLocaleString("ko-KR");
+const norm = s => s.normalize("NFC").toLowerCase();
+function child(parent, tag, text, css) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (css) node.className = css;
+    parent.append(node);
+    return node;
+}
+const rows = [];
+for (const [os,label] of Object.entries(labels)) {
+    const data = dataset.platforms[os], c = data.counts;
+    const card = child(get("platforms"),"article");
+    child(child(card,"h2",label),"strong",count(data.components)+"개");
+    child(card,"p","설치본 고지 "+count(c.included)+" · 상위 프로젝트 "+c.builtin+" · 추가 후보 "+c.supplemental+" · 자체 "+c.own);
+    child(card,"small","별도 조회　미연결 파일 "+c.orphan+" · 하위 매니페스트 "+c.sub);
+    const download = child(card,"a","구성 목록 내려받기");
+    download.href = "notices/ides/"+os+".cdx.json";
+    download.download = os+".cdx.json";
+    download.setAttribute("aria-label",label+" 구성 목록 내려받기");
+    const file = child(card,"details");
+    child(file,"summary","설치 파일 검사값");
+    child(file,"code","SHA-256  "+data.archive_sha256);
+    for (const item of data.rows) {
+        const search = norm(JSON.stringify(item) + " " + types[item.kind]);
+        rows.push({...item,os,search});
+    }
+}
+rows.sort((a,b) => Number(Boolean(b.attention?.length))-Number(Boolean(a.attention?.length)) ||
+          a.name.localeCompare(b.name,"ko") || a.ref.localeCompare(b.ref,"ko"));
+let index = 0;
+const limit = 30;
+const q = get("query"), platform = get("platform"), kind = get("kind");
+function show(row){
+    const element = child(get("rows"),"details");
+    const line = child(element,"summary");
+    const identity = child(line,"b",row.name);
+    child(identity,"small",labels[row.os]+(row.version?" · "+row.version:""));
+    child(line,"span",row.declared ? (row.declared.join(" / ") || "선언 없음") : "별도 확인","meta");
+    const tags = child(line,"span","","tags");
+    for(const tag of [types[row.kind],...(row.attention||[])]) child(tags,"span",tag,"tag");
+    const detail = child(element,"div","","body");
+    child(detail,"code",row.ref);
+    if(row.sha256) child(detail,"code","SHA-256  "+row.sha256);
+    if(row.note) child(detail,"p",row.note);
+    if(row.detail || row.kind==="builtin"){
+        const full = child(detail,"a",row.detail ? "이 항목의 파일 대조 상세 ↗" : "내장 확장 원본 대조 ↗");
+        full.href = row.detail ? "origins.html#"+row.detail : "builtin.html";
+        full.target="_blank";
+        full.rel="noopener noreferrer";
+    }
+    for(const [path,file] of row.docs){
+        const block = child(detail,"div");
+        child(block,"code",path);
+        const link = child(block,"a","원문 열기 ↗");
+        link.href=file;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        child(block,"code","SHA-256  "+file.split("/").pop().slice(0,-4));
+    }
+}
+function render(reset=false) {
+    if(reset) index = 0;
+    const words = norm(q.value.trim()).split(/\s+/);
+    const found = rows.filter(row =>
+        (!platform.value || row.os===platform.value) &&
+        (kind.value==="all" ? row.declared : kind.value==="flag" ? row.attention?.length : row.kind===kind.value) &&
+        words.every(t => row.search.includes(t)));
+    const pages = Math.ceil(found.length/limit);
+    get("rows").replaceChildren();
+    for(const row of found.slice(index*limit,(index+1)*limit)) show(row);
+    get("status").textContent=found.length ? types[kind.value]+" "+count(found.length)+"건" : "일치하는 항목이 없습니다.";
+    document.querySelector("footer").hidden=pages<=1;
+    get("page").textContent=(index+1)+" / "+pages;
+    get("prev").disabled=index===0;
+    get("next").disabled=index+1>=pages;
+}
+get("prev").onclick=()=>{index--;render();get("status").focus();};
+get("next").onclick=()=>{index++;render();get("status").focus();};
+q.oninput=kind.onchange=platform.onchange=()=>render(true);
+get("reset").onclick=()=>{q.value=platform.value="";kind.value="all";render(true);q.focus();};
+get("filters").hidden=false;
+render();
+</script>
+</body></html>

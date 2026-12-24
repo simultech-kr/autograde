@@ -1699,23 +1699,25 @@ class StudentPlatformService:
         dashboard = (self._dashboard_data(authorization, include_semester_student=True)
                      if portal and include_semester_student else self.instructor_dashboard(authorization))
         course = dashboard["course"]
+        # Only the standalone CLI dashboard manages course passwords.
+        student_columns = ('학생', '상태') + (() if portal else ('전용 비밀번호',)) + ('수락', '서버 응답 준비', '제출')
         student_management_rows = []
         for student in dashboard["students"]:
-            password_state = "미설정"
-            if student["password_reset_required"]:
-                password_state = "재설정 필요 (숫자 6자리)"
-            elif student["password_configured"]:
-                locked_until = student["password_locked_until"]
-                password_state = (
-                    f"잠김 ({locked_until})"
-                    if locked_until and locked_until > dashboard["generated_at"]
-                    else "설정됨"
-                )
-            student_management_rows.append(
-                (html.escape(str(student['student_key'])),
-                 '활성' if student['active'] else '비활성', html.escape(password_state),
-                 str(int(student['acceptances'])), str(int(student['downloads'])), str(int(student['submissions'])))
-            )
+            row = [html.escape(str(student['student_key'])), '활성' if student['active'] else '비활성']
+            if not portal:
+                password_state = "미설정"
+                if student["password_reset_required"]:
+                    password_state = "재설정 필요 (숫자 6자리)"
+                elif student["password_configured"]:
+                    locked_until = student["password_locked_until"]
+                    password_state = (
+                        f"잠김 ({locked_until})"
+                        if locked_until and locked_until > dashboard["generated_at"]
+                        else "설정됨"
+                    )
+                row.append(html.escape(password_state))
+            row.extend(str(int(student[k])) for k in ('acceptances', 'downloads', 'submissions'))
+            student_management_rows.append(tuple(row))
         assignment_links = []
         for assignment in dashboard["assignments"]:
             claim_url = str(assignment["claim_url"])
@@ -1773,7 +1775,7 @@ class StudentPlatformService:
             '<div data-results-content>' + self._instructor_results_fragment(dashboard, portal=portal) + '</div></section>'
             + '<section class="results-management" aria-labelledby="student-management">'
             '<h2 id="student-management">학생 관리 · 수강·접속 정보</h2><p class="result-hint">수강 인원과 아래 접속 정보는 화면을 연 시점 기준입니다. 최신 정보는 화면을 새로 고쳐 확인하세요.</p>'
-            + result_table(('학생', '상태', '전용 비밀번호', '수락', '서버 응답 준비', '제출'),
+            + result_table(student_columns,
                            student_management_rows, '학생별 수강·접속 현황')
             + (
                 "<p>등록된 학생이 없습니다.</p>"

@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonical, digest } from './release-channel.mjs';
+import { agentDependency, assertClassroomPath, prepareClassroomEditor, prepareDesktopRuntime } from './classroom-runtime.mjs';
 
 export function institutionProfile(value) {
   if (!value || value.schema !== 'autograde.ide-institution.v1' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value.institutionId ?? '')
@@ -33,6 +34,33 @@ export function applyInstitutionProfile(runtimeDirectory, profileFile) {
   return {profile, sha256: digest(canonical(profile))};
 }
 
+// Keep the archive verifier in scripts/ide/package-linux-python-demo.py in sync.
+// Electron-LICENSE, LICENSES.chromium.html and CPython's packaged notices
+// have different naming conventions. A module named licenses.js is code.
+function noticeFile(file, name) {
+  return file.includes('/extensions/autograde/resources/local-python/notices/') ||
+    (!/\.[cm]?[jt]sx?$/i.test(name) &&
+      /^(?:[a-z0-9_.+-]+-)?(?:licen[cs]es?|copying|copyright|notice|thirdpartynotices)(?:[.-].*)?$/i.test(name));
+}
+
+// npm's old licenses[] is supplementary evidence. As in python-license-review.py
+// legacy_types(), only object entries declaring a type contribute, in source order.
+function legacyLicenseProperties(entries) {
+  if (!Array.isArray(entries)) return [];
+  const properties = [];
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !Object.hasOwn(entry, 'type')) continue;
+    const value = entry.type;
+    // Never emit URLs, markup or structured data passed off as a type label.
+    if (typeof value !== 'string' || !value.trim() ||
+        !/^[\p{L}\p{M}\p{N} ._(),+-]{1,1024}$/u.test(value) || /\bwww\./i.test(value)) {
+      throw new Error('Invalid legacy license type in package manifest');
+    }
+    properties.push({name: 'autograde:legacy-license', value});
+  }
+  return properties;
+}
+
 /** CycloneDX inventory of shipped package manifests plus the bundled native runtimes.
  * License declarations are evidence for review, never a redistribution approval.
  */
@@ -46,6 +74,7 @@ export function distributionInventory(root, {ideVersion, extensionVersion, nodeV
     for (const name of fs.readdirSync(directory).sort()) {
       if (++visited > 200000) throw new Error('Distribution file limit exceeded');
       const file = path.join(directory, name), stat = fs.lstatSync(file);
+      assertClassroomPath(relative(file));
       // Link contents are represented by the signed release inventory, not followed twice here.
       if (stat.isSymbolicLink()) continue;
       if (stat.isDirectory()) { walk(file); continue; }
@@ -54,7 +83,7 @@ export function distributionInventory(root, {ideVersion, extensionVersion, nodeV
         const version = readRegular(file, 1024).toString('utf8').trim().replace(/^v/, '');
         if (/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(version)) electronVersion = version;
       }
-      if (/^(?:licen[cs]e|copying|notice|thirdpartynotices)(?:[.-].*)?$/i.test(name)) notices.push({path: relative(file), sha256: digest(readRegular(file, 100 * 1024 * 1024))});
+      if (noticeFile(relative(file), name)) notices.push({path: relative(file), sha256: digest(readRegular(file, 100 * 1024 * 1024))});
       if (name === 'runtime.json' && relative(file).endsWith('/extensions/autograde/resources/local-python/runtime.json')) {
         const runtime = JSON.parse(readRegular(file));
         const binary = digest(readRegular(path.join(directory, 'python.wasm'), 32 * 1024 * 1024));
@@ -65,11 +94,13 @@ export function distributionInventory(root, {ideVersion, extensionVersion, nodeV
       }
       if (name !== 'package.json') continue;
       const bytes = readRegular(file), pkg = JSON.parse(bytes.toString('utf8'));
+      if (agentDependency(pkg.name)) throw new Error('Agent SDK alias found in classroom runtime');
       if (typeof pkg.name !== 'string' || typeof pkg.version !== 'string') continue;
       const license = typeof pkg.license === 'string' ? pkg.license : typeof pkg.license?.type === 'string' ? pkg.license.type : 'NOASSERTION';
       packages.push({type: pkg.publisher ? 'application' : 'library', 'bom-ref': `package:${relative(file)}`, name: pkg.name, version: pkg.version,
         licenses: [{license: {name: license}}], hashes: [{alg: 'SHA-256', content: digest(bytes)}],
-        properties: [{name: 'autograde:manifest', value: relative(file)}, {name: 'autograde:license-reviewed', value: 'false'}]});
+        properties: [{name: 'autograde:manifest', value: relative(file)}, {name: 'autograde:license-reviewed', value: 'false'},
+          ...legacyLicenseProperties(pkg.licenses)]});
     }
   }
   walk(root);
@@ -83,7 +114,9 @@ export function distributionInventory(root, {ideVersion, extensionVersion, nodeV
   ];
   return {bomFormat: 'CycloneDX', specVersion: '1.6', serialNumber: `urn:uuid:${randomUUID()}`, version: 1,
     metadata: {timestamp: new Date().toISOString(), component: {type: 'application', name: 'Autograde IDE distribution', version: ideVersion},
-      properties: [{name: 'autograde:license-review-complete', value: 'false'}, {name: 'autograde:inventory-scope', value: 'Shipped package manifests and bundled runtimes; native/transitive attribution requires review'}]},
+      properties: [{name: 'autograde:license-review-complete', value: 'false'},
+        {name: 'autograde:legacy-license-format', value: 'npm-types-v1'},
+        {name: 'autograde:inventory-scope', value: 'Shipped package manifests and bundled runtimes; native/transitive attribution requires review'}]},
     components, properties: notices.map(item => ({name: `autograde:notice:${item.path}`, value: item.sha256}))};
 }
 export function prepareDistribution(root, runtimeDirectory, metadata, profileFile) {
@@ -91,4 +124,11 @@ export function prepareDistribution(root, runtimeDirectory, metadata, profileFil
   const sbom = distributionInventory(root, metadata);
   fs.writeFileSync(path.join(runtimeDirectory, 'sbom.cdx.json'), `${JSON.stringify(sbom, null, 2)}\n`, {flag: 'wx', mode: 0o644});
   return {institutionProfileSha256: profile?.sha256 ?? null, sbomComponents: sbom.components.length, licenseReviewComplete: false};
+}
+
+export function prepareClassroomDistribution(root, runtimeDirectory, metadata, profileFile) {
+  const editor = path.join(path.dirname(runtimeDirectory), 'editor/app');
+  prepareClassroomEditor(editor);
+  prepareDesktopRuntime(editor);
+  return prepareDistribution(root, runtimeDirectory, metadata, profileFile);
 }

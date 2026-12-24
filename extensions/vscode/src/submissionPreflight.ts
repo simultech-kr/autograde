@@ -13,6 +13,7 @@ export async function saveAssignmentDocuments(
   confirm: (relativePaths: readonly string[]) => PromiseLike<boolean>,
   isCurrent: () => boolean,
   workspaceUri: { readonly scheme: string; readonly authority?: string } = { scheme: "file" },
+  exclude?: (relativePath: string) => boolean,
 ): Promise<boolean> {
   if (!["file", "vscode-remote"].includes(workspaceUri.scheme)) {
     throw new Error("로컬 또는 WSL/원격 파일 시스템의 수업 폴더에서 제출하세요.");
@@ -22,7 +23,8 @@ export async function saveAssignmentDocuments(
     if (document.uri.scheme !== workspaceUri.scheme ||
         (document.uri.authority ?? "") !== (workspaceUri.authority ?? "") || !document.isDirty) return false;
     const relative = path.relative(root, path.resolve(document.uri.fsPath));
-    return relative !== "" && relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
+    return relative !== "" && relative !== ".." && !relative.startsWith(".." + path.sep) &&
+      !path.isAbsolute(relative) && !exclude?.(relative);
   });
   if (!isCurrent()) return false;
   const dirty = pending();

@@ -106,11 +106,24 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
   const f = fixture(t), bundle = f.load(), layout = sharedSessionLayout(f.base, 'seat');
   const env = { PATH: '/usr/bin:/bin', DISPLAY: ':0', XDG_RUNTIME_DIR: '/mnt/wslg/runtime-dir',
     NODE_OPTIONS: '--require secret', ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old',
+    NODE_ENV: 'development', VSCODE_DEV: '1', VSCODE_APPDATA: '/old', VSCODE_DEV_SERVER_URL: 'http://localhost',
     LD_PRELOAD: '/bad', AUTOGRADE_SESSION_ROOT: '/old', CHROME_DEVEL_SANDBOX: '/untrusted', WSLENV: 'NODE_OPTIONS',
     AUTOGRADE_WSLG: 'inherited', BASH_ENV: '/shared/startup', SSH_AUTH_SOCK: '/shared/agent' };
   const clean = cleanWslEnvironment(env);
   assert.deepEqual(Object.keys(clean).sort(), ['DISPLAY', 'PATH', 'XDG_RUNTIME_DIR']);
   const spec = wslLaunchSpec(bundle, layout, environment, sandbox, env);
+  assert.equal(spec.options.env.NODE_ENV, 'production');
+  assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
+  assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+    assert.ok(spec.args.includes(flag), flag);
+  }
+  for (const folder of ['user-data', 'extensions', 'shared-data']) {
+    const flag = '--' + folder + '-dir';
+    assert.equal(spec.args[spec.args.indexOf(flag) + 1], path.join(layout.runtime, folder), flag);
+  }
+  assert.equal(spec.args[0], bundle.source);
+  assert.equal(spec.args.at(-1), layout.workspace);
   assert.equal(spec.executable, path.join(f.install, f.manifest.executable));
   assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
   assert.equal(spec.options.env.AUTOGRADE_WSLG, '1');

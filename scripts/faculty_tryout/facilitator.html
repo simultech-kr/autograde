@@ -1,0 +1,30 @@
+<div id="debrief" hidden role="region" aria-labelledby="record-title">
+  <div class="row">
+    <h1 id="record-title" tabindex="-1">교수자 실습 점검</h1>
+    <button id="return-tour">미리보기로 돌아가기</button>
+  </div>
+  <p class="sub">Mac 앱의 <b>직접 해 보기</b>에서 진행한 덧셈 과제를 확인합니다. 이 화면은 모의 수업의 진행 기록이며 기관의 인수 승인은 별도로 진행합니다.</p>
+  <div class="load">
+    <div>
+      <h2>점검 기록 불러오기</h2>
+      <p>안내 창에서 <b>점검 기록 저장 (JSON)</b>을 누른 뒤 다운로드 폴더에서 이번 수업의 마지막 파일 한 개를 선택하세요.</p>
+      <small>선택한 파일은 이 화면에서만 읽습니다. 화면을 나가면 표시한 기록이 지워집니다.</small>
+    </div>
+    <input type="file" id="session-json" accept=".json,application/json" hidden>
+    <button id="read-session">JSON 파일 선택</button>
+  </div>
+  <p id="read-error" role="alert"></p>
+  <div class="summary-panel">
+    <div>
+      <p id="record-overview" class="kicker" role="status"></p>
+      <h2 id="priority"></h2>
+      <p id="followup"></p>
+    </div>
+    <p id="settlement-rule"></p>
+  </div>
+  <ol id="observations" aria-label="수업 점검 네 단계"></ol>
+  <div class="row" id="report-actions">
+    <button id="clear-session" hidden>기록 지우기</button>
+    <button id="print-session">점검 순서 인쇄</button>
+  </div>
+</div>

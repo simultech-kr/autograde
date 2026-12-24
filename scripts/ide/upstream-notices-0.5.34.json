@@ -1,0 +1,54 @@
+{
+  "@iconify-json/logos@1.2.11": {
+    "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+    "url": "https://raw.githubusercontent.com/gilbarbara/logos/42037415f0df19cd82b3853c18a967a81783f921/LICENSE.txt"
+  },
+  "@iconify-json/mdi@1.2.3": {
+    "sha256": "3bae6305bcaa6d10219b999f65c342034c2d40b1c0e8567fa08605e73ccba829",
+    "url": "https://raw.githubusercontent.com/Templarian/MaterialDesign/2424e748e0cc63ab7b9c095a099b9fe239b737c0/LICENSE"
+  },
+  "@microsoft/dev-tunnels-ssh-tcp@3.12.22": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/dev-tunnels-ssh/4f0fd6a4dd653801fae56743ad191cc75ae49f5b/LICENSE"
+  },
+  "@microsoft/dev-tunnels-ssh@3.12.22": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/dev-tunnels-ssh/4f0fd6a4dd653801fae56743ad191cc75ae49f5b/LICENSE"
+  },
+  "@vscode/l10n@0.0.11": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/vscode-l10n/4f1b70b34414fc8303503cd73e67dfd3135bda52/LICENSE"
+  },
+  "@vscode/l10n@0.0.18": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/vscode-l10n/fc7e3d79ddb91a2cc24a9730aad912026a43dbf2/LICENSE"
+  },
+  "@xterm/addon-serialize@0.15.0-beta.301": {
+    "sha256": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd",
+    "url": "https://raw.githubusercontent.com/xtermjs/xterm.js/c58ea3637f3968e0e6e79cd92cf9aace7ef89ee2/LICENSE"
+  },
+  "@xterm/headless@6.1.0-beta.303": {
+    "sha256": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd",
+    "url": "https://raw.githubusercontent.com/xtermjs/xterm.js/c58ea3637f3968e0e6e79cd92cf9aace7ef89ee2/LICENSE"
+  },
+  "antlr4@4.11.0": {
+    "sha256": "3db1fb3ee79a4b4f9918fc4d0f6133bf18a3cf787f126cd22f8aa9b862281c0c",
+    "url": "https://raw.githubusercontent.com/antlr/antlr4/67f63fa7f03326305cb0b0175784b08304787831/LICENSE.txt"
+  },
+  "boolbase@1.0.0": {
+    "sha256": "cdf4d87ae0a6c160227263bf4e39a0a10e30e89ae7256e0f7ac7bde0836552c6",
+    "url": "https://raw.githubusercontent.com/fb55/boolbase/be0bcd8a4e917a0a5895e95b523fbbed05a64871/LICENSE"
+  },
+  "format@0.2.2": {
+    "sha256": "0b2c94863590ca2aed327e89642b7e74b1608ec423bfec1d8f1beba2945fc4ba",
+    "url": "https://raw.githubusercontent.com/samsonjs/format/91b6bd78af9b061c90010b86d83caa051edeb1ea/License.md"
+  },
+  "load-yaml-file@0.2.0": {
+    "sha256": "94f7217bc2eb2207d5098444591991526ccbbca9f16beb59d4cfd6b75117a15a",
+    "url": "https://raw.githubusercontent.com/LinusU/load-yaml-file/c4e5e906567e68d7dbb282ba45300af39767377c/LICENSE"
+  },
+  "tr46@0.0.3": {
+    "sha256": "eeed1ca176eebad5c73870e233cfff03981fecd319c969475dfa3633036c336b",
+    "url": "https://raw.githubusercontent.com/jsdom/tr46/3a6f29721e7063b9ffd421e461a54beae6170001/LICENSE.md"
+  }
+}

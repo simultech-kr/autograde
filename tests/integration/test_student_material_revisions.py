@@ -50,7 +50,7 @@ def test_corrected_release_clones_unchanged_files_and_switches_only_at_publish(m
     env = material_http
     original = publish_material(env, filename="students.zip", batch=True,
                                 content=zip_bytes([("20260001.pdf", PDF), ("20260002.zip", ZIP)]))
-    first, second = student_login(env), student_login(env, key="20260002", password="234567")
+    first, second = student_login(env), student_login(env, key="20260002")
     assert_file(first.post(download_path(original)))
     assert_file(second.post(download_path(original)), content=ZIP,
                 content_type="application/zip", extension=".zip")
@@ -105,8 +105,8 @@ def test_corrected_release_can_remove_old_recipient_and_add_new_recipient(materi
     env = material_http
     original = publish_material(env, filename="students.zip", batch=True,
                                 content=zip_bytes([("20260001.pdf", PDF), ("20260002.pdf", OTHER_PDF)]))
-    removed = student_login(env, key="20260002", password="234567")
-    added = student_login(env, key="20260003", password="345678")
+    removed = student_login(env, key="20260002")
+    added = student_login(env, key="20260003")
     assert_file(removed.post(download_path(original)), content=OTHER_PDF)
     draft = corrected_draft(env, original)
     assert env.admin.post(remove_path(env, draft), revision=str(revision(env, draft)), confirm="yes")[0] == 303

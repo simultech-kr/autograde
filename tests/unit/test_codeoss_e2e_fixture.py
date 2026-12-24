@@ -29,16 +29,27 @@ def test_private_fixture_does_not_echo_passwords(tmp_path, monkeypatch):
     rendered = json.dumps(result)
     passwords = [student["password"] for student in credentials["students"]]
     assert len(set(passwords)) == 2
-    assert all(len(password) == 6 and password.isdigit() for password in passwords)
+    assert all(len(password) >= 8 for password in passwords)
     assert all(password not in rendered for password in passwords)
     assert stat.S_IMODE(root.stat().st_mode) == 0o700
-    for name in ("synthetic-credentials.json", "roster.csv", "student_roster.csv", "pilot.csv", "fixture.json"):
+    assert not (root / "roster.csv").exists()
+    assert not (root / "student_roster.csv").exists()
+    members = fixture.StudentRegistration(fixture.PlatformStateStore(fixture.AppPaths(root / "state").database))
+    fixture.initialize_web_roster(members.state)  # A second launch must accept the populated fixture.
+    assert members.eligibility(fixture.COURSE) == ["99000001", "99000002"]
+    for entry in credentials["students"]:
+        account = members.authenticate(entry["student_key"], entry["password"])
+        assert account["verified"] and account["student_id"] is not None
+        course, = [row for row in members.summary(account) if row["course_key"] == fixture.COURSE]
+        assert course["enrolled"] and course["request_status"] == "matched"
+    for name in ("synthetic-credentials.json", "pilot.csv", "fixture.json"):
         assert stat.S_IMODE((root / name).stat().st_mode) == 0o600
     config = (root / "pilot.csv").read_text()
     assert "data_root,state\n" in config and "listen,127.0.0.1\n" in config
-    assert "grading_runtime,pilot-local\n" in config
+    assert "grading_runtime,pilot-local\n" in config and "roster_bootstrap_mode,web\n" in config
+    assert "seed_pilot_courses,true\n" in config
     assert [call[:2] for call in calls] == [
-        ("init",), ("student", "import"), ("assignment", "bundle-add"),
+        ("init",), ("assignment", "bundle-add"),
         ("assignment", "bundle-check"), ("assignment", "bundle-ready"),
     ]
 

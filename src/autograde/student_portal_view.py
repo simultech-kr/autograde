@@ -118,50 +118,25 @@ def navigation(course, current, *, materials=False, exams=False):
 def role_landing(*, instructors=True):
     body = ('<p class="portal-intro">학생은 과제와 자료를 받고 제출 현황을 확인합니다. '
             '교수자는 수업을 구성하고 실습 진행과 평가를 관리합니다.</p><div class="portal-grid">'
-            '<section class="portal-card"><h2>학생 포털</h2><p>학번·비밀번호로 로그인하고 내 수업의 과제·자료·점수를 확인하세요. 기존 수업 계정은 별도 가입 없이 이용합니다.</p>'
+            '<section class="portal-card"><h2>학생 포털</h2><p>학번·비밀번호로 로그인하고 내 수업의 과제·자료·점수를 확인하세요.</p>'
             '<a href="/app/student">학생 포털 시작</a>'
-            '<details><summary>학생 포털이 열리지 않나요?</summary><a href="/student">기존 수업 로그인 이용</a></details></section>')
+            '<a href="/student/register">학생 회원가입</a></section>')
     if instructors:
         body += ('<section class="portal-card"><h2>교수자 포털</h2><p>수업과 학생 관리, 과제 등록, 실시간 교실, 제출·평가 확인</p>'
                  '<a href="/instructor">교수자 포털 시작</a></section>')
     return body + '</div><p class="portal-help">실습 코드는 Autograde IDE에서 작성하고 제출합니다. 웹에서 발급한 수령 코드로 IDE를 연결하세요.</p>'
 
 
-def course_chooser(courses, *, link_to_app=True):
-    body = (('<section class="portal-card"><h2>내 수업에서 시작하세요</h2>'
-            '<p>수업 비밀번호와 개인 비밀번호 모두 학생 포털에서 로그인할 수 있습니다.</p>'
-            '<a href="/app/student">학생 포털 열기</a></section>') if link_to_app else '')
-    body += ('<div class="portal-grid"><section class="portal-card"><h2>기존 회원 화면</h2>'
-            '<p>학번·비밀번호로 가입하고 수업을 선택하세요. 교수자의 명단과 학번이 일치하면 이용할 수 있습니다.</p>'
-            '<nav class="assignment-links"><a href="/student/register">회원가입</a><a href="/student/login">로그인</a>'
-            '<a href="/student/account">내 수강 교과목</a></nav></section></div>'
-            '<h2>기존 학생 · 수업 로그인</h2><p class="portal-intro">교수자에게 전용 비밀번호를 받은 학생은 수업을 선택하세요. '
-            '수업 로그인 후 회원 계정을 만들면 공통 비밀번호로 여러 수업을 이용할 수 있습니다.</p>')
-    if not courses:
-        return body + '<p class="portal-empty" role="status">현재 운영 중인 교과목이 없습니다. 교수자에게 수업 등록 여부를 확인하세요.</p>'
-    body += '<div class="portal-grid">'
-    for course, label in courses:
-        body += (f'<article class="portal-card"><h2>{escape(label)}</h2><p>과제 수령 · 제출 현황 · 배포 자료</p>'
-                 f'<a href="/courses/{escape(course, quote=True)}/portal">이 수업으로 이동</a></article>')
-    return body + '</div>'
-
-
-def claim_body(course_label, assignment, code, api_url, expires_at, course, *, member_csrf=None):
+def claim_body(course_label, assignment, code, api_url, expires_at, course, *, member_csrf):
     e = escape
-    if member_csrf is not None:
-        session_navigation = (
-            '<p class="portal-help">공통 회원 로그인은 코드 발급 후에도 유지됩니다. '
-            '로그인한 시점부터 최대 10분 동안 이용할 수 있으며, 공용 PC를 떠나기 전에 학생 웹에서도 로그아웃하세요.</p>'
-            f'<nav class="assignment-links"><a href="/courses/{e(course, quote=True)}/portal">내 수업으로 돌아가기</a>'
-            '<a href="/student/account">내 수강 교과목</a></nav>'
-            '<form method="post" action="/student/logout">'
-            f'<input type="hidden" name="csrf" value="{e(member_csrf, quote=True)}">'
-            '<button class="secondary">학생 웹 로그아웃</button></form>')
-    else:
-        session_navigation = (
-            '<p><small>공용 PC 보호를 위해 수업별 웹 로그인은 코드 발급 후 종료되었습니다. '
-            '새 코드는 학번과 전용 비밀번호로 다시 인증해야 합니다.</small></p>'
-            f'<p><a href="/courses/{e(course, quote=True)}">다시 인증하여 새 코드 받기</a></p>')
+    session_navigation = (
+        '<p class="portal-help">공통 회원 로그인은 코드 발급 후에도 유지됩니다. '
+        '로그인한 시점부터 최대 10분 동안 이용할 수 있으며, 공용 PC를 떠나기 전에 학생 웹에서도 로그아웃하세요.</p>'
+        f'<nav class="assignment-links"><a href="/courses/{e(course, quote=True)}/portal">내 수업으로 돌아가기</a>'
+        '<a href="/student/account">내 수강 교과목</a></nav>'
+        '<form method="post" action="/student/logout">'
+        f'<input type="hidden" name="csrf" value="{e(member_csrf, quote=True)}">'
+        '<button class="secondary">학생 웹 로그아웃</button></form>')
     return (
         f'<p>{e(course_label)} · <strong>{e(assignment.title)}</strong></p>'
         f'<p>{e(due_label(assignment.due_at))}</p>'

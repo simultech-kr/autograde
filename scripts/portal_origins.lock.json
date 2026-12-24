@@ -1,0 +1,98 @@
+{
+  "client.json": {
+    "url": "https://registry.npmjs.org/client-only/0.0.1",
+    "sha256": "8acb6bcedb32e69c38d9d6377e521ee757beb95161b7a6258fa38bf867b9588a"
+  },
+  "env-manifest": {
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/next-env/package.json",
+    "sha256": "8b8323fa2707c55e4feecea93d9c6ed3db84a606c6476a2e7abcd33ad34979f2"
+  },
+  "env.att": {
+    "url": "https://registry.npmjs.org/-/npm/v1/attestations/@next%2fenv@16.4.6",
+    "sha256": "e7b10477ede6bee9a86578d80705a46e2691e3585a7df5a57d68fe228c73d8a6"
+  },
+  "env.json": {
+    "url": "https://registry.npmjs.org/@next%2fenv/16.4.6",
+    "sha256": "c269d66abd3ae3345d7e0a220a178010eebf39b589a6b2abad03eb803636d2db"
+  },
+  "gpl3": {
+    "url": "https://raw.githubusercontent.com/emacs-mirror/emacs/6a299b3caceb2c73b932ba73849738faa8c5d975/COPYING",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  "lgpl3": {
+    "url": "https://www.gnu.org/licenses/lgpl-3.0.txt",
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  },
+  "libvips-license": {
+    "url": "https://raw.githubusercontent.com/libvips/libvips/24ad4d042940e6bf99a68871ba886ca8847c9c82/LICENSE",
+    "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+  },
+  "libvips-meson": {
+    "url": "https://raw.githubusercontent.com/libvips/libvips/24ad4d042940e6bf99a68871ba886ca8847c9c82/meson.build",
+    "sha256": "c02723656fa21bb69104d371b3d4cc34d7550f081a67a2bc33287f8394131d5f"
+  },
+  "next-license": {
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/license.md",
+    "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+  },
+  "next.att": {
+    "url": "https://registry.npmjs.org/-/npm/v1/attestations/next@16.4.6",
+    "sha256": "5ade78e1c5694e06f63eadf7de3b49d483d4fd6ff6dd5da86f46ee3be9cc3bbe"
+  },
+  "next.json": {
+    "url": "https://registry.npmjs.org/next/16.4.6",
+    "sha256": "4c04cab06e7f3f565aaa35cfe7dab699c066aa3ea434ae309880afcbd3dc4564"
+  },
+  "nsgif-copying": {
+    "url": "https://raw.githubusercontent.com/libvips/libvips/24ad4d042940e6bf99a68871ba886ca8847c9c82/libvips/foreign/libnsgif/COPYING",
+    "sha256": "1469b759cf18e43c6e1b4ff892307d3962cbbb337ac497620d6690a219fad10c"
+  },
+  "swc-manifest": {
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/crates/next-napi-bindings/npm/darwin-arm64/package.json",
+    "sha256": "73f06fffe5d11526eca89683a589313f089fe3e0a64cf9cf39b5132bd5dd9de1"
+  },
+  "swc.att": {
+    "url": "https://registry.npmjs.org/-/npm/v1/attestations/@next%2fswc-darwin-arm64@16.4.6",
+    "sha256": "6d252442d1c16a01bcdbd59af4c9eef097b90c53023c4bcf60d9796e5c16e369"
+  },
+  "swc.json": {
+    "url": "https://registry.npmjs.org/@next%2fswc-darwin-arm64/16.4.6",
+    "sha256": "fedb0a4ca230c9279abbb4c3e37a65dd089839641e33eba1e05edb85b6dacb61"
+  },
+  "sx-authors": {
+    "url": "https://raw.githubusercontent.com/lddubeau/saxes/211fa0ebec9b628affc09219199639887174bfc3/AUTHORS",
+    "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+  },
+  "sx-license": {
+    "url": "https://raw.githubusercontent.com/lddubeau/saxes/211fa0ebec9b628affc09219199639887174bfc3/LICENSE",
+    "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+  },
+  "sx-manifest": {
+    "url": "https://raw.githubusercontent.com/lddubeau/saxes/211fa0ebec9b628affc09219199639887174bfc3/package.json",
+    "sha256": "b2206ba4678ba63836ddc85c6425ac4207f0d92b23fd96e059814742f97fdf3a"
+  },
+  "sx-readme": {
+    "url": "https://raw.githubusercontent.com/lddubeau/saxes/211fa0ebec9b628affc09219199639887174bfc3/README.md",
+    "sha256": "ade6061f7c778cdd868d9b0f711530e4c1ec1f33767222ce33bb05e295bf6f0c"
+  },
+  "sx.json": {
+    "url": "https://registry.npmjs.org/saxes/6.0.0",
+    "sha256": "49e633171169d15e096b3a85f976a723bfcd25f97d2d63915901e0990b0e8c42"
+  },
+  "vips-notices": {
+    "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/THIRD-PARTY-NOTICES.md",
+    "sha256": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+  },
+  "vips-versions": {
+    "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/versions.properties",
+    "sha256": "c0ad634f7c2ac8994f831dd0bcb5c60043db7ba4ddd9cc2dbc3703b15f4ec7e5"
+  },
+  "vips.att": {
+    "url": "https://registry.npmjs.org/-/npm/v1/attestations/@img%2fsharp-libvips-darwin-arm64@1.3.4",
+    "sha256": "5e550624158068056c81d049483f7ac23c63323c2624fa7fb0ce67b3fe50f1f9"
+  },
+  "vips.json": {
+    "url": "https://registry.npmjs.org/@img%2fsharp-libvips-darwin-arm64/1.3.4",
+    "sha256": "37386f3a91996d622deb24fec04bd1d18d76e414855ece2b7e86b83b22e0395b"
+  }
+}

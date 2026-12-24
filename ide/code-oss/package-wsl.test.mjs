@@ -101,12 +101,27 @@ test('manifest fixes shared mode and uses only relative installed paths', t => {
 test('assembled payload is self-contained and excludes nonallowlisted source data', t => {
   const f = fixture(t), target = assembleWslPackage(f.options);
   for (const name of ['bin/autograde-ide', 'runtime/bin/node', 'runtime/LICENSE', 'autograde/wsl-launcher.mjs',
+    'autograde/check-python.mjs', 'autograde/local-practice-assets.mjs',
     'autograde/shared-session.mjs', 'autograde/learning-profile.mjs', 'autograde/runtime-settings.json',
     'editor/app/out/main.js', 'editor/app/LICENSE.txt', 'editor/electron/locales/ko.pak', 'wsl-package.json']) assert.ok(fs.existsSync(path.join(target, name)), name);
   for (const name of ['editor/app/.git', 'editor/app/.env', 'editor/app/student_roster.csv']) assert.equal(fs.existsSync(path.join(target, name)), false);
   assert.equal(fs.statSync(path.join(target, 'bin/autograde-ide')).mode & 0o777, 0o755);
   assert.equal(fs.readFileSync(path.join(target, 'runtime/LICENSE'), 'utf8'), 'Node license');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(target, 'wsl-package.json'))), f.options.manifest);
+});
+
+test('a relocated WSL Python check uses Linux Node and Electron, not the Windows shortcut', async t => {
+  const f = fixture(t), target = assembleWslPackage(f.options);
+  const moved = path.join(f.root, 'WSL Python 실습');
+  fs.renameSync(target, moved);
+  const probe = await import(pathToFileURL(path.join(moved, 'autograde/check-python.mjs')));
+  const payload = probe.inspect(moved, 'linux', 'x64');
+  assert.equal(payload.runtime, path.join(moved, 'runtime/bin/node'));
+  assert.equal(payload.executable, path.join(moved, 'editor/electron/autograde-ide'));
+  assert.throws(() => probe.inspect(moved, 'win32', 'x64'));
+  fs.unlinkSync(payload.executable);
+  fs.symlinkSync(f.options.node, payload.executable);
+  assert.throws(() => probe.inspect(moved, 'linux', 'x64'), /package/);
 });
 
 test('package copying does not grant setuid/root privileges to Chromium helpers', t => {
@@ -164,7 +179,8 @@ test('real tar archive retains executable modes, links, licenses and the manifes
   assert.equal(result.sha256, fileSha256(archive));
   assert.equal(fs.readFileSync(`${archive}.sha256`, 'utf8'), `${result.sha256}  payload.tar.gz\n`);
   const extracted = path.join(f.root, 'extracted'); fs.mkdirSync(extracted);
-  execFileSync('tar', ['-xzf', archive, '-C', extracted]);
+  // Inspect the modes recorded by this test's own packager, independent of umask.
+  execFileSync('tar', ['-xpzf', archive, '-C', extracted]);
   const copied = path.join(extracted, path.basename(target));
   assert.equal(fs.statSync(path.join(copied, 'bin/autograde-ide')).mode & 0o777, 0o755);
   assert.equal(fs.readFileSync(path.join(copied, 'runtime/LICENSE'), 'utf8'), 'Node license');

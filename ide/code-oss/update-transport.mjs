@@ -102,7 +102,7 @@ function validateFeed(envelope, context, feedUrl) {
   return {feed, release, artifactUrl};
 }
 /** Decompress only content bytes; file names, modes and links cannot be supplied by the stream. */
-export async function unpackUpdate(artifact, payload, release, {signal} = {}) {
+export async function unpackUpdate(artifact, payload, release, {signal, context} = {}) {
   const totalExpected = validateUpdateInventory(release); realDirectory(path.dirname(path.resolve(payload)));
   fs.mkdirSync(payload, {mode: 0o700});
   const directories = release.files.filter(item => item.type === 'directory').sort((a, b) => a.path.split('/').length - b.path.split('/').length || a.path.localeCompare(b.path));
@@ -142,7 +142,7 @@ export async function unpackUpdate(artifact, payload, release, {signal} = {}) {
     }
     if (index !== files.length || total !== totalExpected) fail('Truncated update payload');
     for (const item of release.files.filter(item => item.type === 'link')) fs.symlinkSync(item.target, path.join(payload, item.path));
-    verifyPayload(payload, release);
+    verifyPayload(payload, release, context);
   } finally {
     signal?.removeEventListener('abort', abort); source.destroy(); gunzip.destroy();
     if (fd !== undefined) fs.closeSync(fd);
@@ -173,7 +173,7 @@ export async function downloadRelease({feedUrl, context, destination, signal, re
     await pipeline(response, meter, fs.createWriteStream(archive, {flags: 'wx', mode: 0o600}), {signal: combined});
     if (size !== feed.artifact.size || hash.digest('hex') !== feed.artifact.sha256) fail('Update artifact digest mismatch');
     report({event: 'update-verifying', releaseId: release.releaseId});
-    await unpackUpdate(archive, payload, release, {signal: combined});
+    await unpackUpdate(archive, payload, release, {signal: combined, context});
     fs.unlinkSync(archive);
     return {releaseEnvelope: feed.releaseEnvelope, approvalEnvelope: feed.approvalEnvelope, payload, feedDigest: digest(canonical(envelope))};
   } catch (error) { fs.rmSync(destination, {recursive: true, force: true}); throw error; }
@@ -193,7 +193,7 @@ export async function publishUpdate({payload, releaseEnvelope, approvalEnvelope,
   const release = authorize(releaseEnvelope, approvalEnvelope, context), unpackedSize = validateUpdateInventory(release);
   payload = path.resolve(payload); output = path.resolve(output);
   if (within(payload, output)) fail('Update publication must be outside the payload');
-  verifyPayload(payload, release); realDirectory(output);
+  verifyPayload(payload, release, context); realDirectory(output);
   const temporary = path.join(output, `.update-${randomUUID()}.tmp`), feedTemporary = path.join(output, `.feed-${randomUUID()}.tmp`);
   try {
     let size = 0; const hash = createHash('sha256');
@@ -202,7 +202,7 @@ export async function publishUpdate({payload, releaseEnvelope, approvalEnvelope,
       hash.update(chunk); callback(null, chunk);
     }});
     await pipeline(Readable.from(contentBytes(payload, release)), createGzip({level: 6}), meter, fs.createWriteStream(temporary, {flags: 'wx', mode: 0o644}));
-    verifyPayload(payload, release);
+    verifyPayload(payload, release, context);
     const sha256 = hash.digest('hex'), name = `${sha256}.agupdate.gz`, artifact = path.join(output, name);
     const feed = signDocument({kind: 'autograde.ide-update.v1', format: UPDATE_FORMAT, releaseEnvelope, approvalEnvelope,
       artifact: {path: name, sha256, size, unpackedSize}}, institutionKey, keyId);

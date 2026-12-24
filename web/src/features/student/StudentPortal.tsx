@@ -28,7 +28,12 @@ const studentMenu = [["home", "내 수업"], ["catalog", "수강 선택"], ["acc
 const courseMenu = [["course", "실습 과제"], ["materials", "학습 자료"], ["scores", "내 점수"]] as const;
 
 
-type Auth = "login" | "register" | "reset";
+const authScreens = {
+  login: {title: "학생 로그인", guide: "학번과 개인 비밀번호로 로그인하세요. 처음 이용한다면 회원가입을 선택하세요."},
+  register: {title: "학생 회원가입", guide: "학번과 개인 비밀번호로 가입한 뒤 수강할 수업을 선택하세요."},
+  reset: {title: "회원 비밀번호 재설정", guide: "관리자에게 받은 재설정 코드로 새 비밀번호를 설정하세요."},
+};
+type Auth = keyof typeof authScreens;
 const errorText = (error: unknown) => error instanceof Error ? error.message : "요청을 처리하지 못했습니다. 다시 시도하세요.";
 
 // Keep the live region outside the busy form so assistive technology hears
@@ -152,8 +157,7 @@ export function StudentPortal() {
   const student = boot?.student, linkedCourse = boot?.courses.find(item => item.course_key === selectedCourse);
   const guestLogin = Boolean(boot && !student && auth === "login");
   const currentCourse = student?.verified && linkedCourse?.enrolled ? linkedCourse : undefined;
-  const linkedEnrollment = assignmentTarget && !currentCourse && boot?.auth_method !== "course" ? linkedCourse : undefined;
-  const courseLogin = boot?.auth_method === "course";
+  const linkedEnrollment = assignmentTarget && !currentCourse ? linkedCourse : undefined;
   const enrolled = (boot?.courses || []).filter(item => item.status !== "available" || item.enrolled);
   const serverNow = now + clockOffset;
   const remaining = remainingSeconds(boot?.expires_at || null, serverNow);
@@ -233,7 +237,6 @@ export function StudentPortal() {
   function route(next: View, key = "", assignment: string | null = null) {
     setClaimFailure(null); setWebReceipt(null); setDeadlineIssue(null);
     setHistoryEntry(entry => entry + 1);
-    if (courseLogin && next === "catalog") next = "home";
     claimVersion.current.next(); claimController.current?.abort(); setIssuingAssignment(null); setView(next); setClaim(null); setCopyStatus(""); setNotice(""); setError("");
     const target = next === "course" || next === "scores" ? assignment : null;
     setAssignmentTarget(target);
@@ -320,7 +323,7 @@ export function StudentPortal() {
     const lost = lostRenewal.current;
     lostRenewal.current = null;
     const expired = lost && Math.max(Date.now() + lost.clockOffset, next.server_time ? at : 0) >= lost.expiresAt;
-    const sessionContext = next.authenticated ? `${next.auth_method || "member"}:${next.csrf}` : "";
+    const sessionContext = next.authenticated ? next.csrf : "";
     if (expired || !canResumePrivate(currentIdentity.current, next, selectedCourseRef.current, at)
         || currentSession.current && currentSession.current !== sessionContext) {
       discardPrivate();
@@ -337,7 +340,6 @@ export function StudentPortal() {
     currentIdentity.current = next.student?.student_key || null;
     setClockOffset(next.server_time ? Date.parse(next.server_time) - Date.now() : 0);
     setNow(Date.now()); setBoot(next);
-    if (next.auth_method === "course") setView(previous => previous === "catalog" ? "home" : previous);
   }, [discardPrivate, practiceDrafts]);
   const refreshAccount = useCallback(async (checkLogin = false) => {
     // Every caller, including navigation buttons, must wait for a submitted POST.
@@ -365,7 +367,7 @@ export function StudentPortal() {
     setPrivacyMode("checking");
     if (resumeBarrier.current.request()) void refreshAccount();
   };
-  const home = useLearningHome({session:student ? `${student.student_key}:${boot?.auth_method}:${boot?.csrf}` : "", studentKey:student?.student_key || "",
+  const home = useLearningHome({session:student ? `${student.student_key}:${boot?.csrf}` : "", studentKey:student?.student_key || "",
     courseKeys:enrolled.filter(course=>course.enrolled).map(course=>course.course_key), enabled:view === "home" && Boolean(student?.verified) && privacy === "visible" && !busy,
     onDenied:() => { discardPrivate(); setError("실습 정보를 확인할 수 없습니다. 로그인 상태를 다시 확인해 주세요."); setPrivacyMode("blocked"); }});
   function finishMutation() {
@@ -403,9 +405,7 @@ export function StudentPortal() {
       } else {
         setSelectedCourse("");
         const requested = params.get("view") || "";
-        if (requested === "catalog" && currentSession.current.startsWith("course:")) {
-          setView("home"); window.history.replaceState(null, "", "/app/student");
-        } else setView(["catalog", "account", "scores", "materials", "privacy"].includes(requested) ? requested as View : "home");
+        setView(["catalog", "account", "scores", "materials", "privacy"].includes(requested) ? requested as View : "home");
       }
     }
     function shield() {
@@ -568,7 +568,7 @@ export function StudentPortal() {
         {student_key: studentKey, password, csrf: boot.csrf}, controller.signal));
       if (!current()) return null;
       const at = next.server_time ? Date.parse(next.server_time) : Date.now() + clockOffset;
-      if (!next.csrf || next.csrf === boot.csrf || (next.auth_method ?? "member") !== (boot.auth_method ?? "member") ||
+      if (!next.csrf || next.csrf === boot.csrf ||
           selectedCourseRef.current !== selectedCourse || !canResumePrivate(studentKey, next, selectedCourse, at)) {
         feedbackDenied();
         return null;
@@ -604,7 +604,7 @@ export function StudentPortal() {
       try {
         const next = parseBootstrap(await studentRequest("/student/api/bootstrap", undefined, controller.signal));
         if (!current()) return null;
-        if (next.csrf === boot.csrf && (next.auth_method ?? "member") === (boot.auth_method ?? "member") &&
+        if (next.csrf === boot.csrf &&
             canResumePrivate(studentKey, next, selectedCourse, next.server_time ? Date.parse(next.server_time) : Date.now() + clockOffset)) {
           if (error instanceof StudentApiError && error.status === 403) return "비밀번호를 확인하고 다시 입력하세요.";
           if (error instanceof StudentApiError && error.status === 429) return "잠시 후 다시 시도하세요. 시간이 부족하면 main.py를 저장하세요.";
@@ -728,7 +728,7 @@ export function StudentPortal() {
     const outcome = await copyHandoffValue(kind === "code" ? claim.code : claim.api_url, navigator.clipboard);
     if (claimRef.current?.code === expected) setCopyStatus(outcome === "copied" ? `${label}를 복사했습니다. Autograde IDE에 붙여넣으세요.` : `자동 복사가 허용되지 않았습니다. 아래 ${label}를 선택해 직접 복사하세요.`);
   }
-  const title = !student ? auth === "register" ? "학생 회원가입" : auth === "reset" ? "회원 비밀번호 재설정" : "학생 로그인" : view === "catalog" ? "수강할 수업 선택" : view === "account" ? "내 계정" : view === "privacy" ? "정보 활용 설정" : isCourseView ? currentCourse?.name || currentCourse?.code || "수업 확인" : "내 수업";
+  const title = !student ? authScreens[auth].title : view === "catalog" ? "수강할 수업 선택" : view === "account" ? "내 계정" : view === "privacy" ? "정보 활용 설정" : isCourseView ? currentCourse?.name || currentCourse?.code || "수업 확인" : "내 수업";
   const enrolledCourses = enrolled.filter(item => item.enrolled);
   const courseLabels = courseLocationLabels(enrolledCourses);
   const homeDrafts = view === "home" && student?.verified && privacy === "visible"
@@ -762,7 +762,7 @@ export function StudentPortal() {
       autograde<span>학생 포털</span>
     </PortalLink><div className={s.headerActions}><button className={s.quiet} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? "어두운 테마" : "밝은 테마"}</button>{student && <><span className={s.identity}>{student.student_key}</span><button className={s.quiet} disabled={busy} onClick={() => void endSession()}>로그아웃</button></>}</div></header>
     {student && <nav className={s.nav} aria-label="학생 메뉴">
-      {studentMenu.filter(([key]) => !courseLogin || key !== "catalog").map(([key, label]) => <PortalLink
+      {studentMenu.map(([key, label]) => <PortalLink
         key={key} href={studentAddress(key)} onFollow={() => route(key)}
         aria-current={view === key ? "page" : key === "home" && isCourseView ? "location" : undefined}>{label}</PortalLink>)}
       <span className={s.session}>{Math.floor(remaining / 60)}분 {String(remaining % 60).padStart(2, "0")}초 후 로그인 종료</span>
@@ -773,7 +773,7 @@ export function StudentPortal() {
     <main className={`${s.main} ${isCourseView ? s.courseMain : ""}`} id="main" tabIndex={-1}>
       <PortalLocation ancestors={ancestors} current={locationTitle}
         backLabel={courseParent ? "이 수업의 실습 과제로 돌아가기" : student && view !== "home" ? "내 수업 목록으로 돌아가기" : "포털 안내로 돌아가기"} />
-      <div className={s.heading}><div><h1 ref={heading} tabIndex={-1} aria-label={currentCourse && tabTitle ? `${currentLabel} · ${tabTitle}` : undefined}>{title}</h1>{view !== "home" || !student ? <p>{student ? isCourseView && currentCourse ? `${currentCourse.code} · ${courseMeta(currentCourse)}` : view === "privacy" ? "수업을 더 좋게 만드는 연구에 참여할지, 수업별로 편하게 선택하세요." : "계정과 수강 정보를 확인하고 수업을 준비하세요." : "학번과 수업 비밀번호 또는 개인 비밀번호로 로그인하세요. 기존 수업 계정은 별도 가입 없이 이용합니다."}</p> : null}</div>{student && view !== "privacy" && view !== "home" && !isCourseView && <button className={s.secondary} disabled={busy || loading} onClick={() => isCourseView ? void refreshCourse() : void refreshAccount()}>상태 새로고침</button>}</div>
+      <div className={s.heading}><div><h1 ref={heading} tabIndex={-1} aria-label={currentCourse && tabTitle ? `${currentLabel} · ${tabTitle}` : undefined}>{title}</h1>{view !== "home" || !student ? <p>{student ? isCourseView && currentCourse ? `${currentCourse.code} · ${courseMeta(currentCourse)}` : view === "privacy" ? "수업을 더 좋게 만드는 연구에 참여할지, 수업별로 편하게 선택하세요." : "계정과 수강 정보를 확인하고 수업을 준비하세요." : authScreens[auth].guide}</p> : null}</div>{student && view !== "privacy" && view !== "home" && !isCourseView && <button className={s.secondary} disabled={busy || loading} onClick={() => isCourseView ? void refreshCourse() : void refreshAccount()}>상태 새로고침</button>}</div>
       {notice && <div className={s.notice} role="status">{notice}<button aria-label="알림 닫기" onClick={() => setNotice("")}>×</button></div>}
       {error && <div className={s.error} role="alert"><p>{error}</p>{!boot && <button className={s.secondary} onClick={() => void refreshAccount()}>다시 연결</button>}{boot && <button className={s.quiet} disabled={busy || loading} onClick={() => void refreshAccount(guestLogin)}>{guestLogin ? "로그인 상태 확인" : "로그인·수강 상태 다시 확인"}</button>}</div>}
       {student && remaining > 0 && remaining <= 60 && <p className={s.warning} role="status">곧 로그인이 종료됩니다. 종료되면 다시 로그인해야 합니다. 수령 코드는 화면에서 지워집니다.</p>}
@@ -824,28 +824,28 @@ export function StudentPortal() {
           {auth === "reset" && <label>관리자가 제공한 재설정 코드<input name="token" autoComplete="off" maxLength={256} disabled={busy || loading} required /></label>}
           <label>{auth === "reset" ? "새 회원 비밀번호" : auth === "register" ? "회원 비밀번호" : "비밀번호"}
             <input ref={guestLogin ? loginPassword : undefined} name={auth === "reset" ? "new_password" : "password"} type="password" autoComplete="off"
-              minLength={auth === "login" ? 6 : 8} maxLength={128} disabled={busy || loading} required />
+              minLength={8} maxLength={128} disabled={busy || loading} required />
           </label>
           {auth === "reset" && <label>새 회원 비밀번호 확인<input name="confirm_password" type="password" autoComplete="off" minLength={8} maxLength={128} disabled={busy || loading} required /></label>}
-          <p className={s.muted}>{auth === "login" ? "교수자가 준 수업 비밀번호(6자리 포함) 또는 설정한 개인 비밀번호를 입력하세요." : "새 비밀번호는 8~128자로 설정하세요."} 공용 PC에 비밀번호를 저장하지 마세요.</p>
+          <p className={s.muted}>비밀번호는 8~128자입니다. 공용 PC에 비밀번호를 저장하지 마세요.</p>
           <button className={s.primary} disabled={busy || loading}>{guestLogin && (busy || loading) ? "로그인 확인 중…" : busy ? "처리 중…" : auth === "register" ? "가입하고 수업 선택" : auth === "reset" ? "비밀번호 재설정" : "로그인"}</button>
         </form>
         {guestLogin && <LoginProgress sending={busy} checking={loading} />}
-      </section><aside className={s.guide}><h2>수업 계정으로 바로 시작</h2><ol><li>교수자가 등록한 학번과 수업 비밀번호로 로그인합니다. 별도 회원가입은 필요하지 않습니다.</li><li>{assignmentTarget === null ? "내 수업에서 분반과 과제를 선택하세요." :
+      </section><aside className={s.guide}><h2>처음 수업을 시작할 때</h2><ol><li>학번과 개인 비밀번호로 회원가입하고 수강할 수업을 신청하세요.</li><li>교수자에게 받은 활성화 코드로 본인 확인을 마치고 수강 명단과 학번이 일치하면 수업을 이용할 수 있습니다.</li><li>{assignmentTarget === null ? "내 수업에서 분반과 과제를 선택하세요." :
           !assignmentTarget || !selectedCourse ? "과제 링크의 수업과 과제를 확인하세요. 전체 링크를 다시 열거나 로그인 후 수업을 직접 선택하세요." :
           view === "scores" ? "로그인 후 해당 수업의 수강 상태를 확인하고 링크의 과제 결과를 엽니다." :
           "로그인 후 링크의 과제가 열립니다. 과제명과 분반을 확인하세요."}</li>
           <li>‘브라우저에서 실습’이 보이면 설치 없이 코드를 작성하고 예제를 실행할 수 있습니다. 점수를 받으려면 ‘제출 전 확인하기’를 거쳐 공식 제출하세요.</li>
           <li>‘웹에서 공식 제출’이 있는 Python 과제는 수령 코드 없이 .py 파일을 제출할 수 있습니다. IDE에서 실습하려면 과제에서 수령 코드를 발급해 Autograde IDE에 입력하세요.</li>
-          <li>제출 후 ‘내 점수’에서 채점 결과를 확인하세요.</li></ol><p>이미 개인 비밀번호를 설정했다면 개인 비밀번호로 로그인하세요. 이전 수업 비밀번호로 개인 계정에 로그인할 수 없습니다.</p><p>아직 수업 계정이 없다면 회원가입 후 수업 선택과 본인 확인을 진행하세요. 비밀번호를 잊었다면 교수자에게 문의하세요.</p></aside></div>}
-      {student && !courseLogin && !student.verified && <div className={s.warning}><strong>계정 활성화가 필요합니다.</strong><p>수강할 수업을 신청한 뒤 교수자에게 본인 확인을 받으세요. 명단에 학번이 있어도 활성화 전에는 과제·자료를 열 수 없습니다.</p>{linkedEnrollment
+          <li>제출 후 ‘내 점수’에서 채점 결과를 확인하세요.</li></ol><p>비밀번호를 잊었다면 관리자에게 재설정 코드를 받아 ‘비밀번호 분실’에서 새 비밀번호를 설정하세요.</p></aside></div>}
+      {student && !student.verified && <div className={s.warning}><strong>계정 활성화가 필요합니다.</strong><p>수강할 수업을 신청한 뒤 교수자에게 본인 확인을 받으세요. 명단에 학번이 있어도 활성화 전에는 과제·자료를 열 수 없습니다.</p>{linkedEnrollment
         ? <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />
         : <button className={s.secondary} onClick={() => route("account")}>활성화 코드 입력</button>}</div>}
-      {student && view === "home" && <StudentHome key={`${boot.csrf}:${historyEntry}`} navigationScope={boot.navigation_scope} courses={enrolled} verified={student.verified} busy={busy} courseLogin={courseLogin} home={home.data} homeLoading={home.loading} homeError={home.error} refreshHome={home.refresh} now={serverNow} navigate={route} refresh={() => void refreshAccount()} withdraw={key => void action("withdraw", {course_key: key})} />}
-      {student && !courseLogin && view === "catalog" && <StudentCourseCatalog courses={boot.courses} verified={student.verified}
+      {student && view === "home" && <StudentHome key={`${boot.csrf}:${historyEntry}`} navigationScope={boot.navigation_scope} courses={enrolled} verified={student.verified} busy={busy} home={home.data} homeLoading={home.loading} homeError={home.error} refreshHome={home.refresh} now={serverNow} navigate={route} refresh={() => void refreshAccount()} withdraw={key => void action("withdraw", {course_key: key})} />}
+      {student && view === "catalog" && <StudentCourseCatalog courses={boot.courses} verified={student.verified}
         search={search} onSearch={setSearch} selected={selected} onSelect={setSelected} busy={busy}
         onEnroll={keys => void action("enroll", {course_keys: JSON.stringify(keys)}, () => route("home"))} />}
-      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{courseLogin ? "수업 계정 · 수강 확인 완료" : student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!courseLogin && !student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>{courseLogin ? "현재 수업 비밀번호로 확인된 수업만 이용할 수 있습니다. 별도 가입 없이 과제·자료·점수를 확인하세요." : "활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다."}</p></section><section className={s.panel}><h2>{courseLogin ? "개인 비밀번호 설정" : "회원 비밀번호 변경"}</h2>{courseLogin && <p>원하면 본인만 아는 비밀번호로 바꿀 수 있습니다. 새 비밀번호는 수강 중인 수업에서 함께 사용합니다.</p>}<PasswordChangeForm key={boot.csrf} busy={busy} courseLogin={courseLogin} change={fields => action("password", fields)} /></section></div>}
+      {student && view === "account" && <div className={s.grid}><section className={s.panel}><h2>계정 정보</h2><dl><dt>학번</dt><dd>{student.student_key}</dd><dt>계정 상태</dt><dd>{student.verified ? "활성화 완료" : "교수자 본인 확인 필요"}</dd><dt>웹 로그인 만료</dt><dd>{timeText(boot.expires_at)} KST</dd></dl>{!student.verified && <ActivationForm key={boot.csrf} busy={busy} activate={token => action("activate", {token})} />}<p className={s.muted}>활성화 코드는 IDE에 입력하는 과제 수령 코드와 다릅니다.</p></section><section className={s.panel}><h2>회원 비밀번호 변경</h2><PasswordChangeForm key={boot.csrf} busy={busy} change={fields => action("password", fields)} /></section></div>}
       {student && isCourseView && <>
         <div className={s.courseContext}>
           {(enrolledCourses.length > 1 || !currentCourse && assignmentTarget !== null && enrolledCourses.length > 0) &&
@@ -871,8 +871,8 @@ export function StudentPortal() {
         {!currentCourse && !linkedEnrollment && <div className={s.empty}>
           <h2>{assignmentTarget !== null && !selectedCourse ? "과제 링크의 수업을 확인해 주세요" : "이 수업을 아직 이용할 수 없습니다."}</h2>
           <p>{assignmentTarget !== null && enrolledCourses.length ? "위에서 수강 중인 분반을 선택하면 해당 과제를 다시 확인합니다." :
-            courseLogin ? "이 수업의 비밀번호로 다시 로그인하거나 교수자에게 수강 상태를 확인하세요." : "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p>
-          <button className={s.secondary} onClick={() => route(courseLogin ? "home" : "catalog")}>{courseLogin ? "내 수업 확인" : "수강 상태 확인"}</button>
+            "수강 선택과 계정 활성화, 교수자 명단 연결 상태를 확인하세요."}</p>
+          <button className={s.secondary} onClick={() => route("catalog")}>수강 상태 확인</button>
         </div>}
         {deadlineIssue && currentCourse && view === "course" &&
           <section className={s.warning} role="alert" data-testid="web-deadline-issue">

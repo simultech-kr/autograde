@@ -14,6 +14,7 @@ import * as path from "node:path";
 import { gunzip, gzip } from "node:zlib";
 
 import * as tar from "tar-stream";
+import { isPythonDownloadCopy } from "./pythonSubmission";
 
 export const MAX_STARTER_ARCHIVE_BYTES = 25 * 1024 * 1024;
 export const MAX_STARTER_EXPANDED_BYTES = 100 * 1024 * 1024;
@@ -55,6 +56,8 @@ export interface SubmissionBundle {
   readonly sourceBytes: number;
   /** Paths from the same immutable capture, never a second directory listing. */
   readonly filePaths?: readonly string[];
+  /** Local preflight only. The archive and its manifest never contain these names. */
+  readonly excludedPythonDownloads?: number;
 }
 
 export interface ExtractedStarter {
@@ -92,7 +95,10 @@ interface ClaimedPath {
  * Builds a byte-for-byte deterministic tar.gz from regular workspace files.
  * The server remains responsible for independently validating every entry.
  */
-export async function createSubmissionBundle(workspaceRoot: string): Promise<SubmissionBundle> {
+export async function createSubmissionBundle(
+  workspaceRoot: string,
+  options: { readonly excludePythonDownloads?: boolean } = {},
+): Promise<SubmissionBundle> {
   const root = path.resolve(workspaceRoot);
   const rootStat = await lstat(root).catch(() => undefined);
   if (!rootStat?.isDirectory() || rootStat.isSymbolicLink()) {
@@ -103,12 +109,13 @@ export async function createSubmissionBundle(workspaceRoot: string): Promise<Sub
   const files: BundleFile[] = [];
   const directories: string[] = [];
   let sourceBytes = 0;
+  let excludedPythonDownloads = 0;
   await collectWorkspaceFiles(root, "", claims, files, directories, (size) => {
     sourceBytes += size;
     if (sourceBytes > MAX_SUBMISSION_BYTES) {
       throw new Error(`제출 파일의 전체 크기는 ${formatMiB(MAX_SUBMISSION_BYTES)} 이하여야 합니다.`);
     }
-  });
+  }, options.excludePythonDownloads ? () => { excludedPythonDownloads++; } : undefined);
   files.sort((left, right) => compareUtf8(left.relativePath, right.relativePath));
   directories.sort(compareUtf8);
   const manifest = createManifest("submission", directories, files);
@@ -150,6 +157,7 @@ export async function createSubmissionBundle(workspaceRoot: string): Promise<Sub
     fileCount: files.length,
     sourceBytes,
     filePaths: files.map(file => file.relativePath),
+    ...(excludedPythonDownloads ? { excludedPythonDownloads } : {}),
   };
 }
 
@@ -319,6 +327,7 @@ async function collectWorkspaceFiles(
   files: BundleFile[],
   directories: string[],
   addSize: (size: number) => void,
+  onPythonDownload?: () => void,
 ): Promise<void> {
   const directory = relativeDirectory ? resolveBelow(root, relativeDirectory) : root;
   const directoryStat = await lstat(directory);
@@ -368,6 +377,12 @@ async function collectWorkspaceFiles(
     }
     if (!before.isFile()) {
       throw new Error(`일반 파일이 아닌 항목은 제출할 수 없습니다: ${relativePath}`);
+    }
+    // Only formal Python submissions opt in. Count and skip before reading
+    // contents, in the very same traversal used to create the reviewed bytes.
+    if (onPythonDownload && isPythonDownloadCopy(relativePath)) {
+      onPythonDownload();
+      continue;
     }
     if (before.size > MAX_BUNDLE_FILE_BYTES) {
       throw new Error(`${relativePath} 파일은 ${formatMiB(MAX_BUNDLE_FILE_BYTES)} 이하여야 합니다.`);

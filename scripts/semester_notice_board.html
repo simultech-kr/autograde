@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';base-uri 'none';form-action 'none';script-src 'sha256-@SCRIPT@';style-src 'sha256-@STYLE@'">
+<title>Autograde Class · IDE 고지 검토</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f6;--panel:#fff;--ink:#142d35;--muted:#49626a;--accent:#006856;--soft:#e0f4ed;--line:#d6e2df;--field:#aabdbb;--gold:#804813;--warning:#fff1da}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a20;--panel:#172831;--ink:#f2f7f8;--muted:#b3c8ce;--accent:#83e5c4;--soft:#183e37;--line:#36505b;--field:#67848e;--gold:#ffd89e;--warning:#453522}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.04em;line-height:1.3}
+h2{font-size:21px;letter-spacing:-.02em}
+h3{font-size:15px;margin:19px 0 4px}
+small,.muted{font-size:14px;color:var(--muted)}
+a{font-weight:650;color:var(--accent);text-underline-offset:4px}
+button,input,select{font:inherit;min-height:42px;background:var(--panel);color:inherit;border:1px solid var(--field);border-radius:8px;padding:8px 13px;min-width:0}
+button,select{cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:disabled{cursor:default;opacity:.5}
+button:enabled:hover,a:hover{color:var(--accent);background:var(--soft)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap,main{width:min(1140px,93%);margin:auto}
+.line,.tools{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.line{justify-content:space-between}
+header .wrap{min-height:64px;padding-block:12px}
+.brand{font-weight:750;font-size:19px;letter-spacing:-.02em}
+.brand span,.detail{color:var(--accent)}
+.flag,.tag{font-size:13px;font-weight:650;padding:4px 9px;border-radius:6px;display:inline-block}
+.flag{background:var(--warning);color:var(--gold)}
+.tag{background:var(--soft);color:var(--accent)}
+.intro{margin:26px 0 18px}
+.intro p{margin-top:5px;color:var(--muted)}
+#review{padding:9px 0}
+.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.overview button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 9px;text-align:left;border-color:var(--line);padding:12px 18px;border-radius:12px;font-size:16px}
+.overview strong{font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:2}
+.overview small{font-weight:400;font-size:13px}
+.overview [aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.panel,dialog{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel{padding:19px 20px 10px;margin-top:18px}
+.filters{display:grid;grid-template-columns:minmax(180px,2fr) minmax(145px,1fr) minmax(145px,1.15fr) auto;align-items:end;gap:14px}
+label{font-size:14px;font-weight:600;min-width:0}
+input,select{display:block;width:100%;font-size:15px;font-weight:400;margin-top:5px}
+input::placeholder{color:var(--muted)}
+.actions{margin:14px 0 10px}
+.tools{gap:8px}
+#result{font-weight:650}
+#download{background:#006856;color:white;border-color:#006856}
+#download:hover:enabled{background:#004e40}
+table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+th,td{padding:13px;border-bottom:1px solid var(--line)}
+thead th{color:var(--muted);font-size:13px;background:var(--bg);padding-block:10px}
+thead th:first-child{width:12%}
+thead th:nth-child(2){width:34%}
+thead th:last-child{width:14%;text-align:right}
+tbody tr:last-child>*{border-bottom:0}
+tbody tr:hover{background:var(--bg)}
+tbody th{font-size:15px}
+tbody small{font-size:13px;display:block;font-weight:400}
+td:last-child{text-align:right}
+td p{font-size:14px;margin-top:4px}
+td strong{display:block;font-size:15px}
+code{display:block;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.short{color:var(--muted);margin-top:3px;font-size:12px;user-select:text}
+.detail{white-space:nowrap;border-color:var(--line)}
+#empty{text-align:center;color:var(--muted);padding:28px 0}
+footer{padding:14px 0 32px}
+dialog{color:inherit;padding:0;width:min(680px,94vw);max-height:88dvh}
+dialog::backdrop{background:#08191eb3}
+body:has(dialog[open]){overflow:hidden}
+.dialogHead,.dialogNav{background:var(--panel);padding:12px 22px;position:sticky;z-index:1}
+.dialogHead{top:0;border-bottom:1px solid var(--line)}
+.dialogNav{bottom:0;border-top:1px solid var(--line)}
+.dialogBody{padding:18px 22px}
+#location{color:var(--muted);margin-top:4px}
+.follow{padding:13px 16px;margin:15px 0;border-radius:9px;background:var(--soft)}
+.follow h3{margin:0 0 3px;color:var(--accent)}
+#evidence{padding:0;list-style:none}
+#evidence li{margin-top:12px;background:var(--bg);border-radius:9px;padding:12px 15px}
+#evidence a{padding:5px 0}
+.path{margin:4px 0 9px}
+.hash{font-size:12px}
+#paper,[hidden]{display:none!important}
+@media(max-width:900px){
+ .overview button{padding:11px 14px}
+ .overview small{display:none}
+ .overview strong{grid-row:1}
+ .filters{grid-template-columns:1fr 1fr auto}
+ .filters label:first-child{grid-column:1/-1}
+ thead th:last-child{width:17%}
+ th,td{padding:10px 8px}
+}
+@media(max-width:720px){
+ header .wrap{min-height:54px;gap:5px 12px}
+ .intro{margin:19px 0 12px;gap:3px}
+ .brand{font-size:17px}
+ .overview{gap:7px}
+ .overview button{display:flex;align-items:start;flex-direction:column;padding:10px;font-size:14px}
+ .overview strong{font-size:23px}
+ .panel{padding:14px;margin-top:12px}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #reset{grid-column:1/-1}
+ input,select{font-size:16px;padding:8px}
+ .actions{margin:12px 0}
+ .tools{flex-wrap:wrap}
+ table,tbody{display:block}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 8px;padding:15px 0;border-top:1px solid var(--line)}
+ tbody th,td{padding:0;border:0;grid-column:1/-1}
+ tbody th{grid-column:1;align-self:center}
+ tbody small{display:inline;margin-left:7px}
+ td:last-child{grid-column:2;grid-row:1}
+ .dialogHead,.dialogNav,.dialogBody{padding:12px 15px}
+ .dialogNav{gap:6px}
+ .dialogNav button{padding-inline:10px}
+ #evidence li{padding:12px}
+}
+@media(max-width:380px){
+ .overview button{padding:8px 5px;font-size:13px;align-items:center}
+ .panel{padding:12px}
+ .tools{width:100%}
+ .tools button{flex:1;padding-inline:6px}
+}
+@page{margin:15mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:white;color:black;font-size:10pt}
+ header,main,dialog,dialog::backdrop{display:none!important}
+ body:has(dialog[open]){overflow:visible}
+ #paper{display:block!important}
+ #paper article{break-inside:avoid;border-top:1px solid #aaa;padding:12px 0}
+ #paper h1{font-size:18pt}
+ #paper h2{font-size:12pt}
+ #paper p{margin:4px 0}
+ #paper code{font-size:8pt}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand">Autograde <span>Class</span></div>
+<div class="line"><small id="release"></small><span class="flag">내부 평가용 · 출시 승인 전</span></div>
+</div></header>
+<main>
+<div class="intro line">
+<div><h1>IDE 고지 검토</h1><p>설치 위치별로 확인할 사항과 근거 파일을 대조하세요.</p></div>
+<a id="review" href="review/REVIEW.html" target="_blank" rel="noopener noreferrer">전체 구성요소 검토 열기 ↗</a>
+</div>
+<noscript>이 목록은 JavaScript를 켠 브라우저에서 열어 주세요.</noscript>
+<div class="overview" role="group" aria-label="검토 범위 바로 선택">
+<button id="all" aria-pressed="true"><span>전체 항목</span><strong id="totalCount"></strong><small>검토가 필요한 구성요소와 경로</small></button>
+<button id="priority" aria-pressed="false"><span>우선 검토</span><strong id="priorityCount"></strong><small>설치본과 고지 내용 대조</small></button>
+<button id="unassigned" aria-pressed="false"><span>미연결 경로</span><strong id="unassignedCount"></strong><small>고지가 적용되는 구성요소 확인</small></button>
+</div>
+<section class="panel" aria-label="검토 목록">
+<div class="filters" role="search">
+<label>항목 검색<input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="번호, 구성요소, 경로, SHA-256"></label>
+<label>검토 범위<select id="group"><option value="">전체 항목</option><option>우선 검토</option><option>미연결 경로</option></select></label>
+<label>사유<select id="category"><option value="">모든 사유</option></select></label>
+<button id="reset">필터 초기화</button>
+</div>
+<div class="actions line">
+<span id="result" role="status"></span>
+<div class="tools"><button id="print">목록 인쇄</button><button id="download">JSON 받기</button></div>
+</div>
+<table aria-label="확인할 항목">
+<thead><tr><th scope="col">번호 · 범위</th><th scope="col">대상 · 설치 위치</th><th scope="col">사유 · 후속 조치</th><th scope="col">근거 확인</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="empty" hidden>일치하는 항목이 없습니다. 검색어를 줄이거나 필터를 초기화하세요.</p>
+</section>
+<footer class="muted">인쇄와 JSON에는 현재 목록의 근거 경로와 SHA-256이 포함됩니다. 검색 조건은 저장하지 않습니다. 이 목록으로 재배포가 승인되지는 않습니다.</footer>
+</main>
+<dialog id="details" aria-labelledby="itemTitle">
+<div class="dialogHead line"><b id="itemMeta"></b><button id="close" autofocus>닫기</button></div>
+<div class="dialogBody">
+<h2 id="itemTitle" tabindex="-1"></h2>
+<code id="location"></code>
+<h3>확인한 내용</h3><p id="finding"></p>
+<div class="follow"><h3>후속 조치</h3><p id="action"></p></div>
+<h3 id="evidenceTitle">근거 파일</h3>
+<p class="muted">고지와 추가 근거는 새 탭에서 열립니다. IDE 파일은 설치본에서 경로와 SHA-256을 대조하세요.</p>
+<ul id="evidence" aria-labelledby="evidenceTitle"></ul>
+</div>
+<div class="dialogNav line"><button id="prev">이전 항목</button><small id="position" role="status"></small><button id="next">다음 항목</button></div>
+</dialog>
+<div id="paper"></div>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("data").textContent);
+const query = byId("query"), group = byId("group"), category = byId("category");
+const dialog = byId("details"), rows = byId("rows");
+const scopes = [["all", ""], ["priority", "우선 검토"], ["unassigned", "미연결 경로"]];
+const normalize = text => text.normalize("NFC").toLowerCase();
+const catalog = data.rows.map(row => ({
+  row, text: normalize([row.id, row.group, row.name, row.location, row.category, row.finding, row.action,
+    ...row.evidence.flatMap(file => [file.source, file.path, file.sha256])].join(" "))
+}));
+let visible = [], current = 0;
+function node(tag, text, css) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (css) item.className = css;
+  return item;
+}
+function shortPath(path) {
+  const parts = path.split("/");
+  return parts.length > 5 ? "…/" + parts.slice(-5).join("/") : path;
+}
+function proofLink(file) {
+  let path;
+  if (file.source === "review") {
+    path = "review/" + file.path.replace(/^review\//, "");
+    if (!path.startsWith("review/notices/")) return null;
+  } else if (file.source === "supplement" && file.path.startsWith("evidence/")) {
+    path = file.path;
+  } else return null;
+  if (!/^[a-zA-Z0-9_+./-]+\.(txt|json)$/.test(path) || path.split("/").some(s => !s || s === "." || s === "..")) return null;
+  const a = node("a", "원문 열기 ↗");
+  a.setAttribute("href", path);
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+function sourceLabel(file) {
+  if (file.source === "supplement") return "추가 근거";
+  return file.source === "review" ? "검토 자료" : "IDE 설치본";
+}
+function show(index) {
+  current = index;
+  const row = visible[index];
+  byId("itemMeta").textContent = [row.id, row.group, row.category].join(" · ");
+  for (const [id, text] of [["itemTitle", row.name], ["location", row.location], ["finding", row.finding], ["action", row.action]]) {
+    byId(id).textContent = text;
+  }
+  const evidence = byId("evidence");
+  evidence.replaceChildren();
+  for (const file of row.evidence) {
+    const li = node("li", ""), head = node("div", "", "line");
+    head.append(node("b", sourceLabel(file)));
+    const link = proofLink(file);
+    if (link) head.append(link);
+    li.append(head, node("code", file.path, "path"), node("small", "SHA-256"), node("code", file.sha256, "hash"));
+    evidence.append(li);
+  }
+  if (!row.evidence.length) evidence.append(node("li", "연결된 파일이 없습니다. 설치 위치를 수동으로 확인하세요."));
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === visible.length - 1;
+  byId("position").textContent = (index + 1) + " / " + visible.length;
+  if (!dialog.open) dialog.showModal();
+  else byId("itemTitle").focus({preventScroll:true});
+  dialog.scrollTop = 0;
+}
+function render() {
+  const terms = normalize(query.value).trim().split(/\s+/);
+  visible = catalog.filter(({row, text}) => (!group.value || row.group === group.value) &&
+    (!category.value || row.category === category.value) && terms.every(term => text.includes(term))).map(({row}) => row);
+  for (const [id, scope] of scopes) byId(id).setAttribute("aria-pressed", String(group.value === scope));
+  byId("result").textContent = data.total + "개 중 " + visible.length + "개 표시";
+  byId("empty").hidden = visible.length !== 0;
+  byId("print").disabled = byId("download").disabled = !visible.length;
+  rows.replaceChildren();
+  visible.forEach((row, index) => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = row.id;
+    const number = node("th", row.id), target = node("td", ""), follow = node("td", ""), more = node("td", "");
+    number.scope = "row";
+    number.append(node("small", row.group));
+    const location = node("code", shortPath(row.location), "short");
+    location.title = row.location;
+    target.append(node("strong", row.name), location);
+    follow.append(node("span", row.category, "tag"), node("p", row.action));
+    const button = node("button", "상세 보기", "detail");
+    button.setAttribute("aria-label", row.id + " " + row.name + " 상세 보기");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.onclick = () => show(index);
+    more.append(button);
+    tr.append(number, target, follow, more);
+    rows.append(tr);
+  });
+}
+function printRecords() {
+  const paper = byId("paper");
+  paper.replaceChildren(node("h1", "Autograde Class · IDE 고지 검토"),
+    node("p", data.release + " · 내부 평가용 · 출시 승인 전 · " + byId("result").textContent));
+  for (const row of visible) {
+    const article = node("article", "");
+    article.append(node("h2", row.id + " · " + row.name), node("code", row.location),
+      node("p", [row.group, row.category, row.finding].join(" · ")), node("p", "후속 조치　" + row.action));
+    for (const file of row.evidence) {
+      article.append(node("code", sourceLabel(file) + " · " + file.path), node("code", "SHA-256 " + file.sha256));
+    }
+    paper.append(article);
+  }
+}
+byId("download").onclick = () => {
+  const record = {release:data.release, production_approved:false, total:data.total, filtered:visible.length, rows:visible};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2) + "\n"], {type:"application/json;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Autograde-IDE-Review-" + data.release + "-" + visible.length + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+byId("print").onclick = () => window.print();
+window.addEventListener("beforeprint", printRecords);
+window.addEventListener("afterprint", () => byId("paper").replaceChildren());
+byId("close").onclick = () => dialog.close();
+byId("prev").onclick = () => show(current - 1);
+byId("next").onclick = () => show(current + 1);
+byId("reset").onclick = () => {query.value = group.value = category.value = ""; render(); query.focus();};
+for (const [id, scope] of scopes) byId(id).onclick = () => {group.value = scope; render();};
+for (const field of [query, group, category]) field.oninput = render;
+for (const name of new Set(data.rows.map(row => row.category))) category.add(new Option(name, name));
+byId("release").textContent = "기관 검토 · " + data.release;
+for (const key of ["total", "priority", "unassigned"]) byId(key + "Count").textContent = data[key];
+render();
+</script>
+</body>
+</html>

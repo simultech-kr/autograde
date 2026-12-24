@@ -122,13 +122,26 @@ test('a supplied standalone launcher must still validate even when the native bu
   assert.throws(() => verifyReports(input, expected), /same Autograde revision and extension version/);
 });
 
-test('a Linux candidate requires a successful practice run in the packaged editor', t => {
-  const input = fixture(t);
-  editReport(input, 'linux-x64', report => {
-    report.checks.find(check => check.name === 'linux-packaged-local-python').result = 'failed';
+for (const [target, kind] of [['linux-x64', 'linux'], ['linux-x64', 'wsl'], ['windows-x64', 'windows']]) {
+  test(`a candidate requires its own successful ${kind} Python practice check`, t => {
+    const name = kind + '-packaged-local-python';
+    for (const standalone of [true, false]) {
+      const input = fixture(t, standalone);
+      editReport(input, target, report => {
+        report.checks.find(check => check.name === name).result = 'failed';
+      });
+      assert.throws(() => verifyReports(input, expected), new RegExp('Missing required build check: ' + name));
+      if (kind !== 'linux') {
+        editReport(input, target, report => report.checks.push({name, result:'passed'}));
+        assert.throws(() => verifyReports(input, expected), new RegExp('Duplicate Python check: ' + name));
+      }
+      editReport(input, target, report => {
+        report.checks = report.checks.filter(check => check.name !== name);
+      });
+      assert.throws(() => verifyReports(input, expected), new RegExp('Missing required build check: ' + name));
+    }
   });
-  assert.throws(() => verifyReports(input, expected), /Missing required build check: linux-packaged-local-python/);
-});
+}
 
 test('pairing rejects version skew or missing policy compilation', t => {
   const input = fixture(t);

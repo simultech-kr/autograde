@@ -189,9 +189,9 @@ def test_testcase_recovery_and_student_password_not_reflected(setup):
     assert 'checked' in fields['test_0_public']
     assert assignments.get_draft('come2201',draft['draft_id'])['revision']==1
     response = browser.post(BASE+'/students',student_key='',name='Name retained',password='private-test-password')
-    assert response.status==400 and 'Name retained' in response.body
+    assert response.status==400 and 'Name retained' not in response.body
     assert 'private-test-password' not in response.body
-    assert Fields(response.body).inputs['password']['value']==''
+    assert 'password' not in Fields(response.body).inputs
 
 
 def test_published_validation_and_internal_jobs_not_duplicated(setup, tmp_path):

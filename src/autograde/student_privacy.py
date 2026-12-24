@@ -124,34 +124,13 @@ class StudentPrivacy:
                       AND c.status='active' ORDER BY c.name,c.course_key''', (account['student_id'], student_key)).fetchall()
                 now = utc_iso()
                 for row in rows:
-                    if row['course_key'] not in allowed_courses or row['locked_until'] and row['locked_until'] > now:
+                    if (row['course_key'] not in allowed_courses
+                            or not hmac.compare_digest(row['password_hash'], password_hash)
+                            or row['locked_until'] and row['locked_until'] > now):
                         continue
                     credential = SimpleNamespace(**dict(row))
                     course = self._authenticate(db, credential, member_verifier)
                     consents.append({**self._read(db, credential), **course})
-            return {'student_key': student_key, 'policy': dict(POLICY), 'consents': consents}
-
-    def overview_for_credentials(self, student_key, credentials, *, allowed_courses):
-        """Read only the course identities proved by this browser login.
-
-        A course-backed session has no student_accounts row. Its imported
-        verifiers are rechecked in the same snapshot as the returned choices;
-        an enrollment sharing the student's number is not additional proof.
-        """
-        if not credentials or len(credentials) > 20:
-            raise PlatformAccessDenied('수강 또는 인증 상태가 변경되었습니다.')
-        with self.state._connection() as db:
-            db.execute('BEGIN')
-            consents, seen = [], set()
-            for credential in credentials:
-                if credential.student_key != student_key or credential.course_key in seen:
-                    raise PlatformAccessDenied('수강 또는 인증 상태가 변경되었습니다.')
-                seen.add(credential.course_key)
-                course = self._authenticate(db, credential)
-                if credential.course_key not in allowed_courses:
-                    continue
-                consents.append({**self._read(db, credential), **course})
-            consents.sort(key=lambda row: (row['course_name'], row['course_key']))
             return {'student_key': student_key, 'policy': dict(POLICY), 'consents': consents}
 
     def record(self, credential, *, decision, policy_version, revision, member_verifier=None):

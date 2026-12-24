@@ -106,6 +106,67 @@ test("ordinary pending commands suppress duplicates and never disclose command e
   execute = async () => undefined; view.dispose();
 });
 
+test("Python import rechecks folder, environment and busy state and delegates no file or submission arguments", async () => {
+  const assignment = {id:"a", title:"Python", deliveryMode:"bundle", environmentPackage:"python-3.12"};
+  const opened = {...ready, assignment, hasAssignmentFolder:true, localPracticeAvailable:true};
+  let state: LearningHomeState = opened;
+  const view = new LearningHomeView(() => state);
+  view.show();
+  const start = calls.length;
+  await handler({...action("importPython"), arguments:["main.py"]});
+  for (const change of [{hasAssignmentFolder:false}, {assignment:{...assignment, environmentPackage:"c"}}]) {
+    const stale = action("importPython");
+    state = {...opened, ...change};
+    await handler(stale);
+    assert.doesNotMatch(panel.webview.html, /data-action="importPython"/);
+    state = opened;
+    view.refreshConnection();
+    assert.match(panel.webview.html, /data-action="importPython"/);
+    await handler(stale);
+  }
+  state = {...opened, busy:true};
+  await handler(action("importPython"));
+  assert.equal(calls.length, start);
+  state = opened;
+  await handler(action("importPython"));
+  assert.deepEqual(calls.slice(start), [["autograde.importPython"]]);
+  view.dispose();
+});
+
+test("trust management never grants permission and the visible home follows an explicit grant", async () => {
+  let state: LearningHomeState = {...ready, authenticated:false, sharedSession:true, trusted:false};
+  const start = calls.length;
+  let claims = 0;
+  const view = new LearningHomeView(() => state, {...noCallbacks, claim:async () => {claims++;}});
+  view.show("claim");
+  await handler(form("claim", "before-grant"));
+  assert.equal(claims, 0);
+  await handler({...action("manageTrust"), arguments:[true]});
+  await handler(action("workbench.trust.manage"));
+  assert.equal(calls.length, start);
+  await handler(action("manageTrust"));
+  assert.deepEqual(calls.slice(start), [["workbench.trust.manage"]]);
+  // Closing the native editor without granting trust must leave the form locked.
+  panel.visible = false; changeView({webviewPanel:panel});
+  panel.visible = true; changeView({webviewPanel:panel});
+  assert.match(panel.webview.html, /id="claim-code"[^>]* disabled/);
+  const stale = form("claim", "stale-document");
+  await handler(action("manageTrust"));
+  panel.visible = false; changeView({webviewPanel:panel});
+  state = {...state,trusted:true};
+  view.refresh();
+  panel.visible = true; changeView({webviewPanel:panel});
+  assert.doesNotMatch(panel.webview.html, /data-action="manageTrust"|id="claim-code"[^>]* disabled/);
+  assert.match(panel.webview.html, /data-action="claim" class="primary"/);
+  await handler(stale);
+  await handler(action("manageTrust"));
+  assert.equal(calls.length, start + 2);
+  assert.equal(claims, 0);
+  await handler(form("claim", "new-code"));
+  assert.equal(claims, 1);
+  view.dispose();
+});
+
 test("claim and address actions focus inline fields without invoking commands or quick input", async () => {
   const view = new LearningHomeView(() => ready, noCallbacks); view.show("claim");
   assert.match(panel.webview.html, /data-initial-form="claim"/);
@@ -233,6 +294,49 @@ test("inline failures survive periodic refresh, reveal no raw secrets and distin
 const discovered = {id: "school-1", displayName: "학교 · 실습실", apiUrl: "https://other.example.test", portalUrl: "https://portal.example.test"};
 const discoverySelection = (id = discovered.id) => ({type: "learningDiscoverySelect", nonce: nonce(), id});
 
+test("visible home receives health updates without resetting a code or reusing another server's panel", async () => {
+  let state: LearningHomeState = {...ready, authenticated:false, serverConnection:"checking"};
+  const view = new LearningHomeView(() => state, noCallbacks);
+  view.show();
+  const document = panel.webview.html;
+  const key = nonce();
+  const start = posted.length;
+  await handler({type:"learningReady", nonce:"stale"});
+  await handler({type:"learningReady", nonce:key, value:"secret"});
+  assert.equal(posted.length, start);
+  await handler({type:"learningReady", nonce:key});
+  assert.equal(posted.at(-1)?.label, "채점 서버 확인 중");
+  await handler({type:"learningEdit", nonce:key, dirty:true});
+  for (const serverConnection of ["connected", "disconnected"] as const) {
+    state = {...state, serverConnection};
+    view.refreshConnection();
+    assert.equal(panel.webview.html, document);
+    assert.deepEqual(posted.at(-1), {type:"learningConnection", nonce:key,
+      label: serverConnection === "connected" ? "채점 서버 연결됨" : "채점 서버 연결 실패",
+      disconnected:serverConnection === "disconnected"});
+  }
+  state = {...state, serviceBaseUrl:"https://other.example.test", serverConnection:"checking"};
+  view.refreshConnection();
+  assert.notEqual(nonce(), key);
+  assert.match(panel.webview.html, /채점 서버 확인 중/);
+  panel.visible=false; changeView({webviewPanel:panel});
+  view.refreshConnection();
+  assert.equal(posted.length, start+3);
+  view.dispose();
+});
+
+test("manual searches show the server list even when the configured address is valid", () => {
+  const view = new LearningHomeView(() => ready);
+  view.show(undefined, {discoveryOpen:true});
+  assert.match(panel.webview.html, /id="server-discovery" class="settings" open/);
+  view.refresh();
+  assert.match(panel.webview.html, /id="server-discovery" class="settings" open/);
+  view.show("claim");
+  assert.match(panel.webview.html, /id="server-discovery" class="settings">/);
+  assert.match(panel.webview.html, /id="switch-assignment" open/);
+  view.dispose();
+});
+
 test("discovery search and selection invoke inline callbacks without forwarding endpoints or commands", async () => {
   let state: LearningHomeState = {...ready, authenticated: false, discovery: {status: "idle", servers: []}};
   let searches = 0;
@@ -245,6 +349,7 @@ test("discovery search and selection invoke inline callbacks without forwarding 
   const count = calls.length;
   await handler(action("discoverServer"));
   assert.equal(searches, 1);
+  assert.match(panel.webview.html, /id="server-discovery" class="settings" open/);
   assert.match(panel.webview.html, /학교 · 실습실/);
   await handler(discoverySelection());
   assert.deepEqual(selections, ["school-1"]);
@@ -275,6 +380,23 @@ test("discovery rejects unknown IDs, stale documents, endpoint injection and bus
   assert.equal(selections, 1);
   state = {...state, discovery: {status: "complete", servers: [discovered, discovered]}}; view.refresh();
   await handler(discoverySelection()); assert.equal(selections, 1);
+  view.dispose();
+});
+
+test("a local rehearsal rejects discovery actions and stale selections even after a server was shown", async () => {
+  let state: LearningHomeState = {...ready, authenticated: false, discoveryEnabled: true,
+    discovery: {status: "complete", servers: [discovered]}};
+  let invoked = 0;
+  const view = new LearningHomeView(() => state, {...noCallbacks,
+    discoverServers: async () => {invoked++;}, selectDiscoveredServer: async () => {invoked++;}});
+  view.show(undefined, {discoveryOpen: true});
+  assert.match(panel.webview.html, /id="server-discovery"/);
+  state = {...state, discoveryEnabled: false};
+  view.refresh();
+  assert.doesNotMatch(panel.webview.html, /id="server-discovery"/);
+  await handler(action("discoverServer"));
+  await handler(discoverySelection());
+  assert.equal(invoked, 0);
   view.dispose();
 });
 

@@ -102,7 +102,8 @@ export class AssignmentsTreeProvider implements vscode.TreeDataProvider<Assignme
     if (assignment.latestSubmission) {
       const submission = assignment.latestSubmission;
       const score = publicSubmissionScore(submission);
-      details.push(new DetailTreeItem("이번 공식 제출", score ? `${submissionLabel(submission.state)} · ${score}` : submissionLabel(submission.state), "history"));
+      const label = submissionLabel(submission.state, submission.gradingInterrupted);
+      details.push(new DetailTreeItem("이번 공식 제출", score ? `${label} · ${score}` : label, "history"));
       details.push(new DetailTreeItem("접수번호", submission.id, "symbol-key"));
       if (submission.receivedAt) details.push(new DetailTreeItem("접수 시각", submissionTime(submission.receivedAt), "clock"));
       const best = submission.previousBest;
@@ -123,7 +124,7 @@ export class AssignmentsTreeProvider implements vscode.TreeDataProvider<Assignme
 function describeAssignment(assignment: Assignment): string | undefined {
   const submission = assignment.latestSubmission;
   if (submission) {
-    return publicSubmissionScore(submission) ?? submissionLabel(submission.state);
+    return publicSubmissionScore(submission) ?? submissionLabel(submission.state, submission.gradingInterrupted);
   }
   return "공식 제출 전";
 }

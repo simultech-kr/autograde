@@ -61,12 +61,16 @@ const {chromium} = require(modulePath);
     assert.match(await page.locator('[data-case-total]').innerText(), /배점을 확인/); checks++;
     await page.locator('[name=test_0_weight]').fill('');
     assert.match(await page.locator('[data-case-total]').innerText(), /배점을 확인/); checks++;
-    // Another dirty form must not be silently discarded on an upload submit.
-    page.once('dialog', dialog => dialog.dismiss());
-    const cancelled = await page.locator('form:has(input[type=file])').first().evaluate(form =>
-      !form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true})));
-    assert.equal(cancelled, true);
-    assert.match(await page.locator('form:has(input[type=file])').first().locator('[data-save-status]').innerText(), /저장을 취소했습니다.*서버로 전송되지/); checks++;
+    // A grading bundle would replace the unsaved cases. Even a confirmed ZIP
+    // must not trigger a POST or discard either input while they are dirty.
+    const grading = page.locator('form[action$="/grading-template"]');
+    await grading.locator('input[type=file]').setInputFiles({name:'grading-private.zip', mimeType:'application/zip', buffer:Buffer.from('synthetic')});
+    await grading.locator('[name=grading_confirm]').check();
+    await grading.locator('button[type=submit]').click();
+    assert.match(await grading.locator('[data-save-status]').innerText(), /테스트·배점에 미저장 변경.*선택한 ZIP은 유지/);
+    assert.match(await grading.locator('input[type=file]').inputValue(), /grading-private\.zip$/);
+    assert.equal(await page.locator('[name=test_0_weight]').inputValue(), '');
+    assert.equal(await unload(), true); checks++;
     for (let i = 1; i < 50; i++) await page.locator('[data-case-add]').click();
     assert.equal(await active().count(), 50);
     assert.equal(await page.locator('[data-case-add]').isDisabled(), true);

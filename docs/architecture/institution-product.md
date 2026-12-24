@@ -4,7 +4,7 @@
 
 기관마다 전용 서버·SQLite·자료 폴더·운영 권한을 두고 같은 코드에서 승인된 릴리스를 설치하는
 형태를 우선한다. 교수자는 웹에서 수업·과제·자료·평가를 관리하고, 학생은 기관이 배포한
-Autograde IDE에서 C/C++ 실습·수령·제출·결과 확인을 수행한다. 대상 클라이언트는 macOS native,
+Autograde IDE에서 C/C++ 또는 Python 실습·수령·제출·결과 확인을 수행한다. 대상 클라이언트는 macOS native,
 **Windows native 기본**, Linux native이며 **Windows WSL2/WSLg는 선택 구성**이다.
 빌드에서는 WSL 지원 파일을 항상 만든다. Windows 일반·빠른 빌드 패키지에는 WSL 실행기와
 설치 도구를 포함하고, Linux x64 빌드에서는 별도 WSL 실행 패키지를 함께 생성한다. 기관의
@@ -20,6 +20,8 @@ WSL2·WSLg·Linux 배포판을 빌드나 IDE 실행 과정에서 자동으로 �
 제품으로 확인할 수 있는 경계를 만들고, SES/서명 plugin은 아래 후속 단계에서 연결한다.
 
 ## 현재 구현 범위
+
+- [Python 기관 구성](../../config/products/institution.python.example.json)은 `languages: ["python"]`, `python_package: "python-3.12"`를 사용한다. Python 단독 수업의 Windows 기본 도구는 `bundled-python`이며 MSVC를 요구하지 않는다. C/C++와 Python을 모두 제공할 때에는 C/C++ 도구 요건도 유지한다. Python을 포함하면 교수자 웹, 격리 채점, 안정판 IDE 확장 0.5.25 이상이 필요하다. [임시 수업으로 확인하기](../operations/python-class-demo.md)
 
 - [제품 정의 예제](../../config/products/institution.example.json): 기관·릴리스 식별자, 웹/API origin,
   저장소 참조, 실행 조합, C17/C++17 범위, 세 OS 계열의 IDE 산출물·시험 상태, 출시 gate.
@@ -67,6 +69,7 @@ WSL2·WSLg·Linux 배포판을 빌드나 IDE 실행 과정에서 자동으로 �
 | `checks.artifacts` | `--check-artifacts` 선택 시 산출물 해시와 참조 파일 존재 확인 |
 | `checked_files` | 파일 검사 성공 시 실제 해시 확인한 artifact 수와 확인한 근거 참조 수; 예제는 둘 다 0 |
 | `checks.pilot_alignment` | `--pilot-config` 선택 시 기존 설정과의 일치 확인 |
+| `http_server` | 제품 정의에 지정한 HTTP 서버. 실제 서비스 실행 여부는 설치 점검에서 확인 |
 | `windows_environment` | 기본 Windows native, 명시적으로 선택한 WSL2, 네이티브 배포 요구사항 |
 | `runtime_config_changed` | 항상 `false`; 설치·활성화 명령이 아님 |
 | `evidence_verified` | 항상 `false`; 시험 기록 내용·서명·승인을 판정하는 기능은 아직 없음 |
@@ -92,8 +95,8 @@ WSL2·WSLg·Linux 배포판을 빌드나 IDE 실행 과정에서 자동으로 �
 | `release` | 정확한 릴리스 `id`, `draft`/`reviewed`, 검토 기록 상대 경로 또는 `null` |
 | `origins` | 서로 다른 canonical HTTPS `web`·`api`; path, 끝 `/`, query, fragment, userinfo, wildcard, 기본 `:443` 표기 거부 |
 | `storage` | `engine=sqlite`, `data_root_ref=pilot-config:data_root`, `isolation=dedicated-per-institution` |
-| `runtime` | 현재 구현된 `trusted-pilot`/`isolated-staging`, 채점기, 교수자 웹 여부, `http_server=builtin-pilot` |
-| `teaching_scope` | `languages=["c", "cpp"]`, `c17`, `c++17`; 승인된 도구 이미지나 현장 설치를 의미하지 않음 |
+| `runtime` | `trusted-pilot` 또는 `isolated-staging`, 채점기, 교수자 웹 여부, HTTP 서버(`builtin-pilot` 또는 `uvicorn-asgi`) |
+| `teaching_scope` | C17·C++17, Python 3.12 또는 두 범위의 조합. Python 전용은 `languages=["python"]`, `python_package=python-3.12` |
 | `windows_environment` | `default=windows-native`, `optional=[]` 또는 `["windows-wsl2"]`, 아래 고정 네이티브 요구사항 |
 | `clients` | Mac·Windows·Linux native 필수, 선택한 WSL2만 추가; 대상×`x64`/`arm64` 조합당 한 개, 총 3~8개 |
 | `release_gates` | 아래 9개 gate 각각 `pending` 또는 `evidence-recorded`와 상대 근거 파일 참조 |
@@ -104,18 +107,22 @@ WSL2·WSLg·Linux 배포판을 빌드나 IDE 실행 과정에서 자동으로 �
 
 저장소 경로를 JSON에 복제하거나 환경변수로 주입하지 않는다. `--pilot-config` 검사는 기존
 `load_pilot_config`를 재사용해 CSV의 전용 data root 경계와 경로 규칙을 확인한다. 포털의 웹/API
-주소, 채점 방식, 교수자 웹 설정과 `external_access_mode=disabled`도 프로필과 대조한다.
+주소, 채점 방식, HTTP 서버, 교수자 웹 설정, 출제 언어와 `external_access_mode=disabled`도 프로필과 대조한다.
 DB를 열거나 파일 쓰기·chmod·마이그레이션을 수행하지 않는다. 라이브 서비스·DNS·TLS·서버 버전·
 compiler·사용 가능한 디스크·업무 데이터의 상태는 이 검사만으로 확인되지 않는다.
 
 현재 제약은 명시적으로 거부한다.
 
 - `trusted-pilot`은 `pilot-local`만 사용한다. 신뢰한 합성 코드 파일럿이며 일반 학생 실행 격리가 아니다.
-- `isolated-staging`은 `docker` 또는 `podman`만 사용한다. 교수자 웹의 고정 C/C++ 작성은
+- `isolated-staging`은 `docker` 또는 `podman`만 사용한다. 교수자 웹의 고정 C/C++·Python 작성은
   CSV의 `instructor_runner_image`에 사전 준비한 immutable digest를 지정하여 함께 켤 수 있다.
   [실행 경계와 인수 절차](../operations/isolated-instructor-authoring.md)를 따른다.
   이는 [실제 시작 코드](../../src/autograde/pilot_portal_cli.py)의 제약이다.
-- ASGI·PostgreSQL·공용 다기관 설정을 이름만 바꾸어 켤 수 없다. 구현·이전·복구 시험을 마친
+- [Uvicorn ASGI](../operations/asgi-portal.md)는 `isolated-staging`에서만 선택한다. 제품 정의의
+  `runtime.http_server`, [설치 프로필](../operations/deployment-installers.md)의 `http_server`와
+  CSV의 `http_server`를 모두 `uvicorn-asgi`로 맞춘다. 설치 프로필과 CSV에서 생략하면 기존
+  `builtin-pilot`이 유지된다. 선택만으로 `production_http` 인수 증거가 등록되지는 않는다.
+- PostgreSQL·공용 다기관 설정을 이름만 바꾸어 켤 수 없다. 구현·이전·복구 시험을 마친
   새 schema/릴리스에서만 지원 범위를 추가한다.
 
 ## IDE 산출물과 호환성
@@ -157,6 +164,61 @@ Windows native와 WSL2에는 서로 다른 target ID·패키지·해시·호환�
 해시하고, 근거 파일 존재 및 중간 디렉터리까지의 symlink 금지를 확인한다. 압축을 풀거나
 실행하지 않으며 서명·공증의 진위와 시험 내용은 확인하지 않는다. `not-built` 항목은 파일을
 검사할 수 없고 그대로 보고된다. 패키지·근거 파일 확인 성공과 전체 제품 준비를 구별한다.
+
+### Python 0.5.34 시연본의 평가 기록 만들기
+
+시연 폴더와 평가 폴더의 구조가 다르다. 새 시연판을 검사할 때는 먼저
+[교수자 키트 및 두 운영체제의 검증 절차](../testing/python-release-rehearsal.md)를 수행한다.
+`stage-python-trial.py`가 세 곳의 검사 결과와 배포 파일을 대조하고 별도 평가 폴더를 만든다.
+아래 명령은 이미 만들어진 평가 폴더를 인수하여 검증할 때도 사용할 수 있다.
+
+교수자에게 시연한 파일과 같은 버전으로 기관 내부 평가를 준비할 때
+[평가 기록 도구](../../scripts/ide/build-python-profile.py)를 사용한다.
+원본 시연 폴더에서 옵션 없이 검사하면 파일을 만들지 않는다. 별도로 관리하는 평가 폴더에서만
+`--write`를 사용한다. 설치·서비스 시작·압축 해제·학생 데이터 조회는 수행하지 않는다.
+
+평가 폴더에는 다음 원본이 필요하다. 압축 파일과 검증 기록은 함께 보관하고 경로를 유지한다.
+
+- `Python-Class-Verification.json`, `Python-Class-SHA256SUMS`, 교수자 키트 ZIP, `class-preview.html` 및 `materials/`의 학생용·채점용 ZIP
+- `0.5.34/`의 macOS arm64 ZIP, VSIX, `SHA256SUMS`, `seat-rotation.json`과 평가 폴더 최상위의 `live-seat34.log`, `verify-mac-archive34.log`
+- `linux-0.5.34/`의 Linux x64 패키지·설치 도구·체크섬 전체와 최상위의 `linux-0.5.34-acceptance.json`
+
+저장소 루트에서 실행한다. 아래 예시는 운영자가 별도 경로로 전달받은
+`Python-Class-Verification.json`의 SHA-256을 `RECEIPT_SHA256`에 보관한 경우다.
+원본과 같은 폴더에서 계산한 값만으로 발행자를 확인할 수 없다.
+
+```bash
+trial=/srv/autograde-evaluation/python-0.5.34
+tool=scripts/ide/build-python-profile.py
+.venv/bin/python -I "$tool" --source "$trial"
+.venv/bin/python -I "$tool" --source "$trial" --receipt-sha256 "$RECEIPT_SHA256" --write
+.venv/bin/python -I "$tool" --source "$trial" --receipt-sha256 "$RECEIPT_SHA256" --verify
+.venv/bin/python -m autograde.institution_product validate \
+  --profile "$trial/institution.python-0.5.34.evaluation.json" --check-artifacts
+```
+
+`--write`는 해당 폴더에 `institution.python-0.5.34.evaluation.json`과
+`institution.python-0.5.34.evidence.json` 두 파일만 추가한다. 설치 파일은 복사하지 않는다.
+기존 파일을 덮어쓰지 않으며, 새 시연 결과는 별도 폴더에서 기록한다. `--verify`는 입력 파일을
+다시 검사한 뒤 기록 두 개가 재생성 결과와 일치하는지 비교한다. 교수자 키트 안팎의 실습 ZIP,
+설치 입력 파일, 두 IDE에 포함된 확장과 VSIX, Python 런타임, 기기별 시험 기록을 대조한다.
+로그 원문·개인정보는 결과에 복사하지 않는다.
+
+Mac과 Ubuntu의 소프트웨어 구성 목록(SBOM)에서 패키지별 고지 파일의 경로와 SHA-256을 확인한다.
+Python 런타임과 함께 들어가는 의존성도 조사한다. `NOASSERTION` 또는 `UNLICENSED`로 표시된
+항목은 출처와 배포 조건을 확인하고, 필요하면 허가를 받거나 제거한 뒤 새 설치 파일을 만든다.
+검증값이 일치해도 재배포 승인은 별도로 기록해야 한다.
+
+| 대상 | 평가 기록에 반영되는 범위 |
+| --- | --- |
+| macOS arm64 | 해당 버전의 앱 실행과 종료를 확인한 `launch-tested`. 임시 서명은 기관용 `signed`로 처리하지 않는다. 두 학생의 합성 좌석 교대 시험은 별도 기록한다. |
+| Ubuntu x64 | `built`와 `not-tested`. 컨테이너의 60점 → 100점 재제출 및 이전 최고점 60점 확인은 데스크톱 인수 시험과 구분한다. |
+| Windows·WSL2 | 버전 호환 목표만 기록한다. 해당 설치본과 시험 기록은 확보 전이다. |
+
+이전 버전의 GUI 제출이나 HTTPS 부하 시험 수치는 이번 평가 기록에 합산하지 않는다.
+모든 출시 조건은 `pending`이며 `deployment_ready=false`, `evidence_verified=false`를 유지한다.
+운영기관의 CSV·이미지·계정·백업은 별도로 [운영 점검 절차](../operations/institution-operations.md)에 따라
+실행 계정으로 `autograde-ops preflight --config /srv/autograde-institution/pilot.csv`를 수행한다.
 
 ## Windows 기본 환경과 실습실 배포 계획
 

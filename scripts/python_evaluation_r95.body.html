@@ -1,0 +1,59 @@
+<style>
+h1{text-wrap:balance}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 10px;gap:0}
+.steps div+div{border-left:1px solid var(--line)}
+.steps strong{font-size:clamp(21px,3.2vw,32px)}
+.steps span{white-space:nowrap}
+.items article h2{margin:0 0 4px;font-size:17px}
+.items article small{font-weight:700;color:var(--accent)}
+.more summary,footer summary{grid-template-columns:minmax(0,1fr) 16px;gap:12px}
+.more summary strong,.more summary:after,footer summary:after{grid-column:auto;grid-row:auto}
+.more summary:after,footer summary:after{grid-column:2}
+.more p{font-size:15px;margin:12px 18px 16px}
+.more{margin-top:14px}
+footer code{overflow-wrap:anywhere}
+@media(max-width:430px){
+ .steps{padding:14px 2px}
+ .steps span{font-size:12px}
+ .steps strong{letter-spacing:-.7px;font-size:clamp(18px,5.5vw,23px)}
+ .tag{font-size:12px}
+}
+</style>
+<header><nav aria-label="문서 정보"><b><mark aria-hidden="true">&gt;_</mark>Autograde</b><span>기관 평가판 · $release</span></nav></header>
+<main>
+<div class="head">
+<div><div class="tag">Python 수업 &nbsp; / &nbsp; 합성 학생 시험 &nbsp; · &nbsp; $date</div>
+<h1>재제출로 점수가 떨어지면 어떤 코드를 받게 될까요?</h1>
+<p>모의 학생 한 명이 자전거 대여료 과제에 네 번 제출했습니다. 서버를 갱신하고 이전 버전으로 되돌린 뒤에도 제출 이력을 확인했습니다.</p></div>
+<span class="ok">$count개 시나리오 통과</span>
+</div>
+<section aria-label="제출 순서와 정산 점수">
+<div class="steps">
+<div><span>첫 제출</span><strong>60점</strong></div>
+<div><span>재제출</span><strong class="best">100점</strong></div>
+<div><span>갱신 후</span><strong>60점</strong></div>
+<div><span>복귀 후</span><strong>60점</strong></div>
+</div>
+<div class="end"><strong>최신 60점 · 이전 최고 100점</strong><p>최신 제출로 정산하면 네 번째 코드, 공개 최고점으로 정산하면 두 번째 코드가 ZIP에 담깁니다. 성적표와 파일을 두 기준으로 대조했습니다.</p></div>
+</section>
+<div class="items">
+<article class="panel"><small>첫 제출 · 60점</small><h2>실패한 항목 찾기</h2><p>테스트 다섯 개 중 셋을 통과했습니다. 교수자가 이 제출을 열면 당시의 코드와 테스트 3·4의 수정 힌트를 함께 확인할 수 있습니다.</p></article>
+<article class="panel"><small>재제출 · 100점</small><h2>고친 코드 확인</h2><p>테스트 다섯 개를 모두 통과한 답안에서는 이전에 실패했던 항목의 힌트가 사라졌습니다. 비공개 테스트의 입출력은 두 제출에서 모두 숨겼습니다.</p></article>
+<article class="panel"><small>$previous → $release → $previous</small><h2>$title</h2><p>$detail</p></article>
+</div>
+<div class="panel more">
+<details><summary><strong>교수자 화면에서 같은 사례를 확인하려면</strong></summary>
+<p>실행 중인 모의 수업에서 <strong>테스트별 학습 현황</strong>을 엽니다. 테스트 3을 실패한 학생 중 한 명의 <strong>코드·이력 보기</strong> 또는 <strong>이력·코드 확인</strong>을 선택하세요. <strong>제출 이력·코드 비교</strong>에서 제출 순번을 누르면 당시의 원본과 공개 피드백을 볼 수 있습니다.</p>
+<p>학생과 설명할 때는 <strong>수업 설명 화면 열기</strong>로 이동한 뒤 설명 탭만 공유하세요. 제출 코드와 성적표를 보는 동안에는 화면 공유를 멈추세요.</p>
+</details>
+<details><summary><strong>우리 반 규모의 동시 제출을 확인하려면</strong></summary>
+<p>상단 메뉴에서 Ubuntu 가상 서버 40명 또는 Mac 60명의 보고서를 선택하세요. 학생 한 명이 두 번씩 제출한 시험입니다. 접수 시간과 채점 결과 공개 시간은 따로 확인하세요.</p>
+<p>두 시험은 각각 한 장비에서 진행했습니다. 학교망과 실습실에서는 별도로 확인해야 합니다. 설치 담당자는 함께 받은 README.md에서 시험 환경과 재현 명령을 확인할 수 있습니다.</p>
+</details>
+</div>
+<h2>설치와 복귀 시험 기록</h2>
+<div class="panel">$rows</div>
+<footer>
+<p><strong>시험 범위</strong> &nbsp;Apple Silicon Mac과 Ubuntu 24.04.5 ARM64 가상 서버에서 합성 수업으로 확인했습니다. 학교의 운영 승인과 실습실 PC 검증은 별도입니다.</p>
+<details><summary>설치본과 점검 도구의 SHA-256 확인</summary>설치본<code>$kit</code>설치 시험 도구<code>$runner</code>공개 경로 연결 점검 도구<code>$public</code>배포 담당자가 별도로 전달한 검사값과 대조하세요.</details>
+</footer></main></html>

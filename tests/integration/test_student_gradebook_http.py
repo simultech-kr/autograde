@@ -5,7 +5,7 @@ import json
 from openpyxl import Workbook
 import pytest
 
-from test_course_portal import portal, request, WEB
+from test_course_portal import portal, request
 from test_student_browser_sessions import CookieBrowser
 from test_student_privacy_http import member_browser
 
@@ -105,10 +105,10 @@ def test_member_revocation_during_projection_is_rechecked(portal, monkeypatch):
     assert browser.request(PATH)[0] in {401, 403}
 
 
-def test_legacy_scores_page_escapes_cells_and_does_not_expose_other_student(portal):
+def test_course_scores_page_escapes_cells_and_does_not_expose_other_student(portal):
     prepare(portal)
     browser = CookieBrowser(portal[0])
-    browser.legacy_login()
+    browser.course_login()
     status, _, body = browser.request(f'/courses/{COURSE}/results')
     assert status == 200
     text = body.decode()

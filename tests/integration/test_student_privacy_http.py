@@ -1,6 +1,5 @@
 """Optional course consent through the real HTTP and browser-session boundary."""
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 import http.client
 import json
 import re
@@ -18,7 +17,7 @@ from test_student_browser_sessions import CookieBrowser
 COURSE = 'come3105'
 WEB_PATH = f'/courses/{COURSE}/privacy'
 API_PATH = f'/student/api/course/{COURSE}/privacy'
-PASSWORD = 'synthetic privacy member password'
+PASSWORD = 'student-pass-2026'
 
 
 def read_api(browser, path=API_PATH, *, fields=None, origin=WEB):
@@ -44,8 +43,6 @@ def counts(facade):
 
 def member_browser(portal):
     web, _, services, facade, _ = portal
-    credential = services[COURSE].state.get_student_password_credential(student_key='20260001', course_key=COURSE)
-    facade.members.store.setup_password(credential, PASSWORD, PASSWORD)
     browser = CookieBrowser(web)
     _, _, page = browser.request('/student/login')
     assert browser.request('/student/login', data={'csrf': csrf(page), 'student_key': '20260001', 'password': PASSWORD})[0] == 303
@@ -68,8 +65,8 @@ def test_public_policy_is_available_without_login_and_does_not_collect_consent(p
 def test_overview_requires_common_member_and_reads_only_their_active_enrollments(portal):
     web, _, services, facade, _ = portal
     legacy = CookieBrowser(web)
-    legacy.legacy_login()
-    assert read_api(legacy, '/student/api/privacy')[0] == 401
+    legacy.course_login()
+    assert read_api(legacy, '/student/api/privacy')[0] == 200
     browser = member_browser(portal)
     status, headers, body = read_api(browser, '/student/api/privacy')
     assert status == 200 and not headers.get_all('Set-Cookie')
@@ -91,21 +88,20 @@ def test_overview_requires_common_member_and_reads_only_their_active_enrollments
     assert read_api(browser, '/student/api/privacy')[2]['result']['consents'] == []
 
 
-@pytest.mark.parametrize('auth_method', ['member', 'course'])
-def test_consent_for_one_of_two_sections_is_identifiable_before_and_after_saving(portal, auth_method):
+@pytest.mark.parametrize('login_path', ['member', 'api'])
+def test_consent_for_one_of_two_sections_is_identifiable_before_and_after_saving(portal, login_path):
     web, _, services, _, _ = portal
     courses = CourseAdminService(services[COURSE].state)
     for key, section in [('come2201', '01'), (COURSE, '02')]:
         courses.update_course(key, name='실습 설계', code='design', year=2026, semester='2', section=section)
-    if auth_method == 'member':
+    if login_path == 'member':
         browser = member_browser(portal)
     else:
-        services['come2201'].set_student_password(student_key='20260001', password='000001')
         browser = CookieBrowser(web)
         csrf_token = read_api(browser, '/student/api/bootstrap')[2]['result']['csrf']
         logged = read_api(browser, '/student/api/login', fields={
-            'csrf': csrf_token, 'student_key': '20260001', 'password': '000001'})
-        assert logged[0] == 200 and logged[2]['result']['auth_method'] == 'course'
+            'csrf': csrf_token, 'student_key': '20260001', 'password': PASSWORD})
+        assert logged[0] == 200 and 'auth_method' not in logged[2]['result']
     overview = read_api(browser, '/student/api/privacy')[2]['result']
     assert [(row['course_key'], row['course_name'], row['code'], row['year'], row['semester'], row['section'])
             for row in overview['consents']] == [
@@ -187,7 +183,7 @@ def test_reminder_suppression_survives_claim_code_consuming_short_course_session
     assert read_api(browser, dismiss_path, fields={'csrf': values['csrf'], 'policy_version': POLICY_VERSION})[0] == 200
     previous_sessions = set(facade.sessions)
     assert browser.request(f'/courses/{COURSE}/claims', data={
-        'csrf': values['csrf'], 'assignment_id': f'asn_{COURSE}'})[0] == 200
+        'csrf': csrf(browser.request(f'/courses/{COURSE}/assignments')[2]), 'assignment_id': f'asn_{COURSE}'})[0] == 200
     # Claim issuance intentionally consumes a course grant; a common member is
     # still logged in, so recreating it must not re-open the same reminder.
     assert previous_sessions - set(facade.sessions)
@@ -216,12 +212,12 @@ def test_shared_dismissal_requires_member_origin_csrf_and_current_policy(portal)
     assert counts(facade) == (0, 0)
 
 
-@pytest.mark.parametrize('mode', ['legacy', 'member'])
+@pytest.mark.parametrize('mode', ['direct', 'member'])
 def test_reminder_later_is_session_only_not_a_recorded_opt_out(portal, mode):
     web, _, _, facade, _ = portal
     browser = member_browser(portal) if mode == 'member' else CookieBrowser(web)
-    if mode == 'legacy':
-        browser.legacy_login()
+    if mode == 'direct':
+        browser.course_login()
     values = form(browser)
     assert read_api(browser)[2]['result']['prompt_dismissed'] is False
     dismiss = {'csrf': values['csrf'], 'policy_version': POLICY_VERSION}
@@ -237,7 +233,7 @@ def test_reminder_later_is_session_only_not_a_recorded_opt_out(portal, mode):
         _, _, page = fresh.request('/student/login')
         assert fresh.request('/student/login', data={'csrf': csrf(page), 'student_key': '20260001', 'password': PASSWORD})[0] == 303
     else:
-        fresh.legacy_login()
+        fresh.course_login()
     assert read_api(fresh)[2]['result']['prompt_dismissed'] is False
     assert counts(facade) == (0, 0)
 
@@ -245,7 +241,7 @@ def test_reminder_later_is_session_only_not_a_recorded_opt_out(portal, mode):
 def test_reminder_dismiss_requires_origin_csrf_current_policy_and_own_session(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     values = form(browser)
     fields = {'csrf': values['csrf'], 'policy_version': POLICY_VERSION}
     for origin in (None, 'null', 'https://other.invalid'):
@@ -257,12 +253,12 @@ def test_reminder_dismiss_requires_origin_csrf_current_policy_and_own_session(po
     assert counts(facade) == (0, 0)
 
 
-@pytest.mark.parametrize('mode', ['legacy', 'member'])
+@pytest.mark.parametrize('mode', ['direct', 'member'])
 def test_initial_read_grant_withdraw_and_refusal_are_explicit_and_do_not_gate_learning(portal, mode):
     web, _, _, facade, _ = portal
     browser = member_browser(portal) if mode == 'member' else CookieBrowser(web)
-    if mode == 'legacy':
-        assert browser.legacy_login()[0] == 200
+    if mode == 'direct':
+        assert browser.course_login()[0] == 200
     fields = form(browser)
     page = browser.request(WEB_PATH)[2].decode()
     assert 'value="granted" class="secondary">동의합니다</button>' in page
@@ -297,7 +293,7 @@ def test_direct_privacy_login_returns_to_consent_and_preserves_secure_cookie_pol
     status, _, body = browser.request(WEB_PATH)
     assert status == 200 and f'action="{WEB_PATH}/login"'.encode() in body
     status, headers, _ = browser.request(WEB_PATH + '/login', data={
-        'csrf': csrf(body), 'student_key': '20260001', 'password': '000001'})
+        'csrf': csrf(body), 'student_key': '20260001', 'password': PASSWORD})
     assert status == 303 and headers['Location'] == WEB_PATH
     cookies = headers.get_all('Set-Cookie')
     assert all('HttpOnly' in value and 'SameSite=Lax' in value and 'Secure' in value for value in cookies)
@@ -308,7 +304,7 @@ def test_direct_privacy_login_returns_to_consent_and_preserves_secure_cookie_pol
 def test_old_tab_cannot_restore_consent_after_withdrawal(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
     assert read_api(browser, fields=fields)[0] == 200
     assert read_api(browser, fields={**fields, 'revision': '1', 'decision': 'declined'})[0] == 200
@@ -322,9 +318,9 @@ def test_old_tab_cannot_restore_consent_after_withdrawal(portal):
 def test_two_simultaneous_choices_commit_only_one_revision(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
-    session = 'autograde_portal_come3105=' + browser.cookie('autograde_portal_come3105')
+    session = 'autograde_member=' + browser.cookie('autograde_member')
     barrier = threading.Barrier(2)
 
     def choose(decision):
@@ -341,7 +337,7 @@ def test_two_simultaneous_choices_commit_only_one_revision(portal):
 def test_origin_csrf_fields_version_and_revision_are_validated_before_write(portal):
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
     for origin in (None, 'null', 'https://other.invalid', 'https://grade.example.edu:20000'):
         assert read_api(browser, fields=fields, origin=origin)[0] == 403
@@ -363,19 +359,16 @@ def test_origin_csrf_fields_version_and_revision_are_validated_before_write(port
 def test_student_and_course_scopes_are_isolated(portal):
     web, _, services, facade, _ = portal
     first = CookieBrowser(web)
-    first.legacy_login()
+    first.course_login()
     assert read_api(first, fields=form(first))[0] == 200
-    # A cookie for course A cannot authenticate course B.
-    assert read_api(first, '/student/api/course/come2201/privacy')[0] == 403
-    assert first.legacy_login('come2201', password='000002')[0] == 200
+    # One member session grants both enrolled courses, with independent decisions.
     other_course = read_api(first, '/student/api/course/come2201/privacy')[2]['result']
     assert other_course['decision'] == 'unanswered' and not other_course['history']
     state = services[COURSE].state
-    student = state.upsert_local_student(student_key='20260002', auth_subject='local:20260002')
-    state.upsert_enrollment(student_id=student.id, course_key=COURSE)
-    services[COURSE].set_student_password(student_key='20260002', password='444444')
+    from test_course_portal import register_member
+    register_member(state, '20260002', [COURSE])
     second = CookieBrowser(web)
-    second.legacy_login(key='20260002', password='444444')
+    second.course_login(key='20260002')
     own = read_api(second)[2]['result']
     assert own['student_key'] == '20260002' and own['decision'] == 'unanswered'
     assert own['history'] == [] and own['revision'] == 0
@@ -388,13 +381,12 @@ def test_student_and_course_scopes_are_isolated(portal):
 def test_stale_course_session_cannot_read_or_change_consent(portal, mode):
     web, _, services, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
     credential = services[COURSE].state.get_student_password_credential(student_key='20260001', course_key=COURSE)
     if mode == 'expired':
-        with facade.lock:
-            for key, value in list(facade.sessions.items()):
-                facade.sessions[key] = replace(value, expires=0)
+        now = facade.clock()
+        facade.clock = lambda: now + 601
     elif mode == 'password_changed':
         services[COURSE].set_student_password(student_key='20260001', password='555555')
     else:
@@ -419,7 +411,7 @@ def test_policy_revision_change_disables_prior_permission_until_explicit_choice(
     import autograde.student_privacy as privacy
     web, _, _, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
     assert read_api(browser, fields=fields)[0] == 200
     monkeypatch.setattr(privacy, 'POLICY_VERSION', '2026-12-01.v2')
@@ -435,10 +427,10 @@ def test_policy_revision_change_disables_prior_permission_until_explicit_choice(
 def test_consent_storage_excludes_auth_secrets_request_address_and_user_agent(portal):
     web, _, services, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
-    token = browser.cookie('autograde_portal_come3105')
-    headers = {'Cookie': 'autograde_portal_come3105=' + token,
+    token = browser.cookie('autograde_member')
+    headers = {'Cookie': 'autograde_member=' + token,
         'Content-Type': 'application/x-www-form-urlencoded', 'Origin': WEB,
         'User-Agent': 'synthetic-private-user-agent', 'X-Forwarded-For': '203.0.113.71'}
     connection = http.client.HTTPConnection(*web.server_address[:2], timeout=5)
@@ -454,7 +446,7 @@ def test_consent_storage_excludes_auth_secrets_request_address_and_user_agent(po
         rows = {table: [dict(row) for row in db.execute('SELECT * FROM ' + table)]
                 for table in ('student_privacy_consents', 'student_privacy_events')}
         columns = {table: {row['name'] for row in db.execute('PRAGMA table_info(' + table + ')')} for table in rows}
-    for value in (token, credential.password_hash, '000001', 'synthetic-private-user-agent', '203.0.113.71'):
+    for value in (token, credential.password_hash, PASSWORD, 'synthetic-private-user-agent', '203.0.113.71'):
         assert value not in json.dumps(rows) and value not in public
     assert columns['student_privacy_consents'] == {'course_key', 'student_id', 'decision', 'policy_version', 'revision', 'updated_at'}
     assert columns['student_privacy_events'] == {'id', 'course_key', 'student_id', 'decision', 'policy_version', 'revision', 'created_at'}
@@ -463,7 +455,7 @@ def test_consent_storage_excludes_auth_secrets_request_address_and_user_agent(po
 def test_record_rechecks_credential_after_the_browser_session_was_authenticated(portal, monkeypatch):
     web, _, services, facade, _ = portal
     browser = CookieBrowser(web)
-    browser.legacy_login()
+    browser.course_login()
     fields = form(browser)
     original = facade.privacy.record
 

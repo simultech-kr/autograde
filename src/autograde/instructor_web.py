@@ -114,8 +114,8 @@ def _assignment_context_fields(context):
                    for name, value in assignment_catalog_context(context).items())
 
 
-def _active_value(form, default='true'):
-    value = _value(form, 'active', default)
+def _active_value(form):
+    value = _value(form, 'active')
     if value not in {'true', 'false'}:
         raise ValueError('수강 상태를 다시 선택해 주세요.')
     return value == 'true'
@@ -715,7 +715,7 @@ class InstructorWeb:
             periods.setdefault((course['year'], course['semester']), []).append(course)
         semesters = {'1': '1학기', '2': '2학기', 'summer': '여름학기', 'winter': '겨울학기'}
         for (year, semester), sections in periods.items():
-            label = f'{year}학년도 · {semesters.get(semester, semester)}' if year else '기존 수업 · 학기·분반 정보 보완 필요'
+            label = f'{year}학년도 · {semesters.get(semester, semester)}' if year else '학기·분반 정보 미등록'
             body += f'<section><h3>{_e(label)}</h3>'
             offering_rows = []
             for course in sections:
@@ -735,7 +735,7 @@ class InstructorWeb:
                         semester=template['semester'] or '1', section='', status='preparation')
         fields = self._course_fields(defaults)
         if not self.principal or self.principal.role == 'admin':
-            body += '<section id="section-registration"><h3>이 교과목에 분반 추가</h3><p>학년도·학기·분반을 확인하세요. 학생·과제·비밀번호는 다른 분반에서 자동 복사하지 않습니다.</p>'
+            body += '<section id="section-registration"><h3>이 교과목에 분반 추가</h3><p>학년도·학기·분반을 확인하세요. 학생과 과제는 다른 분반에서 자동 복사하지 않습니다.</p>'
             body += self._form('/instructor/courses', session, fields + _button('새 분반 등록')) + '</section>'
         return code + ' · 학기·분반 관리', body
 
@@ -777,6 +777,16 @@ class InstructorWeb:
                     raise PlatformAccessDenied()
                 return current.courses.get_course(key)
             return request(self, method, course, form, session, reauthorize=authorize_archive)
+        key_to_add = None
+        if method == 'POST' and route == 'students':
+            # A single addition goes through the same course-scoped preview and
+            # confirmation as a CSV. Never enroll a student or set a password here.
+            from .student_registration import student_key
+            if set(form) != {'csrf', 'student_key'}:
+                raise ValueError('수강 명단에는 학번만 입력하세요.')
+            key_to_add = student_key(form['student_key'])
+            route = 'registrations/roster'
+            form = {'csrf': form['csrf'], 'file': f'student_key\n{key_to_add}\n'.encode(), 'mode': 'add'}
         if route == 'registrations' or route.startswith('registrations/'):
             from .student_registration_web import instructor_request
             def authorize_member_recovery():
@@ -784,9 +794,13 @@ class InstructorWeb:
                 if current.principal and current.principal.role != 'admin':
                     raise PlatformAccessDenied('공통 회원 비밀번호 복구는 관리자에게 요청하세요.')
                 return current.courses.get_course(key)
-            return instructor_request(self, method, course, route, form, session,
-                                      reauthorize=lambda: self._scoped(authorization).courses.get_course(key),
-                                      reauthorize_reset=authorize_member_recovery)
+            result = instructor_request(self, method, course, route, form, session,
+                                         reauthorize=lambda: self._scoped(authorization).courses.get_course(key),
+                                         reauthorize_reset=authorize_member_recovery)
+            if key_to_add:
+                title, body = result
+                return title, f'<p>추가 대상 학번 <strong>{key_to_add}</strong></p>' + body
+            return result
         if route == 'delete':
             from .instructor_course_deletion import request
             def authorize_deletion():
@@ -952,7 +966,8 @@ class InstructorWeb:
             raise PlatformNotFound()
         body = f'<p>수업 상태: <strong>{_e(_STATUS.get(course["status"], course["status"]))}</strong></p>'
         body += f'<div class="actions"><a class="button" href="{base}/students">학생 등록</a><a class="button" href="{base}/assignments">과제 등록·검증</a></div>'
-        body += f'<p>학생 접속: <a href="/courses/{_e(key)}/login">{_e(self.web_url)}/courses/{_e(key)}/login</a></p>'
+        student_url = _e(self.web_url.rstrip('/') + '/app/student?' + urlencode({'course_key': key}))
+        body += f'<p>학생 접속: <a href="{student_url}">{student_url}</a></p>'
         from .instructor_results_settings import panel
         body += panel(self, course, session)
         if course['status'] != 'archived':
@@ -986,7 +1001,7 @@ class InstructorWeb:
                 body += f'<a class="ui-action" href="{base}/assignments/import">이전 과제 가져오기</a>'
             body += f'<a class="ui-action" href="{base}/students">학생 명단 관리</a></div></div>'
         body += '<div class="portal-section-heading"><h3>수업 업무</h3>'
-        body += f'<a href="/courses/{_e(course["course_key"])}">학생용 수업 화면</a></div>'
+        body += f'<a href="/app/student?course_key={_e(course["course_key"])}">학생용 수업 화면</a></div>'
         body += course_workflows(self, course)
         if self.catalog:
             catalog = self.catalog.list(course['course_key'], visibility='open')
@@ -1001,13 +1016,6 @@ class InstructorWeb:
             body += '</ul></section>'
         return '수업 개요', body
 
-    def _password_result(self, result, base, title='학생 등록 완료'):
-        password = result.get('password')
-        body = '<p>요청한 학생 정보가 저장되었습니다.</p>'
-        if password:
-            body += f'<div class="notice"><p>학생에게 개별 전달할 비밀번호: <strong><code>{_e(password)}</code></strong></p><p>이 응답에서만 표시됩니다. 목록에서 조회할 수 없으며 응답 유실 시 다시 초기화하세요.</p></div>'
-        return title, body + f'<a class="button" href="{base}/students">수강생 관리로</a>'
-
     def _student_request(self, method, course, route, form, session):
         base = self._base(course)
         key = course['course_key']
@@ -1021,41 +1029,7 @@ class InstructorWeb:
                 '<p>과제 정의는 보존하지만 선택 수업의 학생 수강·인증·제출·점수는 초기화 대상입니다. '
                 '세부 명령은 저장소의 docs/operations/course-student-reset.md 운영 안내를 따르세요.</p>'
                 f'<a href="{base}/students">수강생 관리로 돌아가기</a>')
-        if method == 'POST' and route == 'students':
-            result = self.students.add_student(key, student_key=_value(form, 'student_key'), name=_value(form, 'name'),
-                                               active=_active_value(form), password=_value(form, 'password') or None)
-            return self._password_result(result, base)
-        if method == 'GET' and route == 'students/import/template':
-            return PlatformResponse(200, 'student_key,active,password,name\n', {'Content-Type': 'text/csv; charset=utf-8',
-                'Content-Disposition': 'attachment; filename="course-students-template.csv"'})
-        if method == 'POST' and route == 'students/import/preview':
-            content = form.get('file')
-            if not isinstance(content, bytes):
-                raise ValueError('학생 CSV 파일을 선택해 주세요.')
-            preview = self.students.preview_csv(key, content, session_id=session['sid'], auto_generate=_value(form, 'auto_generate') == 'yes')
-            labels = {'new': '신규', 'unchanged': '동일', 'changed': '상태 변경', 'error': '오류'}
-            password_labels = {'none': '없음', 'keep': '유지', 'specified': '직접 지정', 'generate': '신규 발급'}
-            rows = ''.join('<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in (row['row'], row['student_key'], row.get('name'), labels.get(row['status'], row['status']), password_labels.get(row.get('password_action'), '확인 필요'),
-                          '; '.join(str(error.get('field', '')) + ': ' + str(error.get('message', '')) for error in row.get('errors', [])))) + '</tr>' for row in preview['rows'])
-            body = '<p>아래 수업에만 적용됩니다. 파일에 없는 기존 학생은 유지합니다. 비밀번호 원문은 표시하지 않습니다.</p><div class="table-scroll"><table><thead><tr><th>행</th><th>학번</th><th>이름</th><th>구분</th><th>비밀번호</th><th>확인 사항</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-            if preview['valid']:
-                body += self._form(base + '/students/import/apply', session, f'<input type="hidden" name="preview_id" value="{_e(preview["preview_id"])}">' +
-                                   _checkbox('confirm', '신규 등록 및 수강 상태 변경 내용을 확인했습니다.') + _button('미리보기 내용 적용'))
-            else:
-                body += '<div class="notice error">오류가 있어 전체 미적용 상태입니다. CSV를 수정하여 다시 올려 주세요.</div>'
-            return '학생 CSV 미리보기', body + f'<p><a href="{base}/students">수강생 관리로</a></p>'
-        if method == 'POST' and route == 'students/import/apply':
-            if _value(form, 'confirm') != 'yes':
-                raise ValueError('미리보기의 변경 내용을 확인해 주세요.')
-            result = self.students.apply_csv(key, _value(form, 'preview_id'), session_id=session['sid'])
-            body = f'<p>{_e(result["count"])}명의 등록 내용을 적용했습니다.</p>'
-            if result.get('replayed'):
-                body += '<p>이미 처리한 요청입니다. 비밀번호는 다시 표시하지 않습니다.</p>'
-            if result.get('passwords'):
-                body += '<div class="notice"><p>일회 발급 비밀번호입니다. 학생에게 개별 전달하세요.</p><table><tr><th>학번</th><th>비밀번호</th></tr>' + ''.join(
-                    f'<tr><td>{_e(p["student_key"])}</td><td><code>{_e(p["password"])}</code></td></tr>' for p in result['passwords']) + '</table></div>'
-            return '학생 일괄 등록 완료', body + f'<a href="{base}/students">수강생 관리로</a>'
-        entry_detail = re.fullmatch(r'students/entry/([0-9]+)(?:/(reset|status|name))?', route)
+        entry_detail = re.fullmatch(r'students/entry/([0-9]+)(?:/(status|name))?', route)
         if entry_detail:
             # Enrollment IDs are safe URL segments even when a legacy student key
             # contains a slash or non-ASCII text. Resolve inside this course only.
@@ -1066,7 +1040,7 @@ class InstructorWeb:
             student_key, action = found['student_key'], entry_detail[2]
             detail = True
         else:
-            detail = re.fullmatch(r'students/([^/]+)(?:/(reset|status|name))?', route)
+            detail = re.fullmatch(r'students/([^/]+)(?:/(status|name))?', route)
             if detail:
                 student_key, action = detail.groups()
         if detail:
@@ -1081,11 +1055,8 @@ class InstructorWeb:
                     self.students.update_name(key, student_key, name=_value(form, 'name'),
                                               expected_name=_value(form, 'expected_name'), reason=reason)
                     return self._redirect(base + '/students/entry/' + str(student['enrollment_id']))
-                if action == 'reset':
-                    result = self.students.reset_password(key, student_key, password=_value(form, 'password') or None, reason=reason)
-                else:
-                    result = self.students.set_active(key, student_key, _active_value(form, ''), reason=reason)
-                return self._password_result(result, base, '학생 정보 변경 완료')
+                self.students.set_active(key, student_key, _active_value(form), reason=reason)
+                return self._redirect(base + '/students/entry/' + str(student['enrollment_id']))
             if method != 'GET' or action:
                 raise PlatformNotFound()
             link = base + '/students/entry/' + str(student['enrollment_id'])
@@ -1113,12 +1084,9 @@ class InstructorWeb:
                 name_fields += _field('name', '학생 이름', student.get('name'), extra='maxlength="100"')
                 name_fields += _field('reason', '이름 수정 사유', required=True).replace('id="reason"', 'id="name_reason"').replace('for="reason"', 'for="name_reason"')
                 body += self._form(link + '/name', session, name_fields + _checkbox('confirm', '다른 수업의 학생 이름에도 반영됨을 확인했습니다.') + _button('학생 이름 저장')) + '</section>'
-            body += '<div class="notice warning">비밀번호 초기화·수강 변경 시 해당 수업의 웹/확장 연결과 미사용 수령 코드를 폐기합니다. 다른 수업은 유지합니다. 재활성화하면 새 비밀번호가 필요합니다.</div>'
-            if student['active']:
-                body += '<section><h3>비밀번호 초기화</h3>' + self._form(link + '/reset', session, _field('password', '새 비밀번호 (비우면 자동 발급)', kind='password', extra='pattern="[0-9]{6}" maxlength="6" autocomplete="new-password"') +
-                    _field('reason', '초기화 사유', required=True) + _checkbox('confirm', '이 수업의 기존 인증이 폐기됨을 확인했습니다.') + _button('비밀번호 초기화', danger=True)) + '</section>'
+            body += '<div class="notice warning">수강을 중지하면 이 수업의 웹·IDE 연결과 미사용 수령 코드가 만료됩니다. 다른 수업과 개인 비밀번호는 유지됩니다.</div>'
             body += '<section><h3>수강 상태 변경</h3>' + self._form(link + '/status', session, f'<input type="hidden" name="active" value="{"false" if student["active"] else "true"}">' +
-                    _field('reason', '변경 사유', required=True).replace('id="reason"', 'id="status_reason"').replace('for="reason"', 'for="status_reason"') + _checkbox('confirm', '기존 인증은 복원되지 않음을 확인했습니다.') + _button('수강 비활성화' if student['active'] else '새 비밀번호로 재활성화', danger=student['active'])) + '</section>'
+                    _field('reason', '변경 사유', required=True).replace('id="reason"', 'id="status_reason"').replace('for="reason"', 'for="status_reason"') + _checkbox('confirm', '기존 인증은 복원되지 않음을 확인했습니다.') + _button('수강 비활성화' if student['active'] else '수강 재활성화', danger=student['active'])) + '</section>'
             return '학생 상세', body
         if method != 'GET' or route != 'students':
             raise PlatformNotFound()
@@ -1126,12 +1094,11 @@ class InstructorWeb:
         body = overview(self, course, form)
         if course['status'] == 'archived':
             return '수강생 관리', body + '<p>보관된 수업입니다. 수업 설정에서 개인별 기록 파기 결과를 확인하세요. 등록·수정은 차단됩니다.</p>'
-        body += '<details id="legacy-registration" class="roster-legacy roster-write-only"><summary>전용 비밀번호로 학생 등록 <small>회원 가입 없이 사용하는 기존 방식</small></summary><div class="roster-legacy-content"><p>회원 가입 없이 수업 전용 비밀번호를 발급합니다. 회원 가입 방식으로 운영하려면 상단의 수강 명단 등록을 사용하세요.</p>' + self._form(base + '/students', session, _field('student_key', '학번 (앞자리 0 포함)', required=True) +
-                _field('name', '이름 (선택)') + _select('active', '수강 상태', [('true', '수강 중'), ('false', '비활성')], 'true') +
-                _field('password', '숫자 6자리 비밀번호 (비우면 자동 발급)', kind='password', extra='pattern="[0-9]{6}" maxlength="6" autocomplete="new-password"') + _button('학생 등록')) + '</div></details>'
-        body += f'<details id="legacy-import" class="roster-legacy roster-write-only"><summary>전용 비밀번호 명단 가져오기 <small>기존 방식의 CSV 일괄 등록</small></summary><div class="roster-legacy-content"><p>UTF-8 CSV, 1 MiB·1000행 이하. 기존 학생 비밀번호 변경은 상세 화면에서 별도로 진행합니다. 회원 가입용 수강 명단 CSV와 형식이 다릅니다.</p><a class="ui-action secondary" href="{base}/students/import/template">CSV 양식 다운로드</a>'
-        body += self._form(base + '/students/import/preview', session, _field('file', '학생 CSV 파일', kind='file', required=True, extra='accept=".csv,text/csv"') +
-                           '<label><input type="checkbox" name="auto_generate" value="yes"> 신규 학생의 빈 비밀번호를 자동 발급</label>' + _button('CSV 검증·미리보기'), multipart=True) + '</div></details>'
+        if not (self.principal and self.principal.read_only):
+            body += '<section class="ui-panel"><h3>수강 명단에 한 명 추가</h3><p>학번을 추가한 뒤 학생이 회원가입과 수업 선택, 본인 확인을 완료하면 수강할 수 있습니다.</p>'
+            body += self._form(base + '/students', session,
+                _field('student_key', '학번', required=True, extra='inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20"') +
+                _button('학번 추가 미리보기')) + '</section>'
         body += f'<p class="roster-reset"><a href="{base}/students/reset-guide">학생 전체 초기화 절차 안내</a></p>'
         return '수강생 관리', body
 

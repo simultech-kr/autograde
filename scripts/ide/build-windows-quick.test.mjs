@@ -68,7 +68,7 @@ function fixture(t) {
       assert.equal(options.archive, false);
       assert.notEqual(options.output, output);
       write(options.output, 'windows-package.json', JSON.stringify({
-        executable:'editor/electron/Autograde.exe', extensionVersion:'0.6.0', wsl:windowsWslSupport(),
+        platform:'win32', arch:'x64', executable:'editor/electron/Autograde.exe', extensionVersion:'0.6.0', wsl:windowsWslSupport(),
       }));
       write(options.output, 'editor/electron/Autograde.exe', 'synthetic Electron');
       write(options.output, 'editor/app/out/cli.js', 'synthetic packaged CLI');
@@ -77,6 +77,8 @@ function fixture(t) {
         write(options.output, `wsl/${name}`, 'synthetic checked WSL launcher or installer');
       }
       write(options.output, 'wsl/launcher-version.json', JSON.stringify({schema:1, extensionVersion:'0.6.0', assemblyVersion:'0.6.0.0'}));
+      return {python: {ok:true, check:'local-python', package:'windows-native', arch:'x64', extension:'0.6.0',
+        python:'3.12.12', stdin:true, siblingImport:true, unicode:true, freshRun:true, practiceExamples:true}};
     },
     run(command, args, cwd, extra = {}) {
       calls.push({command, args:[...args], cwd, extra});
@@ -358,7 +360,7 @@ test('folder build executes only preparation, bounded tests, packaging and verif
   assert.deepEqual(f.baselines[0], {repository:f.repository, source:f.source, buildOutput:f.buildOutput, pin:f.pin, host:f.host});
   assert.equal(f.calls.length, 3);
   assert.deepEqual(f.calls[0], {command:f.node, args:['--test', ...extensionChecks], cwd:path.join(f.repository, 'extensions/vscode'), extra:{}});
-  assert.deepEqual(f.calls[1], {command:f.node, args:['--test', 'ide/code-oss/package-windows.test.mjs', 'ide/code-oss/windows-native-bootstrap.test.mjs', 'ide/code-oss/screen-share-sender.test.mjs'], cwd:f.repository, extra:{}});
+  assert.deepEqual(f.calls[1], {command:f.node, args:['--test', 'ide/code-oss/package-windows.test.mjs', 'ide/code-oss/windows-native-bootstrap.test.mjs', 'ide/code-oss/screen-share-sender.test.mjs', 'ide/code-oss/classroom-runtime.test.mjs'], cwd:f.repository, extra:{}});
   assert.ok(!JSON.stringify(f.calls.map(({command, args}) => [command, args]))
     .match(/npm(?:\.cmd)?|gulp|compile-client|compile-extensions/));
   assert.equal(result.schema, 'autograde-windows-quick-build-v1');
@@ -375,7 +377,9 @@ test('folder build executes only preparation, bounded tests, packaging and verif
   assert.equal(result.packaging, 'folder');
   assert.equal(result.archive, null);
   assert.equal(result.directory, f.output);
-  assert.equal(result.checks.length, 8);
+  assert.equal(result.checks.length, 9);
+  assert.equal(result.checks.find(stage => stage.name === 'windows-packaged-local-python')?.result, 'passed');
+  assert.ok(!result.checks.some(stage => stage.name === 'wsl-packaged-local-python'));
   assert.equal(result.checks.find(stage => stage.name === 'windows-wsl2-launcher-checks')?.result, 'passed');
   assert.ok(result.checks.every(stage => stage.result === 'passed' && stage.milliseconds >= 0));
   const {directory, archive, ...report} = result;
@@ -414,6 +418,23 @@ test('archive mode includes the completed quick report and publishes its actual 
   assert.equal(fs.readFileSync(`${result.archive}.sha256`, 'utf8'),
     `${createHash('sha256').update(archive).digest('hex')}  ${path.basename(result.archive)}\n`);
 });
+
+for (const invalid of ['missing', 'failed-reset', 'failed-examples', 'wrong-target']) {
+  test(`a quick build refuses a ${invalid} Python receipt even with a checked compiler baseline`, t => {
+    const f = fixture(t), original = f.dependencies.packageWindows;
+    f.dependencies.packageWindows = options => {
+      const result = original(options);
+      if (invalid === 'missing') return {};
+      if (invalid === 'failed-reset') result.python.freshRun = false;
+      if (invalid === 'failed-examples') result.python.practiceExamples = false;
+      if (invalid === 'wrong-target') result.python.package = 'wsl';
+      return result;
+    };
+    assert.throws(() => buildWindowsQuick({...f.options, archive:true}, f.dependencies), /windows-native Python check failed/);
+    assert.equal(f.events.includes('archive'), false);
+    assertUnpublished(f);
+  });
+}
 
 for (const name of ['Autograde IDE.exe', 'Autograde Launcher Checks.exe', 'launcher-version.json', ...windowsWslInstallerFiles]) {
   test(`a missing required WSL file prevents publication: ${name}`, t => {
@@ -502,8 +523,9 @@ for (const relative of ['extensions/vscode/src/extension.ts', 'ide/code-oss/wind
     const f = fixture(t), source = tree(f.source), full = tree(f.buildOutput);
     const original = f.dependencies.packageWindows;
     f.dependencies.packageWindows = options => {
-      original(options);
+      const result = original(options);
       write(f.repository, relative, '// changed while build was running\n');
+      return result;
     };
     assert.throws(() => buildWindowsQuick(f.options, f.dependencies), /inputs changed/);
     assert.deepEqual(tree(f.source), source);
@@ -516,8 +538,9 @@ test('a changed Git revision during packaging cannot receive a misleading proven
   const f = fixture(t), packageWindows = f.dependencies.packageWindows;
   const originalRevision = f.git(['rev-parse', 'HEAD']).trim();
   f.dependencies.packageWindows = options => {
-    packageWindows(options);
+    const result = packageWindows(options);
     f.git(['-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-qm', 'Concurrent local commit']);
+    return result;
   };
   assert.throws(() => buildWindowsQuick(f.options, f.dependencies), /inputs changed/);
   assert.notEqual(f.git(['rev-parse', 'HEAD']).trim(), originalRevision);

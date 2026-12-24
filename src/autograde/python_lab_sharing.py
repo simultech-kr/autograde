@@ -105,7 +105,7 @@ def direct_forms(portal, course, session, items):
     return body + '</section>'
 
 
-def download(portal, course, assignment, cookies, form, *, member_only):
+def download(portal, course, assignment, cookies, form):
     """Check exact proof and grant again after compression, without holding the portal lock."""
     admin = _admin(portal)
     if admin is None or course not in portal.services:
@@ -113,13 +113,12 @@ def download(portal, course, assignment, cookies, form, *, member_only):
 
     def authorize():
         with portal.lock:
-            if member_only:
-                if portal.members is None:
-                    raise PlatformNotFound()
-                try:
-                    portal.members.session(cookies)
-                except PlatformAccessDenied as exc:
-                    raise PlatformAPIError(401, 'login_required', '로그인이 만료되었습니다. 다시 로그인하세요.') from exc
+            if portal.members is None:
+                raise PlatformNotFound()
+            try:
+                portal.members.session(cookies)
+            except PlatformAccessDenied as exc:
+                raise PlatformAPIError(401, 'login_required', '로그인이 만료되었습니다. 다시 로그인하세요.') from exc
             if portal.courses and not portal.courses.is_active(course):
                 raise PlatformNotFound()
             key, session = portal._session(course, cookies)

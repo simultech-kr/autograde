@@ -26,7 +26,7 @@ def payload(members, cookies):
     """Authenticated snapshot. Returning values never leaks verifiers or grants."""
     _digest, session, account = members.session(cookies)
     courses = []
-    for row in members.summary(account):
+    for row in members.store.summary(account):
         if row['course_key'] not in members.portal.services:
             continue
         enrolled = bool(row['enrolled'] and account['verified'])
@@ -45,7 +45,7 @@ def payload(members, cookies):
         })
     now = datetime.now(timezone.utc)
     return {
-        'authenticated': True, 'auth_method': session.auth_method, 'csrf': session.csrf,
+        'authenticated': True, 'csrf': session.csrf,
         'navigation_scope': secret_digest(members.portal.secret, 'student-view-history', session.csrf),
         'server_time': now.isoformat(),
         'expires_at': (now + timedelta(seconds=max(0, session.expires - members.portal.clock()))).isoformat(),
@@ -163,9 +163,7 @@ def request(members, method, path, form, cookies, origin):
             account = members.store.register(form['student_key'], form['password'])
             return _open(members, account, cookies, '가입되었습니다. 수강할 수업을 선택한 뒤 교수자가 제공한 본인 확인 코드를 입력하세요.')
         if action == 'login':
-            return _open(members, members.authenticate(form['student_key'], form['password']), cookies, '로그인되었습니다.')
-        if action in {'enroll', 'withdraw', 'activate'}:
-            members.require_member(account)
+            return _open(members, members.store.authenticate(form['student_key'], form['password']), cookies, '로그인되었습니다.')
         if action == 'enroll':
             try:
                 courses = json.loads(form['course_keys'])

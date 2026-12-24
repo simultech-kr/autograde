@@ -1,9 +1,10 @@
 /** Pure presentation and message routing for the bundled learning IDE. */
 import { learningPolicyLabel, type LearningPolicy } from "./learningEnvironment";
 import type { ClassroomSharingStatus } from "./classroomActivity";
+import type { ConnectionState } from "./connectionMonitor";
 import { isBundleAssignment } from "./helpers";
 import type { Assignment } from "./types";
-import { awaitingPublication, publicationGuidance, publicSubmissionScore, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
+import { awaitingPublication, interruptionGuidance, publicationGuidance, publicSubmissionScore, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
 import { STUDENT_PORTAL_COMMAND } from "./studentPortalLink";
 import { sharedSessionCleanupNotice, type SharedSessionCleanupMode } from "./sharedLearningSession";
 export const LEARNING_HOME_COMMAND = "autograde.openLearningHome";
@@ -34,14 +35,26 @@ export interface LearningHomeState {
   readonly assignment?: Assignment;
   readonly hasAssignmentFolder?: boolean;
   readonly serviceBaseUrl?: string;
+  readonly serverConnection?: ConnectionState;
   readonly studentPortalBaseUrl?: string;
   readonly sessionGeneration?: number;
   readonly discovery?: LearningHomeDiscovery;
+  readonly discoveryEnabled?: boolean;
 }
 
 export type LearningHomeForm = "claim" | "server" | "portal";
 export type LearningHomeFormMessage = { type: "learningForm"; form: LearningHomeForm; nonce: string; value: string; expectedServer?: string };
-export interface LearningHomePresentation { readonly initialForm?: LearningHomeForm; readonly feedback?: string }
+export interface LearningHomePresentation { readonly initialForm?: LearningHomeForm; readonly feedback?: string; readonly discoveryOpen?: boolean }
+
+/** Reachability comes from the configured API's health check only, never from a discovery or login result. */
+export function learningConnection(state: LearningHomeState) {
+  const status = state.serviceBaseUrl ? state.serverConnection ?? "configured" : "unset";
+  const label = {
+    unset: "채점 서버 주소 설정 필요", configured: "채점 서버 주소 설정됨", checking: "채점 서버 확인 중",
+    connected: "채점 서버 연결됨", disconnected: "채점 서버 연결 실패",
+  }[status];
+  return {label, disconnected: status === "disconnected"};
+}
 
 /** A separate bounded channel for inline input; values never become command arguments. */
 export function learningHomeFormMessage(message: unknown, nonce: string): LearningHomeFormMessage | undefined {
@@ -77,6 +90,7 @@ const actions = {
   configure: { command: "autograde.configureServiceAddress", label: "서버 주소 설정", session: false, trust: false, workspace: false },
   discoverServer: { command: "autograde.discoverServers", label: "주변 서버 검색", session: false, trust: false, workspace: false },
   connection: { command: "autograde.checkServerConnection", label: "서버 연결 확인", session: false, trust: false, workspace: false },
+  manageTrust: { command: "workbench.trust.manage", label: "작업 영역 신뢰 설정 열기", session: false, trust: false, workspace: true },
   claim: { command: "autograde.redeemAssignmentClaim", label: "수령 코드로 연결 · 과제 받기", session: false, trust: true, workspace: false },
   prepareWorkspace: { command: "autograde.redeemAssignmentClaim", label: "수업 폴더 열기", session: false, trust: false, workspace: false },
   open: { command: "autograde.openAssignment", label: "기존 과제 이어서 열기", session: true, trust: true, workspace: false },
@@ -84,6 +98,7 @@ const actions = {
   materials: { command: "autograde.studentMaterials", label: "내 배포 자료 · PDF / ZIP 받기", session: true, trust: false, workspace: false },
   content: { command: "autograde.syncContent", label: "강의자료 업데이트 · 변경분 받기 / 내 폴더에 저장", session: true, trust: false, workspace: false },
   screenShare: { command: "autograde.screenShare", label: "교수자의 화면 공유 요청 확인", session: true, trust: true, workspace: true },
+  importPython: { command: "autograde.importPython", label: "연습한 .py 가져오기", session: true, trust: true, workspace: true },
   localPractice: { command: "autograde.localPractice", label: "이 컴퓨터에서 연습 실행", session: true, trust: true, workspace: true },
   closeRemotePractice: { command: "autograde.closeRemotePractice", label: "기존 서버 실습 종료", session: true, trust: true, workspace: true },
   remoteLearning: { command: "autograde.remoteLearning", label: "서버 실습 선택", session: true, trust: true, workspace: true },
@@ -114,6 +129,9 @@ function needsCourseFolder(state: LearningHomeState): boolean { return !state.sh
 export function learningHomeBlockedReason(action: LearningHomeAction, state: LearningHomeState): string | undefined {
   if (action === "endSession") return state.sharedSession ? undefined : "공용 실습 실행기로 시작한 세션에서 사용할 수 있습니다.";
   if (state.busy) return "이전 작업을 완료하거나 취소한 뒤 다시 선택하세요.";
+  if (action === "manageTrust" && (state.trusted || !state.hasWorkspace || state.sessionNeedsRestart)) {
+    return "현재 실습에서 제한 모드로 열린 수업 폴더가 있을 때만 사용할 수 있습니다.";
+  }
   const item = actions[action];
   if (action === "prepareWorkspace" && !needsCourseFolder(state)) return "현재 실습 공간의 수령 코드 입력란을 사용하세요.";
   if (action === "claim" && needsCourseFolder(state)) return "수업 폴더를 연 뒤 수령 코드를 입력하세요.";
@@ -121,10 +139,16 @@ export function learningHomeBlockedReason(action: LearningHomeAction, state: Lea
     || state.sessionNeedsRestart && item.session)) {
     return "필요한 코드를 내보낸 뒤 공용 실습을 종료하고, 새 세션에서 수령 코드로 연결하세요.";
   }
+  if (action === "discoverServer" && state.discoveryEnabled === false) return "이 실습에서는 주변 서버 검색을 사용하지 않습니다.";
   if (action === "discoverServer" && state.discovery?.status === "searching") return "주변 서버를 검색하고 있습니다. 잠시 기다려 주세요.";
+  if (action === "claim" && !state.trusted && state.hasWorkspace) return "제한 모드에서는 코드를 입력할 수 없습니다. 위의 작업 영역 신뢰 설정에서 실습 폴더를 확인하세요.";
   if (item.trust && !state.trusted) return "파일을 열거나 제출하려면 신뢰할 수 있는 과제 폴더를 열고 작업 영역을 신뢰하세요.";
   if (item.session && !state.authenticated) return "학생 웹에서 새 수령 코드를 받아 먼저 연결하세요. 로그인 정보는 저장되지 않습니다.";
   if (item.workspace && !state.hasWorkspace) return "기존 과제 이어서 열기 또는 과제 다운로드로 제출할 작업 영역을 먼저 여세요.";
+  if (action === "importPython" && (state.sessionNeedsRestart || !state.hasAssignmentFolder || !state.localPracticeAvailable
+    || state.assignment?.environmentPackage !== "python-3.12" || !isBundleAssignment(state.assignment))) {
+    return "이 컴퓨터 또는 WSL에서 수령한 Python 과제 폴더를 열어 주세요.";
+  }
   if (action === "remoteLearning" && state.assignment?.remotePracticeEnabled !== true) return "교수자가 서버 실습을 허용한 수업에서 선택할 수 있습니다.";
   if (action === "closeRemotePractice" && !state.remoteNeedsClose) return "현재 확인된 서버 실행공간이 없습니다.";
   if (action === "localPractice" && !localPracticeReady(state)) return "이 컴퓨터 또는 WSL에서 연결한 과제 폴더를 열어 주세요.";
@@ -147,9 +171,20 @@ function localPracticeReady(state: LearningHomeState): boolean {
 
 export function learningNextStep(state: LearningHomeState): { title: string; detail: string; action: LearningHomeAction } {
   if (state.sessionNeedsRestart) return { title: "공용 실습을 종료하세요", detail: "이전 학생의 공간은 다시 인증하지 않습니다. 필요한 코드를 내보낸 뒤 종료하고 새로 실행하세요.", action: "endSession" };
+  if (!state.trusted && state.hasWorkspace) return {
+    title: "제한 모드 · 실습 폴더를 확인하세요",
+    detail: "이번 수업의 폴더가 맞고 출처를 신뢰할 때만 설정에서 ‘신뢰(Trust)’를 선택하세요. 상위 폴더는 신뢰하지 마세요. " +
+      (state.authenticated ? "학습 홈으로 돌아와 실습을 이어가세요." : "학습 홈으로 돌아와 수령 코드를 입력하세요."),
+    action: "manageTrust",
+  };
   if (!state.authenticated && needsCourseFolder(state)) return { title: "실습할 수업 폴더를 먼저 여세요", detail: "과제를 저장할 폴더를 선택하세요. 열린 폴더에서 학생 포털의 수령 코드를 입력합니다.", action: "prepareWorkspace" };
-  if (!state.authenticated) return { title: "수령 코드로 과제를 연결하세요", detail: "학생 포털에서 내 수업과 과제를 선택하고 수령 코드를 받으세요. 웹 비밀번호는 IDE에 입력하지 않습니다.", action: "claim" };
+  if (!state.authenticated && state.serviceBaseUrl === "") return { title: "채점 서버를 선택하세요", detail: "교수자가 알려 준 주소를 입력하거나 주변 서버를 검색하세요.", action: "configure" };
+  if (!state.authenticated) return { title: "수령 코드로 과제를 연결하세요", detail: "학생 포털에서 내 수업과 과제를 선택하고 수령 코드를 받으세요.", action: "claim" };
   if (!state.assignment) return { title: "수락한 과제를 확인하세요", detail: "현재 인증으로 이용할 수 있는 과제와 자료를 확인하고 실습할 과제를 선택하세요.", action: "downloads" };
+  const latest = state.assignment.latestSubmission;
+  if (latest?.state === "infra_failed" && latest.gradingInterrupted) return {
+    title: submissionLabel(latest.state, latest.gradingInterrupted), detail: interruptionGuidance, action: "result",
+  };
   if (!state.hasAssignmentFolder) return { title: "과제 폴더를 열어 실습을 이어가세요", detail: "기존 폴더를 연결하거나 과제·자료에서 새로 다운로드하세요. 공용 실습의 이전 코드는 서버 저장본에서 복원합니다.", action: "open" };
   if (state.assignment.latestSubmission && awaitingPublication(state.assignment.latestSubmission.state)) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: publicationGuidance(state.assignment.latestSubmission.state), action: "result" };
   if (state.assignment.latestSubmission) return { title: submissionLabel(state.assignment.latestSubmission.state), detail: ["received", "pinning", "verifying", "accepted", "queued", "running"].includes(state.assignment.latestSubmission.state)
@@ -160,11 +195,17 @@ export function learningNextStep(state: LearningHomeState): { title: string; det
 }
 
 export function renderLearningHome(state: LearningHomeState, nonce: string, presentation: LearningHomePresentation = {}): string {
-  const button = (action: LearningHomeAction, primary = false): string => {
+  const button = (action: LearningHomeAction, primary = false, describedBy?: string): string => {
     const reason = learningHomeBlockedReason(action, state);
-    return `<button type="button" data-action="${action}"${primary ? ' class="primary"' : ""}${reason ? ` disabled title="${escapeHtml(reason)}"` : ""}>${actions[action].label}</button>`;
+    const description = describedBy ? ` aria-describedby="${escapeHtml(describedBy)}"` : "";
+    return `<button type="button" data-action="${action}"${primary ? ' class="primary"' : ""}${description}${reason ? ` disabled title="${escapeHtml(reason)}"` : ""}>${actions[action].label}</button>`;
   };
-  const status = state.authenticated ? "수령 코드 연결됨" : "수령 코드 연결 필요";
+  // Keep the secondary action in place while busy, separate from running and submitting.
+  const pythonImport = learningHomeBlockedReason("importPython", {...state, busy: false}) ? "" :
+    `<div class="python-import">${button("importPython", false, "python-import-help")}
+<p class="detail" id="python-import-help">브라우저에서 받은 파일을 현재 <code>main.py</code>와 비교한 뒤 확인하면 편집기에 적용합니다. 저장하지 않은 변경은 덮어쓰지 않습니다. 자동 실행이나 공식 제출은 하지 않습니다.${state.sharedSession ? " 공용 PC에서는 저장한 코드가 서버에 자동 백업될 수 있습니다." : ""}</p></div>`;
+  const connection = learningConnection(state);
+  const status = state.sessionNeedsRestart ? "새 실습 필요" : state.authenticated ? "수령 코드 연결됨" : "수령 코드 연결 필요";
   const safeNonce = escapeHtml(nonce);
   const sharing = { inactive: "대기 · 연결된 과제 폴더 없음", sharing: "공유 중", retrying: "연결 지연 · 재시도 대기", unavailable: "공유 중단 · 서버 지원 또는 인증 확인 필요" }[state.classroomStatus ?? "inactive"];
   const next = learningNextStep(state);
@@ -179,11 +220,13 @@ export function renderLearningHome(state: LearningHomeState, nonce: string, pres
   const discoveryMessage = discovery?.message ?? ({
     idle: "같은 실습실에서 교수자가 안내 중인 서버를 찾습니다.",
     searching: "주변 서버를 검색하고 있습니다. 잠시 기다려 주세요.",
-    complete: discovery?.servers.length ? "접속할 기관을 선택하세요. 서버를 선택한 뒤 수령 코드를 입력합니다." : "등록된 서버를 찾지 못했습니다. 같은 실습실 네트워크인지 확인하거나 교수자가 안내한 주소를 직접 입력하세요.",
+    complete: discovery?.servers.length ? "접속할 기관을 선택하세요. 서버를 선택한 뒤 수령 코드를 입력합니다." : "주변 검색으로 찾은 서버가 없습니다.",
     unavailable: "자동 검색을 사용할 수 없습니다. 다시 검색하거나 교수자가 안내한 주소를 직접 입력하세요.",
   }[discovery?.status ?? "idle"]);
   const selectionReason = configureReason ?? (discovery?.status === "searching" ? "검색이 끝난 뒤 서버를 선택하세요." : undefined);
   const discoveredServers = (discovery?.servers ?? []).filter(server => /^[a-z0-9][a-z0-9-]{0,127}$/.test(server.id)).slice(0, 32);
+  const showClaim = !needsCourseFolder(state) && !state.sessionNeedsRestart && !(state.authenticated && state.sharedSession);
+  const claimForm = `<form data-form="claim" autocomplete="off" novalidate><label for="claim-code">과제 수령 코드</label><div class="input-row"><input id="claim-code" type="password" maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="claim-help"${disabled(claimReason)}><button type="submit" class="primary"${disabled(claimReason)}>코드로 연결</button></div><p id="claim-help" class="detail">${escapeHtml(claimReason ?? "비밀번호 대신 학생 포털에서 받은 수령 코드를 입력하고 Enter를 누르세요. 코드는 저장하지 않습니다.")}</p></form>`;
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${safeNonce}'; script-src 'nonce-${safeNonce}'; base-uri 'none'; form-action 'none';">
@@ -196,7 +239,14 @@ h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
 h2 { font-size: 17px; margin: 0 0 8px; }
 p { margin: 0 0 12px; overflow-wrap: anywhere; }
 .lead, .detail { color: var(--vscode-descriptionForeground); }
-.status { border-block: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, #888)); padding: 12px 0; margin: 20px 0; }
+.status { border-block: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, #888)); padding: 12px 0; margin: 16px 0; }
+.status p { margin: 0; }
+.server-status { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.server-status code { min-width: 0; }
+.server-status button { padding: 4px 8px; }
+.python-import { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.python-import p { flex: 1 1 20rem; margin: 0; }
+#connection-help { color: var(--vscode-errorForeground); }
 .context,.next,.result { border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, #888)); padding: 18px; margin: 16px 0; }
 .next { border-left: 3px solid var(--vscode-focusBorder); }.context h2{font-size:20px}.eyebrow{font-size:12px;color:var(--vscode-descriptionForeground)}
 .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.scores dt{color:var(--vscode-descriptionForeground)}.scores dd{margin:4px 0;font-size:20px;font-weight:600}
@@ -209,35 +259,45 @@ button { border: 1px solid var(--vscode-button-border, var(--vscode-contrastBord
 button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
 button.primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 button.primary:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
-button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+button:focus-visible,summary:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .55; }
 form { margin: 12px 0; } label { display: block; font-weight: 600; margin-bottom: 6px; }
 input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--vscode-input-border,var(--vscode-widget-border,#888)); color: var(--vscode-input-foreground); background: var(--vscode-input-background); font: inherit; }
 input:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
 .input-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: start; }
-.inline-connect { padding: 16px 0; } .feedback { color: var(--vscode-foreground); border-left: 3px solid var(--vscode-focusBorder); padding-left: 10px; } .feedback:empty { display: none; }
+.feedback { color: var(--vscode-foreground); border-left: 3px solid var(--vscode-focusBorder); padding-left: 10px; } .feedback:empty { display: none; }
 .settings { margin: 16px 0; } .settings>summary { cursor: pointer; padding: 8px 0; }
-.discovery { margin: 20px 0; padding: 16px; border: 1px solid var(--vscode-widget-border,var(--vscode-contrastBorder,#888)); }
-.discovery-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; }.discovery-heading h2 { margin:0; }
+.discovery { padding:12px 0; }
+.discovery-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; }.discovery-heading p { margin:0; }
 .server-list { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:12px; }.server-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--vscode-widget-border,#888); }.server-card p { margin:0; }.server-card strong { overflow-wrap:anywhere; }.server-endpoints { font-size:12px; }
 aside { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, #888)); }
 @media (max-width: 420px) { body { padding: 16px; } h1 { font-size: 22px; } .input-row,.server-card { grid-template-columns: minmax(0,1fr); } }
 </style></head><body><main data-nonce="${safeNonce}" data-initial-form="${presentation.initialForm ?? ""}" data-expected-server="${escapeHtml(state.serviceBaseUrl ?? "")}">
-<header><h1>Autograde 학습 홈</h1><p class="lead">과제를 받고, 기존 코드를 이어서 작성하고, 제출 결과를 확인하세요.</p></header>
-<p class="status" role="status" aria-live="polite">${status} · ${state.hasWorkspace ? "작업 영역 열림" : "작업 영역 없음"}${state.trusted ? "" : " · 제한 모드"}${state.busy ? " · 작업 진행 중" : ""}</p>
-${state.assignment ? `<section class="context" aria-label="현재 수업과 과제"><p class="eyebrow">현재 수업 · ${escapeHtml(state.assignment.courseLabel ?? state.assignment.courseKey ?? "수업 정보 없음")}</p><h2>${escapeHtml(state.assignment.title)}</h2><p>${state.hasAssignmentFolder ? "과제 폴더 연결됨" : "수령 완료 · 과제 폴더 연결 필요"}${state.assignment.dueAt ? ` · 마감 ${escapeHtml(submissionTime(state.assignment.dueAt))}` : ""}</p></section>` : ""}
-${submission ? `<section class="result" aria-label="이번 공식 제출"><h2>이번 공식 제출 · ${escapeHtml(submissionLabel(submission.state))}</h2><p>접수번호 <code>${escapeHtml(submission.id)}</code><br>접수 시각 ${escapeHtml(submissionTime(submission.receivedAt))}</p><ol class="steps" aria-label="채점 진행 단계">${progress.map(step => `<li${step.current ? ' aria-current="step"' : ''}>${step.complete ? "✓ " : ""}${step.label}</li>`).join("")}</ol><dl class="scores"><div><dt>이번 제출 점수</dt><dd>${escapeHtml(publicSubmissionScore(submission) ?? (submission.state === "published" ? "결과 확인 필요" : "아직 공개되지 않음"))}</dd></div><div><dt>이전 제출 중 최고점</dt><dd>${escapeHtml(bestScore ?? "공개 기록 없음")}</dd></div></dl><p class="detail">새 제출의 채점이 끝나기 전에는 이전 점수를 이번 점수로 표시하지 않습니다.</p></section>` : ""}
-<section class="next" aria-labelledby="next-action"><p class="eyebrow">다음 할 일</p><h2 id="next-action">${escapeHtml(next.title)}</h2><p>${escapeHtml(next.detail)}</p>${button(next.action, true)}${localPracticeReady(state) && next.action !== "localPractice" ? button("localPractice") : ""}${localPracticeReady(state) ? button("submit") : ""}${state.assignment?.remotePracticeEnabled ? button("remoteLearning") : ""}${!state.trusted ? '<p role="status">제한 모드에서는 과제 파일 작업이 비활성화됩니다. 신뢰할 수 있는 과제 폴더인지 확인하세요.</p>' : ""}</section>
+<header><h1>Autograde 학습 홈</h1></header>
+<div class="status">
+<div class="server-status"><strong id="connection-state" role="status" aria-live="polite">${connection.label}</strong>${state.serviceBaseUrl ? `<code>${escapeHtml(state.serviceBaseUrl)}</code>${button("connection")}` : ""}</div>
+<p id="connection-help"${connection.disconnected ? "" : " hidden"}>네트워크와 서버 주소를 확인하고 서버 연결 확인을 다시 누르세요.</p>
+<p class="detail" role="status" aria-live="polite">${status} · ${!state.hasWorkspace ? "작업 영역 없음" : state.trusted ? "신뢰한 작업 영역" : "제한 모드"}${state.busy ? " · 작업 진행 중" : ""}</p>
+</div>
+${state.assignment ? `<section class="context" aria-label="현재 수업과 과제"><p class="eyebrow">현재 수업 · ${escapeHtml(state.assignment.courseLabel ?? state.assignment.courseKey ?? "수업 정보 없음")}</p><h2>${escapeHtml(state.assignment.title)}</h2><p>${state.hasAssignmentFolder ? "과제 폴더 연결됨" : "수령 완료 · 과제 폴더 연결 필요"}${state.assignment.dueAt ? ` · 마감 ${escapeHtml(submissionTime(state.assignment.dueAt))}` : ""}</p>${pythonImport}</section>` : ""}
+${submission ? `<section class="result" aria-label="이번 공식 제출"><h2>이번 공식 제출 · ${escapeHtml(submissionLabel(submission.state, submission.gradingInterrupted))}</h2><p>접수번호 <code>${escapeHtml(submission.id)}</code><br>접수 시각 ${escapeHtml(submissionTime(submission.receivedAt))}</p><ol class="steps" aria-label="채점 진행 단계">${progress.map(step => `<li${step.current ? ' aria-current="step"' : ''}>${step.complete ? "✓ " : ""}${step.label}</li>`).join("")}</ol><dl class="scores"><div><dt>이번 제출 점수</dt><dd>${escapeHtml(publicSubmissionScore(submission) ?? (submission.state === "published" ? "결과 확인 필요" : "아직 공개되지 않음"))}</dd></div><div><dt>이전 제출 중 최고점</dt><dd>${escapeHtml(bestScore ?? "공개 기록 없음")}</dd></div></dl><p class="detail">새 제출의 채점이 끝나기 전에는 이전 점수를 이번 점수로 표시하지 않습니다.</p></section>` : ""}
+<section class="next" aria-labelledby="next-action"><p class="eyebrow">다음 할 일</p><h2 id="next-action">${escapeHtml(next.title)}</h2><p>${escapeHtml(next.detail)}</p>
+${next.action === "claim" ? "" : button(next.action, true)}${state.trusted && localPracticeReady(state) && next.action !== "localPractice" ? button("localPractice") : ""}${state.trusted && localPracticeReady(state) && next.action !== "submit" ? button("submit") : ""}${state.trusted && state.assignment?.remotePracticeEnabled ? button("remoteLearning") : ""}
+${showClaim && !state.authenticated ? claimForm : ""}
+</section>
+${showClaim && state.authenticated ? `<details class="settings" id="switch-assignment"${presentation.initialForm === "claim" ? " open" : ""}><summary>다른 수령 코드로 연결</summary>${claimForm}</details>` : ""}
+<p id="learning-feedback" class="feedback" role="status" aria-live="polite">${escapeHtml(presentation.feedback ?? "")}</p>
 <div class="toolbar">${button("portal")}${button("downloads")}${button("exportLearning")}</div>
 <p class="detail">학생 포털의 웹 로그인과 IDE 수령 코드 연결은 별개입니다. 공용 PC를 떠날 때는 웹에서도 로그아웃하세요.</p>
-<section class="discovery" aria-labelledby="discovery-heading" aria-busy="${discovery?.status === "searching"}"><div class="discovery-heading"><h2 id="discovery-heading">수업 서버 찾기</h2>${button("discoverServer")}</div><p role="status" aria-live="polite">${escapeHtml(discoveryMessage)}</p><p class="detail">등록된 기관과 접속 주소가 일치하는 서버만 표시합니다. 검색 결과만으로 로그인하거나 학교 네트워크 설정을 바꾸지 않습니다.</p>
+${state.discoveryEnabled === false ? "" : `<details id="server-discovery" class="settings"${!state.serviceBaseUrl || presentation.discoveryOpen ? " open" : ""}>
+<summary>수업 서버 찾기${discoveredServers.length ? ` · 주변 서버 ${discoveredServers.length}개` : state.serviceBaseUrl ? " · 선택 사항" : ""}</summary>
+<section class="discovery" aria-label="주변 서버 검색 결과" aria-busy="${discovery?.status === "searching"}">
+<div class="discovery-heading"><p role="status" aria-live="polite">${escapeHtml(discoveryMessage)}</p>${button("discoverServer")}</div>
+<p class="detail">현재 주소로 접속할 때는 검색할 필요가 없습니다. 등록된 기관과 접속 주소가 일치하는 서버만 표시합니다. 검색 결과만으로 로그인하거나 학교 네트워크 설정을 바꾸지 않습니다.</p>
 ${discoveredServers.length ? `<ul class="server-list">${discoveredServers.map(server => {
     const current = state.serviceBaseUrl === server.apiUrl && state.studentPortalBaseUrl === server.portalUrl;
-    return `<li class="server-card"><div><strong>${escapeHtml(server.displayName)}</strong>${current ? '<p class="detail">현재 주소 · 연결 확인 후 사용하세요.</p>' : ''}<p class="detail server-endpoints">채점 서버 <code>${escapeHtml(server.apiUrl)}</code><br>학생 포털 <code>${escapeHtml(server.portalUrl)}</code></p></div><button type="button" data-discovery-id="${escapeHtml(server.id)}"${disabled(selectionReason)}>${current ? "연결 확인" : "이 서버 선택"}</button></li>`;
-  }).join("")}</ul>` : ""}<p class="detail">검색되지 않으면 아래 서버 주소 설정에서 직접 연결할 수 있습니다.</p>${configureReason ? `<p class="detail">${escapeHtml(configureReason)}</p>` : ""}</section>
-${needsCourseFolder(state) ? "" : `<section class="inline-connect" aria-labelledby="claim-heading"><h2 id="claim-heading">수령 코드로 연결</h2><p class="detail">학생 포털에서 받은 코드를 아래에 입력하세요. 비밀번호를 입력하지 마세요. 코드는 전송 즉시 지우며 저장하지 않습니다.</p><p class="detail">채점 서버 <code>${escapeHtml(state.serviceBaseUrl ?? "주소 설정 필요")}</code></p>
-<form data-form="claim" autocomplete="off" novalidate><label for="claim-code">과제 수령 코드</label><div class="input-row"><input id="claim-code" type="password" maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="claim-help"${disabled(claimReason)}><button type="submit" class="primary"${disabled(claimReason)}>코드로 연결</button></div><p id="claim-help" class="detail">${escapeHtml(claimReason ?? "이 입력란에서 Enter를 누르거나 코드로 연결을 선택하세요.")}</p></form></section>`}
-<p id="learning-feedback" class="feedback" role="status" aria-live="polite">${escapeHtml(presentation.feedback ?? "")}</p>
+    return `<li class="server-card"><div><strong>${escapeHtml(server.displayName)}</strong>${current ? '<p class="detail">현재 설정한 주소</p>' : ''}<p class="detail server-endpoints">채점 서버 <code>${escapeHtml(server.apiUrl)}</code><br>학생 포털 <code>${escapeHtml(server.portalUrl)}</code></p></div><button type="button" data-discovery-id="${escapeHtml(server.id)}"${disabled(selectionReason)}>${current ? "연결 확인" : "이 서버 선택"}</button></li>`;
+  }).join("")}</ul>` : ""}<p class="detail">검색되지 않으면 아래 서버 주소 설정에서 직접 연결할 수 있습니다.</p>${configureReason ? `<p class="detail">${escapeHtml(configureReason)}</p>` : ""}</section></details>`}
 <details id="server-settings" class="settings"${presentation.initialForm === "server" || presentation.initialForm === "portal" ? " open" : ""}><summary>서버 주소 설정</summary><p class="detail">채점 서버와 학생 포털은 주소가 다를 수 있습니다. 교수자가 안내한 주소를 각각 입력하세요.</p>
 <form data-form="server" autocomplete="off" novalidate><label for="server-address">채점 서버 주소</label><div class="input-row"><input id="server-address" type="url" maxlength="2048" autocomplete="off" spellcheck="false" value="${escapeHtml(state.serviceBaseUrl ?? "")}"${disabled(configureReason)}><button type="submit"${disabled(configureReason)}>채점 서버 적용</button></div></form>
 <form data-form="portal" autocomplete="off" novalidate><label for="portal-address">학생 포털 주소</label><div class="input-row"><input id="portal-address" type="url" maxlength="2048" autocomplete="off" spellcheck="false" value="${escapeHtml(state.studentPortalBaseUrl ?? "")}"${disabled(configureReason)}><button type="submit"${disabled(configureReason)}>학생 포털 적용</button></div></form>${configureReason ? `<p class="detail">${escapeHtml(configureReason)}</p>` : ""}</details>
@@ -261,7 +321,12 @@ const inputs = [...document.querySelectorAll('form[data-form] input')];
 function focusForm(form) {
   const target = document.querySelector('form[data-form="' + form + '"] input');
   if (!target) return;
-  if (form !== 'claim') document.getElementById('server-settings').open = true;
+  if (form === 'claim' && target.disabled) {
+    document.querySelector('.next button.primary:not(:disabled)')?.focus();
+    return;
+  }
+  const group = target.closest('details');
+  if (group) group.open = true;
   target.scrollIntoView({block:'center'}); target.focus();
 }
 function reportEditing() {
@@ -294,10 +359,16 @@ document.querySelectorAll('button[data-discovery-id]').forEach(button => {
 window.addEventListener('message', event => {
   const message = event.data;
   if (!message || message.nonce !== nonce) return;
+  if (message.type === 'learningConnection' && typeof message.label === 'string' && typeof message.disconnected === 'boolean') {
+    const connection = document.getElementById('connection-state');
+    if (connection.textContent !== message.label) connection.textContent = message.label;
+    document.getElementById('connection-help').hidden = !message.disconnected;
+  }
   if (message.type === 'learningFocus' && ['claim','server','portal'].includes(message.form)) focusForm(message.form);
   if (message.type === 'learningFeedback' && typeof message.text === 'string') feedback.textContent = message.text;
 });
 window.addEventListener('pagehide', () => { inputs.forEach(input => {input.value = '';}); });
 if (['claim','server','portal'].includes(main.dataset.initialForm)) focusForm(main.dataset.initialForm);
+vscode.postMessage({type:'learningReady',nonce});
 </script></body></html>`;
 }

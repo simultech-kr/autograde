@@ -3,6 +3,7 @@ import * as path from "node:path";
 import test from "node:test";
 
 import { shouldDiscardTokensAfterRefreshError } from "../authPolicy";
+import { comparePracticeOutput } from "../practiceExamples";
 import {
   isAssignmentDownloadable,
   isBundleAssignment,
@@ -25,6 +26,44 @@ import {
   selectRepositoryCloneUrl,
   targetRefMatches,
 } from "../helpers";
+
+test("only complete and bounded public Python examples are accepted, without altering whitespace", () => {
+  const sample = {title:"🦊".repeat(200), input:"\n" + "가".repeat(1365), output:"A".repeat(4095) + "\n"};
+  const empty = {title:"",input:"",output:""};
+  const cases = [sample, empty, empty, empty, empty];
+  const assignment = (practice_examples:unknown, environment_package:unknown = "python-3.12") =>
+    normalizeAssignments([{id:"one", environment_package, practice_examples}])[0]!;
+  assert.deepEqual(assignment(cases).practiceExamples, cases);
+  assert.deepEqual(assignment([empty]).practiceExamples, [empty]);
+  for (const invalid of [undefined, null, {}, 123, [], [...cases,empty], Array(1), [null], [false], [[]],
+    [empty, {input:"",output:""}], [empty, {...empty, hidden:true}], [sample, {...empty, title:"A".repeat(201)}],
+    [sample, {...empty, input:sample.input + "!"}], [sample, {...empty, output:sample.output + "!"}],
+    ...["title","input","output"].flatMap(key => [null, 0, false, {}, "\0", "\r\n", "\ud800"].map(value =>
+      [sample,{...empty,[key]:value}]))]) {
+    const row = assignment(invalid);
+    assert.equal(row.id,"one");
+    assert.equal(Object.hasOwn(row,"practiceExamples"),false);
+  }
+  for (const env of [null, "", "python-3.11", "python-3.12 ", "clang"]) {
+    assert.equal(assignment(cases,env).practiceExamples,undefined);
+  }
+});
+
+test("local comparisons normalize CRLF only, including empty output, final line feeds and Unicode locations", () => {
+  assert.ok(comparePracticeOutput("","").match);
+  assert.ok(comparePracticeOutput("가\r\n\r\n","가\n\n").match);
+  for (const [actual,expected,reason] of [
+    ["1\n","1",/마지막 줄바꿈.*예상 0회, 실제 1회/], ["1","1\n\n",/마지막 줄바꿈.*예상 2회, 실제 0회/],
+    ["1 \n","1\n",/공백/], ["1\t2","1 2",/탭/], ["\n\n","",/마지막 줄바꿈/],
+    ["","Hi",/출력이 없습니다/], ["Hi","",/출력이 없어야/], ["a\nb","a",/2번째 줄부터 불필요/],
+    ["a","a\nb",/2번째 줄부터 출력이 부족/], ["a\n🦊🐿","a\n🦊🐕",/2번째 줄 2번째 문자/],
+    ["아","아",/1번째 문자/], ["x\r","x\n",/2번째 문자/],
+  ] as const) {
+    const result = comparePracticeOutput(actual, expected);
+    assert.equal(result.match, false);
+    assert.match(result.feedback, reason);
+  }
+});
 
 test("credentials are discarded only after definitive refresh rejection", () => {
   assert.equal(shouldDiscardTokensAfterRefreshError(401, "invalid_grant"), true);
@@ -282,6 +321,18 @@ test("bundle assignment projection is normalized without a repository", () => {
   assert.equal(assignment.repository, undefined);
   assert.equal(assignment.latestSubmission?.sourceDigest, `sha256:${"a".repeat(64)}`);
   assert.equal(safeAssignmentDirectoryName(assignment), "lab01");
+});
+
+test("web assignment folders use portable display titles, independent from the release id", () => {
+  const folder = (title: string) => safeAssignmentDirectoryName({title, id: "basn_1", key: "draft_DL11EekLsQHdhOFXRvRAOCJw"});
+  assert.equal(folder("캠퍼스 자전거 대여료 계산하기"), "캠퍼스-자전거-대여료-계산하기");
+  assert.equal(folder("../../..\\연습 / 1: 조건문 🚲"), "연습-1-조건문");
+  assert.equal(folder("ＣＯＮ"), "lab-CON");
+  assert.equal(folder("com1"), "lab-com1");
+  assert.equal(folder(".."), "lab");
+  assert.equal(folder("가".repeat(70)), "가".repeat(32));
+  assert.equal(folder("한글".normalize("NFD")), "한글");
+  assert.equal(safeAssignmentDirectoryName({id: "a", key: "lab01", title: "새 제목"}), "lab01");
 });
 
 test("draft bundle assignments are not downloadable until ready", () => {

@@ -7,9 +7,9 @@ import s from "./student.module.css";
 import h from "./learningHome.module.css";
 
 type Destination = "catalog" | "account" | "privacy" | "course" | "scores" | "materials";
-export function StudentHome({courses, verified, busy, navigate, refresh, withdraw, courseLogin = false, home = null, homeLoading = false, homeError = "", refreshHome = refresh, now = Date.now(), navigationScope}: {
+export function StudentHome({courses, verified, busy, navigate, refresh, withdraw, home = null, homeLoading = false, homeError = "", refreshHome = refresh, now = Date.now(), navigationScope}: {
   navigationScope?: string;
-  courses: Course[]; verified: boolean; busy: boolean; courseLogin?: boolean;
+  courses: Course[]; verified: boolean; busy: boolean;
   home?: LearningHome | null; homeLoading?: boolean; homeError?: string; refreshHome?: () => void; now?:number;
   navigate: (view: Destination, course?: string, assignment?:string) => void; refresh: () => void; withdraw: (course: string) => void;
 }) {
@@ -45,17 +45,16 @@ export function StudentHome({courses, verified, busy, navigate, refresh, withdra
         <p className={h.checked}>확인 {timeText(home.server_time)} KST · 화면을 보고 있을 때 30초마다 갱신{incomplete && " · 조회 범위 내 실습입니다. 전체 내역은 각 수업에서 확인하세요."}</p>
       </>}
     </section>}
-    <div className={s.sectionHeading}><h2>내 수업 목록 <span>{courses.length}</span></h2>{!courseLogin && <button className={s.secondary} onClick={() => navigate("catalog")}>수업 추가</button>}</div>
-    {!courses.length && <div className={s.empty}><h2>{courseLogin ? "연결된 수업을 확인할 수 없습니다" : "수강할 수업을 선택해 주세요"}</h2><p>{courseLogin ? "교수자에게 수강 상태를 확인한 뒤 다시 로그인하세요." : "교과목명과 분반을 확인하고 신청하세요."}</p>{!courseLogin && <button className={s.primary} onClick={() => navigate("catalog")}>수강할 수업 선택</button>}</div>}
+    <div className={s.sectionHeading}><h2>내 수업 목록 <span>{courses.length}</span></h2><button className={s.secondary} onClick={() => navigate("catalog")}>수업 추가</button></div>
+    {!courses.length && <div className={s.empty}><h2>수강할 수업을 선택해 주세요</h2><p>교과목명과 분반을 확인하고 신청하세요.</p><button className={s.primary} onClick={() => navigate("catalog")}>수강할 수업 선택</button></div>}
     <div className={s.grid}>{courses.map(course => <article className={s.course} key={course.course_key} aria-label={`${courseLabels.get(course.course_key)} 수업`}>
       <div className={s.courseCardTop}><span className={s.eyebrow}>{course.code}</span><span className={s.badge} data-tone={course.enrolled ? "success" : "warning"}>{course.enrolled ? "수강 중" : course.status === "suspended" ? "수강 상태 확인 필요" : !verified ? "계정 활성화 대기" : "명단 확인 대기"}</span></div>
       <h3>{course.name || course.course_key}</h3><p className={s.muted}>{courseMeta(course)}</p>
       {!course.enrolled && <p>{!verified ? "교수자에게 받은 활성화 코드를 입력하면 수강 명단을 연결할 수 있습니다." : "교수자 명단에 학번이 등록되면 연결됩니다. 연결되지 않으면 교수자에게 확인해 주세요."}</p>}
       <div className={s.actions}>{course.enrolled ? <><button className={s.primary} onClick={() => navigate("course", course.course_key)}>수업 열기 <span aria-hidden="true">→</span></button><button className={s.quiet} onClick={() => navigate("materials", course.course_key)}>자료 받기</button><button className={s.quiet} onClick={() => navigate("scores", course.course_key)}>점수 확인</button></> : !verified ? <button className={s.primary} onClick={() => navigate("account")}>계정 활성화</button> : <button className={s.secondary} onClick={refresh}>명단 연결 다시 확인</button>}
-      {!courseLogin && course.can_withdraw && <button className={s.quiet} disabled={busy} onClick={() => withdraw(course.course_key)}>신청 취소</button>}</div>
+      {course.can_withdraw && <button className={s.quiet} disabled={busy} onClick={() => withdraw(course.course_key)}>신청 취소</button>}</div>
     </article>)}</div>
     <details className={h.help}><summary>수업 이용과 IDE 연결 안내</summary>
-      {courseLogin && <p>입력한 비밀번호로 확인된 수업만 표시합니다. 다른 비밀번호를 쓰는 수업은 로그아웃 후 해당 비밀번호로 로그인하세요.</p>}
       <p>‘브라우저에서 실습’이 보이면 설치 없이 코드를 작성하고 예제를 실행할 수 있습니다. 점수를 받으려면 ‘제출 전 확인하기’를 거쳐 공식 제출하세요.</p>
       <p>‘웹에서 공식 제출’이 있는 Python 과제는 IDE 없이도 .py 답안 파일을 제출할 수 있습니다. 연습 ZIP을 받는 것만으로는 제출되지 않습니다.</p>
       <ol><li>IDE를 이용하려면 과제를 선택하고 수령 코드를 발급합니다.</li><li>Autograde IDE에 코드를 입력하고 실습을 작성·실행합니다.</li><li>IDE에서 공식 제출한 뒤 웹 또는 IDE에서 결과를 확인합니다.</li></ol>

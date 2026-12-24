@@ -6,10 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { verify, readJson, repoRoot } from './manage.mjs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
-import { prepareDistribution } from './distribution-inventory.mjs';
+import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
+import { prepareClassroomDistribution } from './distribution-inventory.mjs';
 import { runtimePlan, isInside } from './package-macos.mjs';
 import { fileSha256 } from './package-wsl.mjs';
 import { selectPlatformPrebuilds } from './package-linux.mjs';
+import { checkPythonPackage } from './windows/check-python-package.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const windowsWslInstallerFiles = Object.freeze([
@@ -94,6 +96,8 @@ export function assembleWindowsPackage({ source, node, nodeLicense, editorPlan, 
   for (const name of electronFiles) { const relative = windowsRelative(name); copy(path.join(electronRoot, relative), path.join(destination, 'editor/electron', relative)); }
   copy(node, path.join(destination, 'runtime/node.exe')); copy(nodeLicense, path.join(destination, 'runtime/LICENSE'));
   for (const name of ['windows-native-bootstrap.mjs', 'seat-reporter.mjs', 'runtime-settings.json']) copy(path.join(launcherRoot, name), path.join(destination, 'autograde', name));
+  copy(path.join(here, 'windows/check-python.mjs'), path.join(destination, 'autograde/check-python.mjs'));
+  copy(path.join(repoRoot, 'extensions/vscode/scripts/local-practice-assets.mjs'), path.join(destination, 'autograde/local-practice-assets.mjs'));
   fs.writeFileSync(path.join(destination, 'windows-package.json'), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
   copy(path.join(launcherRoot, 'windows/INSTALL-NATIVE-WINDOWS.md'), path.join(destination, 'INSTALL-NATIVE-WINDOWS.md'));
 }
@@ -139,18 +143,20 @@ export function packageWindows({ source, node, output, institutionProfile, archi
   fs.mkdirSync(path.dirname(output), { recursive: true }); const stage = fs.mkdtempSync(path.join(path.dirname(output), '.autograde-windows-build-'));
   const payload = path.join(stage, path.basename(output)), compiled = path.join(stage, 'launcher');
   assembleWindowsPackage({ source, node, nodeLicense, editorPlan, electronRoot, electronFiles, destination: payload, manifest });
+  bundleDesktopWorkbench(source, node, path.join(payload, 'editor/app/out'));
   const powershell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
   execFileSync(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(here, 'windows/Build-NativeLauncher.ps1'), '-OutputDirectory', compiled, '-ExtensionVersion', checked.extensionVersion, '-RunChecks'], { stdio: 'inherit' });
   for (const name of ['Autograde IDE.exe', 'Autograde Native Checks.exe']) { if (peArchitecture(path.join(compiled, name)) !== 'x64') throw new Error('Native launcher architecture mismatch'); copy(path.join(compiled, name), path.join(payload, name)); }
   const wsl = bundleWindowsWslLauncher({destination: payload, stage, extensionVersion: checked.extensionVersion, powershell});
-  prepareDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: info.version, upstreamCommit: upstream.commit}, institutionProfile);
+  prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: info.version, upstreamCommit: upstream.commit}, institutionProfile);
+  const python = checkPythonPackage(payload, manifest, env);
   fs.renameSync(payload, output);
   if (archive) {
     // Windows bsdtar creates ZIP without PowerShell's 2 GiB-per-file restriction.
     execFileSync('tar.exe', ['-a', '-cf', `${output}.zip`, '-C', path.dirname(output), path.basename(output)], { stdio: 'inherit' });
     fs.writeFileSync(`${output}.zip.sha256`, `${fileSha256(`${output}.zip`)}  ${path.basename(output)}.zip\n`, { flag: 'wx' });
   }
-  return { directory: output, archive: archive ? `${output}.zip` : null, extensionVersion: checked.extensionVersion, platform: 'win32', architecture: 'x64', node: 'bundled', lifecycle: 'shared', wsl, productionReady: false };
+  return { directory: output, archive: archive ? `${output}.zip` : null, extensionVersion: checked.extensionVersion, platform: 'win32', architecture: 'x64', node: 'bundled', lifecycle: 'shared', wsl, python, productionReady: false };
 }
 export function parseWindowsOptions(args) {
   const result = { source: path.join(repoRoot, '.cache/code-oss'), node: process.execPath, output: path.join(repoRoot, 'build/windows/Autograde-IDE-windows-x64'), archive: true }, seen = new Set();

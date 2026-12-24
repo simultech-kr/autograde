@@ -40,6 +40,7 @@ from autograde.platform_state import PlatformNotFound, PlatformStateStore
 from autograde.python_workshop import build_workshop
 from autograde.settings import AppPaths
 from autograde.student_materials import StudentMaterialService
+from autograde.student_registration import StudentRegistration
 
 
 LAB_PRESETS = {"signal": "python-02-signal", "studio": "python-01-studio",
@@ -63,6 +64,19 @@ def publish_reference(content, course):
                           path="division.py", data=sample.encode("utf-8"), actor=actor)
     content.publish(course, item["collection_id"], revision=item["revision"],
                     idempotency_key="demo-python-reference", actor=actor)
+
+
+def seed_members(state, course, passwords):
+    """Exercise the same roster, membership and single-use proof as a real class."""
+    members = StudentRegistration(state)
+    members.upload_eligibility(course, ("student_key\n" + "\n".join(passwords)).encode())
+    for student, password in passwords.items():
+        account = members.register(student, password)
+        members.request_course(account, course)
+        issued = members.issue_token(course, student, "activate", actor="demo instructor",
+                                     reason="합성 학생 본인 확인")
+        activated = members.activate_token(account, issued["token"])
+        require(activated["student_id"] is not None, "모의 학생 수강 연결")
 
 
 @contextmanager
@@ -91,11 +105,11 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
             key = courses.create_course(code="py101", name="Python 프로그래밍 입문 · 시연",
                                         year=today.year, semester="1" if today.month <= 6 else "2")["course_key"]
             courses.set_status(key, "active")
-            pins = {}
-            for number, name in enumerate(("연습생 가", "연습생 나", "연습생 다"), 1):
-                student = f"99000{number}"
-                pins[student] = f"{secrets.randbelow(1000000):06d}"
-                students.add_student(key, student_key=student, name=name, password=pins[student])
+            pins = {f"99000{number}": secrets.token_hex(12) for number in range(1, 4)}
+            seed_members(state, key, pins)
+            for student, name in zip(pins, ("연습생 가", "연습생 나", "연습생 다"), strict=True):
+                students.update_name(key, student, name=name, expected_name="", reason="합성 학생")
+
         assignments = AssignmentAdminService(state, paths, course_status=courses.get_course,
                                              grading_runtime=runtime, runner_image=image, languages=("python",))
         # Bind both ephemeral ports before constructing the facades to avoid a free-port race.
